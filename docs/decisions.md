@@ -1,0 +1,32 @@
+# Decisions
+
+Confirmed Dec 16, 2026. Features depend on these answers; changing one means updating every file that uses it.
+
+## Product decisions
+
+| # | Question | Answer | Confidence |
+| --- | --- | --- | --- |
+| D1 | Who sees everything? | A built-in **Admin** role skips grant checks. The first account, made at setup, is Admin. | High |
+| D2 | What do the levels mean? | **view** reads; **edit** = view + create, edit and reorder inside; **manage** = edit + delete, move and change grants. | High |
+| D3 | Who may move content? | **manage** on the item and on the destination, because a move can widen who sees it. | High |
+| D4 | Grants go to roles or users? | Roles only. To share with one person, give them a role. | Medium-high |
+| D5 | `author_id` before accounts exist (M2–M3)? | Nullable, shown as "Unknown". The foreign key to users is added in M4. | High |
+| D6 | Page URLs? | `/pages/{id}/{slug}`. The slug is cosmetic, so renaming never breaks a link and no redirect table is needed. Inside pages, links show their text, not the address. | High |
+| D7 | How does search handle misspellings ("pano" for "paano")? | People misspell and shorten words both in pages and in searches. Trigram matching on titles, plus a word list built from all page text: each search word is expanded to similar words from that list, then searched with full-text search, so body text is covered too. Short forms trigrams can't link ("d" for "hindi") go in an Admin-editable spelling variants list. Full RAG stays in M9, after v1, and keyword search stays as its fallback and its keyword half. | High (approach), medium (thresholds, tuned with F-89) |
+| D8 | Uploads when a page changes or is deleted? | Kept while any revision uses them; soft-deleted with their page. Purging comes with the recycle bin (Later). | Medium-high |
+| D9 | Anonymous (signed-out) reading? | Off in v1. Every page needs sign-in. | High |
+| D10 | Database migrations on upgrade? | The app applies pending migrations at startup, so an upgrade is "pull the new image, restart". | Medium |
+| D11 | Who can see `/styleguide`? | Development environment only. | High |
+| D12 | What language is our content in? | Mostly Taglish, with misspellings and short forms, so real test questions are collected from M1 on (F-89), not at M9. | High |
+
+## Project decisions
+
+- **Runtime:** .NET 10 (LTS); one planned upgrade to .NET 12 (LTS) after Nov 2027. .NET is final for WikiNatin.
+- **Front end:** no Node or JavaScript build; our own CSS, not Bootstrap, Tailwind or daisyUI. See [design/ui.md](design/ui.md).
+- **Permissions** stay allow-only; private content goes in its own restricted space.
+- **License:** MIT, for the widest adoption. Anyone may sell a closed copy, which is accepted.
+- **Name:** no GitHub repository or user and no NuGet package uses WikiNatin as of Dec 16, 2026. Domains are not checked yet.
+
+## Still open
+
+- [ ] Create the GitHub repo and check the domains before announcing the name.
