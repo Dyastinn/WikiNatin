@@ -67,7 +67,7 @@ Features: [m4-accounts-and-roles.md](features/m4-accounts-and-roles.md)
 - [x] **28 User admin** (F-43): Admin can create, edit and disable users.
 - [x] **29 Passwords** (F-44): temporary passwords must be changed at first sign-in.
 - [x] **30 Roles** (F-45): Admin can create roles and put users in them.
-- [x] **31 Authorship** (F-46): pages and space cards show who last edited them, with their initial on a color. Pictures come with uploads (Milestone 7).
+- [x] **31 Authorship** (F-46): pages and space cards show who last edited them, with their initial on a color. Pictures come with uploads (Milestone 6).
 - [x] **31a Drafts** (F-23): your text is saved by itself while you write.
 
 ## Milestone 5: Permissions
@@ -85,28 +85,28 @@ Features: [m5-permissions.md](features/m5-permissions.md)
 - [x] **38a Actions on the right**: what you can do on a page is in one panel, right of the content.
 - [x] **38b Copy** (F-59): you can copy a section or page to any place you can edit.
 
-## Milestone 6: Keyword search
+## Milestone 6: Uploads
 
-Features: [m6-keyword-search.md](features/m6-keyword-search.md)
+Features: [m6-uploads.md](features/m6-uploads.md)
 
-- [ ] **39 Full-text index and ranking** (F-61): database tests find pages, with title matches first.
-- [ ] **40 Permission filter** (F-65): hidden pages never appear in results or counts.
-- [ ] **41 Search box and results page** (F-60): you can search from the header.
-- [ ] **42 Safe highlighted snippets** (F-63): matches are highlighted, and HTML in a page is shown as text.
-- [ ] **43 Search in one space** (F-64): a search inside a space stays there unless you widen it.
-- [ ] **44 Misspellings** (F-62): "pano" finds "paano", and the other way around.
-- [ ] **45 Spelling variants** (F-66): Admin can link short forms, such as "d" and "hindi".
+- [ ] **39 Store files, with limits** (F-73): files are saved, and ones too big or of a blocked type are refused.
+- [ ] **40 Protected downloads and safe serving** (F-72, F-74): only people who can view the page can open its files.
+- [ ] **41 Attachments** (F-71): you can attach, download and delete files on a page.
+- [ ] **42 Images in the editor** (F-70): you can paste or drop an image into a page.
+- [ ] **42a Space pictures** (F-76): you can give a space a picture. Without one it keeps its color.
+- [ ] **43 Keeping files** (F-75): old revisions still show their images.
 
-## Milestone 7: Uploads
+## Milestone 7: Keyword search
 
-Features: [m7-uploads.md](features/m7-uploads.md)
+Features: [m7-keyword-search.md](features/m7-keyword-search.md)
 
-- [ ] **46 Store files, with limits** (F-73): files are saved, and ones too big or of a blocked type are refused.
-- [ ] **47 Protected downloads and safe serving** (F-72, F-74): only people who can view the page can open its files.
-- [ ] **48 Attachments** (F-71): you can attach, download and delete files on a page.
-- [ ] **49 Images in the editor** (F-70): you can paste or drop an image into a page.
-- [ ] **49a Space pictures** (F-76): you can give a space a picture. Without one it keeps its color.
-- [ ] **50 Keeping files** (F-75): old revisions still show their images.
+- [ ] **44 Full-text index and ranking** (F-61): database tests find pages, with title matches first.
+- [ ] **45 Permission filter** (F-65): hidden pages never appear in results or counts.
+- [ ] **46 Search box and results page** (F-60): you can search from the header.
+- [ ] **47 Safe highlighted snippets** (F-63): matches are highlighted, and HTML in a page is shown as text.
+- [ ] **48 Search in one space** (F-64): a search inside a space stays there unless you widen it.
+- [ ] **49 Misspellings** (F-62): "pano" finds "paano", and the other way around.
+- [ ] **50 Spelling variants** (F-66): Admin can link short forms, such as "d" and "hindi".
 
 ## Milestone 8: v1 release
 
