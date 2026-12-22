@@ -7,6 +7,8 @@
     var hasTree = IsSectionDefined("Sidebar");
     var hasSidebar = hasTree || isInSettings;
     var hasActions = IsSectionDefined("Actions");
+    var searchBox = new SearchBox(
+        ViewData[SearchPlace.Key] as SearchPlace, page == "/Search/Search" ? Context.Request.Query["q"].ToString() : null);
     var sidebarName = isInSettings ? Text["App.Settings"] : Text["Sections.Tree"];
 }
 <!DOCTYPE html>
@@ -52,10 +54,7 @@
                     <a wiki-nav-item="@isInSettings" asp-page="/Users/List/List"><wiki-icon name="Settings" />@Text["App.Settings"]</a>
                 }
             </nav>
-            <form class="search" role="search" method="get" asp-page="/Search/Search">
-                <input class="field-input" type="search" name="q" value="@(page == "/Search/Search" ? Context.Request.Query["q"].ToString() : null)" maxlength="@WikiNatin.Web.Features.Search.SearchPagesHandler.MaxLength" placeholder="@Text["Search.Box"]" aria-label="@Text["Search.Box"]">
-                <button title="@Text["Search.Title"]" aria-label="@Text["Search.Title"]"><wiki-icon name="Search" /></button>
-            </form>
+            <partial name="Components/_SearchBox" model="searchBox" />
             <partial name="Accounts/_AccountMenu" />
         }
     </header>

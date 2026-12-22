@@ -4,6 +4,7 @@
 @model Permissions.AccessModel
 @{
     ViewData["Title"] = Text["Permissions.Title"].Value;
+    ViewData[SearchPlace.Key] = new SearchPlace(Model.Details.SpaceId, Model.Details.SpaceName);
     var place = new { space = Model.SpaceId, item = Model.ItemId };
     var setUrl = Url.Page(null, "Set", place);
     var id = Model.SpaceId ?? Model.ItemId;

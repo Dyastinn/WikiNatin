@@ -4,6 +4,7 @@
 @model Pages.ViewModel
 @{
     ViewData["Title"] = Model.Details.Title;
+    ViewData[SearchPlace.Key] = new SearchPlace(Model.Details.SpaceId, Model.Details.SpaceName);
 }
 
 <article class="page">

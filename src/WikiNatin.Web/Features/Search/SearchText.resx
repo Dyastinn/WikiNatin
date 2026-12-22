@@ -15,17 +15,32 @@
   <data name="Search.Box" xml:space="preserve">
     <value>Search pages</value>
   </data>
+  <data name="Search.BoxIn" xml:space="preserve">
+    <value>Search in {0}</value>
+  </data>
+  <data name="Search.Everywhere" xml:space="preserve">
+    <value>Search all spaces</value>
+  </data>
   <data name="Search.FewerWords" xml:space="preserve">
     <value>Try fewer or other words. A page must have all of them.</value>
   </data>
   <data name="Search.Nothing" xml:space="preserve">
     <value>No page has these words.</value>
   </data>
+  <data name="Search.NothingIn" xml:space="preserve">
+    <value>No page in {0} has these words.</value>
+  </data>
   <data name="Search.OnePage" xml:space="preserve">
     <value>1 page</value>
   </data>
+  <data name="Search.OnePageIn" xml:space="preserve">
+    <value>1 page in {0}</value>
+  </data>
   <data name="Search.Pages" xml:space="preserve">
     <value>{0} pages</value>
+  </data>
+  <data name="Search.PagesIn" xml:space="preserve">
+    <value>{0} pages in {1}</value>
   </data>
   <data name="Search.Quotes" xml:space="preserve">
     <value>Put words in quotes to find them next to each other, such as "reset password".</value>

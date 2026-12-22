@@ -89,16 +89,7 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     {
         var cora = app.CreateSignedOutClient();
         cora.DefaultRequestHeaders.Add("Cookie", await app.CreateUserAsync("Cora"));
-        var role = await ReadAsync(async db =>
-        {
-            var added = new Role { Name = "IT" };
-            db.Roles.Add(added);
-            await db.SaveChangesAsync();
-            var user = await db.Users.SingleAsync(user => user.Name == "Cora");
-            db.UserRoles.Add(new IdentityUserRole<long> { UserId = user.Id, RoleId = added.Id });
-            await db.SaveChangesAsync();
-            return added.Id;
-        });
+        var role = await AddRoleAsync("Cora");
         var vault = await app.CreateSectionAsync(network, "Vault");
         await ReadAsync(db => db.Nodes.Where(node => node.Id == vault)
             .ExecuteUpdateAsync(set => set.SetProperty(node => node.IsPrivate, true)));
@@ -123,6 +114,79 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         Assert.Contains(">2 pages<", html);
 
         Assert.Equal(3, (await SearchAsync(admin, "router")).Count);
+    }
+
+    [Fact]
+    public async Task Search_inside_a_space_stays_there_until_you_leave_it()
+    {
+        var wifi = await app.CreateSectionAsync(network, "Wi-Fi");
+        var page = await AddAsync("Reset", "<p>button</p>", wifi);
+        var office = await app.CreateSpaceAsync("Office & co");
+        await AddAsync("Elevator", "<p>button</p>", space: office);
+
+        foreach (var address in new[] { $"/spaces/{network}", $"/sections/{wifi}", $"/pages/{page}", $"/access?item={page}" })
+        {
+            var inside = await admin.GetStringAsync(address);
+            Assert.Contains("<span>Network</span>", inside);
+            Assert.Contains("aria-label=\"Search in Network\"", inside);
+            Assert.Matches("<a [^>]*aria-label=\"Search all spaces\"[^>]* href=\"/search\"", inside); // The X.
+            Assert.Contains($"name=\"space\" value=\"{network}\"", inside);
+        }
+
+        Assert.DoesNotContain("name=\"space\"", await admin.GetStringAsync("/"));
+
+        var html = WebUtility.HtmlDecode(await admin.GetStringAsync($"/search?q=button&space={network}"));
+        Assert.Equal(["Reset"], GetTitles(html));
+        Assert.Contains("1 page in Network", html);
+        Assert.Contains($"name=\"space\" value=\"{network}\"", html); // The next search stays there too.
+
+        Assert.Matches("<a [^>]*aria-label=\"Search all spaces\"[^>]* href=\"/search\\?q=button\"", html);
+        var everywhere = Regex.Match(html, "href=\"(/search[^\"]*)\">Search all spaces").Groups[1].Value;
+        html = await admin.GetStringAsync(everywhere);
+        Assert.Equal(["Elevator", "Reset"], GetTitles(html).Order());
+        Assert.DoesNotContain("name=\"space\"", html);
+
+        html = WebUtility.HtmlDecode(await admin.GetStringAsync($"/search?q=reset&space={office}"));
+        Assert.Contains("No page in Office & co has these words.", html);
+        Assert.Contains("Search all spaces", html);
+    }
+
+    [Fact]
+    public async Task Next_page_stays_in_the_space()
+    {
+        for (var number = 1; number <= 21; number++)
+        {
+            await AddAsync($"Printer {number:00}", "<p>Hi</p>");
+        }
+
+        await AddAsync("Printer 99", "<p>Hi</p>", space: await app.CreateSpaceAsync("Office"));
+
+        var html = WebUtility.HtmlDecode(await admin.GetStringAsync($"/search?q=printer&space={network}"));
+        Assert.Contains("21 pages in Network", html);
+        var next = Regex.Match(html, "href=\"(\\?p=2[^\"]*)\"").Groups[1].Value;
+        Assert.Equal(["Printer 21"], GetTitles(await admin.GetStringAsync("/search" + next)));
+    }
+
+    // Not even the name of a space someone can't open.
+    [Fact]
+    public async Task Hidden_space_can_not_be_searched()
+    {
+        var cora = app.CreateSignedOutClient();
+        cora.DefaultRequestHeaders.Add("Cookie", await app.CreateUserAsync("Cora"));
+        var role = await AddRoleAsync("Cora");
+        var page = await AddAsync("Reset", "<p>button</p>");
+        await AddAsync("Other", "<p>button</p>");
+
+        foreach (var space in new[] { network, 999 })
+        {
+            Assert.Equal(HttpStatusCode.NotFound, (await cora.GetAsync($"/search?q=button&space={space}")).StatusCode);
+        }
+
+        // With only one page open, that is what a search there finds.
+        await app.GiveAsync(role, AccessPlace.ForNode(page), AccessLevel.View);
+        var html = await cora.GetStringAsync($"/search?q=button&space={network}");
+        Assert.Equal(["Reset"], GetTitles(html));
+        Assert.Contains("1 page in Network", html);
     }
 
     [Theory]
@@ -285,6 +349,18 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         return (await scope.ServiceProvider.GetRequiredService<CreatePageHandler>().HandleAsync(
             new CreatePageCommand(space ?? network, title, html, app.AdminId, section), CancellationToken.None)).PageId;
     }
+
+    // A role with this person in it, and no access yet.
+    private Task<long> AddRoleAsync(string name) => ReadAsync(async db =>
+    {
+        var role = new Role { Name = "IT" };
+        db.Roles.Add(role);
+        await db.SaveChangesAsync();
+        var user = await db.Users.SingleAsync(user => user.Name == name);
+        db.UserRoles.Add(new IdentityUserRole<long> { UserId = user.Id, RoleId = role.Id });
+        await db.SaveChangesAsync();
+        return role.Id;
+    });
 
     private static async Task<IReadOnlyList<string>> SearchAsync(HttpClient client, string words) =>
         GetTitles(await GetAsync(client, words));

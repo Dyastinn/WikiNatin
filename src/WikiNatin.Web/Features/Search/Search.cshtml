@@ -2,6 +2,8 @@
 @model SearchModel
 @{
     ViewData["Title"] = Text["Search.Title"].Value;
+    ViewData[SearchPlace.Key] = Model.Place;
+    var space = Model.Place?.SpaceName;
 }
 
 <div class="page">
@@ -15,7 +17,11 @@
     <h1>@Text["Search.ResultsFor", Model.Words!.Trim()]</h1>
     @if (Model.Results.Items.Count == 0)
     {
-        <p class="empty">@Text["Search.Nothing"]</p>
+        <p class="empty">@(space is null ? Text["Search.Nothing"] : Text["Search.NothingIn", space])</p>
+        @if (space is not null)
+        {
+            <p><a asp-page="/Search/Search" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a></p>
+        }
         <ul class="hints">
             <li>@Text["Search.FewerWords"]</li>
             <li>@Text["Search.Quotes"]</li>
@@ -23,7 +29,17 @@
         return;
     }
 
-    <p class="page-note">@(Model.Results.Total == 1 ? Text["Search.OnePage"] : Text["Search.Pages", Model.Results.Total])</p>
+    @if (space is null)
+    {
+        <p class="page-note">@(Model.Results.Total == 1 ? Text["Search.OnePage"] : Text["Search.Pages", Model.Results.Total])</p>
+    }
+    else
+    {
+        <p class="page-note">
+            @(Model.Results.Total == 1 ? Text["Search.OnePageIn", space] : Text["Search.PagesIn", Model.Results.Total, space])
+            · <a asp-page="/Search/Search" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a>
+        </p>
+    }
     <ul class="rows">
         @foreach (var item in Model.Results.Items)
         {
@@ -39,5 +55,8 @@
             </li>
         }
     </ul>
-    <partial name="Components/_Pager" model='new Pager(Model.Results.Page, Model.Results.Page < Model.Results.PageCount, $"&q={Uri.EscapeDataString(Model.Words!)}")' />
+    @{
+        var search = $"&q={Uri.EscapeDataString(Model.Words!)}{(space is null ? "" : $"&space={Model.SpaceId}")}";
+    }
+    <partial name="Components/_Pager" model="new Pager(Model.Results.Page, Model.Results.Page < Model.Results.PageCount, search)" />
 </div>

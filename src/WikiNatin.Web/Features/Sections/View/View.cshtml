@@ -2,6 +2,7 @@
 @model ViewModel
 @{
     ViewData["Title"] = Model.Section.Title;
+    ViewData[SearchPlace.Key] = new SearchPlace(Model.Section.SpaceId, Model.Section.SpaceName);
     var list = new ChildrenList(Model.Section.SpaceId, Model.Section.Id, Model.Children, Model.IsArranging, Model.Place.CanEdit);
 }
 

@@ -3,6 +3,7 @@
 @model Spaces.ViewModel
 @{
     ViewData["Title"] = Model.Space.Name;
+    ViewData[SearchPlace.Key] = new SearchPlace(Model.Space.Id, Model.Space.Name);
     var list = new ChildrenList(Model.Space.Id, null, Model.Children, Model.IsArranging, Model.Place.CanEdit);
 }
 

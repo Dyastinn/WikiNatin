@@ -7,8 +7,8 @@ using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Search;
 
-// Page is the page of the results, from 1.
-public record SearchPagesQuery(long UserId, string? Text, int Page);
+// Page is the page of the results, from 1. Without a space, it searches all of them.
+public record SearchPagesQuery(long UserId, string? Text, int Page, long? SpaceId = null);
 
 // Above are the names of the space and sections it is in, from the top down. TitleParts and Snippet have the found words
 // marked. Snippet is the text around them.
@@ -37,7 +37,7 @@ public partial class SearchPagesHandler(WikiDbContext db, ListAboveHandler listA
         List<Found> found;
         try
         {
-            found = await FindAsync(query.UserId, Clean(query.Text), page, cancellationToken);
+            found = await FindAsync(query, page, cancellationToken);
         }
         catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.ProgramLimitExceeded)
         {
@@ -68,15 +68,15 @@ public partial class SearchPagesHandler(WikiDbContext db, ListAboveHandler listA
 
     // Leaves out what the user can't view before counting, so not even the number says that it exists.
     // Marking the words is slow, so that is only done for the results on this page.
-    private Task<List<Found>> FindAsync(long userId, string text, int page, CancellationToken cancellationToken) =>
+    private Task<List<Found>> FindAsync(SearchPagesQuery query, int page, CancellationToken cancellationToken) =>
         db.Database.SqlQuery<Found>($"""
             WITH visible AS MATERIALIZED (
-                SELECT node_id FROM access_in_spaces({userId}, NULL)
+                SELECT node_id FROM access_in_spaces({query.UserId}, {query.SpaceId})
             ),
             found AS MATERIALIZED (
                 SELECT nodes.id, nodes.title, nodes.is_private, spaces.name AS space, (count(*) OVER ())::int AS total,
                     ts_rank(page_search.search_vector, words) AS rank, words
-                FROM websearch_to_tsquery('simple', {text}) AS words
+                FROM websearch_to_tsquery('simple', {Clean(query.Text)}) AS words
                 JOIN page_search ON page_search.search_vector @@ words
                 JOIN visible ON visible.node_id = page_search.node_id
                 JOIN nodes ON nodes.id = page_search.node_id

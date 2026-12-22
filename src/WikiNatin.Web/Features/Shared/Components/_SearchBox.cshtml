@@ -1,0 +1,25 @@
+@using WikiNatin.Web.Features.Search
+@model SearchBox
+@{
+    var everywhere = Text["Search.Box"];
+    var label = Model.Place is null ? everywhere : Text["Search.BoxIn", Model.Place.SpaceName];
+    var hasResults = !string.IsNullOrWhiteSpace(Model.Words);
+}
+
+<form class="search" role="search" method="get" asp-page="/Search/Search" asp-route-space="">
+    @if (Model.Place is not null)
+    {
+        @* With results, the link searches all spaces for the same words. Without, search-box.js only empties the place. *@
+        <span class="search-place" title="@Model.Place.SpaceName">
+            <input type="hidden" name="space" value="@Model.Place.SpaceId">
+            <span>@Model.Place.SpaceName</span>
+            <a asp-page="/Search/Search" asp-route-q="@Model.Words" asp-route-space="" title="@Text["Search.Everywhere"]" aria-label="@Text["Search.Everywhere"]" data-leave-place="@(hasResults ? null : everywhere.Value)"><wiki-icon name="X" /></a>
+        </span>
+    }
+    <input class="search-words" type="search" name="q" value="@Model.Words" maxlength="@SearchPagesHandler.MaxLength" placeholder="@everywhere" aria-label="@label">
+    <button class="search-go" title="@Text["Search.Title"]" aria-label="@Text["Search.Title"]"><wiki-icon name="Search" /></button>
+</form>
+@if (Model.Place is not null && !hasResults)
+{
+    <script type="module" src="~/js/search-box.js" asp-append-version="true"></script>
+}

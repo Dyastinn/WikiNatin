@@ -6,7 +6,7 @@ using WikiNatin.Web.Infrastructure;
 namespace WikiNatin.Web.Features.Search;
 
 // The search box is in the top bar, on every page (_Layout.cshtml).
-public class SearchModel(SearchPagesHandler searchPages) : PageModel
+public class SearchModel(GetSearchPlaceHandler getPlace, SearchPagesHandler searchPages) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "q")]
     public string? Words { get; set; }
@@ -15,15 +15,33 @@ public class SearchModel(SearchPagesHandler searchPages) : PageModel
     [BindProperty(SupportsGet = true, Name = "p")]
     public int PageNumber { get; set; } = 1;
 
+    // Only the pages of this space. Without it, all spaces.
+    [BindProperty(SupportsGet = true, Name = "space")]
+    public long? SpaceId { get; set; }
+
+    public SearchPlace? Place { get; private set; }
+
     // Null when nothing was typed.
     public CountedList<SearchResult>? Results { get; private set; }
 
-    public async Task OnGetAsync(CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
+        var userId = User.GetUserId()!.Value;
+        if (SpaceId is not null)
+        {
+            Place = await getPlace.HandleAsync(new GetSearchPlaceQuery(userId, SpaceId.Value), cancellationToken);
+            if (Place is null)
+            {
+                return NotFound();
+            }
+        }
+
         if (!string.IsNullOrWhiteSpace(Words))
         {
             Results = await searchPages.HandleAsync(
-                new SearchPagesQuery(User.GetUserId()!.Value, Words, PageNumber), cancellationToken);
+                new SearchPagesQuery(userId, Words, PageNumber, SpaceId), cancellationToken);
         }
+
+        return Page();
     }
 }
