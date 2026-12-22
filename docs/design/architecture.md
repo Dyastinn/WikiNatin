@@ -127,7 +127,9 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 | spaces | id, name, slug, description, created\_at, created\_by\_id (nullable until M4, D5), deleted\_at | Top-level containers |
 | nodes | id, space\_id, parent\_id (null = top level), kind (section or page), title, position, is\_private, created\_at, created\_by\_id, deleted\_at | The tree of sections and pages. `position` is the order people gave, with sections and pages mixed |
 | page\_revisions | id, node\_id, number (unique per node), title, html, plain\_text, author\_id (empty for versions from before accounts, D5), created\_at | Every saved version of a page. The highest number is the current one |
-| uploads | id, node\_id, file\_name, file\_path, mime\_type, size\_bytes, created\_at, deleted\_at | Images and attachments, on a Docker volume |
+| files | id, name, storage\_key, content\_type, size, created\_at, created\_by\_id | Uploaded files. The content is on disk, not in the database |
+| page\_files | node\_id, file\_id, added\_at, added\_by\_id, deleted\_at | Which pages have a file (D17) |
+| file\_limits | id, max\_megabytes, max\_files, types | One row: the upload limits an Admin sets |
 | roles, user\_roles | role name; user and role pairs | Groups of users; these are Identity's own tables |
 | grants | id, space\_id or node\_id, role\_id, level (1 view, 2 edit, 3 manage) | Who can access what (see [permissions.md](permissions.md)) |
 | page\_search | node\_id, search\_vector (title weighted above body) | Full-text index, one row per current page (M7) |
@@ -167,4 +169,4 @@ Pages are written in Tiptap and saved as sanitized HTML with a plain-text copy.
 
 ### Uploads
 
-Images and attachments go to a Docker volume and are served through a page handler that checks permissions first. Files are kept while any revision uses them (D8). SVG and HTML are downloaded as files, never shown inline.
+Images and attachments go to a Docker volume, or the folder of `FILES_FOLDER`, and are served through a page handler that checks permissions first. The rules are in [security.md, Uploads](security.md#uploads). Files are kept while any revision uses them (D8). SVG and HTML are downloaded as files, never shown inline.

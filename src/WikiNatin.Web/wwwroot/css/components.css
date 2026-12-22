@@ -374,6 +374,10 @@
     --icon: url("../icons/panel-left.svg");
 }
 
+.icon-paperclip {
+    --icon: url("../icons/paperclip.svg");
+}
+
 .icon-pencil {
     --icon: url("../icons/pencil.svg");
 }
@@ -465,6 +469,14 @@
     border-radius: var(--radius);
     color: var(--color-muted);
     text-align: center;
+}
+
+/* The files of a page, under its text */
+
+.page-files {
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
 }
 
 /* Clickable rows */

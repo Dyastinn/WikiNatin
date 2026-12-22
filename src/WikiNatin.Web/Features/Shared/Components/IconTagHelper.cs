@@ -32,6 +32,7 @@ public enum IconName
     Maximize2,
     Move,
     PanelLeft,
+    Paperclip,
     Pencil,
     Plus,
     Redo2,

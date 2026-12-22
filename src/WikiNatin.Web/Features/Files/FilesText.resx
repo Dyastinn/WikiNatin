@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Files.Animated" xml:space="preserve">
+    <value>Moving WebP images can’t be uploaded. Use a GIF instead.</value>
+  </data>
+  <data name="Files.Attach" xml:space="preserve">
+    <value>Attach file</value>
+  </data>
+  <data name="Files.AttachTo" xml:space="preserve">
+    <value>Attach a file to “{0}”</value>
+  </data>
+  <data name="Files.Attached" xml:space="preserve">
+    <value>File attached</value>
+  </data>
+  <data name="Files.Attachments" xml:space="preserve">
+    <value>Attachments</value>
+  </data>
+  <data name="Files.Choose" xml:space="preserve">
+    <value>Choose a file.</value>
+  </data>
+  <data name="Files.Delete" xml:space="preserve">
+    <value>Delete file</value>
+  </data>
+  <data name="Files.DeleteName" xml:space="preserve">
+    <value>Delete {0}</value>
+  </data>
+  <data name="Files.DeleteQuestion" xml:space="preserve">
+    <value>Delete “{0}”?</value>
+  </data>
+  <data name="Files.Deleted" xml:space="preserve">
+    <value>File deleted</value>
+  </data>
+  <data name="Files.Empty" xml:space="preserve">
+    <value>This file is empty.</value>
+  </data>
+  <data name="Files.File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Files.FolderNotWritable" xml:space="preserve">
+    <value>Files can’t be saved now. The app may not write in the folder {0}.</value>
+  </data>
+  <data name="Files.LimitsCount" xml:space="preserve">
+    <value>Changes count from the next upload. Files that are already there stay.</value>
+  </data>
+  <data name="Files.LimitsSaved" xml:space="preserve">
+    <value>Settings saved</value>
+  </data>
+  <data name="Files.MaxFiles" xml:space="preserve">
+    <value>Files on one page</value>
+  </data>
+  <data name="Files.MaxFilesRange" xml:space="preserve">
+    <value>Enter a number from {1} to {2}.</value>
+  </data>
+  <data name="Files.MaxMegabytes" xml:space="preserve">
+    <value>Biggest file, in MB</value>
+  </data>
+  <data name="Files.MaxMegabytesHint" xml:space="preserve">
+    <value>This server allows up to {0} MB. To change that, set MAX_FILE_MEGABYTES in .env.</value>
+  </data>
+  <data name="Files.NumberRequired" xml:space="preserve">
+    <value>Enter a number.</value>
+  </data>
+  <data name="Files.PhotoDetails" xml:space="preserve">
+    <value>Photos are saved without hidden details, such as where they were taken.</value>
+  </data>
+  <data name="Files.Rules" xml:space="preserve">
+    <value>Up to {0} MB. Allowed: {1}.</value>
+  </data>
+  <data name="Files.SizeRange" xml:space="preserve">
+    <value>Enter a number from 1 to {0}.</value>
+  </data>
+  <data name="Files.Title" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="Files.TooBig" xml:space="preserve">
+    <value>This file is bigger than {0} MB.</value>
+  </data>
+  <data name="Files.TooMany" xml:space="preserve">
+    <value>A page can have up to {0} files.</value>
+  </data>
+  <data name="Files.TooManyPixels" xml:space="preserve">
+    <value>This image is too large. Make it smaller first.</value>
+  </data>
+  <data name="Files.TypeNotAllowed" xml:space="preserve">
+    <value>This kind of file isn’t allowed.</value>
+  </data>
+  <data name="Files.Types" xml:space="preserve">
+    <value>Allowed file types</value>
+  </data>
+  <data name="Files.TypesDanger" xml:space="preserve">
+    <value>Only add types your team needs. Programs, web pages (html, svg) and old Office files (doc, xls, ppt) can harm the people who open them.</value>
+  </data>
+  <data name="Files.TypesHint" xml:space="preserve">
+    <value>The endings of file names, with a space between them.</value>
+  </data>
+  <data name="Files.TypesNotValid" xml:space="preserve">
+    <value>Use endings such as pdf or docx, with only letters and numbers.</value>
+  </data>
+  <data name="Files.TypesRequired" xml:space="preserve">
+    <value>Enter at least one file type.</value>
+  </data>
+  <data name="Files.TypesTooLong" xml:space="preserve">
+    <value>This list is too long. Use up to 500 characters.</value>
+  </data>
+  <data name="Files.Upload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Files.WhoCanOpen" xml:space="preserve">
+    <value>Everyone who can open the page can download it.</value>
+  </data>
+  <data name="Files.WrongContent" xml:space="preserve">
+    <value>The content of this file isn’t what its name says, or it is damaged.</value>
+  </data>
+</root>

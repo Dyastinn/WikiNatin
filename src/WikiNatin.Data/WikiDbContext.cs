@@ -13,6 +13,9 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public DbSet<Node> Nodes => Set<Node>();
     public DbSet<PageRevision> PageRevisions => Set<PageRevision>();
     public DbSet<PageDraft> PageDrafts => Set<PageDraft>();
+    public DbSet<StoredFile> Files => Set<StoredFile>();
+    public DbSet<PageFile> PageFiles => Set<PageFile>();
+    public DbSet<FileLimits> FileLimits => Set<FileLimits>();
     public DbSet<Grant> Grants => Set<Grant>();
 
     // The keys for the sign-in cookie and the forms.

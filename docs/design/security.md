@@ -15,6 +15,22 @@ Every feature is checked against the OWASP Top 10 (2025) before it is done. This
 | A09 Security logging and alerting failures | Log sign-ins, failures, permission changes and deletes, without passwords or page text | M4, M5 |
 | A10 Mishandling of exceptional conditions | Errors never show technical details; a failed check refuses access; changes save completely or not at all | Ongoing |
 
+## Uploads
+
+From the OWASP File Upload rules. Every way to upload goes through `AttachFileHandler` or the same checks.
+
+| Rule | How |
+| --- | --- |
+| Only who may | Edit on the page to add or delete, view to download, checked on every request |
+| Only needed types | A list of allowed endings that only an Admin changes, in Settings; the last ending counts, so `plan.pdf.exe` is an exe |
+| Don't believe the browser | We choose the content type, and check how the content starts |
+| Images are saved again | Removes hidden details, such as where a photo was taken, and anything behind the image. GIFs are copied block by block, so they keep moving. Images above 60 million pixels are refused before they are opened |
+| Random names | On disk a file has a random name. The name people see is cleaned and never used as a path |
+| Outside the web folder | In a Docker volume or the folder of `FILES_FOLDER`, readable only by the app, not runnable |
+| Limits | 20 MB and 100 files on a page to start with; an Admin changes both in Settings. `MAX_FILE_MEGABYTES` in `.env` is the highest size an Admin can choose, and bigger requests are cut off while they arrive |
+| Safe download | Always as an attachment, with `nosniff`, a sandbox, and never kept by the browser |
+| Virus scan | Not done yet: an idea in the [roadmap](../roadmap.md#later-after-v1). PDFs and Office files can still hold something harmful |
+
 ## Checklist for each feature
 
 - [ ] Every address and form checks who may use it, on the server (from M5).
@@ -22,5 +38,6 @@ Every feature is checked against the OWASP Top 10 (2025) before it is done. This
 - [ ] Text from people is shown as text. Any use of `Html.Raw` is sanitized first and has a test.
 - [ ] SQL uses parameters.
 - [ ] Every change is a POST with an antiforgery token.
+- [ ] Uploads follow every rule under Uploads.
 - [ ] New packages and files come from the official source, with a fixed version.
 - [ ] Errors and logs show no secrets.

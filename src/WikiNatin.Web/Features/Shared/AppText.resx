@@ -66,4 +66,7 @@
   <data name="App.Updated" xml:space="preserve">
     <value>Updated</value>
   </data>
+  <data name="App.ValueNotValid" xml:space="preserve">
+    <value>This value isn’t valid.</value>
+  </data>
 </root>

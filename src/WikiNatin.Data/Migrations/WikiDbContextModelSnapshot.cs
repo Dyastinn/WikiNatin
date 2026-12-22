@@ -175,6 +175,44 @@ namespace WikiNatin.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.FileLimits", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<int>("MaxFiles")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_files");
+
+                    b.Property<int>("MaxMegabytes")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_megabytes");
+
+                    b.Property<string>("Types")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("types");
+
+                    b.HasKey("Id")
+                        .HasName("pk_file_limits");
+
+                    b.ToTable("file_limits", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_file_limits_only_one", "id = 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            MaxFiles = 100,
+                            MaxMegabytes = 20,
+                            Types = "png jpg jpeg gif webp pdf docx xlsx pptx odt ods odp txt md csv log zip 7z"
+                        });
+                });
+
             modelBuilder.Entity("WikiNatin.Data.Grant", b =>
                 {
                     b.Property<long>("Id")
@@ -363,6 +401,40 @@ namespace WikiNatin.Data.Migrations
                     b.ToTable("page_drafts", (string)null);
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.PageFile", b =>
+                {
+                    b.Property<long>("NodeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("node_id");
+
+                    b.Property<long>("FileId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("file_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<long>("AddedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("added_by_id");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.HasKey("NodeId", "FileId")
+                        .HasName("pk_page_files");
+
+                    b.HasIndex("AddedById")
+                        .HasDatabaseName("ix_page_files_added_by_id");
+
+                    b.HasIndex("FileId")
+                        .HasDatabaseName("ix_page_files_file_id");
+
+                    b.ToTable("page_files", (string)null);
+                });
+
             modelBuilder.Entity("WikiNatin.Data.PageRevision", b =>
                 {
                     b.Property<long>("Id")
@@ -519,6 +591,58 @@ namespace WikiNatin.Data.Migrations
                         .HasDatabaseName("ix_spaces_slug");
 
                     b.ToTable("spaces", (string)null);
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.StoredFile", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("storage_key");
+
+                    b.HasKey("Id")
+                        .HasName("pk_files");
+
+                    b.HasIndex("CreatedById")
+                        .HasDatabaseName("ix_files_created_by_id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_files_storage_key");
+
+                    b.ToTable("files", (string)null);
                 });
 
             modelBuilder.Entity("WikiNatin.Data.User", b =>
@@ -747,6 +871,36 @@ namespace WikiNatin.Data.Migrations
                         .HasConstraintName("fk_page_drafts_asp_net_users_user_id");
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.PageFile", b =>
+                {
+                    b.HasOne("WikiNatin.Data.User", "AddedBy")
+                        .WithMany()
+                        .HasForeignKey("AddedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_files_users_added_by_id");
+
+                    b.HasOne("WikiNatin.Data.StoredFile", "File")
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_files_files_file_id");
+
+                    b.HasOne("WikiNatin.Data.Node", "Node")
+                        .WithMany()
+                        .HasForeignKey("NodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_files_nodes_node_id");
+
+                    b.Navigation("AddedBy");
+
+                    b.Navigation("File");
+
+                    b.Navigation("Node");
+                });
+
             modelBuilder.Entity("WikiNatin.Data.PageRevision", b =>
                 {
                     b.HasOne("WikiNatin.Data.User", "Author")
@@ -774,6 +928,16 @@ namespace WikiNatin.Data.Migrations
                         .HasConstraintName("fk_spaces_users_created_by_id");
 
                     b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.StoredFile", b =>
+                {
+                    b.HasOne("WikiNatin.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_files_asp_net_users_created_by_id");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.Node", b =>

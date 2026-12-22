@@ -78,7 +78,7 @@ Changing content (needs the level in "Who can do what"), checked on the server w
 
 - Create, edit and reorder pages and sections; restore a revision; edit a space
 - Save a draft, and show it again
-- Upload and delete files
+- Upload and delete files (edit); who can view a page can download its files
 - Delete a space, section or page
 - Move, checked on the item and on the destination (D3)
 - Copy, with view on the item and edit on the destination (F-59)

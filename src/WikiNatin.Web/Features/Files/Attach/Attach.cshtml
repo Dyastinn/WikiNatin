@@ -1,0 +1,28 @@
+@page "/pages/attach/{id:long}"
+@model AttachModel
+@{
+    ViewData["Title"] = Text["Files.Attach"].Value;
+}
+
+<div class="page">
+    <h1>@Text["Files.AttachTo", Model.Place.Name]</h1>
+
+    <form method="post" enctype="multipart/form-data" class="form" data-upload data-max-bytes="@Model.Limits.MaxBytes">
+        <div class="field">
+            <label for="Upload">@Text["Files.File"] <span class="field-required" aria-hidden="true">*</span></label>
+            <input class="field-input" type="file" id="Upload" name="Upload" aria-required="true" aria-describedby="Upload_hint Upload_error"
+                   accept="@string.Join(",", Model.Limits.Types.Select(type => "." + type))">
+            <span class="field-hint" id="Upload_hint">@Text["Files.Rules", Model.Limits.MaxMegabytes, string.Join(", ", Model.Limits.Types)]</span>
+            <span class="field-error" id="Upload_error" role="alert" data-too-big="@Text["Files.TooBig", Model.Limits.MaxMegabytes]">@Model.Error</span>
+        </div>
+        <ul class="hints">
+            <li>@Text["Files.WhoCanOpen"]</li>
+            <li>@Text["Files.PhotoDetails"]</li>
+        </ul>
+        <div class="actions">
+            <button wiki-button="Primary">@Text["Files.Upload"]</button>
+            <a wiki-button="Link" asp-page="/Pages/View/View" asp-route-id="@Model.Place.Place.NodeId">@Text["App.Cancel"]</a>
+        </div>
+    </form>
+</div>
+<script type="module" src="~/js/upload.js" asp-append-version="true"></script>

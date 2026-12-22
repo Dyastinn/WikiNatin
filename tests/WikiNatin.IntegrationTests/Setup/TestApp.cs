@@ -13,6 +13,9 @@ public class TestApp(string? database = null, string environment = "Development"
 
     public string? Database => database;
 
+    // Uploads of this app. Removed when the test ends.
+    public string FilesFolder { get; } = Path.Combine(Path.GetTempPath(), $"wikinatin-test-{Guid.NewGuid():N}");
+
     // Sent by every client, so tests are signed in as this user. Null when nobody is.
     public string? SignInCookie { get; set; }
 
@@ -43,6 +46,8 @@ public class TestApp(string? database = null, string environment = "Development"
     {
         builder.UseEnvironment(environment);
         builder.UseSetting("ConnectionStrings:Database", database ?? Unreachable);
+        builder.UseSetting("Files:Folder", FilesFolder);
+        builder.UseSetting("Files:MaxMegabytes", "2");
     }
 
     // Every test has its own database. Connections kept open for it would add up to the limit of Postgres.
@@ -52,6 +57,11 @@ public class TestApp(string? database = null, string environment = "Development"
         await base.DisposeAsync();
         await using var connection = new NpgsqlConnection(DataServices.TurnOffJit(database ?? Unreachable));
         NpgsqlConnection.ClearPool(connection);
+        if (Directory.Exists(FilesFolder))
+        {
+            Directory.Delete(FilesFolder, recursive: true);
+        }
+
         GC.SuppressFinalize(this);
     }
 }

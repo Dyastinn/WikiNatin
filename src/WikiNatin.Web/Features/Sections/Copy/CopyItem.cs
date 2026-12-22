@@ -129,6 +129,13 @@ public class CopyItemHandler(
                     ORDER BY number DESC
                     LIMIT 1
                 ) AS newest
+            ),
+            new_files AS (
+                INSERT INTO page_files (node_id, file_id, added_at, added_by_id)
+                SELECT item.new_id, file.file_id, {now}, {command.UserId}
+                FROM numbered AS item
+                JOIN page_files AS file ON file.node_id = item.id
+                WHERE file.deleted_at IS NULL
             )
             SELECT new_id FROM numbered WHERE id = {command.Id}
             """).ToListAsync(cancellationToken);

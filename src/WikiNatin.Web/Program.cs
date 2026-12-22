@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Accounts;
+using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Pages;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Roles;
@@ -18,6 +20,7 @@ builder.Services.AddRazorPages(options =>
         options.RootDirectory = "/Features";
         options.Conventions.AuthorizeFolder("/Users", IdentityServices.ManageUsers);
         options.Conventions.AuthorizeFolder("/Roles", IdentityServices.ManageUsers);
+        options.Conventions.AuthorizeFolder("/Files/Limits", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Spaces/Create", IdentityServices.CreateSpaces);
     })
     .AddMvcOptions(options =>
@@ -28,6 +31,9 @@ builder.Services.AddRazorPages(options =>
     })
     .AddDataAnnotationsLocalization(options =>
         options.DataAnnotationLocalizerProvider = (_, factory) => new FeatureText(factory));
+// Such as letters in a field for a number.
+builder.Services.AddOptions<MvcOptions>().Configure<IStringLocalizer>((options, text) =>
+    options.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor((_, _) => text["App.ValueNotValid"]));
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddLocalization();
 builder.Services.AddSingleton<IStringLocalizer, FeatureText>();
@@ -40,6 +46,7 @@ builder.Services.AddPermissions();
 builder.Services.AddSpaces();
 builder.Services.AddSections();
 builder.Services.AddPages();
+builder.Services.AddFiles();
 builder.Services.AddSingleton<MigrationState>();
 builder.Services.AddScoped<DatabaseStatus>();
 builder.Services.AddHostedService<MigrationWorker>();

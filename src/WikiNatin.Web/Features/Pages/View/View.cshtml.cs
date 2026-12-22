@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Infrastructure;
@@ -9,12 +10,14 @@ namespace WikiNatin.Web.Features.Pages;
 // The id finds the page. The slug is only there to be read (D6).
 public class ViewModel(
     GetPageHandler getPage, GetPathHandler getPath, GetTreeHandler getTree, GetPlaceHandler getPlace,
-    CanEditSomewhereHandler canEditSomewhere) : PageModel
+    CanEditSomewhereHandler canEditSomewhere, ListFilesHandler listFiles) : PageModel
 {
     public PageDetails Details { get; private set; } = null!;
 
     // What the signed-in user can do here.
     public PlaceDetails Place { get; private set; } = null!;
+
+    public IReadOnlyList<FileSummary> Files { get; private set; } = [];
 
     // If the user has a place to put a copy.
     public bool CanCopy { get; private set; }
@@ -36,6 +39,7 @@ public class ViewModel(
 
         Details = details;
         Place = place;
+        Files = await listFiles.HandleAsync(new ListFilesQuery(id, userId), cancellationToken);
         CanCopy = await canEditSomewhere.HandleAsync(new CanEditSomewhereQuery(userId), cancellationToken);
         Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId, userId), cancellationToken);
         Tree = await getTree.HandleAsync(

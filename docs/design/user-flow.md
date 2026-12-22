@@ -103,6 +103,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Users, in Settings, for who manages users | `/users`, `/users/new`, `/users/edit/{id}` |
 | Change password | `/password`. With a temporary password, every other page leads here |
 | Roles, in Settings, for who manages users | `/roles`, `/roles/new`, `/roles/{id}`, `/roles/edit/{id}`, `/roles/delete/{id}` |
+| Files, in Settings, for Admin | `/settings/files` |
 | Access, needs manage | `/access?space={id}`, or `/access?item={id}` for a section or page |
 | Setup, only until the first account exists | `/setup` |
 | Home, with the spaces someone can view, and what is shared with them inside others | `/`, with `?s=` for more shared items |
@@ -117,6 +118,9 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Arrange | `?arrange=true` on a space or section |
 | Move | `/sections/move/{id}`, with `?to={id}` for the section that is open, `?space={id}` for another space, `?spaces=true` for the list of spaces and `?arrange=true` to go back to the list |
 | Copy | `/sections/copy/{id}`, with the same as Move |
+| Attach a file | `/pages/attach/{id}` |
+| Download a file | `/files/{id}` |
+| Delete a file | `/pages/files/delete/{id}/{file}` |
 | Change the order | `/sections/reorder/{id}` (only receives forms) |
 | Sidebar, one section | `/sections/tree/{id}` (only a piece of a page, loaded by htmx) |
 | New page | `/pages/new/{space id}`, or with `?section={id}` inside a section |
@@ -127,5 +131,3 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Old version | `/pages/history/{id}/{number}` |
 
 The slug can be left out or wrong: the id finds the page.
-
-There is no sign-in yet, so everyone can do everything. Sign-in comes in Milestone 4, and who may see or change what in Milestone 5.

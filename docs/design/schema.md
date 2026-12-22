@@ -11,6 +11,8 @@ erDiagram
     nodes |o--o{ grants : "opened by"
     roles ||--o{ grants : "gets"
     users |o--o{ page_revisions : "saved"
+    nodes ||--o{ page_files : "has"
+    files ||--o{ page_files : "is on"
     users ||--o{ page_drafts : "is writing"
     nodes |o--o{ page_drafts : "page or section"
     spaces |o--o{ page_drafts : "new page in"
@@ -59,6 +61,31 @@ erDiagram
         integer level "1 = view, 2 = edit, 3 = manage"
     }
 
+    files {
+        bigint id PK
+        varchar name "what people see"
+        varchar storage_key UK "random name on disk"
+        varchar content_type "chosen by the app"
+        bigint size "in bytes"
+        timestamptz created_at
+        bigint created_by_id FK
+    }
+
+    page_files {
+        bigint node_id PK "the page"
+        bigint file_id PK
+        timestamptz added_at
+        bigint added_by_id FK
+        timestamptz deleted_at "empty = not deleted"
+    }
+
+    file_limits {
+        integer id PK "always 1"
+        integer max_megabytes
+        integer max_files "on one page"
+        varchar types "allowed endings, with spaces between"
+    }
+
     page_drafts {
         bigint id PK
         bigint user_id FK "who is writing"
@@ -78,6 +105,8 @@ erDiagram
 - A **page** is one row in `nodes`, plus one row in `page_revisions` for every save.
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
+- A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file.
+- **file_limits** has one row: what an Admin set in Settings, Files.
 - A **grant** gives a role access to a space, section or page and what is in it ([permissions.md](permissions.md)). The functions `access_to_space`, `access_to_node` and `access_in_spaces` answer who can do what.
 - Apart from drafts, accounts and grants, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
 - Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above.

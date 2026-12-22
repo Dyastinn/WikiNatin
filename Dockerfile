@@ -10,6 +10,8 @@ RUN dotnet publish src/WikiNatin.Web --no-restore -c Release -o /app
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
+# Uploads. A new volume gets the owner of this folder.
+RUN mkdir -p /data/files && chown -R $APP_UID /data
 USER $APP_UID
 EXPOSE 8080
 # The image has no curl, so bash asks /health itself.

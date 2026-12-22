@@ -1,4 +1,5 @@
 @page
+@using WikiNatin.Web.Features.Files
 @using WikiNatin.Web.Features.Sections
 @using WikiNatin.Data
 @using WikiNatin.Web.Features.Permissions
@@ -38,6 +39,9 @@
 
 <h2>@Text["Permissions.WhoCanOpen"]</h2>
 <partial name="Permissions/Access/_AccessList" model="Model.Access" />
+<hr>
+
+<partial name="Files/_FileList" model="new FileList(1, [new(1, sample, 1_500_000, Model.SampleName, DateTimeOffset.UnixEpoch)], true)" />
 <hr>
 
 <h2>@Text["Sections.Move"]</h2>

@@ -3,6 +3,9 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# Uploads while developing
+.data/
+
 # dotenv files
 .env
 

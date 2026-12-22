@@ -7,7 +7,7 @@ namespace WikiNatin.Web.Features.Shared;
 
 // <wiki-field for="Name" label="Name" /> is a label, a text box and its error message.
 // A field marked [Required] in its form gets a red * after the label. [EmailAddress] and [DataType(DataType.Password)]
-// give it the right keyboard, or hide what is typed.
+// give it the right keyboard, or hide what is typed. A number also gets the right keyboard.
 [HtmlTargetElement("wiki-field", TagStructure = TagStructure.NormalOrSelfClosing)]
 public class FieldTagHelper(IHtmlGenerator html) : TagHelper
 {
@@ -47,6 +47,11 @@ public class FieldTagHelper(IHtmlGenerator html) : TagHelper
         if (For.Metadata.DataTypeName == nameof(DataType.EmailAddress))
         {
             attributes["type"] = "email";
+        }
+
+        if (For.Metadata.UnderlyingOrModelType == typeof(int))
+        {
+            attributes["inputmode"] = "numeric";
         }
 
         var label = html.GenerateLabel(ViewContext, For.ModelExplorer, For.Name, Label, htmlAttributes: null);
