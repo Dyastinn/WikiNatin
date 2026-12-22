@@ -22,6 +22,7 @@ public class CreateSectionHandler(WikiDbContext db, HoldPlaceHandler holdPlace)
             ParentId = command.ParentId,
             Kind = NodeKind.Section,
             Title = command.Title.Trim(),
+            CreatedAt = DateTimeOffset.UtcNow,
         };
         db.Nodes.Add(node);
         await db.SaveChangesAsync(cancellationToken);

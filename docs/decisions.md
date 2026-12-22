@@ -10,7 +10,7 @@ Confirmed Dec 16, 2026; D13 added Dec 22, 2026. Features depend on these answers
 | D2 | What do the levels mean? | **view** reads; **edit** = view + create, edit and reorder inside; **manage** = edit + delete, move and change grants. | High |
 | D3 | Who may move content? | **manage** on the item and on the destination, because a move can widen who sees it. | High |
 | D4 | Grants go to roles or users? | Roles only. To share with one person, give them a role. | Medium-high |
-| D5 | `author_id` before accounts exist (M2–M3)? | Nullable, shown as "Unknown". The foreign key to users is added in M4. | High |
+| D5 | `author_id` and `created_by_id` before accounts exist (M2–M3)? | Nullable. An author is shown as "Unknown". They are filled in, and get a foreign key to users, in M4. | High |
 | D6 | Page URLs? | `/pages/{id}/{slug}`. The slug is cosmetic, so renaming never breaks a link and no redirect table is needed. Inside pages, links show their text, not the address. | High |
 | D7 | How does search handle misspellings ("pano" for "paano")? | People misspell and shorten words both in pages and in searches. Trigram matching on titles, plus a word list built from all page text: each search word is expanded to similar words from that list, then searched with full-text search, so body text is covered too. Short forms trigrams can't link ("d" for "hindi") go in an Admin-editable spelling variants list. Full RAG stays in M9, after v1, and keyword search stays as its fallback and its keyword half. | High (approach), medium (thresholds, tuned with F-89) |
 | D8 | Uploads when a page changes or is deleted? | Kept while any revision uses them; soft-deleted with their page. Purging comes with the recycle bin (Later). | Medium-high |

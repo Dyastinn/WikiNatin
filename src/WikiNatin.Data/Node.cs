@@ -16,6 +16,12 @@ public class Node
     // The name of a section. For a page, the title of its newest revision, so lists don't have to read those.
     public required string Title { get; set; }
 
+    // Empty for sections from before this was stored.
+    public DateTimeOffset? CreatedAt { get; set; }
+
+    // The user. Empty until people can sign in (D5).
+    public long? CreatedById { get; set; }
+
     public DateTimeOffset? DeletedAt { get; set; }
 
     // Only pages have these.

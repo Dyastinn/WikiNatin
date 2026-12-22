@@ -33,14 +33,22 @@ public class CreatePageHandler(
         }
 
         var title = command.Title.Trim();
-        var node = new Node { SpaceId = command.SpaceId, ParentId = command.SectionId, Kind = NodeKind.Page, Title = title };
+        var now = DateTimeOffset.UtcNow;
+        var node = new Node
+        {
+            SpaceId = command.SpaceId,
+            ParentId = command.SectionId,
+            Kind = NodeKind.Page,
+            Title = title,
+            CreatedAt = now,
+        };
         node.Revisions.Add(new PageRevision
         {
             Number = 1,
             Title = title,
             Html = content.Html,
             PlainText = content.PlainText,
-            CreatedAt = DateTimeOffset.UtcNow,
+            CreatedAt = now,
         });
         db.Nodes.Add(node);
         await db.SaveChangesAsync(cancellationToken);

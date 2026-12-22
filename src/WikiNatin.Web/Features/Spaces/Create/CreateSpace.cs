@@ -14,6 +14,7 @@ public class CreateSpaceHandler(WikiDbContext db, SpaceSlugSaver slugs)
             Name = command.Name.Trim(),
             Slug = "",
             Description = command.Description?.Trim(),
+            CreatedAt = DateTimeOffset.UtcNow,
         };
         db.Spaces.Add(space);
         await slugs.SaveAsync(space, cancellationToken);

@@ -197,6 +197,10 @@
     mask: var(--icon) center / contain no-repeat;
 }
 
+.icon-arrow-up {
+    --icon: url("../icons/arrow-up.svg");
+}
+
 .icon-bold {
     --icon: url("../icons/bold.svg");
 }
@@ -1173,6 +1177,70 @@ body:has(.is-full-screen) {
 @media (prefers-reduced-motion: reduce) {
     .message {
         animation: message-out 0.4s 5s forwards;
+    }
+}
+
+/* A round button at the bottom right, only there after scrolling down. Pointing at it opens it up to show its text. */
+
+.back-to-top {
+    position: fixed;
+    z-index: 4;
+    right: var(--space-6);
+    bottom: var(--space-6);
+    display: grid;
+    grid-template-columns: auto 0fr;
+    align-items: center;
+    min-width: 48px;
+    height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font: inherit;
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    box-shadow: var(--shadow-raised);
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: 0.2s;
+}
+
+.back-to-top.is-shown {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+}
+
+.back-to-top .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.back-to-top > span:last-child {
+    overflow: hidden;
+}
+
+.back-to-top > span > span {
+    padding-left: var(--space-2);
+}
+
+.back-to-top:focus-visible {
+    grid-template-columns: auto 1fr;
+}
+
+/* Not on touch screens, where a tap would leave it open. */
+@media (hover: hover) {
+    .back-to-top:hover {
+        grid-template-columns: auto 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .back-to-top {
+        transition: none;
     }
 }
 

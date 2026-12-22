@@ -13,6 +13,8 @@ erDiagram
         varchar name "up to 200 characters"
         varchar slug UK "unique, also among deleted spaces"
         text description "optional"
+        timestamptz created_at "empty for older spaces"
+        bigint created_by_id "empty until sign-in exists"
         timestamptz deleted_at "empty = not deleted"
     }
 
@@ -22,6 +24,8 @@ erDiagram
         bigint parent_id FK "the section it is in, empty = top level"
         integer kind "0 = page, 1 = section"
         varchar title "section name, or newest page title"
+        timestamptz created_at "empty for older sections"
+        bigint created_by_id "empty until sign-in exists"
         timestamptz deleted_at "empty = not deleted"
     }
 
@@ -33,6 +37,7 @@ erDiagram
         text html "cleaned before saving"
         text plain_text "for search"
         timestamptz created_at
+        bigint author_id "empty until sign-in exists"
     }
 ```
 

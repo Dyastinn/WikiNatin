@@ -16,4 +16,7 @@ public class PageRevision
     public required string PlainText { get; set; }
 
     public required DateTimeOffset CreatedAt { get; set; }
+
+    // The user who saved it. Empty until people can sign in (D5).
+    public long? AuthorId { get; set; }
 }

@@ -5,6 +5,7 @@ namespace WikiNatin.Web.Features.Shared;
 
 public enum IconName
 {
+    ArrowUp,
     Bold,
     ChevronDown,
     ChevronRight,
