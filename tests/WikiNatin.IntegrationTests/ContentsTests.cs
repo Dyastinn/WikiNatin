@@ -4,8 +4,7 @@ using System.Text.RegularExpressions;
 namespace WikiNatin.IntegrationTests;
 
 // What each row of a space or section says about its page or section.
-[Collection(PostgresCollection.Name)]
-public class ContentsTests(PostgresFixture postgres) : IAsyncLifetime
+public class ContentsTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private TestApp app = null!;
     private HttpClient client = null!;

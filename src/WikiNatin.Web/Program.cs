@@ -32,6 +32,8 @@ var app = builder.Build();
 
 app.UseSecurityHeaders();
 app.UseStaticFiles();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapHealthChecks("/health");
 app.MapRazorPages();
 

@@ -4,8 +4,7 @@ using WikiNatin.Data;
 
 namespace WikiNatin.IntegrationTests;
 
-[Collection(PostgresCollection.Name)]
-public class SpaceTableTests(PostgresFixture postgres)
+public class SpaceTableTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {
     [Fact]
     public async Task Deleted_space_is_hidden()

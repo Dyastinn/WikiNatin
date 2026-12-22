@@ -6,5 +6,6 @@ public static class AccountServices
         .AddSingleton<SetupState>()
         .AddScoped<IsSetUpHandler>()
         .AddScoped<CreateFirstAdminHandler>()
-        .AddScoped<SetupFilter>();
+        .AddScoped<SetupFilter>()
+        .AddScoped<SignInHandler>();
 }

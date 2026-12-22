@@ -8,8 +8,7 @@ using WikiNatin.Web.Features.Sections;
 namespace WikiNatin.IntegrationTests;
 
 // Renaming and deleting sections.
-[Collection(PostgresCollection.Name)]
-public class ChangeSectionsTests(PostgresFixture postgres) : IAsyncLifetime
+public class ChangeSectionsTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private TestApp app = null!;
     private HttpClient client = null!;

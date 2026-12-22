@@ -42,6 +42,9 @@
   <data name="Accounts.PasswordsDiffer" xml:space="preserve">
     <value>The passwords are not the same.</value>
   </data>
+  <data name="Accounts.Remember" xml:space="preserve">
+    <value>Stay signed in</value>
+  </data>
   <data name="Accounts.RepeatPassword" xml:space="preserve">
     <value>Confirm password</value>
   </data>
@@ -56,6 +59,15 @@
   </data>
   <data name="Accounts.SetupTitle" xml:space="preserve">
     <value>Welcome</value>
+  </data>
+  <data name="Accounts.SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Accounts.SignInRefused" xml:space="preserve">
+    <value>Wrong email or password. After 5 wrong tries, wait 15 minutes.</value>
+  </data>
+  <data name="Accounts.SignOut" xml:space="preserve">
+    <value>Sign out</value>
   </data>
   <data name="Accounts.TooLong" xml:space="preserve">
     <value>Use up to {1} characters.</value>

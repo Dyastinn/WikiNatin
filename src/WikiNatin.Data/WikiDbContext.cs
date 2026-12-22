@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -5,11 +6,15 @@ using Microsoft.EntityFrameworkCore;
 namespace WikiNatin.Data;
 
 // Users and Roles come from Identity.
-public class WikiDbContext(DbContextOptions<WikiDbContext> options) : IdentityDbContext<User, Role, long>(options)
+public class WikiDbContext(DbContextOptions<WikiDbContext> options)
+    : IdentityDbContext<User, Role, long>(options), IDataProtectionKeyContext
 {
     public DbSet<Space> Spaces => Set<Space>();
     public DbSet<Node> Nodes => Set<Node>();
     public DbSet<PageRevision> PageRevisions => Set<PageRevision>();
+
+    // The keys for the sign-in cookie and the forms.
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     // Each table is described in its own <Entity>Configuration class.
     protected override void OnModelCreating(ModelBuilder modelBuilder)

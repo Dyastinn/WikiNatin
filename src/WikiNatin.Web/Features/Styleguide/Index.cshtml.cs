@@ -14,6 +14,8 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
     [Required]
     public string? RequiredSample { get; }
 
+    public bool IsChecked { get; } = true;
+
     // An open section with the current page in it, and a closed section.
     public TreeLevel Tree { get; } = new(1, null, [
         new TreeItem(1, NodeKind.Section, "Wi-Fi", new TreeLevel(1, 1, [new TreeItem(2, NodeKind.Page, "Reset")], true)),

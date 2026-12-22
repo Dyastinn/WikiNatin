@@ -1,0 +1,30 @@
+@page "/signin"
+@model SignInModel
+@{
+    ViewData["Title"] = Text["Accounts.SignIn"].Value;
+}
+
+@if (!Model.IsDatabaseReady)
+{
+    @* No form, because the keys that protect it are in the database. *@
+    <wiki-alert kind="Error">@Text["Home.DatabaseNotReady"]</wiki-alert>
+    return;
+}
+
+<div class="page">
+    <h1>@Text["Accounts.SignIn"]</h1>
+    @if (Model.IsRefused)
+    {
+        <wiki-alert kind="Error">@Text["Accounts.SignInRefused"]</wiki-alert>
+    }
+
+    <form method="post" class="form">
+        <input type="hidden" asp-for="ReturnUrl">
+        <wiki-field for="Form.Email" label="@Text["Accounts.Email"]" autocomplete="username" />
+        <wiki-field for="Form.Password" label="@Text["Accounts.Password"]" autocomplete="current-password" />
+        <wiki-check for="Form.IsRemembered" label="@Text["Accounts.Remember"]" />
+        <div class="actions">
+            <button wiki-button="Primary">@Text["Accounts.SignIn"]</button>
+        </div>
+    </form>
+</div>

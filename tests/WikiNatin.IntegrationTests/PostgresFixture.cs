@@ -6,15 +6,12 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.IntegrationTests;
 
-// One Postgres container for the whole test run. Each test asks for its own empty database.
-public class PostgresFixture : IAsyncLifetime
+// One Postgres container for the whole test run. Each test asks for its own empty database, so the test classes
+// can run at the same time (xunit.runner.json says how many).
+public class PostgresFixture
 {
-    // The same image as compose.yaml.
-    private readonly PostgreSqlContainer container = new PostgreSqlBuilder("pgvector/pgvector:pg18").Build();
-
-    public Task InitializeAsync() => container.StartAsync();
-
-    public Task DisposeAsync() => container.DisposeAsync().AsTask();
+    // Testcontainers removes it when the test run ends.
+    private static readonly Lazy<Task<PostgreSqlContainer>> Container = new(StartContainerAsync);
 
     // The app with its own empty database, once all tables exist. It has one user, because without one every
     // page leads to setup. That user has no password, because hashing one for every test takes long.
@@ -42,6 +39,7 @@ public class PostgresFixture : IAsyncLifetime
 
     private async Task<string> CreateDatabaseAsync()
     {
+        var container = await Container.Value;
         var name = $"test_{Guid.NewGuid():N}";
         await using var connection = new NpgsqlConnection(container.GetConnectionString());
         await connection.OpenAsync();
@@ -50,10 +48,14 @@ public class PostgresFixture : IAsyncLifetime
 
         return new NpgsqlConnectionStringBuilder(container.GetConnectionString()) { Database = name }.ConnectionString;
     }
-}
 
-[CollectionDefinition(Name)]
-public class PostgresCollection : ICollectionFixture<PostgresFixture>
-{
-    public const string Name = "Postgres";
+    // The same image as compose.yaml.
+    private static async Task<PostgreSqlContainer> StartContainerAsync()
+    {
+        var container = new PostgreSqlBuilder("pgvector/pgvector:pg18")
+            .WithCommand("-c", "max_connections=300")
+            .Build();
+        await container.StartAsync();
+        return container;
+    }
 }

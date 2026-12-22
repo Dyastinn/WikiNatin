@@ -8,8 +8,7 @@ using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.IntegrationTests;
 
-[Collection(PostgresCollection.Name)]
-public class MoveTests(PostgresFixture postgres) : IAsyncLifetime
+public class MoveTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private TestApp app = null!;
     private HttpClient client = null!;

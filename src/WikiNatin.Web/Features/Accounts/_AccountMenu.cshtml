@@ -1,0 +1,17 @@
+@using WikiNatin.Web.Infrastructure
+
+@if (User.Identity!.IsAuthenticated)
+{
+    <details class="menu account-menu">
+        <summary wiki-button="Secondary" title="@User.GetDisplayName()"><wiki-icon name="CircleUser" /><span class="account-name">@User.GetDisplayName()</span></summary>
+        <div class="menu-items">
+            <form method="post" asp-page="/Accounts/SignOut/SignOut">
+                <button class="menu-item"><wiki-icon name="LogOut" />@Text["Accounts.SignOut"]</button>
+            </form>
+        </div>
+    </details>
+}
+else
+{
+    <a wiki-button="Secondary" asp-page="/Accounts/SignIn/SignIn">@Text["Accounts.SignIn"]</a>
+}

@@ -5,8 +5,7 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.IntegrationTests;
 
-[Collection(PostgresCollection.Name)]
-public class DatabaseStatusTests(PostgresFixture postgres)
+public class DatabaseStatusTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {
     [Fact]
     public async Task Database_is_reachable()

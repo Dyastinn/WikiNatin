@@ -9,8 +9,7 @@ using WikiNatin.Web.Features.Spaces;
 
 namespace WikiNatin.IntegrationTests;
 
-[Collection(PostgresCollection.Name)]
-public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
+public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private TestApp app = null!;
     private HttpClient client = null!;

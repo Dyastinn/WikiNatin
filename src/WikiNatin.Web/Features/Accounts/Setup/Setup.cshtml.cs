@@ -5,7 +5,7 @@ using WikiNatin.Web.Features.Shared;
 namespace WikiNatin.Web.Features.Accounts;
 
 // Only there until the first account exists (SetupFilter).
-public class SetupModel(CreateFirstAdminHandler createFirstAdmin) : PageModel
+public class SetupModel(CreateFirstAdminHandler createFirstAdmin, SignInHandler signIn) : PageModel
 {
     [BindProperty]
     public SetupForm Form { get; set; } = new();
@@ -23,6 +23,7 @@ public class SetupModel(CreateFirstAdminHandler createFirstAdmin) : PageModel
             return NotFound();
         }
 
+        await signIn.HandleAsync(new SignInCommand(Form.Email!, Form.Password!, IsRemembered: false));
         this.ShowMessage("Accounts.SetupDone");
         return RedirectToPage("/Index");
     }

@@ -16,6 +16,29 @@
     padding: var(--space-2) calc(var(--space-2) + var(--space-6));
 }
 
+/* At the end of the top bar */
+.account-menu,
+.topbar > .button:last-child {
+    margin-left: auto;
+}
+
+.account-menu > summary {
+    cursor: pointer;
+}
+
+.account-menu .menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.account-name {
+    max-width: 14em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .brand {
     color: inherit;
     font-size: 1.15em;
@@ -98,7 +121,7 @@
     color: inherit;
 }
 
-.topbar > .button {
+.topbar > .button[popovertarget] {
     display: none;
 }
 
@@ -249,6 +272,10 @@
     --icon: url("../icons/circle-question-mark.svg");
 }
 
+.icon-circle-user {
+    --icon: url("../icons/circle-user.svg");
+}
+
 .icon-code {
     --icon: url("../icons/code.svg");
 }
@@ -295,6 +322,10 @@
 
 .icon-list-ordered {
     --icon: url("../icons/list-ordered.svg");
+}
+
+.icon-log-out {
+    --icon: url("../icons/log-out.svg");
 }
 
 .icon-maximize-2 {
@@ -724,6 +755,21 @@
     box-shadow: var(--shadow-soft);
     color: inherit;
     font: inherit;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-self: start;
+    cursor: pointer;
+}
+
+.check input {
+    width: 1.15em;
+    height: 1.15em;
+    margin: 0;
+    accent-color: var(--color-accent);
 }
 
 .field-hint {
@@ -1523,8 +1569,13 @@ kbd {
         background: rgb(16 24 40 / 35%);
     }
 
-    .topbar > .button {
+    .topbar > .button[popovertarget] {
         display: inline-flex;
+    }
+
+    /* The icon is enough. The name is in its title. */
+    .account-name {
+        display: none;
     }
 
     /* One row that scrolls sideways, so the tools don't cover the text. */
@@ -1583,6 +1634,7 @@ kbd {
         min-height: 44px;
     }
 
+    .check,
     .rows li > a,
     .menu-item,
     .editor-select {

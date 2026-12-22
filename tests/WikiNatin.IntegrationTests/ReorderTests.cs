@@ -6,8 +6,7 @@ using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.IntegrationTests;
 
-[Collection(PostgresCollection.Name)]
-public class ReorderTests(PostgresFixture postgres) : IAsyncLifetime
+public class ReorderTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private TestApp app = null!;
     private HttpClient client = null!;

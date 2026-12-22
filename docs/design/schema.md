@@ -75,6 +75,7 @@ ASP.NET Core Identity brings these tables. The app uses the first three; the oth
 | `users` | Name, email (also the sign-in name), hashed password and lockout. The email is unique, ignoring capitals |
 | `roles` | Role names. **Admin** is made at setup |
 | `user_roles` | Which user has which role |
+| `data_protection_keys` | The keys that protect the sign-in cookie and the forms, so an update of the app signs nobody out. A backup of the database contains them |
 | `user_claims`, `user_logins`, `user_tokens`, `role_claims` | Nothing yet |
 
 EF Core also keeps its own table, `__EFMigrationsHistory`, listing the migrations already applied.

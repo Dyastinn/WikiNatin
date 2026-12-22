@@ -13,6 +13,7 @@ public enum ButtonKind
 // <button wiki-button="Primary"> or <a wiki-button="Link">.
 [HtmlTargetElement("button", Attributes = "wiki-button")]
 [HtmlTargetElement("a", Attributes = "wiki-button")]
+[HtmlTargetElement("summary", Attributes = "wiki-button")]
 public class ButtonTagHelper : TagHelper
 {
     [HtmlAttributeName("wiki-button")]

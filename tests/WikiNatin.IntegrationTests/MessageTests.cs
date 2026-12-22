@@ -3,8 +3,7 @@ using System.Text.RegularExpressions;
 namespace WikiNatin.IntegrationTests;
 
 // The short message after something was saved.
-[Collection(PostgresCollection.Name)]
-public class MessageTests(PostgresFixture postgres) : IAsyncLifetime
+public class MessageTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private TestApp app = null!;
     private HttpClient client = null!;

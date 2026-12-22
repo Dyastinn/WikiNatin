@@ -8,8 +8,7 @@ using WikiNatin.Web.Features.Accounts;
 
 namespace WikiNatin.IntegrationTests;
 
-[Collection(PostgresCollection.Name)]
-public class SetupTests(PostgresFixture postgres) : IAsyncLifetime
+public class SetupTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
     private const string Password = "correct horse battery";
 
@@ -30,7 +29,9 @@ public class SetupTests(PostgresFixture postgres) : IAsyncLifetime
         var response = await SubmitAsync(("Form.Name", " Ana "), ("Form.Email", " Ana@Example.com "));
 
         Assert.Equal("/", response.RequestMessage!.RequestUri!.AbsolutePath);
-        Assert.Contains("Admin account created", await response.Content.ReadAsStringAsync());
+        var home = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Admin account created", home);
+        Assert.Contains("action=\"/signout\"", home);
         await using var scope = app.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
         var user = await users.FindByEmailAsync("ana@example.com");
