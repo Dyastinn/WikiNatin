@@ -7,26 +7,26 @@
 
 <article class="page">
     <partial name="Sections/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
-    <div class="heading">
-        <h1 class="page-title">@Model.Details.Title</h1>
-        <div class="actions">
-            @if (Model.Place.CanEdit)
-            {
-                <a wiki-button="Secondary" asp-page="/Pages/Edit/Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
-            }
-            <a wiki-button="Secondary" asp-page="/Pages/History/History" asp-route-id="@Model.Details.Id"><wiki-icon name="History" />@Text["Pages.HistoryShort"]</a>
-            <partial name="Permissions/_AccessButton" model="Model.Place" />
-            @if (Model.Place.CanManage)
-            {
-                <a wiki-button="Secondary" asp-page="/Pages/Delete/Delete" asp-route-id="@Model.Details.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
-            }
-        </div>
-    </div>
+    <h1 class="page-title">@Model.Details.Title</h1>
     <partial name="Permissions/_PrivateBadge" model="Model.Place.IsPrivate" />
     <p class="page-note"><wiki-avatar person="Model.Details.EditedBy" />@Text["Pages.LastEdited", Model.Details.EditedBy?.Name ?? Text["Pages.UnknownAuthor"].Value] · <wiki-time value="Model.Details.EditedAt" /></p>
     @* Safe: PageContentReader cleaned this HTML before it was saved. *@
     <div class="prose">@Html.Raw(Model.Details.Html)</div>
 </article>
+
+@section Actions {
+    @if (Model.Place.CanEdit)
+    {
+        <a wiki-button="Action" asp-page="/Pages/Edit/Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
+    }
+    <a wiki-button="Action" asp-page="/Pages/History/History" asp-route-id="@Model.Details.Id"><wiki-icon name="History" />@Text["Pages.HistoryShort"]</a>
+    <partial name="Sections/_ItemActions" model="new ItemActions(Model.Details.Id, Model.CanCopy, Model.Place.CanManage)" />
+    <partial name="Permissions/_AccessButton" model="Model.Place" />
+    @if (Model.Place.CanManage)
+    {
+        <a wiki-button="Action" asp-page="/Pages/Delete/Delete" asp-route-id="@Model.Details.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+    }
+}
 
 @section Sidebar {
     <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Place.SpaceLevel, Model.Tree, Model.Details.Id)" />

@@ -39,6 +39,7 @@ public class ChangeAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
         ("Sections.DeleteModel.OnPost", AccessLevel.Manage, $"/sections/delete/{wifi}", []),
         ("Sections.ReorderModel.OnPost", AccessLevel.Edit, $"/sections/reorder/{wifi}", [("To", "Down")]),
         ("Sections.MoveModel.OnPost", AccessLevel.Manage, $"/sections/move/{reset}?to={zones}", []),
+        ("Sections.CopyModel.OnPost", AccessLevel.Edit, $"/sections/copy/{reset}?to={zones}", [("Form.Name", "Changed")]),
         ("Pages.NewModel.OnPost", AccessLevel.Edit, $"/pages/new/{space}", [("Form.Title", "Changed")]),
         ("Pages.NewModel.OnPost", AccessLevel.Edit, $"/pages/new/{space}?section={wifi}", [("Form.Title", "Changed")]),
         ("Pages.NewModel.OnPostDraft", AccessLevel.Edit, $"/pages/new/{space}?handler=Draft", [("Form.Title", "Changed")]),
@@ -158,6 +159,7 @@ public class ChangeAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
             (AccessLevel.Edit, "arrange=true\""),
             (AccessLevel.Edit, "action=\"/sections/reorder/"),
             (AccessLevel.Edit, "Restore"),
+            (AccessLevel.Edit, "href=\"/sections/copy/"),
             (AccessLevel.Manage, "href=\"/spaces/delete/"),
             (AccessLevel.Manage, "href=\"/sections/delete/"),
             (AccessLevel.Manage, "href=\"/pages/delete/"),
@@ -195,7 +197,7 @@ public class ChangeAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
     public async Task Moving_needs_manage_on_the_item_and_on_where_it_goes()
     {
         await app.GiveAsync(role, AccessPlace.ForNode(reset), AccessLevel.Manage);
-        var address = $"/sections/move/{reset}?to={zones}";
+        var address = $"/sections/move/{reset}?to={zones}&arrange=true";
 
         // Zones is hidden, as if it doesn't exist.
         Assert.Equal(HttpStatusCode.NotFound, (await cora.GetAsync(address)).StatusCode);

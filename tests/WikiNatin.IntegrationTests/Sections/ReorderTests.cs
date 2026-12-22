@@ -73,7 +73,7 @@ public class ReorderTests(PostgresFixture postgres) : IClassFixture<PostgresFixt
             var reading = await client.GetStringAsync(address);
             var arranging = await client.GetStringAsync($"{address}?arrange=true");
 
-            foreach (var tool in new[] { "data-grip", "/sections/reorder/", "/sections/move/", "below=", "reorder.js" })
+            foreach (var tool in new[] { "data-grip", "/sections/reorder/", "Move to", "below=", "reorder.js" })
             {
                 Assert.DoesNotContain(tool, reading);
                 Assert.Contains(tool, arranging);

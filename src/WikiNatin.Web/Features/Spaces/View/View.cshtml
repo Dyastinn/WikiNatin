@@ -3,22 +3,10 @@
 @model Spaces.ViewModel
 @{
     ViewData["Title"] = Model.Space.Name;
+    var list = new ChildrenList(Model.Space.Id, null, Model.Children, Model.IsArranging, Model.Place.CanEdit);
 }
 
-<div class="heading">
-    <h1 class="page-title">@Model.Space.Name</h1>
-    <div class="actions">
-        @if (Model.Place.CanEdit)
-        {
-            <a wiki-button="Secondary" asp-page="/Spaces/Edit/Edit" asp-route-id="@Model.Space.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
-        }
-        <partial name="Permissions/_AccessButton" model="Model.Place" />
-        @if (Model.Place.CanManage)
-        {
-            <a wiki-button="Secondary" asp-page="/Spaces/Delete/Delete" asp-route-id="@Model.Space.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
-        }
-    </div>
-</div>
+<h1 class="page-title">@Model.Space.Name</h1>
 @if (Model.Space.Description is not null)
 {
     <p class="page-note">@Model.Space.Description</p>
@@ -26,7 +14,20 @@
 
 <hr>
 
-<partial name="Sections/_ChildrenList" model="new ChildrenList(Model.Space.Id, null, Model.Children, Model.IsArranging, Model.Place.CanEdit)" />
+<partial name="Sections/_ChildrenList" model="list" />
+
+@section Actions {
+    @if (Model.Place.CanEdit)
+    {
+        <a wiki-button="Action" asp-page="/Spaces/Edit/Edit" asp-route-id="@Model.Space.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
+    }
+    <partial name="Sections/_ListActions" model="list" />
+    <partial name="Permissions/_AccessButton" model="Model.Place" />
+    @if (Model.Place.CanManage)
+    {
+        <a wiki-button="Action" asp-page="/Spaces/Delete/Delete" asp-route-id="@Model.Space.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+    }
+}
 
 @section Sidebar {
     <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Space.Name, Model.Place.Level, Model.Tree, null)" />

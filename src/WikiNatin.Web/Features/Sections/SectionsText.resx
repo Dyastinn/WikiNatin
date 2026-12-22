@@ -18,11 +18,47 @@
   <data name="Sections.Arrange" xml:space="preserve">
     <value>Arrange</value>
   </data>
+  <data name="Sections.CanDoLess" xml:space="preserve">
+    <value>Can do less</value>
+  </data>
+  <data name="Sections.CanDoMore" xml:space="preserve">
+    <value>Can do more</value>
+  </data>
+  <data name="Sections.CantCopyHere" xml:space="preserve">
+    <value>You need Edit here to copy something in.</value>
+  </data>
   <data name="Sections.CantMoveHere" xml:space="preserve">
     <value>You need Manage here to move something in.</value>
   </data>
   <data name="Sections.Contents" xml:space="preserve">
     <value>Contents</value>
+  </data>
+  <data name="Sections.Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Sections.Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Sections.CopyAccess" xml:space="preserve">
+    <value>The copy can be opened by everyone who can open the place it is in.</value>
+  </data>
+  <data name="Sections.CopyHere" xml:space="preserve">
+    <value>Copy here</value>
+  </data>
+  <data name="Sections.CopyInside" xml:space="preserve">
+    <value>Everything inside is copied too, except what is limited.</value>
+  </data>
+  <data name="Sections.CopyItem" xml:space="preserve">
+    <value>Copy “{0}”</value>
+  </data>
+  <data name="Sections.CopyLimited" xml:space="preserve">
+    <value>This is limited, but its copy won’t be. Everyone who can open the place you choose can open the copy.</value>
+  </data>
+  <data name="Sections.CopyNewest" xml:space="preserve">
+    <value>Only the newest version is copied, without the history and drafts.</value>
+  </data>
+  <data name="Sections.CopyTo" xml:space="preserve">
+    <value>Copy to…</value>
   </data>
   <data name="Sections.Create" xml:space="preserve">
     <value>Create section</value>
@@ -66,11 +102,17 @@
   <data name="Sections.EmptyForYou" xml:space="preserve">
     <value>Nothing here yet.</value>
   </data>
+  <data name="Sections.Gains" xml:space="preserve">
+    <value>Gains access</value>
+  </data>
   <data name="Sections.Inside" xml:space="preserve">
     <value>Inside {0}</value>
   </data>
   <data name="Sections.Items" xml:space="preserve">
     <value>{0} items</value>
+  </data>
+  <data name="Sections.Loses" xml:space="preserve">
+    <value>Loses access</value>
   </data>
   <data name="Sections.More" xml:space="preserve">
     <value>More</value>
@@ -81,11 +123,17 @@
   <data name="Sections.Move" xml:space="preserve">
     <value>Move</value>
   </data>
+  <data name="Sections.MoveChanges" xml:space="preserve">
+    <value>Moving it here changes who can open it, and what is in it:</value>
+  </data>
   <data name="Sections.MoveDown" xml:space="preserve">
     <value>Move down</value>
   </data>
   <data name="Sections.MoveHere" xml:space="preserve">
     <value>Move here</value>
+  </data>
+  <data name="Sections.MoveHidden" xml:space="preserve">
+    <value>Limited items inside that you can’t see: {0}. They move too, and who can open them stays the same.</value>
   </data>
   <data name="Sections.MoveItem" xml:space="preserve">
     <value>Move “{0}”</value>

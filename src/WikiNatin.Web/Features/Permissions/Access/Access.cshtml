@@ -24,12 +24,7 @@
 
 <div class="page">
     <partial name="Sections/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Details.CanViewSpace, Model.Path)" />
-    <div class="heading">
-        <h1 class="page-title">@Text["Permissions.Question", Model.Details.Name]</h1>
-        <div class="actions">
-            <a wiki-button="Secondary" href="@backUrl">@Text["Permissions.Back"]</a>
-        </div>
-    </div>
+    <h1 class="page-title">@Text["Permissions.Question", Model.Details.Name]</h1>
     <hr>
 
     @if (Model.WouldLoseAccess)
@@ -90,6 +85,10 @@
     <p class="page-note">@Text["Permissions.WhoCanOpenNote"]</p>
     <partial name="Permissions/Access/_AccessList" model="Model.Access" />
 </div>
+
+@section Actions {
+    <a wiki-button="Action" href="@backUrl"><wiki-icon name="Undo2" />@Text["Permissions.Back"]</a>
+}
 
 @section Sidebar {
     <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Details.SpaceLevel, Model.Tree, Model.ItemId)" />

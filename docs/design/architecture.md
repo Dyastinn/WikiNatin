@@ -138,7 +138,7 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 
 ### Tree storage
 
-An adjacency list, meaning each node stores its `parent_id`. Moving a section is a one-row update, and reading a subtree uses a recursive CTE in raw SQL. This handles thousands of pages easily (high confidence). The alternatives are closure tables and Postgres `ltree`. They make reads faster but moves harder, which isn't worth it at wiki scale.
+An adjacency list, meaning each node stores its `parent_id`. Moving a section within its space is a one-row update (to another space, everything in it is updated), and reading a subtree uses a recursive CTE in raw SQL. This handles thousands of pages easily (high confidence). The alternatives are closure tables and Postgres `ltree`. They make reads faster but moves harder, which isn't worth it at wiki scale.
 
 ### Soft delete
 

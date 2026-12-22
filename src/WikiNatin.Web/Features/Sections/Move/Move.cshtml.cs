@@ -1,47 +1,31 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
-using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Sections;
 
-// Shows one level of the space at a time, so it also works in a space with thousands of sections.
 // tree-drop.js sends the same form after dragging something to the sidebar.
 public class MoveModel(
     RequireAccessHandler requireAccess,
     GetPlaceHandler getPlace,
     GetItemHandler getItem,
-    CheckPlaceHandler checkPlace,
-    GetPathHandler getPath,
-    ListPlacesHandler listPlaces,
-    MoveItemHandler moveItem) : PageModel
+    GetPlaceChoiceHandler getPlaceChoice,
+    ListMoveChangesHandler listChanges,
+    CountInsideHandler countInside,
+    MoveItemHandler moveItem) : ChoosePlaceModel(getItem, getPlaceChoice, getPlace)
 {
-    // The section that is open, as ?to=5. Without it, the top level of the space.
-    [BindProperty(SupportsGet = true, Name = "to")]
-    public long? PlaceId { get; set; }
+    private readonly GetItemHandler getItem = getItem;
 
-    [BindProperty(SupportsGet = true, Name = "p")]
-    public int PageNumber { get; set; } = 1;
+    // The changes in access the person saw before pressing the button.
+    [BindProperty]
+    public string? SeenChanges { get; set; }
 
-    public ItemDetails Item { get; private set; } = null!;
+    // Who can do more or less when it moves here.
+    public MoveChanges Changes { get; private set; } = new([]);
 
-    // The open section and those above it.
-    public IReadOnlyList<PathSection> Path { get; private set; } = [];
-
-    public PagedList<PathSection> Places { get; private set; } = null!;
-
-    // Needs manage on the open section or space too, because a move can widen who sees the item (D3).
-    public bool CanMoveHere { get; private set; }
-
-    // Where the item is now, or home when the user can't open that.
-    public string BackUrl { get; private set; } = null!;
-
-    // Someone else deleted or moved the section in the meantime.
-    public bool IsPlaceGone { get; private set; }
-
-    private long UserId => User.GetUserId()!.Value;
+    // What is in the item that the user can't view.
+    public int HiddenCount { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
@@ -53,24 +37,20 @@ public class MoveModel(
 
         await requireAccess.HandleAsync(
             new RequireAccessQuery(UserId, AccessPlace.ForNode(id), AccessLevel.Manage), cancellationToken);
-        var item = await getItem.HandleAsync(new GetItemQuery(id, UserId), cancellationToken);
-        if (item is null
-            || !await checkPlace.HandleAsync(new CheckPlaceQuery(item.SpaceId, PlaceId), cancellationToken))
+        if (!await LoadAsync(id, cancellationToken))
         {
             return NotFound();
         }
 
-        Path = await getPath.HandleAsync(new GetPathQuery(PlaceId, UserId), cancellationToken);
-        if (Path.Any(section => section.Id == id) || Path is [.., { CanView: false }])
+        // Needs manage on the open place too, because a move can widen who sees the item (D3).
+        if (Choice is { Space: not null, IsThere: false, Level: AccessLevel.Manage })
         {
-            return NotFound();
+            Changes = await listChanges.HandleAsync(
+                new ListMoveChangesQuery(UserId, id, AccessPlace.ForNew(Choice.Space.Id, Choice.SectionId)), cancellationToken);
+            HiddenCount = (await countInside.HandleAsync(
+                new CountInsideQuery(Item.SpaceId, id, UserId), cancellationToken)).Hidden;
         }
 
-        Item = item;
-        CanMoveHere = await GetPlaceAsync(item.SpaceId, PlaceId, cancellationToken) is { CanManage: true };
-        BackUrl = await GetBackUrlAsync(item, cancellationToken);
-        Places = await listPlaces.HandleAsync(
-            new ListPlacesQuery(item.SpaceId, PlaceId, id, UserId, PageNumber), cancellationToken);
         return Page();
     }
 
@@ -88,16 +68,18 @@ public class MoveModel(
             return NotFound();
         }
 
-        switch (await moveItem.HandleAsync(new MoveItemCommand(id, PlaceId, UserId), cancellationToken))
+        switch (await moveItem.HandleAsync(new MoveItemCommand(
+            id, PlaceId, UserId, SpaceId, SeenChanges), cancellationToken))
         {
             case MoveItemResult.ItemNotFound:
                 return NotFound();
 
             case MoveItemResult.PlaceNotAllowed:
-                IsPlaceGone = true;
-                PlaceId = null;
-                PageNumber = 1;
-                Response.StatusCode = StatusCodes.Status409Conflict;
+                AskForAnotherPlace();
+                return await OnGetAsync(id, cancellationToken);
+
+            // Shows who gains or loses access, with the button again. tree-drop.js then opens this page.
+            case MoveItemResult.NotConfirmed:
                 return await OnGetAsync(id, cancellationToken);
 
             case MoveItemResult.Moved:
@@ -107,10 +89,4 @@ public class MoveModel(
 
         return LocalRedirect(await GetBackUrlAsync(item, cancellationToken));
     }
-
-    private async Task<string> GetBackUrlAsync(ItemDetails item, CancellationToken cancellationToken) =>
-        Url.GetPlaceUrl(await GetPlaceAsync(item.SpaceId, item.SectionId, cancellationToken), isArranging: true);
-
-    private Task<PlaceDetails?> GetPlaceAsync(long spaceId, long? sectionId, CancellationToken cancellationToken) =>
-        getPlace.HandleAsync(new GetPlaceQuery(UserId, AccessPlace.ForNew(spaceId, sectionId)), cancellationToken);
 }

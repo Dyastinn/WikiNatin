@@ -14,16 +14,7 @@
 
 <div class="page">
     <p class="path"><a asp-page="/Roles/List/List">@Text["Roles.Title"]</a></p>
-    <div class="heading">
-        <h1 class="page-title">@Model.Details.Name</h1>
-        @if (!Model.Details.IsAdmin)
-        {
-            <div class="actions">
-                <a wiki-button="Secondary" asp-page="/Roles/Edit/Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
-                <a wiki-button="Secondary" asp-page="/Roles/Delete/Delete" asp-route-id="@Model.Details.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
-            </div>
-        }
-    </div>
+    <h1 class="page-title">@Model.Details.Name</h1>
     @if (Model.Details.IsAdmin)
     {
         <p class="page-note">@Text["Roles.AdminNote"]</p>
@@ -135,3 +126,11 @@
         </form>
     }
 </div>
+
+@section Actions {
+    @if (!Model.Details.IsAdmin)
+    {
+        <a wiki-button="Action" asp-page="/Roles/Edit/Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
+        <a wiki-button="Action" asp-page="/Roles/Delete/Delete" asp-route-id="@Model.Details.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+    }
+}

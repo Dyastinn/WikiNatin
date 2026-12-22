@@ -2,27 +2,29 @@
 @model ViewModel
 @{
     ViewData["Title"] = Model.Section.Title;
+    var list = new ChildrenList(Model.Section.SpaceId, Model.Section.Id, Model.Children, Model.IsArranging, Model.Place.CanEdit);
 }
 
 <partial name="Sections/_PathTrail" model="new PathTrail(Model.Section.SpaceId, Model.Section.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
-<div class="heading">
-    <h1 class="page-title">@Model.Section.Title</h1>
-    <div class="actions">
-        @if (Model.Place.CanEdit)
-        {
-            <a wiki-button="Secondary" asp-page="/Sections/Rename/Rename" asp-route-id="@Model.Section.Id"><wiki-icon name="Pencil" />@Text["Sections.Rename"]</a>
-        }
-        <partial name="Permissions/_AccessButton" model="Model.Place" />
-        @if (Model.Place.CanManage)
-        {
-            <a wiki-button="Secondary" asp-page="/Sections/Delete/Delete" asp-route-id="@Model.Section.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
-        }
-    </div>
-</div>
+<h1 class="page-title">@Model.Section.Title</h1>
 <partial name="Permissions/_PrivateBadge" model="Model.Place.IsPrivate" />
 <hr>
 
-<partial name="Sections/_ChildrenList" model="new ChildrenList(Model.Section.SpaceId, Model.Section.Id, Model.Children, Model.IsArranging, Model.Place.CanEdit)" />
+<partial name="Sections/_ChildrenList" model="list" />
+
+@section Actions {
+    @if (Model.Place.CanEdit)
+    {
+        <a wiki-button="Action" asp-page="/Sections/Rename/Rename" asp-route-id="@Model.Section.Id"><wiki-icon name="Pencil" />@Text["Sections.Rename"]</a>
+    }
+    <partial name="Sections/_ListActions" model="list" />
+    <partial name="Sections/_ItemActions" model="new ItemActions(Model.Section.Id, Model.CanCopy, Model.Place.CanManage)" />
+    <partial name="Permissions/_AccessButton" model="Model.Place" />
+    @if (Model.Place.CanManage)
+    {
+        <a wiki-button="Action" asp-page="/Sections/Delete/Delete" asp-route-id="@Model.Section.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+    }
+}
 
 @section Sidebar {
     <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Section.SpaceName, Model.Place.SpaceLevel, Model.Tree, Model.Section.Id)" />

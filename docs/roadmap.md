@@ -81,7 +81,9 @@ Features: [m5-permissions.md](features/m5-permissions.md)
 - [x] **35 Enforce on changes** (F-54): users can change only what their level allows, drafts included.
 - [x] **36 Way in to a granted section** (F-57): someone with access to one section can reach it from the home page. Deleting something leads to a place they can open.
 - [x] **37 "Who can see this" panel** (F-52): you can see who has access and where it comes from.
-- [ ] **38 Moving between spaces** (F-55): a move warns who will gain access.
+- [x] **38 Moving between spaces** (F-55): a move warns who will gain or lose access.
+- [x] **38a Actions on the right**: what you can do on a page is in one panel, right of the content.
+- [x] **38b Copy** (F-59): you can copy a section or page to any place you can edit.
 
 ## Milestone 6: Keyword search
 

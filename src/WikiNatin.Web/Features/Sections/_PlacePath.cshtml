@@ -1,0 +1,28 @@
+@using WikiNatin.Web.Features.Sections
+@model ChoosePlaceModel
+@{
+    var choice = Model.Choice;
+    var arrange = Model.IsArranging ? "true" : null;
+}
+
+@* The open place and what is above it, on a page to choose a place. Starts with all spaces. *@
+<nav class="path" aria-label="@Text["Sections.Path"]" data-places>
+    <ol>
+        <li><a href="@Url.Page(null, new { id = choice.Item.Id, spaces = "true", arrange })" aria-current="@(choice.Space is null ? "location" : null)">@Text["Spaces.Title"]</a></li>
+        @if (choice.Space is not null)
+        {
+            <li><a href="@Url.Page(null, new { id = choice.Item.Id, space = choice.Space.Id == choice.Item.SpaceId ? (long?)null : choice.Space.Id, arrange })" aria-current="@(choice.SectionId is null ? "location" : null)">@choice.Space.Name</a></li>
+        }
+        @foreach (var above in choice.Path ?? [])
+        {
+            if (above.CanView)
+            {
+                <li><a href="@Url.Page(null, new { id = choice.Item.Id, to = above.Id, arrange })" aria-current="@(above.Id == choice.SectionId ? "location" : null)">@above.Title</a></li>
+            }
+            else
+            {
+                <li>@above.Title</li>
+            }
+        }
+    </ol>
+</nav>

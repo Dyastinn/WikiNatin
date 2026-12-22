@@ -5,12 +5,7 @@
     ViewData["Title"] = Text["Users.Title"].Value;
 }
 
-<div class="heading">
-    <h1 class="page-title">@Text["Users.Title"]</h1>
-    <div class="actions">
-        <a wiki-button="Primary" asp-page="/Users/Create/New"><wiki-icon name="Plus" />@Text["Users.New"]</a>
-    </div>
-</div>
+<h1 class="page-title">@Text["Users.Title"]</h1>
 <hr>
 
 <ul class="rows">
@@ -44,3 +39,7 @@
     }
 </ul>
 <partial name="Components/_Pager" model="new Pager(Model.Users.Page, Model.Users.HasMore)" />
+
+@section Actions {
+    <a wiki-button="Action" asp-page="/Users/Create/New"><wiki-icon name="Plus" />@Text["Users.New"]</a>
+}

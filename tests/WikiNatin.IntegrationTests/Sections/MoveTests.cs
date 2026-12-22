@@ -43,7 +43,7 @@ public class MoveTests(PostgresFixture postgres) : IClassFixture<PostgresFixture
     [Fact]
     public async Task Page_moves_to_the_end_of_the_chosen_section()
     {
-        var response = await client.SubmitFormAsync($"/sections/move/{about}?to={wifi}");
+        var response = await client.SubmitFormAsync($"/sections/move/{about}?to={wifi}&arrange=true");
 
         var html = await response.Content.ReadAsStringAsync();
         Assert.Equal($"/spaces/{space}?arrange=true", response.RequestMessage!.RequestUri!.PathAndQuery);
@@ -58,8 +58,10 @@ public class MoveTests(PostgresFixture postgres) : IClassFixture<PostgresFixture
     {
         var response = await client.SubmitFormAsync($"/sections/move/{zones}?to={cables}");
 
-        Assert.Equal($"/sections/{wifi}", response.RequestMessage!.RequestUri!.AbsolutePath);
-        Assert.Equal(["Reset"], GetRows(await response.Content.ReadAsStringAsync()));
+        // Not opened from the list, so it goes to the section itself, in its new place.
+        Assert.Equal($"/sections/{zones}", response.RequestMessage!.RequestUri!.AbsolutePath);
+        Assert.Equal(["Network", "Cables"], GetPath(await response.Content.ReadAsStringAsync()));
+        Assert.Equal(["Reset"], GetRows(await client.GetStringAsync($"/sections/{wifi}")));
         Assert.Equal(["Network", "Cables", "Zones", "Guests"], GetPath(await client.GetStringAsync($"/pages/{deep}")));
     }
 
@@ -75,12 +77,11 @@ public class MoveTests(PostgresFixture postgres) : IClassFixture<PostgresFixture
     [Fact]
     public async Task Places_that_are_not_allowed_are_refused_and_nothing_changes()
     {
-        var otherSpace = await app.CreateSectionAsync(await app.CreateSpaceAsync("Servers"), "Racks");
         var gone = await app.CreateSectionAsync(space, "Gone");
         await client.SubmitFormAsync($"/sections/delete/{gone}");
 
-        // Itself, its child, its grandchild, a page, another space, deleted, missing.
-        foreach (var place in new[] { wifi, zones, guests, about, otherSpace, gone, 999 })
+        // Itself, its child, its grandchild, a page, deleted, missing.
+        foreach (var place in new[] { wifi, zones, guests, about, gone, 999 })
         {
             Assert.Equal((place, MoveItemResult.PlaceNotAllowed), (place, await MoveAsync(wifi, place)));
             Assert.Equal((place, HttpStatusCode.NotFound),
@@ -139,7 +140,7 @@ public class MoveTests(PostgresFixture postgres) : IClassFixture<PostgresFixture
 
         var inside = await client.GetStringAsync($"/sections/move/{about}?to={zones}");
         Assert.Equal(["Guests"], GetPlaces(inside));
-        Assert.Equal(["Network", "Wi-Fi", "Zones"], GetPath(inside));
+        Assert.Equal(["Spaces", "Network", "Wi-Fi", "Zones"], GetPath(inside));
         Assert.Contains("No sections inside", await client.GetStringAsync($"/sections/move/{about}?to={guests}"));
     }
 

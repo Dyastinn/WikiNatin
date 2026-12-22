@@ -78,6 +78,8 @@ async function move(id, section) {
     const response = await fetch(`/sections/move/${id}`, { method: "POST", body: form, redirect: "manual" }).catch(() => null);
     if (response?.type === "opaqueredirect") {
         htmx.ajax("GET", location.href, { source: "#contents", target: "#contents", swap: "outerHTML" });
+    } else if (response?.ok) {
+        location.href = `/sections/move/${id}?arrange=true${section && `&to=${section}`}`; // Someone would gain or lose access. Ask first.
     } else {
         location.reload(); // Someone else changed it in the meantime.
     }

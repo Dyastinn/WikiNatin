@@ -18,13 +18,7 @@
 
 @if (Model.List.Items.Count > 0 || Model.Shared.Items.Count == 0 || User.CanCreateSpaces())
 {
-    <div class="heading">
-        <h2>@Text["Spaces.Title"]</h2>
-        @if (User.CanCreateSpaces())
-        {
-            <a wiki-button="Primary" asp-page="/Spaces/Create/New"><wiki-icon name="Plus" />@Text["Spaces.New"]</a>
-        }
-    </div>
+    <h2>@Text["Spaces.Title"]</h2>
 }
 
 @if (Model.List.Items.Count == 0 && Model.Shared.Items.Count == 0)
@@ -70,4 +64,11 @@
     <h2>@Text["Sections.Shared"]</h2>
     <partial name="Sections/_SharedList" model="Model.Shared.Items" />
     <partial name="Components/_Pager" model='new Pager(Model.Shared.Page, Model.Shared.HasMore, null, "s")' />
+}
+
+@section Actions {
+    @if (Model.List is not null && User.CanCreateSpaces())
+    {
+        <a wiki-button="Action" asp-page="/Spaces/Create/New"><wiki-icon name="Plus" />@Text["Spaces.New"]</a>
+    }
 }

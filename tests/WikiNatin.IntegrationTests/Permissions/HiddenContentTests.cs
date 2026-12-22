@@ -104,6 +104,7 @@ public class HiddenContentTests(PostgresFixture postgres) : IClassFixture<Postgr
             $"/pages/new/{ids["Network"]}?section={ids["Vault"]}",
             $"/sections/new/{ids["Network"]}?section={ids["Vault"]}",
             $"/sections/move/{ids["Reset"]}?to={ids["Vault"]}",
+            $"/sections/copy/{ids["Reset"]}?to={ids["Vault"]}",
             $"/access?space={ids["Payroll"]}",
             $"/access?item={ids["Router"]}",
         })
@@ -127,6 +128,7 @@ public class HiddenContentTests(PostgresFixture postgres) : IClassFixture<Postgr
             $"/pages/{ids["Reset"]}",
             $"/pages/history/{ids["Reset"]}",
             $"/sections/move/{ids["Reset"]}",
+            $"/sections/copy/{ids["Reset"]}",
         })
         {
             AssertShowsNothingOf(await cora.GetStringAsync(address), address, "Vault", "Router", "Payroll", "Salaries", "Bonus");

@@ -9,7 +9,7 @@ public record ListPlacesQuery(long SpaceId, long? SectionId, long ItemId, long U
 
 public class ListPlacesHandler(WikiDbContext db)
 {
-    // Leaves out the item itself, because a section can't be moved into itself, and what the user can't view.
+    // Leaves out the item itself, because a section can't go into itself, and what the user can't view.
     // Sections inside a hidden one are at the top level here. Otherwise nobody could choose them.
     public Task<PagedList<PathSection>> HandleAsync(ListPlacesQuery query, CancellationToken cancellationToken) =>
         // Works out once what the user can view. LINQ would ask again for every row.

@@ -6,6 +6,7 @@ public static class PermissionServices
         .AddScoped<NoAccessFilter>()
         .AddScoped<GetPlaceHandler>()
         .AddScoped<RequireAccessHandler>()
+        .AddScoped<CanEditSomewhereHandler>()
         .AddScoped<ListGrantsHandler>()
         .AddScoped<ListAccessHandler>()
         .AddScoped<ListRoleItemsHandler>()

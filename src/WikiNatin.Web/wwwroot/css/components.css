@@ -2,12 +2,13 @@
 
 .shell {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto 1fr;
     min-height: 100vh;
 }
 
 .topbar {
+    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -91,19 +92,16 @@
 /* Sidebar: the tree of the open space, left of the content */
 
 .shell:has(> .sidebar) {
-    grid-template-columns: clamp(220px, 17vw, 440px) minmax(0, 1fr);
-}
-
-.shell:has(> .sidebar) > .topbar {
-    grid-column: 1 / -1;
+    grid-template-columns: clamp(220px, 17vw, 440px) minmax(0, 1fr) auto;
 }
 
 .sidebar + .content {
     margin-left: 0;
 }
 
-/* The browser hides a popover until it is opened. Here it is always shown, except on small screens (below). */
-.sidebar {
+/* The browser hides a popover until it is opened. Here both are always shown, except on small screens (below). */
+.sidebar,
+.page-actions {
     position: sticky;
     inset: 0 auto auto;
     display: block;
@@ -121,6 +119,26 @@
 }
 
 .topbar > .button[popovertarget] {
+    display: none;
+}
+
+/* What you can do on the page, right of the content */
+
+.page-actions {
+    width: clamp(160px, 12vw, 280px);
+    padding-top: var(--space-6);
+}
+
+.page-actions h2 {
+    margin: 0 0 var(--space-2);
+    padding: 0 var(--space-2);
+    color: var(--color-muted);
+    font-size: 1em;
+}
+
+/* Someone who can only read may have nothing to do here. */
+.page-actions:not(:has(.button)),
+.shell:not(:has(.page-actions .button)) [popovertarget="actions"] {
     display: none;
 }
 
@@ -284,6 +302,10 @@
     --icon: url("../icons/code.svg");
 }
 
+.icon-copy {
+    --icon: url("../icons/copy.svg");
+}
+
 .icon-ellipsis-vertical {
     --icon: url("../icons/ellipsis-vertical.svg");
 }
@@ -342,6 +364,10 @@
 
 .icon-maximize-2 {
     --icon: url("../icons/maximize-2.svg");
+}
+
+.icon-move {
+    --icon: url("../icons/move.svg");
 }
 
 .icon-panel-left {
@@ -889,6 +915,22 @@
 
 .button-secondary:hover {
     background: var(--color-bg-soft);
+}
+
+/* One under the other, in the panel with actions */
+.button-action {
+    justify-content: flex-start;
+    gap: var(--space-2);
+    width: 100%;
+    padding-inline: var(--space-2);
+    border-color: transparent;
+    background: none;
+    color: var(--color-accent);
+    text-align: left;
+}
+
+.button-action:hover {
+    background: var(--color-bg-active);
 }
 
 .button-link {
@@ -1852,6 +1894,33 @@ kbd {
     white-space: nowrap;
 }
 
+/* No room for actions next to the content: the panel slides in when the button in the top bar opens it. */
+@media (max-width: 1080px) {
+    .page-actions {
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: min(85vw, 320px);
+        height: 100dvh;
+        max-height: none;
+        padding: var(--space-4) var(--space-2);
+        background: var(--color-bg);
+        box-shadow: var(--shadow-raised);
+    }
+
+    .page-actions:not(:popover-open) {
+        display: none;
+    }
+
+    .page-actions::backdrop {
+        background: rgb(16 24 40 / 35%);
+    }
+
+    .shell:has(.page-actions .button) .topbar > [popovertarget="actions"] {
+        display: inline-flex;
+        order: 1; /* After the account. */
+    }
+}
+
 /* Phones and narrow windows */
 @media (max-width: 768px) {
     /* The sidebar slides over the page when the button in the top bar opens it. */
@@ -1882,9 +1951,10 @@ kbd {
         background: rgb(16 24 40 / 35%);
     }
 
-    .topbar > .button[popovertarget] {
+    .topbar > .button[popovertarget="sidebar"] {
         display: inline-flex;
     }
+
 
     /* The icon is enough. The name is in its title. */
     .account-name {
@@ -1936,6 +2006,14 @@ kbd {
 
     .page-bar-place a {
         display: none;
+    }
+}
+
+/* The menu goes on a second row, so the actions go next to the name. */
+@media (max-width: 480px) {
+    .shell:has(.page-actions .button) .topbar > [popovertarget="actions"] {
+        order: 0;
+        margin-left: auto;
     }
 }
 

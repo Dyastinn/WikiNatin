@@ -55,7 +55,7 @@ flowchart TD
     DeletePage -->|Cancel| Page
 ```
 
-On a space or section page you can also press Arrange to drag items into another order, add a page or section below one of them, or move one to another section. After deleting a page or section, you go to the section it was in, or to the space.
+On a space or section page you can also press Arrange to drag items into another order, add a page or section below one of them, or move or copy one to another place, also in another space. When a move changes who can open something, a page shows who gains or loses access and asks first. Copy and Move are also in the actions of a section or page. After a copy, you go to the copy. After deleting a page or section, you go to the section it was in, or to the space.
 
 ## Writing and saving a page
 
@@ -115,7 +115,8 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Rename section | `/sections/rename/{id}` |
 | Delete section | `/sections/delete/{id}` |
 | Arrange | `?arrange=true` on a space or section |
-| Move | `/sections/move/{id}`, with `?to={id}` for the section that is open |
+| Move | `/sections/move/{id}`, with `?to={id}` for the section that is open, `?space={id}` for another space, `?spaces=true` for the list of spaces and `?arrange=true` to go back to the list |
+| Copy | `/sections/copy/{id}`, with the same as Move |
 | Change the order | `/sections/reorder/{id}` (only receives forms) |
 | Sidebar, one section | `/sections/tree/{id}` (only a piece of a page, loaded by htmx) |
 | New page | `/pages/new/{space id}`, or with `?section={id}` inside a section |

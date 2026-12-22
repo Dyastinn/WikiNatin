@@ -98,7 +98,7 @@ The app, not the database, checks that a parent is a section in the same space (
 
 Pages need no `rowversion` column: the unique revision number already stops the second save, and both texts are kept. Spaces have no such check, so the last save wins. If permissions (Milestone 5) need one, Postgres has a hidden `xmin` column that EF Core can use as a row version.
 
-Adding, reordering, moving and deleting lock the row of the space for a moment (`LockTreeAsync`), so these happen one at a time. So a page saved while its section is being deleted is either deleted with it or refused, never left behind. The lock also stops two sections from being moved into each other.
+Adding, copying, reordering, moving and deleting lock the row of the space for a moment (`LockTreeAsync`), so these happen one at a time. So a page saved while its section is being deleted is either deleted with it or refused, never left behind. The lock also stops two sections from being moved into each other. A move to another space locks both, always the lowest id first, so two opposite moves never wait for each other.
 
 ## Users and roles
 

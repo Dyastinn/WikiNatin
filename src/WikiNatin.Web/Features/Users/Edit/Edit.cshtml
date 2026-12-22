@@ -6,27 +6,7 @@
 }
 
 <div class="page">
-    <div class="heading">
-        <h1>@Model.Details.Name</h1>
-        @if (!Model.IsSelf)
-        {
-            <div class="actions">
-                <form method="post" action="@Url.Page("/Users/ResetPassword/ResetPassword", new { id = Model.Details.Id })" asp-antiforgery="true">
-                    <button wiki-button="Secondary">@Text["Users.ResetPassword"]</button>
-                </form>
-                <form method="post" action="@Url.Page("/Users/Disable/Disable", new { id = Model.Details.Id })" asp-antiforgery="true">
-                    @if (Model.Details.IsDisabled)
-                    {
-                        <button wiki-button="Secondary" name="IsDisabled" value="false">@Text["Users.Enable"]</button>
-                    }
-                    else
-                    {
-                        <button wiki-button="Secondary" name="IsDisabled" value="true">@Text["Users.Disable"]</button>
-                    }
-                </form>
-            </div>
-        }
-    </div>
+    <h1>@Model.Details.Name</h1>
     @if (Model.Details.IsDisabled)
     {
         <p><span class="badge badge-off">@Text["Users.Disabled"]</span></p>
@@ -47,3 +27,22 @@
         </div>
     </form>
 </div>
+
+@section Actions {
+    @if (!Model.IsSelf)
+    {
+        <form method="post" action="@Url.Page("/Users/ResetPassword/ResetPassword", new { id = Model.Details.Id })" asp-antiforgery="true">
+            <button wiki-button="Action"><wiki-icon name="KeyRound" />@Text["Users.ResetPassword"]</button>
+        </form>
+        <form method="post" action="@Url.Page("/Users/Disable/Disable", new { id = Model.Details.Id })" asp-antiforgery="true">
+            @if (Model.Details.IsDisabled)
+            {
+                <button wiki-button="Action" name="IsDisabled" value="false"><wiki-icon name="Check" />@Text["Users.Enable"]</button>
+            }
+            else
+            {
+                <button wiki-button="Action" name="IsDisabled" value="true"><wiki-icon name="X" />@Text["Users.Disable"]</button>
+            }
+        </form>
+    }
+}

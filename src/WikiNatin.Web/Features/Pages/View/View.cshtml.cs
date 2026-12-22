@@ -8,12 +8,16 @@ namespace WikiNatin.Web.Features.Pages;
 
 // The id finds the page. The slug is only there to be read (D6).
 public class ViewModel(
-    GetPageHandler getPage, GetPathHandler getPath, GetTreeHandler getTree, GetPlaceHandler getPlace) : PageModel
+    GetPageHandler getPage, GetPathHandler getPath, GetTreeHandler getTree, GetPlaceHandler getPlace,
+    CanEditSomewhereHandler canEditSomewhere) : PageModel
 {
     public PageDetails Details { get; private set; } = null!;
 
     // What the signed-in user can do here.
     public PlaceDetails Place { get; private set; } = null!;
+
+    // If the user has a place to put a copy.
+    public bool CanCopy { get; private set; }
 
     // The sections the page is in.
     public IReadOnlyList<PathSection> Path { get; private set; } = [];
@@ -32,6 +36,7 @@ public class ViewModel(
 
         Details = details;
         Place = place;
+        CanCopy = await canEditSomewhere.HandleAsync(new CanEditSomewhereQuery(userId), cancellationToken);
         Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId, userId), cancellationToken);
         Tree = await getTree.HandleAsync(
             new GetTreeQuery(

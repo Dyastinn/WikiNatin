@@ -1,0 +1,12 @@
+@using WikiNatin.Web.Features.Sections
+@model ItemActions
+
+@* Copy and Move, for the Actions panel of a section or page. *@
+@if (Model.CanCopy)
+{
+    <a wiki-button="Action" asp-page="/Sections/Copy/Copy" asp-route-id="@Model.Id"><wiki-icon name="Copy" />@Text["Sections.Copy"]</a>
+}
+@if (Model.CanMove)
+{
+    <a wiki-button="Action" asp-page="/Sections/Move/Move" asp-route-id="@Model.Id"><wiki-icon name="Move" />@Text["Sections.Move"]</a>
+}

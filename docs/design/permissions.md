@@ -56,7 +56,7 @@ Network            IT: view
 ```
 
 - A private section can contain another private one. Each starts again with only its own grants.
-- Someone with manage on the space can't open a private section either, unless their role has a grant on it. So whoever makes something private must keep access themselves (F-58), and deleting a space or section says how many items in it they can't see. Moving says it from step 38.
+- Someone with manage on the space can't open a private section either, unless their role has a grant on it. So whoever makes something private must keep access themselves (F-58), and deleting a space or section says how many items in it they can't see. So does moving.
 - There are no "deny" rules for a single role.
 
 ## Showing the way to a granted section
@@ -81,6 +81,7 @@ Changing content (needs the level in "Who can do what"), checked on the server w
 - Upload and delete files
 - Delete a space, section or page
 - Move, checked on the item and on the destination (D3)
+- Copy, with view on the item and edit on the destination (F-59)
 - Add, change and remove grants; make private
 
 A change to something the user can't view returns 404. If they can view it but lack the level, it returns 403.

@@ -8,6 +8,9 @@ public enum ButtonKind
     Secondary,
     Danger,
     Link,
+
+    // In the Actions panel, right of the content.
+    Action,
 }
 
 // <button wiki-button="Primary"> or <a wiki-button="Link">.

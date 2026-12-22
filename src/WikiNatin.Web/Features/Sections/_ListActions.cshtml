@@ -1,0 +1,17 @@
+@using WikiNatin.Web.Features.Sections
+@model ChildrenList
+@{
+    var page = Model.Children.Page;
+    int? pageInLink = page > 1 ? page : null;
+}
+
+@* For the Actions panel of a space or section. The button to stop arranging is next to the list itself. *@
+@if (Model.CanEdit)
+{
+    <a wiki-button="Action" asp-page="/Pages/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Pages.New"]</a>
+    <a wiki-button="Action" asp-page="/Sections/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Sections.New"]</a>
+    @if (!Model.IsArranging && (Model.Children.Items.Count > 0 || page > 1))
+    {
+        <a wiki-button="Action" href="@Url.Page(null, new { p = pageInLink, arrange = "true" })"><wiki-icon name="GripVertical" />@Text["Sections.Arrange"]</a>
+    }
+}

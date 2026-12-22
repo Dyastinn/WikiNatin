@@ -12,7 +12,8 @@ public class ViewModel(
     GetPathHandler getPath,
     ListChildrenHandler listChildren,
     GetTreeHandler getTree,
-    GetPlaceHandler getPlace) : PageModel
+    GetPlaceHandler getPlace,
+    CanEditSomewhereHandler canEditSomewhere) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "p")]
     public int PageNumber { get; set; } = 1;
@@ -25,6 +26,9 @@ public class ViewModel(
 
     // What the signed-in user can do here.
     public PlaceDetails Place { get; private set; } = null!;
+
+    // If the user has a place to put a copy.
+    public bool CanCopy { get; private set; }
 
     // The sections above this one.
     public IReadOnlyList<PathSection> Path { get; private set; } = [];
@@ -45,6 +49,7 @@ public class ViewModel(
 
         Section = section;
         Place = place;
+        CanCopy = await canEditSomewhere.HandleAsync(new CanEditSomewhereQuery(userId), cancellationToken);
         IsArranging &= place.CanEdit;
         Path = await getPath.HandleAsync(new GetPathQuery(section.ParentId, userId), cancellationToken);
         Children = await listChildren.HandleAsync(

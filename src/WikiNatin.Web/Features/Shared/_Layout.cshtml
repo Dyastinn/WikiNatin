@@ -6,6 +6,7 @@
     var isInSettings = page.StartsWith("/Users/") || page.StartsWith("/Roles/");
     var hasTree = IsSectionDefined("Sidebar");
     var hasSidebar = hasTree || isInSettings;
+    var hasActions = IsSectionDefined("Actions");
     var sidebarName = isInSettings ? Text["App.Settings"] : Text["Sections.Tree"];
 }
 <!DOCTYPE html>
@@ -38,6 +39,10 @@
             <button type="button" wiki-button="Secondary" popovertarget="sidebar"><wiki-icon name="PanelLeft" /><span class="visually-hidden">@sidebarName</span></button>
         }
         <a class="brand" href="/">@Text["App.Name"]</a>
+        @if (hasActions)
+        {
+            <button type="button" wiki-button="Secondary" popovertarget="actions" aria-label="@Text["App.Actions"]"><wiki-icon name="EllipsisVertical" /><span>@Text["App.Actions"]</span></button>
+        }
         @if (User.Identity!.IsAuthenticated)
         {
             <nav class="nav" aria-label="@Text["App.Menu"]">
@@ -64,6 +69,14 @@
     <main class="content">
         @RenderBody()
     </main>
+    @if (hasActions)
+    {
+        @* What you can do on this page. On small screens it is closed until the button in the top bar opens it. *@
+        <aside class="page-actions" id="actions" popover aria-labelledby="actions-title">
+            <h2 id="actions-title">@Text["App.Actions"]</h2>
+            @await RenderSectionAsync("Actions")
+        </aside>
+    }
     <div id="message">
         @if (TempData[Messages.Key] is string message)
         {

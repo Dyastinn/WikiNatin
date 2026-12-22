@@ -1,60 +1,50 @@
 @page "/sections/move/{id:long}"
+@using WikiNatin.Data
 @model MoveModel
 @{
     ViewData["Title"] = Text["Sections.Move"].Value;
-    var item = Model.Item;
-    var isThere = item.SectionId == Model.PlaceId;
-    var pagerExtra = Model.PlaceId is null ? null : $"&to={Model.PlaceId}";
+    var choice = Model.Choice;
+    var canMoveHere = choice.Level == AccessLevel.Manage;
+    var url = Url.Page(null, new { id = Model.Item.Id, space = choice.SpaceInUrl, to = choice.SectionId, arrange = Model.IsArranging ? "true" : null });
 }
 
 <div class="page">
-    <h1>@Text["Sections.MoveItem", item.Title]</h1>
+    <h1>@Text["Sections.MoveItem", Model.Item.Title]</h1>
     @if (Model.IsPlaceGone)
     {
         <wiki-alert kind="Error">@Text["Sections.PlaceGone"]</wiki-alert>
     }
 
-    <nav class="path" aria-label="@Text["Sections.Path"]">
-        <ol>
-            <li><a asp-page="/Sections/Move/Move" asp-route-id="@item.Id" aria-current="@(Model.PlaceId is null ? "location" : null)">@item.SpaceName</a></li>
-            @foreach (var above in Model.Path)
-            {
-                if (above.CanView)
-                {
-                    <li><a asp-page="/Sections/Move/Move" asp-route-id="@item.Id" asp-route-to="@above.Id" aria-current="@(above.Id == Model.PlaceId ? "location" : null)">@above.Title</a></li>
-                }
-                else
-                {
-                    <li>@above.Title</li>
-                }
-            }
-        </ol>
-    </nav>
+    <partial name="Sections/_PlacePath" model="Model" />
 
-    <form method="post" action="@Url.Page("/Sections/Move/Move", new { id = item.Id, to = Model.PlaceId })" asp-antiforgery="true" class="form">
-        <div class="actions">
-            <button wiki-button="Primary" disabled="@(isThere || !Model.CanMoveHere)">@Text["Sections.MoveHere"]</button>
-            <a wiki-button="Link" href="@Model.BackUrl">@Text["App.Cancel"]</a>
-            @if (isThere)
-            {
-                <span class="page-note">@Text["Sections.AlreadyHere"]</span>
-            }
-            else if (!Model.CanMoveHere)
-            {
-                <span class="page-note">@Text["Sections.CantMoveHere"]</span>
-            }
-        </div>
-    </form>
-
-    @if (Model.Places.Items.Count == 0)
+    @if (choice.Space is null)
     {
-        <p class="empty">@Text["Sections.NoPlaces"]</p>
+        <hr>
+        <partial name="Sections/_PlaceList" model="Model" />
+        <div class="actions"><a wiki-button="Link" href="@Model.BackUrl">@Text["App.Cancel"]</a></div>
     }
-    <ul class="rows">
-        @foreach (var place in Model.Places.Items)
+    else
+    {
+        <partial name="Sections/Move/_MoveChanges" model="Model.Changes" />
+        @if (Model.HiddenCount > 0)
         {
-            <li><a asp-page="/Sections/Move/Move" asp-route-id="@item.Id" asp-route-to="@place.Id"><wiki-icon name="Folder" />@place.Title</a></li>
+            <p class="page-note">@Text["Sections.MoveHidden", Model.HiddenCount]</p>
         }
-    </ul>
-    <partial name="Components/_Pager" model="new Pager(Model.Places.Page, Model.Places.HasMore, pagerExtra)" />
+        <form method="post" action="@url" asp-antiforgery="true" class="form">
+            <input type="hidden" name="SeenChanges" value="@Model.Changes.Key">
+            <div class="actions">
+                <button wiki-button="Primary" disabled="@(choice.IsThere || !canMoveHere)">@Text["Sections.MoveHere"]</button>
+                <a wiki-button="Link" href="@Model.BackUrl">@Text["App.Cancel"]</a>
+                @if (choice.IsThere)
+                {
+                    <span class="page-note">@Text["Sections.AlreadyHere"]</span>
+                }
+                else if (!canMoveHere)
+                {
+                    <span class="page-note">@Text["Sections.CantMoveHere"]</span>
+                }
+            </div>
+        </form>
+        <partial name="Sections/_PlaceList" model="Model" />
+    }
 </div>
