@@ -130,7 +130,7 @@
     <value>Only Admin can change this</value>
   </data>
   <data name="Roles.PrivateStays" xml:space="preserve">
-    <value>Private sections and pages stay closed, unless you add the role there.</value>
+    <value>Limited sections and pages stay closed, unless you add the role there.</value>
   </data>
   <data name="Roles.RemoveItemName" xml:space="preserve">
     <value>Remove access to {0}</value>

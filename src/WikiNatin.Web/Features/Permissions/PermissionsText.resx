@@ -33,6 +33,9 @@
   <data name="Permissions.EditHelp" xml:space="preserve">
     <value>Read and change</value>
   </data>
+  <data name="Permissions.EveryoneElse" xml:space="preserve">
+    <value>Everyone else</value>
+  </data>
   <data name="Permissions.From" xml:space="preserve">
     <value>From</value>
   </data>
@@ -45,8 +48,8 @@
   <data name="Permissions.Level" xml:space="preserve">
     <value>Level</value>
   </data>
-  <data name="Permissions.MakePrivate" xml:space="preserve">
-    <value>Make private</value>
+  <data name="Permissions.Limited" xml:space="preserve">
+    <value>Limited</value>
   </data>
   <data name="Permissions.Manage" xml:space="preserve">
     <value>Manage</value>
@@ -57,8 +60,11 @@
   <data name="Permissions.ManageHelp" xml:space="preserve">
     <value>Read, change, delete and give access</value>
   </data>
-  <data name="Permissions.NoLongerPrivate" xml:space="preserve">
-    <value>No longer private</value>
+  <data name="Permissions.NoAccess" xml:space="preserve">
+    <value>No access</value>
+  </data>
+  <data name="Permissions.NoAccessNote" xml:space="preserve">
+    <value>Only Admin and the roles you add here can open this, and what is in it.</value>
   </data>
   <data name="Permissions.NoRoles" xml:space="preserve">
     <value>No roles added here.</value>
@@ -72,32 +78,23 @@
   <data name="Permissions.NotYetTitle" xml:space="preserve">
     <value>Not active yet</value>
   </data>
-  <data name="Permissions.NowPrivate" xml:space="preserve">
-    <value>Now private</value>
-  </data>
-  <data name="Permissions.Private" xml:space="preserve">
-    <value>Private</value>
-  </data>
-  <data name="Permissions.PrivateOff" xml:space="preserve">
-    <value>Keep out the roles from above. Only Admin and the roles you add here keep access.</value>
-  </data>
-  <data name="Permissions.PrivateOn" xml:space="preserve">
-    <value>Roles from above have no access. Only Admin and the roles added here do.</value>
-  </data>
-  <data name="Permissions.PrivateTitle" xml:space="preserve">
-    <value>Private</value>
-  </data>
   <data name="Permissions.Question" xml:space="preserve">
     <value>Who can open “{0}”?</value>
   </data>
   <data name="Permissions.Role" xml:space="preserve">
     <value>Role</value>
   </data>
+  <data name="Permissions.SameAs" xml:space="preserve">
+    <value>Same as “{0}”</value>
+  </data>
+  <data name="Permissions.SameAsSpace" xml:space="preserve">
+    <value>Same as the space</value>
+  </data>
+  <data name="Permissions.SameNote" xml:space="preserve">
+    <value>Who can open “{0}” can open this too.</value>
+  </data>
   <data name="Permissions.Saved" xml:space="preserve">
     <value>Access saved</value>
-  </data>
-  <data name="Permissions.StopPrivate" xml:space="preserve">
-    <value>Stop private</value>
   </data>
   <data name="Permissions.Title" xml:space="preserve">
     <value>Access</value>

@@ -47,7 +47,7 @@ Content a user can't view returns 404, not 403, so its existence and title stay 
 
 ## What this implies
 
-To let someone see Section A but not Section B, add them on Section A only, not on the space. To hide one section from people who can view the space, make it private and add the roles that may open it.
+To let someone see Section A but not Section B, add them on Section A only, not on the space. To hide one section from people who can view the space, make it private and add the roles that may open it. On the access page that is **Everyone else: No access**, and the app shows such an item as **Limited**.
 
 ```
 Network            IT: view

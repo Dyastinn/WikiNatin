@@ -95,7 +95,7 @@ public class RolePageTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         await PostAsync(admin, $"/roles/{it}?handler=AddMember", ("userId", $"{coraId}"));
         await SaveAccessAsync(admin, it, "Manage");
 
-        await PostAsync(cora, $"/access?item={section}&handler=Private", ("isPrivate", "true"));
+        await PostAsync(cora, $"/access?item={section}&handler=Set", ("isPrivate", "true"), ("wasPrivate", "false"));
 
         var kept = await ReadAsync(db => db.Grants.SingleAsync());
         Assert.Equal((it, section, AccessLevel.Manage), (kept.RoleId, kept.NodeId!.Value, kept.Level));

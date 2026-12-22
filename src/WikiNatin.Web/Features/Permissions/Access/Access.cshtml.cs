@@ -15,7 +15,6 @@ public class AccessModel(
     ListGrantsAboveHandler listGrantsAbove,
     ListRoleChoicesHandler listRoles,
     SetGrantsHandler setGrants,
-    SetPrivateHandler setPrivate,
     GetPathHandler getPath,
     GetTreeHandler getTree) : PageModel
 {
@@ -81,9 +80,12 @@ public class AccessModel(
     }
 
     // Both the table and the form that adds a role send this.
-    public async Task<IActionResult> OnPostSetAsync(List<LevelChoice> roles, CancellationToken cancellationToken)
+    // WasPrivate is the choice when the page was opened. Only a change is saved, so nobody opens again by accident
+    // what someone else just closed.
+    public async Task<IActionResult> OnPostSetAsync(
+        List<LevelChoice> roles, bool? isPrivate, bool? wasPrivate, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid || roles.Count == 0)
+        if (!ModelState.IsValid || (roles.Count == 0 && isPrivate is null))
         {
             return BadRequest();
         }
@@ -91,18 +93,11 @@ public class AccessModel(
         return Place is null
             ? NotFound()
             : await ShowResultAsync(
-                await setGrants.HandleAsync(new SetGrantsCommand(UserId, Place, roles), cancellationToken),
+                await setGrants.HandleAsync(new SetGrantsCommand(
+                    UserId, Place, roles, isPrivate == wasPrivate ? null : isPrivate), cancellationToken),
                 "Permissions.Saved",
                 cancellationToken);
     }
-
-    public async Task<IActionResult> OnPostPrivateAsync(bool isPrivate, CancellationToken cancellationToken) =>
-        ItemId is null || SpaceId is not null
-            ? NotFound()
-            : await ShowResultAsync(
-                await setPrivate.HandleAsync(new SetPrivateCommand(UserId, ItemId.Value, isPrivate), cancellationToken),
-                isPrivate ? "Permissions.NowPrivate" : "Permissions.NoLongerPrivate",
-                cancellationToken);
 
     private async Task<IActionResult> ShowResultAsync(
         ChangeAccessResult result, string message, CancellationToken cancellationToken)

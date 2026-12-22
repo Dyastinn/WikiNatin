@@ -7,6 +7,13 @@
     var place = new { space = Model.SpaceId, item = Model.ItemId };
     var setUrl = Url.Page(null, "Set", place);
     var id = Model.SpaceId ?? Model.ItemId;
+    var isItem = Model.Details.Kind is not null;
+    var isPrivate = Model.Details.IsPrivate;
+
+    // What the item is in: a section, or the space.
+    var sectionAbove = Model.Path.LastOrDefault()?.Title;
+    var above = sectionAbove ?? Model.Details.SpaceName;
+    var sameAs = sectionAbove is null ? Text["Permissions.SameAsSpace"] : Text["Permissions.SameAs", sectionAbove];
     var backUrl = Model.Details.Kind switch
     {
         null => Url.Page("/Spaces/View/View", new { id }),
@@ -36,14 +43,32 @@
     {
         <p class="empty">@Text["Permissions.NoRoles"]</p>
     }
-    else
+    @if (Model.Grants.Count > 0 || isItem)
     {
-        var rows = Model.Grants.Select((grant, index) => new LevelRow(
-            $"Roles[{index}]", grant.RoleId, IconName.Shield, grant.RoleName, grant.RoleDescription, grant.Level)).ToList();
-        var table = new LevelTable(Text["Permissions.Role"], rows);
         <form method="post" action="@setUrl" asp-antiforgery="true" class="form">
-            <partial name="Permissions/_LevelTable" model="table" />
-            <partial name="Permissions/_LevelHelp" />
+            @if (Model.Grants.Count > 0)
+            {
+                var rows = Model.Grants.Select((grant, index) => new LevelRow(
+                    $"Roles[{index}]", grant.RoleId, IconName.Shield, grant.RoleName, grant.RoleDescription, grant.Level)).ToList();
+                var table = new LevelTable(Text["Permissions.Role"], rows);
+                <partial name="Permissions/_LevelTable" model="table" />
+                <partial name="Permissions/_LevelHelp" />
+            }
+            @if (isItem)
+            {
+                <input type="hidden" name="wasPrivate" value="@(isPrivate ? "true" : "false")">
+                <fieldset class="checks">
+                    <legend>@Text["Permissions.EveryoneElse"]</legend>
+                    <div>
+                        <label class="check"><input type="radio" name="isPrivate" value="false" checked="@(!isPrivate)" aria-describedby="same-note">@sameAs</label>
+                        <p class="check-note" id="same-note">@Text["Permissions.SameNote", above]</p>
+                    </div>
+                    <div>
+                        <label class="check"><input type="radio" name="isPrivate" value="true" checked="@isPrivate" aria-describedby="no-access-note">@Text["Permissions.NoAccess"]</label>
+                        <p class="check-note" id="no-access-note">@Text["Permissions.NoAccessNote"]</p>
+                    </div>
+                </fieldset>
+            }
             <div class="actions"><button wiki-button="Primary">@Text["App.Save"]</button></div>
         </form>
     }
@@ -97,15 +122,6 @@
             </li>
         }
     </ul>
-
-    @if (Model.Details.Kind is not null)
-    {
-        <h2>@Text["Permissions.PrivateTitle"]</h2>
-        <form method="post" action="@Url.Page(null, "Private", place)" asp-antiforgery="true" class="row-form">
-            <span class="row-form-note">@Text[Model.Details.IsPrivate ? "Permissions.PrivateOn" : "Permissions.PrivateOff"]</span>
-            <button wiki-button="Secondary" name="isPrivate" value="@(Model.Details.IsPrivate ? "false" : "true")">@Text[Model.Details.IsPrivate ? "Permissions.StopPrivate" : "Permissions.MakePrivate"]</button>
-        </form>
-    }
 </div>
 
 @section Sidebar {

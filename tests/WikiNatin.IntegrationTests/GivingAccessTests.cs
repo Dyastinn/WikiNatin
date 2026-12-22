@@ -94,14 +94,51 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
 
         var html = await ReadHtmlAsync(await SetPrivateAsync(cora, section, true));
 
-        Assert.Contains("Now private", html);
-        Assert.Contains("Stop private", html);
+        Assert.Contains("Access saved", html);
+        Assert.Matches("name=\"isPrivate\" value=\"true\" checked", html);
         var kept = await ReadAsync(db => db.Grants.SingleAsync(grant => grant.NodeId == section));
         Assert.Equal((it, AccessLevel.Manage), (kept.RoleId, kept.Level));
-        Assert.Contains("Private</span>", await admin.GetStringAsync($"/sections/{section}"));
+        Assert.Contains("Limited</span>", await admin.GetStringAsync($"/sections/{section}"));
 
-        Assert.Contains("No longer private", await ReadHtmlAsync(await SetPrivateAsync(cora, section, false)));
+        Assert.Matches("name=\"isPrivate\" value=\"false\" checked", await ReadHtmlAsync(await SetPrivateAsync(cora, section, false)));
         Assert.False(await ReadAsync(db => db.Nodes.AnyAsync(node => node.IsPrivate)));
+    }
+
+    [Fact]
+    public async Task Roles_and_everyone_else_are_saved_together()
+    {
+        await SetAsync(admin, $"space={space}", it, "Manage");
+        await SetAsync(admin, $"item={section}", hr, "View");
+        Assert.Contains("Same as the space", await cora.GetStringAsync($"/access?item={section}"));
+        Assert.Contains("Same as “Wi-Fi”", WebUtility.HtmlDecode(await cora.GetStringAsync($"/access?item={page}")));
+        Assert.DoesNotContain("name=\"isPrivate\"", await cora.GetStringAsync($"/access?space={space}"));
+
+        await PostAsync(cora, $"item={section}", "Set",
+            ("Roles[0].Id", $"{hr}"), ("Roles[0].Before", "View"), ("Roles[0].Level", "Edit"),
+            ("isPrivate", "true"), ("wasPrivate", "false"));
+
+        Assert.Equal([(it, AccessLevel.Manage), (it, AccessLevel.Manage), (hr, AccessLevel.Edit)], await GetGrantsAsync());
+        Assert.True(await ReadAsync(db => db.Nodes.AnyAsync(node => node.Id == section && node.IsPrivate)));
+
+        // Someone who opened the page before it was closed saves another change. It stays closed.
+        await PostAsync(admin, $"item={section}", "Set",
+            ("Roles[0].Id", $"{hr}"), ("Roles[0].Before", "View"), ("Roles[0].Level", "Manage"),
+            ("isPrivate", "false"), ("wasPrivate", "false"));
+        Assert.True(await ReadAsync(db => db.Nodes.AnyAsync(node => node.Id == section && node.IsPrivate)));
+    }
+
+    [Fact]
+    public async Task Closing_does_not_undo_a_level_that_was_just_chosen()
+    {
+        await SetAsync(admin, $"space={space}", it, "Manage");
+
+        var html = await ReadHtmlAsync(await PostAsync(cora, $"item={section}", "Set",
+            ("Roles[0].Id", $"{it}"), ("Roles[0].Before", "None"), ("Roles[0].Level", "View"),
+            ("isPrivate", "true"), ("wasPrivate", "false")));
+
+        Assert.Contains("you would lose access yourself", html);
+        Assert.False(await ReadAsync(db => db.Nodes.AnyAsync(node => node.IsPrivate)));
+        Assert.Equal(1, await ReadAsync(db => db.Grants.CountAsync()));
     }
 
     [Fact]
@@ -152,6 +189,8 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
         Assert.Equal(HttpStatusCode.NotFound, (await SetAsync(admin, place, adminRole, "View")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await SetAsync(admin, $"{place}&item={section}", it, "View")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("/access")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostAsync(admin, $"item={section}", "Set")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostAsync(admin, $"item={section}", "Set", ("isPrivate", "maybe"))).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest,
             (await admin.PostAsync($"/access?{place}&handler=Set", new FormUrlEncodedContent([]))).StatusCode);
         Assert.Equal(0, await ReadAsync(db => db.Grants.CountAsync()));
@@ -253,7 +292,8 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
             ("Roles[0].Before", level == "None" ? "View" : "None"));
 
     private Task<HttpResponseMessage> SetPrivateAsync(HttpClient browser, long item, bool isPrivate) =>
-        PostAsync(browser, $"item={item}", "Private", ("isPrivate", isPrivate ? "true" : "false"));
+        PostAsync(browser, $"item={item}", "Set",
+            ("isPrivate", isPrivate ? "true" : "false"), ("wasPrivate", isPrivate ? "false" : "true"));
 
     private Task<HttpResponseMessage> PostAsync(
         HttpClient browser, string place, string handler, params (string Name, string Value)[] fields) =>
