@@ -7,10 +7,10 @@
 <div class="page">
     <h1>@Text["Files.AttachTo", Model.Place.Name]</h1>
 
-    <form method="post" enctype="multipart/form-data" class="form" data-upload data-max-bytes="@Model.Limits.MaxBytes">
+    <form method="post" enctype="multipart/form-data" class="form">
         <div class="field">
             <label for="Upload">@Text["Files.File"] <span class="field-required" aria-hidden="true">*</span></label>
-            <input class="field-input" type="file" id="Upload" name="Upload" aria-required="true" aria-describedby="Upload_hint Upload_error"
+            <input class="field-input" type="file" id="Upload" name="Upload" aria-required="true" aria-describedby="Upload_hint Upload_error" data-max-bytes="@Model.Limits.MaxBytes"
                    accept="@string.Join(",", Model.Limits.Types.Select(type => "." + type))">
             <span class="field-hint" id="Upload_hint">@Text["Files.Rules", Model.Limits.MaxMegabytes, string.Join(", ", Model.Limits.Types)]</span>
             <span class="field-error" id="Upload_error" role="alert" data-too-big="@Text["Files.TooBig", Model.Limits.MaxMegabytes]">@Model.Error</span>

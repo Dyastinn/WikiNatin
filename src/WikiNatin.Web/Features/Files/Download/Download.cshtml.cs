@@ -4,7 +4,7 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Files;
 
-// Sends a file to who can view a page that has it. The only way to get one: no folder with files is open.
+// Sends a file to who can open it (ViewableFiles.cs). The only way to get one: no folder with files is open.
 public class DownloadModel(GetFileHandler getFile, FileStore store, ILogger<DownloadModel> logger) : PageModel
 {
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)

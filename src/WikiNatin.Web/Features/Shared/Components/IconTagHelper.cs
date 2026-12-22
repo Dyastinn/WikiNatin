@@ -12,7 +12,6 @@ public enum IconName
     ChevronRight,
     CircleCheck,
     CircleQuestionMark,
-    CircleUser,
     Code,
     Copy,
     EllipsisVertical,

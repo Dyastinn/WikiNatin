@@ -3,8 +3,10 @@ using WikiNatin.Data;
 namespace WikiNatin.Web.Features.Files;
 
 // Every upload goes through here: checks a file, puts it on disk and in the database. With a page, as its attachment.
-// Without one, only who uploaded it can open it, until a page is saved with it. Whoever calls this checks the access.
-public record StoreFileCommand(long UserId, string Name, Stream Content, UploadLimits Limits, long? PageId = null);
+// Without one, only who uploaded it can open it, until a page is saved with it. With a MaxSide, only an
+// image is accepted, and made that small, because it is loaded with many others. Whoever calls this checks the access.
+public record StoreFileCommand(
+    long UserId, string Name, Stream Content, UploadLimits Limits, long? PageId = null, int? MaxSide = null);
 
 public enum StoreFileStatus
 {
@@ -45,13 +47,23 @@ public class StoreFileHandler(WikiDbContext db, FileStore store, ILogger<StoreFi
             return new StoreFileResult(StoreFileStatus.TypeNotAllowed);
         }
 
-        var (problem, content) = await CheckContentAsync(extension, command.Content, cancellationToken);
+        if (command.MaxSide is not null && !FileType.IsImage(extension))
+        {
+            return new StoreFileResult(StoreFileStatus.NotAnImage);
+        }
+
+        var (problem, content) = await CheckContentAsync(extension, command.Content, command.MaxSide, cancellationToken);
         if (problem is not null)
         {
             return new StoreFileResult(problem.Value);
         }
 
         size = content.Length;
+        if (command.MaxSide is not null)
+        {
+            (name, extension) = ("picture.webp", "webp");
+        }
+
         var key = await store.SaveAsync(content, cancellationToken);
         try
         {
@@ -85,13 +97,15 @@ public class StoreFileHandler(WikiDbContext db, FileStore store, ILogger<StoreFi
 
     // The content to keep: an image is saved again, anything else stays as it is.
     private static async Task<(StoreFileStatus? Problem, Stream Content)> CheckContentAsync(
-        string extension, Stream content, CancellationToken cancellationToken)
+        string extension, Stream content, int? maxSide, CancellationToken cancellationToken)
     {
         if (FileType.IsImage(extension))
         {
             var bytes = new byte[content.Length];
             await content.ReadExactlyAsync(bytes, cancellationToken);
-            var (problem, cleaned) = await ImageCleaner.CleanAsync(extension, bytes, cancellationToken);
+            var (problem, cleaned) = maxSide is null
+                ? await ImageCleaner.CleanAsync(extension, bytes, cancellationToken)
+                : await ImageCleaner.ShrinkAsync(extension, bytes, maxSide.Value, cancellationToken);
             return problem switch
             {
                 ImageProblem.None => (null, new MemoryStream(cleaned)),

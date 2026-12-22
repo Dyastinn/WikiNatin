@@ -334,7 +334,7 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
 
     private static async Task<HttpResponseMessage> PostAsync(
         HttpClient browser, string address, params (string Name, string Value)[] fields) =>
-        await browser.PostAsync(address, new FormUrlEncodedContent(await browser.AddTokenAsync("/password", fields)));
+        await browser.PostAsync(address, new FormUrlEncodedContent(await browser.AddTokenAsync("/account", fields)));
 
     private Task<long> GetFileIdAsync() => ReadAsync(db => db.Files.Select(file => file.Id).SingleAsync());
 

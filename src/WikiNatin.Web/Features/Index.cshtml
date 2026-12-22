@@ -30,7 +30,14 @@
     @foreach (var space in Model.List.Items)
     {
         <li class="card">
-            <div class="card-cover cover-@space.Color"><wiki-icon name="Library" /></div>
+            @if (space.PictureId is null)
+            {
+                <div class="card-cover cover-@space.Color"><wiki-icon name="Library" /></div>
+            }
+            else
+            {
+                <img class="card-picture cover-@space.Color" src="@Url.Page("/Files/Download/Download", new { id = space.PictureId })" alt="" loading="lazy">
+            }
             <div class="card-text">
                 <a asp-page="/Spaces/View/View" asp-route-id="@space.Id" asp-route-slug="@space.Slug">@space.Name</a>
                 @if (space.Description is not null)

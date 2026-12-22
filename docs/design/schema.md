@@ -16,6 +16,8 @@ erDiagram
     users ||--o{ page_drafts : "is writing"
     nodes |o--o{ page_drafts : "page or section"
     spaces |o--o{ page_drafts : "new page in"
+    files |o--o{ spaces : "is the picture of"
+    files |o--o{ users : "is the picture of"
     users |o--o{ nodes : "created"
     users |o--o{ spaces : "created"
 
@@ -24,6 +26,7 @@ erDiagram
         varchar name "up to 200 characters"
         varchar slug UK "unique, also among deleted spaces"
         text description "optional"
+        bigint picture_id FK "its picture, empty = a color"
         timestamptz created_at "empty for older spaces"
         bigint created_by_id FK "the user, empty for older content"
         timestamptz deleted_at "empty = not deleted"
@@ -106,7 +109,7 @@ erDiagram
 - A **page** is one row in `nodes`, plus one row in `page_revisions` for every save.
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
-- A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file. A file without a page is an image in a text that isn't saved yet.
+- A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file. A file without a page is the picture of a space or person, or an image in a text that isn't saved yet.
 - **file_limits** has one row: what an Admin set in Settings, Files.
 - A **grant** gives a role access to a space, section or page and what is in it ([permissions.md](permissions.md)). The functions `access_to_space`, `access_to_node` and `access_in_spaces` answer who can do what.
 - Apart from drafts, accounts and grants, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
@@ -136,7 +139,7 @@ ASP.NET Core Identity brings these tables. The app uses the first three; the oth
 
 | Table | What it holds |
 | --- | --- |
-| `users` | Name, email (also the sign-in name), hashed password, whether it must be changed, lockout, and since when the user is disabled. The email is unique, ignoring capitals |
+| `users` | Name, picture, email (also the sign-in name), hashed password, whether it must be changed, lockout, and since when the user is disabled. The email is unique, ignoring capitals |
 | `roles` | Name and description, the level in all spaces, and whether the role can create spaces and manage users. **Admin** is made at setup |
 | `user_roles` | Which user has which role |
 | `data_protection_keys` | The keys that protect the sign-in cookie and the forms, so an update of the app signs nobody out. A backup of the database contains them |

@@ -33,7 +33,8 @@ public class ListOtherUsersHandler(WikiDbContext db)
             .OrderBy(user => user.Name)
             .ThenBy(user => user.Id)
             .Take(Limit + 1)
-            .Select(user => new MemberSummary(user.Id, user.Name, user.Email!, onlyForAdmin.Contains(user.Id)))
+            .Select(user => new MemberSummary(
+                user.Id, user.Name, user.PictureId, user.Email!, onlyForAdmin.Contains(user.Id)))
             .ToListAsync(cancellationToken);
         return new OtherUsers([.. found.Take(Limit)], found.Count > Limit);
     }

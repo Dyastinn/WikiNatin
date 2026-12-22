@@ -118,6 +118,7 @@
     <wiki-field for="RequiredSample" label="@Text["Styleguide.Sample"]" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" hint="@Text["Styleguide.Sample"]" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" multiline="true" />
+    <partial name="Files/_PictureField" model="Model.Picture" />
     <partial name="Roles/_RoleChecks" model="new RoleChecks([new(1, Model.SampleName, false), new(2, Model.SampleName, false)], [1])" />
     <wiki-check for="IsChecked" label="@Text["Styleguide.Sample"]" />
 </div>

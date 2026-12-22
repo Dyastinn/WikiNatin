@@ -9,5 +9,6 @@ public static class AccountServices
         .AddScoped<SetupFilter>()
         .AddScoped<SignInHandler>()
         .AddScoped<PasswordFilter>()
+        .AddScoped<ChangeProfileHandler>()
         .AddScoped<ChangePasswordHandler>();
 }

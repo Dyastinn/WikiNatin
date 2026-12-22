@@ -210,7 +210,7 @@ public class HiddenContentTests(PostgresFixture postgres) : IClassFixture<Postgr
     {
         Assert.Equal(HttpStatusCode.Forbidden, (await cora.GetAsync("/spaces/new")).StatusCode);
         var refused = await cora.PostAsync("/spaces/new", new FormUrlEncodedContent(
-            await cora.AddTokenAsync("/password", [("Form.Name", "Mine")])));
+            await cora.AddTokenAsync("/account", [("Form.Name", "Mine")])));
         Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
 
         await ChangeAsync(db => db.Roles.Where(item => item.Id == role)

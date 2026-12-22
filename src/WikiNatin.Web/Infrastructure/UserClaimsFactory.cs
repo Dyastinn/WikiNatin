@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ public class UserClaimsFactory(
     : UserClaimsPrincipalFactory<User, Role>(users, roles, options)
 {
     public const string DisplayName = "display_name";
+    public const string PictureId = "picture_id";
     public const string MustChangePassword = "must_change_password";
     public const string ManageUsers = "manage_users";
     public const string CreateSpaces = "create_spaces";
@@ -20,6 +22,11 @@ public class UserClaimsFactory(
     {
         var identity = await base.GenerateClaimsAsync(user);
         identity.AddClaim(new Claim(DisplayName, user.Name));
+        if (user.PictureId is { } pictureId)
+        {
+            identity.AddClaim(new Claim(PictureId, pictureId.ToString(CultureInfo.InvariantCulture)));
+        }
+
         if (user.MustChangePassword)
         {
             identity.AddClaim(new Claim(MustChangePassword, "true"));

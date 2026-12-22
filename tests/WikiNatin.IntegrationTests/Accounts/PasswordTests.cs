@@ -42,18 +42,18 @@ public class PasswordTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     public async Task Temporary_password_allows_nothing_except_changing_it()
     {
         var space = await app.CreateSpaceAsync("Secret");
-        var token = GetToken(await ben.GetStringAsync("/password"));
+        var token = GetToken(await ben.GetStringAsync("/account"));
 
         foreach (var address in new[] { "/", $"/spaces/{space}", "/spaces/new", "/sections/tree/1" })
         {
-            Assert.Equal((address, "/password"), (address, await GetPathAsync(ben, address)));
+            Assert.Equal((address, "/account"), (address, await GetPathAsync(ben, address)));
         }
 
         var post = await ben.PostAsync("/spaces/new", new FormUrlEncodedContent(
             [KeyValuePair.Create("Form.Name", "Mine"), KeyValuePair.Create("__RequestVerificationToken", token)]));
-        Assert.Equal("/password", post.RequestMessage!.RequestUri!.AbsolutePath);
+        Assert.Equal("/account", post.RequestMessage!.RequestUri!.AbsolutePath);
         Assert.DoesNotContain("Mine", await admin.GetStringAsync("/"));
-        Assert.Contains("temporary", await ben.GetStringAsync("/password"));
+        Assert.Contains("temporary", await ben.GetStringAsync("/account"));
     }
 
     [Fact]
@@ -84,8 +84,8 @@ public class PasswordTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         var response = await ChangeAsync(ben, current ?? temporary, password ?? temporary, repeat ?? temporary);
 
         Assert.Contains(error, await response.Content.ReadAsStringAsync());
-        Assert.Equal("/password", await GetPathAsync(ben, "/"));
-        Assert.Equal("/password", await GetPathAsync(await SignInAsync(temporary), "/"));
+        Assert.Equal("/account", await GetPathAsync(ben, "/"));
+        Assert.Equal("/account", await GetPathAsync(await SignInAsync(temporary), "/"));
     }
 
     [Fact]
@@ -102,6 +102,47 @@ public class PasswordTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     }
 
     [Fact]
+    public async Task Own_name_can_be_changed_and_counts_right_away()
+    {
+        // Not before choosing a password.
+        await ben.SubmitFormAsync("/account?handler=Profile", ("Profile.Name", "Too early"));
+        Assert.DoesNotContain("Too early", await admin.GetStringAsync("/users"));
+
+        await ChangeAsync(ben, temporary, NewPassword);
+        var response = await ben.SubmitFormAsync("/account?handler=Profile", ("Profile.Name", " Benjie <b> "));
+
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Equal("/account", response.RequestMessage!.RequestUri!.AbsolutePath);
+        Assert.Contains("Profile saved", html);
+        Assert.Contains("value=\"Benjie &lt;b&gt;\"", html);
+        Assert.Contains("You sign in with ben@example.com.", html);
+        Assert.Contains(">Benjie &lt;b&gt;</a>", await admin.GetStringAsync("/users"));
+        Assert.Contains(">Test user</a>", await admin.GetStringAsync("/users"));
+
+        foreach (var (name, error) in new[]
+        {
+            (" ", "Enter a name."), (new string('a', 201), "Use up to 200 characters."), ("a\0b", "can&#x27;t be saved"),
+        })
+        {
+            var refused = await ben.SubmitMultipartFormAsync("/account?handler=Profile", ("Profile.Name", name));
+            Assert.Contains(error, await refused.Content.ReadAsStringAsync());
+        }
+
+        Assert.Contains(">Benjie &lt;b&gt;</a>", await admin.GetStringAsync("/users"));
+    }
+
+    [Fact]
+    public async Task Changing_the_password_later_stays_on_the_page()
+    {
+        await ChangeAsync(ben, temporary, NewPassword);
+
+        var response = await ChangeAsync(ben, NewPassword, "another good password");
+
+        Assert.Equal("/account", response.RequestMessage!.RequestUri!.AbsolutePath);
+        Assert.Contains("Password changed", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Admin_can_reset_a_password()
     {
         await ChangeAsync(ben, temporary, NewPassword);
@@ -112,7 +153,7 @@ public class PasswordTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         Assert.True(response.Headers.CacheControl!.NoStore);
         Assert.Equal("/signin", await GetPathAsync(ben, "/"));
         Assert.Equal("/signin", await GetPathAsync(await SignInAsync(NewPassword), "/"));
-        Assert.Equal("/password", await GetPathAsync(await SignInAsync(reset), "/"));
+        Assert.Equal("/account", await GetPathAsync(await SignInAsync(reset), "/"));
     }
 
     [Fact]
@@ -142,7 +183,7 @@ public class PasswordTests(PostgresFixture postgres) : IClassFixture<PostgresFix
 
         Assert.Equal(0, result);
         var reset = Regex.Match(output.ToString(), "Temporary password: (\\S+)").Groups[1].Value;
-        Assert.Equal("/password", await GetPathAsync(await SignInAsync(reset), "/"));
+        Assert.Equal("/account", await GetPathAsync(await SignInAsync(reset), "/"));
         Assert.Equal(1, await ServerCommands.RunAsync(app.Services, ["reset-password", "nobody@example.com"], output));
         Assert.Equal(1, await ServerCommands.RunAsync(app.Services, ["reset-password"], output));
         Assert.False(ServerCommands.IsCommand(["--urls", "http://localhost"]));
@@ -157,12 +198,12 @@ public class PasswordTests(PostgresFixture postgres) : IClassFixture<PostgresFix
 
     private static Task<HttpResponseMessage> ChangeAsync(
         HttpClient client, string current, string password, string? repeat = null) =>
-        client.SubmitFormAsync("/password",
+        client.SubmitFormAsync("/account?handler=Password",
             ("Form.CurrentPassword", current), ("Form.NewPassword", password), ("Form.RepeatPassword", repeat ?? password));
 
     private static async Task<HttpResponseMessage> ResetAsync(HttpClient client, long user) =>
         await client.PostAsync($"/users/reset-password/{user}", new FormUrlEncodedContent(
-            [KeyValuePair.Create("__RequestVerificationToken", GetToken(await client.GetStringAsync("/password")))]));
+            [KeyValuePair.Create("__RequestVerificationToken", GetToken(await client.GetStringAsync("/account")))]));
 
     private async Task<long> GetOwnIdAsync() => long.Parse(Regex.Match(
         await admin.GetStringAsync("/users"), "href=\"/users/edit/(\\d+)\">(?:(?!</a>).)*Test user", RegexOptions.Singleline).Groups[1].Value);

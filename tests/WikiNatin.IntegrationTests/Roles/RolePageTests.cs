@@ -289,7 +289,7 @@ public class RolePageTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     // With the token of a page everyone can open.
     private static async Task<HttpResponseMessage> PostAsync(
         HttpClient browser, string address, params (string Name, string Value)[] fields) =>
-        await browser.PostAsync(address, new FormUrlEncodedContent(await browser.AddTokenAsync("/password", fields)));
+        await browser.PostAsync(address, new FormUrlEncodedContent(await browser.AddTokenAsync("/account", fields)));
 
     private async Task<long> CreateRoleAsync(HttpClient browser, string name)
     {

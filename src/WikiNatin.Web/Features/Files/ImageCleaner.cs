@@ -21,13 +21,22 @@ public static class ImageCleaner
     // An open image can take 240 MB, so only a few at the same moment.
     private static readonly SemaphoreSlim Slots = new(2);
 
-    public static async Task<(ImageProblem Problem, byte[] Content)> CleanAsync(
-        string extension, byte[] content, CancellationToken cancellationToken)
+    public static Task<(ImageProblem Problem, byte[] Content)> CleanAsync(
+        string extension, byte[] content, CancellationToken cancellationToken) =>
+        RunAsync(() => Clean(extension, content, null), cancellationToken);
+
+    // The same, and makes it a small WebP: at most this many pixels wide and high. One that moves becomes a still image.
+    public static Task<(ImageProblem Problem, byte[] Content)> ShrinkAsync(
+        string extension, byte[] content, int maxSide, CancellationToken cancellationToken) =>
+        RunAsync(() => Clean(extension, content, maxSide), cancellationToken);
+
+    private static async Task<(ImageProblem, byte[])> RunAsync(
+        Func<(ImageProblem, byte[])> clean, CancellationToken cancellationToken)
     {
         await Slots.WaitAsync(cancellationToken);
         try
         {
-            return await Task.Run(() => Clean(extension, content), cancellationToken);
+            return await Task.Run(clean, cancellationToken);
         }
         finally
         {
@@ -35,7 +44,7 @@ public static class ImageCleaner
         }
     }
 
-    private static (ImageProblem, byte[]) Clean(string extension, byte[] content)
+    private static (ImageProblem, byte[]) Clean(string extension, byte[] content, int? maxSide)
     {
         using var data = SKData.CreateCopy(content);
         using var codec = SKCodec.Create(data);
@@ -57,6 +66,12 @@ public static class ImageCleaner
             return (ImageProblem.NotAnImage, []);
         }
 
+        if (maxSide is not null)
+        {
+            using var standing = Turn(image, codec.EncodedOrigin);
+            return Shrink(standing ?? image, maxSide.Value);
+        }
+
         // Saving a GIF as one image would stop its animation, so its blocks are copied instead.
         if (codec.EncodedFormat == SKEncodedImageFormat.Gif)
         {
@@ -71,6 +86,16 @@ public static class ImageCleaner
 
         using var upright = Turn(image, codec.EncodedOrigin);
         using var saved = (upright ?? image).Encode(codec.EncodedFormat, Quality);
+        return saved is null ? (ImageProblem.NotAnImage, []) : (ImageProblem.None, saved.ToArray());
+    }
+
+    private static (ImageProblem, byte[]) Shrink(SKBitmap image, int maxSide)
+    {
+        var scale = Math.Min(1f, (float)maxSide / Math.Max(image.Width, image.Height));
+        var size = image.Info.WithSize(
+            Math.Max(1, (int)(image.Width * scale)), Math.Max(1, (int)(image.Height * scale)));
+        using var small = image.Resize(size, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+        using var saved = small?.Encode(SKEncodedImageFormat.Webp, Quality);
         return saved is null ? (ImageProblem.NotAnImage, []) : (ImageProblem.None, saved.ToArray());
     }
 

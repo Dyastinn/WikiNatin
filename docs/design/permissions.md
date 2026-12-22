@@ -8,7 +8,8 @@ D2:
 
 | Action | Needs |
 | --- | --- |
-| See a space, section, page, its revisions and attachments | view |
+| See a space with its picture, a section, a page, its revisions and attachments | view |
+| See the name and picture of a person | being signed in |
 | Create, edit and reorder pages and sections inside; upload | edit |
 | Delete, move (on item and destination, D3), change grants, make private | manage |
 | Create spaces | Admin, or a role that can |

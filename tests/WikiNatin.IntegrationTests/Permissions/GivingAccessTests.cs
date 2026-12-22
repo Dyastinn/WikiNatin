@@ -333,7 +333,7 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
     // With the token of a page everyone can open.
     private static async Task<HttpResponseMessage> SendAsync(
         HttpClient browser, string address, params (string Name, string Value)[] fields) =>
-        await browser.PostAsync(address, new FormUrlEncodedContent(await browser.AddTokenAsync("/password", fields)));
+        await browser.PostAsync(address, new FormUrlEncodedContent(await browser.AddTokenAsync("/account", fields)));
 
     private async Task AddMemberAsync(long role, long user) =>
         Assert.True((await PostToRoleAsync(admin, role, "AddMember", user)).IsSuccessStatusCode);

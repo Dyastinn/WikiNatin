@@ -69,7 +69,7 @@ public class MoveAccessTests(PostgresFixture postgres) : IClassFixture<PostgresF
     public async Task Section_moves_to_another_space_with_everything_in_it()
     {
         await admin.PostAsync($"/pages/new/{network}?section={zones}&handler=Draft", new FormUrlEncodedContent(
-            await admin.AddTokenAsync("/password", [("Form.Title", "My draft")])));
+            await admin.AddTokenAsync("/account", [("Form.Title", "My draft")])));
         var gone = await app.CreatePageAsync(network, "Gone", zones);
         await admin.SubmitFormAsync($"/pages/delete/{gone}");
 
@@ -245,7 +245,7 @@ public class MoveAccessTests(PostgresFixture postgres) : IClassFixture<PostgresF
     public async Task Moves_in_opposite_directions_at_the_same_moment_both_finish()
     {
         // Gets the cookie for forms first. Otherwise both requests would get their own, and one would be refused.
-        await admin.GetStringAsync("/password");
+        await admin.GetStringAsync("/account");
         for (var round = 0; round < 5; round++)
         {
             var one = await app.CreatePageAsync(network, "One");
@@ -267,7 +267,7 @@ public class MoveAccessTests(PostgresFixture postgres) : IClassFixture<PostgresF
     private static string GetSeen(string html) => Regex.Match(html, "name=\"SeenChanges\" value=\"([^\"]*)\"").Groups[1].Value;
 
     private static async Task<HttpResponseMessage> PostAsync(HttpClient browser, string address, string seen) =>
-        await browser.PostAsync(address, new FormUrlEncodedContent(await browser.AddTokenAsync("/password", [("SeenChanges", seen)])));
+        await browser.PostAsync(address, new FormUrlEncodedContent(await browser.AddTokenAsync("/account", [("SeenChanges", seen)])));
 
     private Task<long> GetSpaceIdAsync(long id) =>
         ReadAsync(db => db.Nodes.Where(node => node.Id == id).Select(node => node.SpaceId).SingleAsync());

@@ -19,7 +19,7 @@ src/
       Files/            uploads, images, downloads, limits
       Search/           keyword search
       Ask/              AI search UI (optional module)
-      Accounts/         setup, sign-in, own password
+      Accounts/         setup, sign-in, own name, picture and password
       Users/, Roles/    managed by Admin, or a role that can
       Styleguide/       every component, in Development only
       Shared/           layout, components, editor
@@ -91,7 +91,7 @@ Scalable:
 
 ## Background work
 
-`FileCleanUpWorker` deletes images that were never saved in a page, once a day (F-75).
+`FileCleanUpWorker` deletes images that were never saved in a page and pictures no space or person has, once a day (F-75).
 
 AI indexing (and later email) will run as a hosted `BackgroundService` reading a `jobs` table in Postgres. That avoids adding Redis or a message broker, so the install stays at two containers.
 
@@ -131,12 +131,13 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 
 | Table | Key columns | Purpose |
 | --- | --- | --- |
-| spaces | id, name, slug, description, created\_at, created\_by\_id (empty for content from before accounts, D5), deleted\_at | Top-level containers |
+| spaces | id, name, slug, description, picture\_id, created\_at, created\_by\_id (empty for content from before accounts, D5), deleted\_at | Top-level containers |
 | nodes | id, space\_id, parent\_id (null = top level), kind (section or page), title, position, is\_private, created\_at, created\_by\_id, deleted\_at | The tree of sections and pages. `position` is the order people gave, with sections and pages mixed |
 | page\_revisions | id, node\_id, number (unique per node), title, html, plain\_text, author\_id (empty for versions from before accounts, D5), created\_at | Every saved version of a page. The highest number is the current one |
 | files | id, name, storage\_key, content\_type, size, created\_at, created\_by\_id | Uploaded files. The content is on disk, not in the database |
 | page\_files | node\_id, file\_id, is\_in\_text, added\_at, added\_by\_id, deleted\_at | Which pages have a file (D17) |
 | file\_limits | id, max\_megabytes, max\_files, types | One row: the upload limits an Admin sets |
+| users | name, email, picture\_id, must\_change\_password, disabled\_at | People who can sign in; this is Identity's own table with our columns |
 | roles, user\_roles | role name; user and role pairs | Groups of users; these are Identity's own tables |
 | grants | id, space\_id or node\_id, role\_id, level (1 view, 2 edit, 3 manage) | Who can access what (see [permissions.md](permissions.md)) |
 | page\_search | node\_id, search\_vector (title weighted above body) | Full-text index, one row per current page (M7) |

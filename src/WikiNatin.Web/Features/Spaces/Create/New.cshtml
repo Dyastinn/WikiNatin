@@ -7,8 +7,9 @@
 <div class="page">
     <h1>@Text["Spaces.New"]</h1>
 
-    <form method="post" class="form">
+    <form method="post" enctype="multipart/form-data" class="form">
         <partial name="_SpaceFields" for="Form" />
+        <partial name="Files/_PictureField" model="Model.Picture" />
         <div class="actions">
             <button wiki-button="Primary">@Text["Spaces.Create"]</button>
             <a wiki-button="Link" asp-page="/Index">@Text["App.Cancel"]</a>

@@ -18,6 +18,6 @@ public class ListRevisionsHandler(WikiDbContext db)
                 revision.Number,
                 revision.Title,
                 revision.CreatedAt,
-                revision.Author == null ? null : new Person(revision.Author.Id, revision.Author.Name)))
+                revision.Author == null ? null : new Person(revision.Author.Id, revision.Author.Name, revision.Author.PictureId)))
             .ToPagedListAsync(query.Page, cancellationToken);
 }

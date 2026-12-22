@@ -75,7 +75,8 @@ public class AuthorshipTests(PostgresFixture postgres) : IClassFixture<PostgresF
         var html = await client.GetStringAsync($"/pages/{page}");
 
         Assert.Contains("Last edited by Unknown", html);
-        Assert.Empty(Regex.Matches(html + await client.GetStringAsync("/"), "class=\"avatar"));
+        Assert.Single(Regex.Matches(html, "class=\"avatar")); // Only in the account menu.
+        Assert.Single(Regex.Matches(await client.GetStringAsync("/"), "class=\"avatar"));
     }
 
     [Fact]

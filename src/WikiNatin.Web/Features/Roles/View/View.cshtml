@@ -94,7 +94,7 @@
                 @if (member.IsProtected && !User.IsAdmin())
                 {
                     <div class="row-form">
-                        <span class="row-form-name"><wiki-icon name="CircleUser" /><span class="row-text">@member.Name<small>@member.Email</small></span></span>
+                        <span class="row-form-name"><wiki-avatar person="new(member.Id, member.Name, member.PictureId)" /><span class="row-text">@member.Name<small>@member.Email</small></span></span>
                         <small>@Text["Roles.OnlyAdmin"]</small>
                     </div>
                 }
@@ -103,7 +103,7 @@
                     <form method="post" action="@removeUrl" asp-antiforgery="true" class="row-form">
                         <input type="hidden" name="userId" value="@member.Id">
                         <span class="row-form-name">
-                            <wiki-icon name="CircleUser" />
+                            <wiki-avatar person="new(member.Id, member.Name, member.PictureId)" />
                             <span class="row-text"><a asp-page="/Users/Edit/Edit" asp-route-id="@member.Id">@member.Name</a><small>@member.Email</small></span>
                         </span>
                         <button wiki-button="Link" aria-label="@Text["Roles.RemoveMemberName", member.Name]">@Text["Roles.RemoveMember"]</button>
@@ -131,7 +131,7 @@
                 <li>
                     <form method="post" action="@addUrl" asp-antiforgery="true" class="row-form">
                         <input type="hidden" name="userId" value="@user.Id">
-                        <span class="row-form-name"><wiki-icon name="CircleUser" /><span class="row-text">@user.Name<small>@user.Email</small></span></span>
+                        <span class="row-form-name"><wiki-avatar person="new(user.Id, user.Name, user.PictureId)" /><span class="row-text">@user.Name<small>@user.Email</small></span></span>
                         <button wiki-button="Secondary" aria-label="@Text["Roles.AddMemberName", user.Name]"><wiki-icon name="Plus" />@Text["Roles.Add"]</button>
                     </form>
                 </li>

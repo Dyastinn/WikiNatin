@@ -6,7 +6,8 @@ namespace WikiNatin.Web.Features.Users;
 
 public record ListUsersQuery(string? Words, int Page, int Size);
 
-public record UserSummary(long Id, string Name, string Email, bool IsAdmin, bool IsProtected, bool IsDisabled);
+public record UserSummary(
+    long Id, string Name, long? PictureId, string Email, bool IsAdmin, bool IsProtected, bool IsDisabled);
 
 public class ListUsersHandler(WikiDbContext db)
 {
@@ -26,6 +27,7 @@ public class ListUsersHandler(WikiDbContext db)
             .Select(user => new UserSummary(
                 user.Id,
                 user.Name,
+                user.PictureId,
                 user.Email!,
                 db.UserRoles.Any(member => member.UserId == user.Id
                     && db.Roles.Any(role => role.Id == member.RoleId && role.Name == Role.Admin)),

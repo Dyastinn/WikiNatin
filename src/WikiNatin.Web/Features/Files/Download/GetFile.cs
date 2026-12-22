@@ -12,6 +12,8 @@ public class GetFileHandler(WikiDbContext db)
     // Null when there is no such file, or the user can't open it. Nobody can tell which of the two.
     public async Task<FileDetails?> HandleAsync(GetFileQuery query, CancellationToken cancellationToken) =>
         await FindAsync(db.OnViewablePage(query.UserId), query.Id, cancellationToken)
+            ?? await FindAsync(db.OnViewableSpace(query.UserId), query.Id, cancellationToken)
+            ?? await FindAsync(db.OfPeople(), query.Id, cancellationToken)
             ?? await FindAsync(db.NotSavedYet(query.UserId), query.Id, cancellationToken);
 
     private static Task<FileDetails?> FindAsync(IQueryable<StoredFile> files, long id, CancellationToken cancellationToken) =>

@@ -9,6 +9,10 @@ public class User : IdentityUser<long>
     // Shown to others.
     public required string Name { get; set; }
 
+    // Shown next to the name instead of an initial on a color. An image that is only used here.
+    public long? PictureId { get; set; }
+    public StoredFile? Picture { get; set; }
+
     // The password came from an Admin or the server, so the user has to choose their own first.
     public bool MustChangePassword { get; set; }
 

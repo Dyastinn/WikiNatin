@@ -24,6 +24,7 @@ public static class FileServices
             .AddScoped<ListFilesHandler>()
             .AddScoped<GetFileHandler>()
             .AddScoped<StoreFileHandler>()
+            .AddScoped<StorePictureHandler>()
             .AddScoped<AttachFileHandler>()
             .AddScoped<FindUsableImagesHandler>()
             .AddScoped<PutImagesHandler>()

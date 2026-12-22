@@ -5,7 +5,7 @@ namespace WikiNatin.Web.Features.Spaces;
 
 public record GetSpaceQuery(long Id, long UserId);
 
-public record SpaceSummary(long Id, string Name, string Slug, string? Description);
+public record SpaceSummary(long Id, string Name, string Slug, string? Description, long? PictureId);
 
 public class GetSpaceHandler(WikiDbContext db)
 {
@@ -13,6 +13,6 @@ public class GetSpaceHandler(WikiDbContext db)
     public Task<SpaceSummary?> HandleAsync(GetSpaceQuery query, CancellationToken cancellationToken) =>
         db.Spaces
             .Where(space => space.Id == query.Id && db.AccessToSpace(query.UserId, space.Id) != AccessLevel.None)
-            .Select(space => new SpaceSummary(space.Id, space.Name, space.Slug, space.Description))
+            .Select(space => new SpaceSummary(space.Id, space.Name, space.Slug, space.Description, space.PictureId))
             .SingleOrDefaultAsync(cancellationToken);
 }

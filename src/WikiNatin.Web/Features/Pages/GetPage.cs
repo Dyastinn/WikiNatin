@@ -31,6 +31,6 @@ public class GetPageHandler(WikiDbContext db)
                 revision.Title,
                 revision.Html,
                 revision.CreatedAt,
-                revision.Author == null ? null : new Person(revision.Author.Id, revision.Author.Name)))
+                revision.Author == null ? null : new Person(revision.Author.Id, revision.Author.Name, revision.Author.PictureId)))
             .FirstOrDefaultAsync(cancellationToken);
 }

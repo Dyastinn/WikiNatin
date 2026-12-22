@@ -1,27 +1,39 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Files;
 
 namespace WikiNatin.Web.Features.Spaces;
 
 // UserId is who makes it.
-public record CreateSpaceCommand(string Name, string? Description, long UserId);
+public record CreateSpaceCommand(string Name, string? Description, long UserId, NewPicture? Picture = null);
 
-public class CreateSpaceHandler(WikiDbContext db, SpaceSlugSaver slugs)
+public class CreateSpaceHandler(WikiDbContext db, SpaceSlugSaver slugs, StorePictureHandler storePicture)
 {
-    // Returns the new space's id, or null when the user can't create spaces.
-    public async Task<long?> HandleAsync(CreateSpaceCommand command, CancellationToken cancellationToken)
+    public async Task<SaveSpaceResult> HandleAsync(CreateSpaceCommand command, CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (!await db.CanCreateSpacesAsync(command.UserId, cancellationToken))
         {
-            return null;
+            return new SaveSpaceResult(null);
         }
+
+        // Before the transaction, because a file on disk can't be rolled back.
+        var picture = command.Picture is null
+            ? null
+            : await storePicture.HandleAsync(
+                new StorePictureCommand(command.Picture, command.UserId, SpaceForm.PictureSide), cancellationToken);
+        if (picture is not null and not { Status: StoreFileStatus.Stored })
+        {
+            return new SaveSpaceResult(null, picture.Status);
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         var space = new Space
         {
             Name = command.Name.Trim(),
             Slug = "",
             Description = command.Description?.Trim(),
+            PictureId = picture?.FileId,
             CreatedAt = DateTimeOffset.UtcNow,
             CreatedById = command.UserId,
         };
@@ -30,7 +42,7 @@ public class CreateSpaceHandler(WikiDbContext db, SpaceSlugSaver slugs)
         await GiveManageAsync(space.Id, command.UserId, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        return space.Id;
+        return new SaveSpaceResult(space.Id);
     }
 
     // Otherwise the user couldn't open their own space. The role that let them create it gets manage, unless they can

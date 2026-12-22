@@ -265,7 +265,7 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     private static async Task<HttpResponseMessage> PostAsync(
         HttpClient browser, string address, params (string Name, string Value)[] fields)
     {
-        var token = Regex.Match(await browser.GetStringAsync("/password"),
+        var token = Regex.Match(await browser.GetStringAsync("/account"),
             "name=\"__RequestVerificationToken\"[^>]* value=\"([^\"]+)\"").Groups[1].Value;
         return await browser.PostAsync(address, new FormUrlEncodedContent(
             fields.Append(("__RequestVerificationToken", token)).Select(field => KeyValuePair.Create(field.Item1, field.Item2))));

@@ -69,14 +69,26 @@
   <data name="Files.MaxMegabytesHint" xml:space="preserve">
     <value>This server allows up to {0} MB. To change that, set MAX_FILE_MEGABYTES in .env.</value>
   </data>
+  <data name="Files.NewPicture" xml:space="preserve">
+    <value>New picture</value>
+  </data>
   <data name="Files.NotAnImage" xml:space="preserve">
-    <value>Only pictures can go in the text: png, jpg, gif or webp.</value>
+    <value>Only pictures are allowed: png, jpg, gif or webp.</value>
   </data>
   <data name="Files.NumberRequired" xml:space="preserve">
     <value>Enter a number.</value>
   </data>
   <data name="Files.PhotoDetails" xml:space="preserve">
     <value>Photos are saved without hidden details, such as where they were taken.</value>
+  </data>
+  <data name="Files.Picture" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="Files.PictureNow" xml:space="preserve">
+    <value>Picture now</value>
+  </data>
+  <data name="Files.RemovePicture" xml:space="preserve">
+    <value>Remove picture</value>
   </data>
   <data name="Files.Rules" xml:space="preserve">
     <value>Up to {0} MB. Allowed: {1}.</value>

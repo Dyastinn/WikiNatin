@@ -7,6 +7,10 @@ public class Space
     public required string Slug { get; set; }
     public string? Description { get; set; }
 
+    // Shown on its card instead of a color. An image that is only used here.
+    public long? PictureId { get; set; }
+    public StoredFile? Picture { get; set; }
+
     // Empty for spaces from before this was stored.
     public DateTimeOffset? CreatedAt { get; set; }
 

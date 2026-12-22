@@ -290,7 +290,7 @@ public class ChangeAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
     // Sends a form without opening its page, like someone who wrote the request by hand.
     private static async Task<HttpResponseMessage> SendAsync(
         HttpClient browser, string address, params (string, string)[] fields) =>
-        await browser.PostAsync(address, new FormUrlEncodedContent(await browser.AddTokenAsync("/password", fields)));
+        await browser.PostAsync(address, new FormUrlEncodedContent(await browser.AddTokenAsync("/account", fields)));
 
     private Task<List<string>> GetOrderAsync() => ReadAsync(db => db.Nodes
         .Where(node => node.SpaceId == space && node.ParentId == null)

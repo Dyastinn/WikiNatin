@@ -198,7 +198,7 @@ public class CopyTests(PostgresFixture postgres) : IClassFixture<PostgresFixture
 
     private async Task<HttpResponseMessage> PostAsync(string address, HttpClient? browser = null) =>
         await (browser ?? cora).PostAsync(address, new FormUrlEncodedContent(
-            await (browser ?? cora).AddTokenAsync("/password", [("Form.Name", "Copy")])));
+            await (browser ?? cora).AddTokenAsync("/account", [("Form.Name", "Copy")])));
 
     private Task<Node> FindAsync(string title) => ReadAsync(db => db.Nodes.SingleAsync(node => node.Title == title));
 

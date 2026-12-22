@@ -147,7 +147,7 @@ public class ImageTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
 
         var address = $"/pages/files/delete/{reset}/{image.Split('/')[^1]}";
         Assert.Equal(HttpStatusCode.NotFound,
-            (await admin.PostAsync(address, new FormUrlEncodedContent(await admin.AddTokenAsync("/password", [])))).StatusCode);
+            (await admin.PostAsync(address, new FormUrlEncodedContent(await admin.AddTokenAsync("/account", [])))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync(image)).StatusCode);
     }
 
@@ -165,7 +165,7 @@ public class ImageTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         await SavePageAsync(admin, other, 1, $"<img src=\"{onDeletedPage}\">");
         await admin.SubmitFormAsync($"/pages/delete/{other}");
         Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/pages/edit/{reset}?handler=Draft", new FormUrlEncodedContent(
-            await admin.AddTokenAsync("/password", [("Form.Html", $"<img src=\"{inDraft}\">"), ("RevisionNumber", "3")])))).StatusCode);
+            await admin.AddTokenAsync("/account", [("Form.Html", $"<img src=\"{inDraft}\">"), ("RevisionNumber", "3")])))).StatusCode);
         await admin.UploadAsync($"/pages/attach/{reset}", "attached.png", Png);
         var attached = await ReadAsync(db => db.Files.MaxAsync(file => file.Id));
         await admin.SubmitFormAsync($"/pages/files/delete/{reset}/{attached}");

@@ -9,9 +9,9 @@ public record ListSpacesQuery(long UserId, int Page);
 public record LastSave(DateTimeOffset At, Person? By);
 
 // LastSave is null when the space has no pages the user can view.
-public record SpaceCard(long Id, string Name, string Slug, string? Description, LastSave? LastSave)
+public record SpaceCard(long Id, string Name, string Slug, string? Description, long? PictureId, LastSave? LastSave)
 {
-    // The cover color, 1 to 8 (components.css). It comes from the id, so a space always keeps its color.
+    // Shown without a picture. The cover color, 1 to 8 (components.css). It comes from the id, so a space always keeps its color.
     public long Color => Id % 8 + 1;
 }
 
@@ -30,13 +30,14 @@ public class ListSpacesHandler(WikiDbContext db)
                 space.Name,
                 space.Slug,
                 space.Description,
+                space.PictureId,
                 db.PageRevisions
                     .Where(revision => revision.Node.SpaceId == space.Id && visible.Contains(revision.NodeId))
                     .OrderByDescending(revision => revision.CreatedAt)
                     .ThenByDescending(revision => revision.Id)
                     .Select(revision => new LastSave(
                         revision.CreatedAt,
-                        revision.Author == null ? null : new Person(revision.Author.Id, revision.Author.Name)))
+                        revision.Author == null ? null : new Person(revision.Author.Id, revision.Author.Name, revision.Author.PictureId)))
                     .FirstOrDefault()))
             .ToPagedListAsync(query.Page, cancellationToken);
     }

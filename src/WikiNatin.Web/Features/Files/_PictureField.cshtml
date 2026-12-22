@@ -1,0 +1,27 @@
+@using WikiNatin.Web.Features.Files
+@model PictureField
+@{
+    var types = Model.Types;
+    var id = $"{Model.Form}_Picture";
+    var error = ViewData.ModelState[$"{Model.Form}.Picture"]?.Errors.FirstOrDefault()?.ErrorMessage;
+}
+
+@if (Model.PictureId is not null)
+{
+    <div class="field">
+        <span class="field-label">@Text["Files.PictureNow"]</span>
+        <img class="picture-now @(Model.IsPerson ? "picture-round" : null)" src="@Url.Page("/Files/Download/Download", new { id = Model.PictureId })" alt="">
+        <label class="check"><input type="checkbox" name="@(Model.Form).RemovePicture" value="true">@Text["Files.RemovePicture"]</label>
+    </div>
+}
+@if (types.Count > 0)
+{
+    <div class="field">
+        <label for="@id">@Text[Model.PictureId is null ? "Files.Picture" : "Files.NewPicture"]</label>
+        <input class="field-input" type="file" id="@id" name="@(Model.Form).Picture" aria-describedby="@(id)_hint @(id)_error"
+               accept="@string.Join(",", types.Select(type => "." + type))" data-max-bytes="@Model.Limits.MaxBytes">
+        <span class="field-hint" id="@(id)_hint">@Text["Files.Rules", Model.Limits.MaxMegabytes, string.Join(", ", types)]</span>
+        <span class="field-error" id="@(id)_error" role="alert" data-too-big="@Text["Files.TooBig", Model.Limits.MaxMegabytes]">@error</span>
+    </div>
+    <script type="module" src="~/js/upload.js" asp-append-version="true"></script>
+}

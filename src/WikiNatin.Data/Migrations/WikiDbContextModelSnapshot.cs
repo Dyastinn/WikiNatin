@@ -578,6 +578,10 @@ namespace WikiNatin.Data.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
 
+                    b.Property<long?>("PictureId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("picture_id");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -589,6 +593,9 @@ namespace WikiNatin.Data.Migrations
 
                     b.HasIndex("CreatedById")
                         .HasDatabaseName("ix_spaces_created_by_id");
+
+                    b.HasIndex("PictureId")
+                        .HasDatabaseName("ix_spaces_picture_id");
 
                     b.HasIndex("Slug")
                         .IsUnique()
@@ -720,6 +727,10 @@ namespace WikiNatin.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("phone_number_confirmed");
 
+                    b.Property<long?>("PictureId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("picture_id");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text")
                         .HasColumnName("security_stamp");
@@ -743,6 +754,9 @@ namespace WikiNatin.Data.Migrations
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("ix_users_normalized_user_name");
+
+                    b.HasIndex("PictureId")
+                        .HasDatabaseName("ix_users_picture_id");
 
                     b.ToTable("users", (string)null);
                 });
@@ -931,7 +945,14 @@ namespace WikiNatin.Data.Migrations
                         .HasForeignKey("CreatedById")
                         .HasConstraintName("fk_spaces_users_created_by_id");
 
+                    b.HasOne("WikiNatin.Data.StoredFile", "Picture")
+                        .WithMany()
+                        .HasForeignKey("PictureId")
+                        .HasConstraintName("fk_spaces_files_picture_id");
+
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("Picture");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.StoredFile", b =>
@@ -942,6 +963,16 @@ namespace WikiNatin.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_files_asp_net_users_created_by_id");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.User", b =>
+                {
+                    b.HasOne("WikiNatin.Data.StoredFile", "Picture")
+                        .WithMany()
+                        .HasForeignKey("PictureId")
+                        .HasConstraintName("fk_users_files_picture_id");
+
+                    b.Navigation("Picture");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.Node", b =>

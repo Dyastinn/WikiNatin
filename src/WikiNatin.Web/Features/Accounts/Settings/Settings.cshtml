@@ -1,0 +1,35 @@
+@page "/account"
+@using WikiNatin.Web.Infrastructure
+@model SettingsModel
+@{
+    ViewData["Title"] = Text["Accounts.Settings"].Value;
+}
+
+<div class="page">
+    <h1>@Text["Accounts.Settings"]</h1>
+    @if (User.MustChangePassword())
+    {
+        <p class="page-note">@Text["Accounts.PasswordIsTemporary"]</p>
+    }
+    else
+    {
+        <p class="page-note">@Text["Accounts.SignedInAs", User.Identity!.Name!] @Text["Accounts.ProfileNote"]</p>
+        <form method="post" asp-page-handler="Profile" enctype="multipart/form-data" class="form">
+            <wiki-field for="Profile.Name" label="@Text["Accounts.Name"]" autocomplete="name" />
+            <partial name="Files/_PictureField" model="Model.Picture" />
+            <div class="actions">
+                <button wiki-button="Primary">@Text["App.Save"]</button>
+            </div>
+        </form>
+    }
+
+    <h2>@Text["Accounts.ChangePassword"]</h2>
+    <form method="post" asp-page-handler="Password" class="form">
+        <wiki-field for="Form.CurrentPassword" label="@Text["Accounts.CurrentPassword"]" autocomplete="current-password" />
+        <wiki-field for="Form.NewPassword" label="@Text["Accounts.NewPassword"]" hint="@Text["Accounts.PasswordHint", IdentityServices.PasswordMinLength]" autocomplete="new-password" />
+        <wiki-field for="Form.RepeatPassword" label="@Text["Accounts.RepeatPassword"]" autocomplete="new-password" />
+        <div class="actions">
+            <button wiki-button="Primary">@Text["Accounts.ChangePassword"]</button>
+        </div>
+    </form>
+</div>

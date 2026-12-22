@@ -26,6 +26,21 @@
     cursor: pointer;
 }
 
+.account-menu[open] > summary {
+    background: var(--color-bg-active);
+}
+
+.account-menu > summary .icon {
+    color: var(--color-muted);
+    font-size: 0.86em;
+}
+
+/* Gray like the bar around it. The color of a person is for the content. */
+.account-menu span.avatar {
+    background: var(--color-border-strong);
+    color: var(--color-text);
+}
+
 .account-menu .menu-item {
     display: flex;
     align-items: center;
@@ -292,10 +307,6 @@
 
 .icon-circle-question-mark {
     --icon: url("../icons/circle-question-mark.svg");
-}
-
-.icon-circle-user {
-    --icon: url("../icons/circle-user.svg");
 }
 
 .icon-code {
@@ -684,7 +695,7 @@
     cursor: grabbing;
 }
 
-/* Someone's initial on their color */
+/* Someone's picture, or their initial on their color */
 .avatar {
     display: inline-grid;
     flex: none;
@@ -699,6 +710,15 @@
     font-size: 0.86em;
     font-weight: var(--weight-medium);
     line-height: 1;
+    vertical-align: middle;
+    object-fit: cover;
+}
+
+/* These have their own space between things. */
+.account-menu .avatar,
+.row-form-name .avatar,
+.table td > .avatar {
+    margin-right: 0;
 }
 
 .badge {
@@ -872,6 +892,11 @@
         padding: 0;
     }
 
+    /* A picture is wider than an icon. */
+    .table tr:has(.avatar) td:not(:first-child) {
+        padding-left: calc(1.46em + var(--space-2));
+    }
+
     .table td[data-label]::before {
         content: attr(data-label) ": ";
     }
@@ -934,6 +959,14 @@
     background: var(--cover);
     color: var(--color-bg);
     font-size: 1.7em;
+}
+
+/* A picture instead of the color, cut to the same shape. The color shows until it is loaded. */
+.card-picture {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    background: var(--cover);
+    object-fit: cover;
 }
 
 .cover-1 {
@@ -1141,6 +1174,20 @@
     display: grid;
     gap: 6px;
     margin-bottom: var(--space-4);
+}
+
+/* The picture a space has, in its form */
+.picture-now {
+    width: min(320px, 100%);
+    aspect-ratio: 2 / 1;
+    border-radius: var(--radius);
+    object-fit: cover;
+}
+
+.picture-round {
+    width: 96px;
+    aspect-ratio: 1;
+    border-radius: 50%;
 }
 
 .field label,
@@ -2208,9 +2255,9 @@ kbd {
         display: inline-flex;
     }
 
-
-    /* The icon is enough. The name is in its title. */
-    .account-name {
+    /* The picture is enough. The name is in its title. */
+    .account-name,
+    .account-menu > summary .icon {
         display: none;
     }
 

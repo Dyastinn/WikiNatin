@@ -66,11 +66,20 @@
   <data name="Accounts.PasswordsDiffer" xml:space="preserve">
     <value>The passwords are not the same.</value>
   </data>
+  <data name="Accounts.ProfileNote" xml:space="preserve">
+    <value>Everyone who signs in can see your name and picture.</value>
+  </data>
+  <data name="Accounts.ProfileSaved" xml:space="preserve">
+    <value>Profile saved</value>
+  </data>
   <data name="Accounts.Remember" xml:space="preserve">
     <value>Stay signed in</value>
   </data>
   <data name="Accounts.RepeatPassword" xml:space="preserve">
     <value>Confirm password</value>
+  </data>
+  <data name="Accounts.Settings" xml:space="preserve">
+    <value>Account settings</value>
   </data>
   <data name="Accounts.SetupCreate" xml:space="preserve">
     <value>Create account</value>
@@ -92,6 +101,9 @@
   </data>
   <data name="Accounts.SignOut" xml:space="preserve">
     <value>Sign out</value>
+  </data>
+  <data name="Accounts.SignedInAs" xml:space="preserve">
+    <value>You sign in with {0}.</value>
   </data>
   <data name="Accounts.TooLong" xml:space="preserve">
     <value>Use up to {1} characters.</value>

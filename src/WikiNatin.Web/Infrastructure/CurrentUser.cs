@@ -20,5 +20,9 @@ public static class CurrentUser
     // Admin, or in a role that can.
     public static bool CanCreateSpaces(this ClaimsPrincipal user) => user.HasClaim(UserClaimsFactory.CreateSpaces, "true");
 
+    // Null without a picture.
+    public static long? GetPictureId(this ClaimsPrincipal user) =>
+        long.TryParse(user.FindFirstValue(UserClaimsFactory.PictureId), CultureInfo.InvariantCulture, out var id) ? id : null;
+
     public static string? GetDisplayName(this ClaimsPrincipal user) => user.FindFirstValue(UserClaimsFactory.DisplayName);
 }

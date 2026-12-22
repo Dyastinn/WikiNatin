@@ -24,7 +24,7 @@
             {
                 <tr>
                     <td>
-                        <wiki-icon name="CircleUser" />
+                        <wiki-avatar person="new(user.Id, user.Name, user.PictureId)" />
                         @if (user.IsProtected && !User.IsAdmin())
                         {
                             <span class="table-name">@user.Name<small>@Text["Roles.OnlyAdmin"]</small></span>
