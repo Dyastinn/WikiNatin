@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Spaces;
 
 namespace WikiNatin.IntegrationTests;
@@ -20,6 +21,17 @@ public class SpacesTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     public async Task DisposeAsync() => await app.DisposeAsync();
+
+    [Theory]
+    [InlineData("a\0b", "")]
+    [InlineData("Network", "a\0b")]
+    public async Task Null_character_is_refused(string name, string description)
+    {
+        var response = await client.SubmitMultipartFormAsync(
+            "/spaces/new", ("Form.Name", name), ("Form.Description", description));
+
+        Assert.Contains("This text has a character", await response.Content.ReadAsStringAsync());
+    }
 
     [Fact]
     public async Task Home_page_says_when_there_are_no_spaces() =>
@@ -169,7 +181,7 @@ public class SpacesTests(PostgresFixture postgres) : IAsyncLifetime
         await using (var scope = app.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
-            db.Spaces.AddRange(Enumerable.Range(1, ListSpacesHandler.PageSize + 1)
+            db.Spaces.AddRange(Enumerable.Range(1, PagedList.PageSize + 1)
                 .Select(number => new Space { Name = $"Space {number:000}", Slug = $"space-{number}" }));
             await db.SaveChangesAsync();
         }

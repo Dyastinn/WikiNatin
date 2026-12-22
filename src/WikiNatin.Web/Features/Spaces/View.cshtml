@@ -12,6 +12,27 @@
 
 <hr>
 
+<div class="heading">
+    <h2>@Text["Pages.Heading"]</h2>
+    <a wiki-button="Primary" asp-page="/Pages/New" asp-route-spaceId="@Model.Space.Id"><wiki-icon name="Plus" />@Text["Pages.New"]</a>
+</div>
+
+@if (Model.Pages.Items.Count == 0)
+{
+    <p>@Text["Pages.None"]</p>
+}
+
+<ul class="list">
+    @foreach (var item in Model.Pages.Items)
+    {
+        <li><a asp-page="/Pages/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")">@item.Title</a></li>
+    }
+</ul>
+
+<partial name="_Pager" model="new Pager(Model.Pages.Page, Model.Pages.HasMore)" />
+
+<hr>
+
 <div class="actions">
     <a wiki-button="Secondary" asp-page="Edit" asp-route-id="@Model.Space.Id">@Text["App.Edit"]</a>
     <a wiki-button="Link" asp-page="Delete" asp-route-id="@Model.Space.Id">@Text["App.Delete"]</a>

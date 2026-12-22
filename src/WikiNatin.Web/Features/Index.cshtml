@@ -20,13 +20,13 @@
     <a wiki-button="Primary" asp-page="/Spaces/New"><wiki-icon name="Plus" />@Text["Spaces.New"]</a>
 </div>
 
-@if (Model.List.Spaces.Count == 0)
+@if (Model.List.Items.Count == 0)
 {
     <p>@Text["Spaces.None"]</p>
 }
 
 <ul class="list">
-    @foreach (var space in Model.List.Spaces)
+    @foreach (var space in Model.List.Items)
     {
         <li>
             <a asp-page="/Spaces/View" asp-route-id="@space.Id" asp-route-slug="@space.Slug">@space.Name</a>
@@ -38,13 +38,4 @@
     }
 </ul>
 
-<div class="actions">
-    @if (Model.PageNumber > 1)
-    {
-        <a wiki-button="Link" asp-page="/Index" asp-route-p="@(Model.PageNumber - 1)">@Text["App.PreviousPage"]</a>
-    }
-    @if (Model.List.HasMore)
-    {
-        <a wiki-button="Link" asp-page="/Index" asp-route-p="@(Model.PageNumber + 1)">@Text["App.NextPage"]</a>
-    }
-</div>
+<partial name="_Pager" model="new Pager(Model.List.Page, Model.List.HasMore)" />

@@ -8,7 +8,7 @@ Every feature is checked against the OWASP Top 10 (2025) before it is done. This
 | A02 Security misconfiguration | Strict Content Security Policy and other headers on every response; `/styleguide` and error details in Development only; the app container doesn't run as root | Done. HTTPS and secure cookies: M4 and M8 |
 | A03 Software supply chain failures | Few packages, with fixed versions; the build fails on a known weakness in a NuGet package; weekly Dependabot updates; script files are committed with their version | Done |
 | A04 Cryptographic failures | Passwords hashed by ASP.NET Core Identity, never our own code; HTTPS in the install guide; no secrets in Git | M4, M8 |
-| A05 Injection | LINQ or SQL parameters, never SQL built from text; Razor encodes output; page HTML goes through an allowlist | Done for Spaces; page HTML in M2 |
+| A05 Injection | LINQ or SQL parameters, never SQL built from text; Razor encodes output; page HTML goes through an allowlist | Done for Spaces and Pages |
 | A06 Insecure design | Permissions, limits and bad input are planned per feature; long lists are paged | Ongoing |
 | A07 Authentication failures | Lockout after failed attempts; disabling a user ends their session; sign-in keys survive updates | M4 |
 | A08 Software or data integrity failures | Antiforgery token on every form; every page save is a new revision; downloaded files are checked against their official checksum | Ongoing |

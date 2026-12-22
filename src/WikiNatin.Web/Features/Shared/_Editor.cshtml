@@ -1,0 +1,37 @@
+@model string?
+@{
+    var name = ViewData.TemplateInfo.HtmlFieldPrefix;
+    (string Command, IconName Icon, string Label)[] tools =
+    [
+        ("bold", IconName.Bold, Text["Editor.Bold"].Value),
+        ("italic", IconName.Italic, Text["Editor.Italic"].Value),
+        ("heading2", IconName.Heading2, Text["Editor.Heading"].Value),
+        ("heading3", IconName.Heading3, Text["Editor.Subheading"].Value),
+        ("bulletList", IconName.List, Text["Editor.BulletList"].Value),
+        ("orderedList", IconName.ListOrdered, Text["Editor.NumberedList"].Value),
+        ("blockquote", IconName.TextQuote, Text["Editor.Quote"].Value),
+        ("codeBlock", IconName.SquareCode, Text["Editor.Code"].Value),
+        ("link", IconName.Link, Text["Editor.Link"].Value),
+        ("undo", IconName.Undo2, Text["Editor.Undo"].Value),
+        ("redo", IconName.Redo2, Text["Editor.Redo"].Value),
+    ];
+}
+
+@* editor.js shows the editor and copies its content into the textarea, which the form sends. *@
+<div class="field" data-editor data-link-question="@Text["Editor.LinkQuestion"]">
+    <span class="field-label" id="editor-label">@Text["Editor.Label"]</span>
+    <div class="editor" hidden>
+        <div class="editor-tools" role="toolbar" aria-label="@Text["Editor.Tools"]">
+            @foreach (var tool in tools)
+            {
+                <button type="button" class="editor-tool" data-command="@tool.Command" title="@tool.Label" aria-label="@tool.Label">
+                    <wiki-icon name="@tool.Icon" />
+                </button>
+            }
+        </div>
+        <div class="editor-content prose"></div>
+    </div>
+    <textarea class="field-input" name="@name" rows="12" aria-labelledby="editor-label">@Model</textarea>
+    <span asp-validation-for="@Model" class="field-error"></span>
+</div>
+<script type="module" src="~/js/editor.js" asp-append-version="true"></script>

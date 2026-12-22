@@ -37,8 +37,8 @@ Built as working features: **Spaces** (steps 11 and 12) first, then **Pages** (s
 - [x] **10 Tiptap bundle check** (F-14, first part): in a throwaway folder outside the repo, Tiptap runs from one file under our Content Security Policy (checked by hand). Nothing is committed yet.
 - [x] **11 List and create spaces** (F-10, F-11): you can create a space and see it on the home page. Creates `WikiNatin.Tests`, and the button and text field components.
 - [x] **12 Edit and delete spaces** (F-12, F-13): you can rename a space, and a deleted one disappears.
-- [ ] **13 Sanitizer and plain text** (F-17, F-21): unit tests prove dangerous HTML is removed and plain text is extracted.
-- [ ] **14 Create and view a page** (F-14, F-15): you can write a page in Tiptap and open it at its own address. Adds the Tiptap file.
+- [x] **13 Sanitizer and plain text** (F-17, F-21): unit tests prove dangerous HTML is removed and plain text is extracted.
+- [x] **14 Create and view a page** (F-14, F-15): you can write a page in Tiptap and open it at its own address. Adds the Tiptap file.
 - [ ] **15 Edit a page with revisions** (F-16): each save makes a new revision.
 - [ ] **16 Edit conflict warning** (F-18): a second person saving over your change is stopped and keeps their text.
 - [ ] **17 Revision history and restore** (F-19): you can open an old revision and bring it back.

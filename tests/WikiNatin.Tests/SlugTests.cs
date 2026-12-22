@@ -1,4 +1,4 @@
-using WikiNatin.Web.Features.Spaces;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Tests;
 
@@ -13,11 +13,11 @@ public class SlugTests
     [InlineData("!!!", "space")]
     [InlineData("日本", "space")]
     public void Slug_is_made_from_the_name(string name, string expected) =>
-        Assert.Equal(expected, Slug.From(name));
+        Assert.Equal(expected, Slug.From(name, "space"));
 
     [Fact]
     public void Long_name_gives_a_slug_that_fits() =>
-        Assert.Equal(190, Slug.From(new string('a', 200)).Length);
+        Assert.Equal(190, Slug.From(new string('a', 200), "space").Length);
 
     [Fact]
     public void Free_slug_stays_the_same() =>

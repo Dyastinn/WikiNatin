@@ -108,4 +108,88 @@
   <data name="Styleguide.Nav" xml:space="preserve">
     <value>Side menu</value>
   </data>
+  <data name="App.Pages" xml:space="preserve">
+    <value>More of this list</value>
+  </data>
+  <data name="App.TextNotAllowed" xml:space="preserve">
+    <value>This text has a character that can't be saved.</value>
+  </data>
+  <data name="Editor.Bold" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="Editor.BulletList" xml:space="preserve">
+    <value>Bullet list</value>
+  </data>
+  <data name="Editor.Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Editor.Heading" xml:space="preserve">
+    <value>Heading</value>
+  </data>
+  <data name="Editor.Italic" xml:space="preserve">
+    <value>Italic</value>
+  </data>
+  <data name="Editor.Label" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="Editor.Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Editor.LinkQuestion" xml:space="preserve">
+    <value>Link address (leave empty to remove the link)</value>
+  </data>
+  <data name="Editor.NumberedList" xml:space="preserve">
+    <value>Numbered list</value>
+  </data>
+  <data name="Editor.Quote" xml:space="preserve">
+    <value>Quote</value>
+  </data>
+  <data name="Editor.Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="Editor.Subheading" xml:space="preserve">
+    <value>Subheading</value>
+  </data>
+  <data name="Editor.Tools" xml:space="preserve">
+    <value>Formatting</value>
+  </data>
+  <data name="Editor.Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Pages.ContentRefused" xml:space="preserve">
+    <value>This content is nested too deeply to be saved.</value>
+  </data>
+  <data name="Pages.ContentTooLong" xml:space="preserve">
+    <value>The content is too long.</value>
+  </data>
+  <data name="Pages.Create" xml:space="preserve">
+    <value>Create page</value>
+  </data>
+  <data name="Pages.Heading" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="Pages.LastEdited" xml:space="preserve">
+    <value>Last edited by {0} on {1}</value>
+  </data>
+  <data name="Pages.New" xml:space="preserve">
+    <value>New page</value>
+  </data>
+  <data name="Pages.None" xml:space="preserve">
+    <value>No pages yet. Write the first one.</value>
+  </data>
+  <data name="Pages.Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Pages.TitleRequired" xml:space="preserve">
+    <value>Enter a title.</value>
+  </data>
+  <data name="Pages.TitleTooLong" xml:space="preserve">
+    <value>The title can have up to {1} characters.</value>
+  </data>
+  <data name="Pages.UnknownAuthor" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Styleguide.Editor" xml:space="preserve">
+    <value>Editor</value>
+  </data>
 </root>

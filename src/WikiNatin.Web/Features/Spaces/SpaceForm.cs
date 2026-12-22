@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Spaces;
 
@@ -7,8 +8,10 @@ public class SpaceForm
 {
     [Required(ErrorMessage = "Spaces.NameRequired")]
     [StringLength(200, ErrorMessage = "Spaces.NameTooLong")]
+    [NoNullCharacter(ErrorMessage = "App.TextNotAllowed")]
     public string? Name { get; set; }
 
     [StringLength(1000, ErrorMessage = "Spaces.DescriptionTooLong")]
+    [NoNullCharacter(ErrorMessage = "App.TextNotAllowed")]
     public string? Description { get; set; }
 }

@@ -84,12 +84,56 @@
     mask: var(--icon) center / contain no-repeat;
 }
 
+.icon-bold {
+    --icon: url("../icons/bold.svg");
+}
+
+.icon-heading-2 {
+    --icon: url("../icons/heading-2.svg");
+}
+
+.icon-heading-3 {
+    --icon: url("../icons/heading-3.svg");
+}
+
+.icon-italic {
+    --icon: url("../icons/italic.svg");
+}
+
 .icon-library {
     --icon: url("../icons/library.svg");
 }
 
+.icon-link {
+    --icon: url("../icons/link.svg");
+}
+
+.icon-list {
+    --icon: url("../icons/list.svg");
+}
+
+.icon-list-ordered {
+    --icon: url("../icons/list-ordered.svg");
+}
+
 .icon-plus {
     --icon: url("../icons/plus.svg");
+}
+
+.icon-redo-2 {
+    --icon: url("../icons/redo-2.svg");
+}
+
+.icon-square-code {
+    --icon: url("../icons/square-code.svg");
+}
+
+.icon-text-quote {
+    --icon: url("../icons/text-quote.svg");
+}
+
+.icon-undo-2 {
+    --icon: url("../icons/undo-2.svg");
 }
 
 /* A heading with its buttons on the right */
@@ -223,7 +267,8 @@
     margin-bottom: var(--space-4);
 }
 
-.field label {
+.field label,
+.field-label {
     font-size: var(--text-label);
     font-weight: var(--weight-medium);
 }
@@ -246,6 +291,141 @@
 
 .field-error {
     font-size: var(--text-label);
+}
+
+/* The place of a page, above its title */
+
+.path {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-label);
+}
+
+/* Text of wiki pages, while reading and writing */
+
+.prose {
+    max-width: 75ch;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.prose > * + * {
+    margin-top: var(--space-4);
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+    margin-bottom: 0;
+    font-weight: var(--weight-bold);
+}
+
+.prose h2 {
+    font-size: 20px;
+}
+
+.prose h3 {
+    font-size: 17px;
+}
+
+.prose h4 {
+    font-size: 15px;
+}
+
+.prose ul,
+.prose ol {
+    margin-bottom: 0;
+    padding-left: var(--space-6);
+}
+
+.prose blockquote {
+    margin: var(--space-4) 0 0;
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--color-border-strong);
+    color: var(--color-muted);
+}
+
+.prose code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--color-bg-active);
+    font-size: 0.9em;
+}
+
+/* Long lines of code scroll inside their box, never the page. */
+.prose pre {
+    margin-bottom: 0;
+    padding: var(--space-4);
+    overflow-x: auto;
+    border-radius: var(--radius);
+    background: var(--color-bg-active);
+    overflow-wrap: normal;
+}
+
+.prose pre code {
+    padding: 0;
+    background: none;
+}
+
+/* Editor */
+
+/* min-width keeps a long line of code from stretching the editor past the window. */
+.editor {
+    min-width: 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+}
+
+.editor-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.editor-tool {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.editor-tool:hover,
+.editor-tool[aria-pressed="true"] {
+    background: var(--color-bg-active);
+}
+
+.editor-tool[aria-pressed="true"] {
+    color: var(--color-accent);
+}
+
+.editor-content {
+    max-width: none;
+}
+
+/* The first three lines are needed by Tiptap. */
+.editor-content .ProseMirror {
+    position: relative;
+    white-space: pre-wrap;
+    font-variant-ligatures: none;
+    min-height: 240px;
+    padding: var(--space-4);
+    border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.editor-content .ProseMirror > * + * {
+    margin-top: var(--space-4);
+}
+
+.editor-content .ProseMirror pre {
+    white-space: pre;
 }
 
 /* Phones and narrow windows: the side menu becomes a bar on top */
@@ -280,7 +460,13 @@
         min-height: 44px;
     }
 
-    .field-input {
+    .editor-tool {
+        width: 44px;
+        height: 44px;
+    }
+
+    .field-input,
+    .prose {
         font-size: 16px;
     }
 }

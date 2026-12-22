@@ -1,15 +1,16 @@
 using System.Globalization;
 using System.Text;
 
-namespace WikiNatin.Web.Features.Spaces;
+namespace WikiNatin.Web.Features.Shared;
 
 // Turns a name into the readable part of an address: "Año 2026!" becomes "ano-2026".
+// A name without any letter or number becomes the fallback.
 public static class Slug
 {
     // Leaves room for a "-2" ending within the 200 characters of the column.
     private const int MaxLength = 190;
 
-    public static string From(string name)
+    public static string From(string name, string fallback)
     {
         var slug = new StringBuilder();
 
@@ -29,7 +30,7 @@ public static class Slug
 
         var result = slug.ToString();
         result = result[..Math.Min(result.Length, MaxLength)].Trim('-');
-        return result.Length > 0 ? result : "space";
+        return result.Length > 0 ? result : fallback;
     }
 
     // The slug itself if it is free, otherwise the first free one of "slug-2", "slug-3"...

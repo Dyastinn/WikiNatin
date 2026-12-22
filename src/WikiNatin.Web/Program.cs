@@ -1,5 +1,6 @@
 using WikiNatin.Data;
 using WikiNatin.Web;
+using WikiNatin.Web.Features.Pages;
 using WikiNatin.Web.Features.Spaces;
 using WikiNatin.Web.Infrastructure;
 
@@ -14,6 +15,7 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddLocalization();
 builder.Services.AddWikiData();
 builder.Services.AddSpaces();
+builder.Services.AddPages();
 builder.Services.AddSingleton<MigrationState>();
 builder.Services.AddScoped<DatabaseStatus>();
 builder.Services.AddHostedService<MigrationWorker>();

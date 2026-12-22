@@ -1,0 +1,1 @@
+Tiptap 3.35.3, built by tools/tiptap/update-tiptap.sh from the packages in tools/tiptap/tiptap.lock

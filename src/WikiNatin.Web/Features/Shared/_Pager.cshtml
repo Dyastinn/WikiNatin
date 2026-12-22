@@ -1,0 +1,15 @@
+@model Pager
+
+@if (Model.Page > 1 || Model.HasMore)
+{
+    <nav class="actions" aria-label="@Text["App.Pages"]">
+        @if (Model.Page > 1)
+        {
+            <a wiki-button="Link" href="?p=@(Model.Page - 1)">@Text["App.PreviousPage"]</a>
+        }
+        @if (Model.HasMore)
+        {
+            <a wiki-button="Link" href="?p=@(Model.Page + 1)">@Text["App.NextPage"]</a>
+        }
+    </nav>
+}

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Spaces;
 
@@ -11,7 +12,7 @@ public class SpaceSlugSaver(WikiDbContext db)
 
     public async Task SaveAsync(Space space, CancellationToken cancellationToken)
     {
-        var slug = Slug.From(space.Name);
+        var slug = Slug.From(space.Name, fallback: "space");
 
         for (var attempt = 1; ; attempt++)
         {

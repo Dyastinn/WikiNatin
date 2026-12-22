@@ -1,16 +1,28 @@
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace WikiNatin.Web.Features.Shared;
 
 public enum IconName
 {
+    Bold,
+    Heading2,
+    Heading3,
+    Italic,
     Library,
+    Link,
+    List,
+    ListOrdered,
     Plus,
+    Redo2,
+    SquareCode,
+    TextQuote,
+    Undo2,
 }
 
 // <wiki-icon name="Plus" /> shows wwwroot/icons/plus.svg in the color of the text around it.
 [HtmlTargetElement("wiki-icon", TagStructure = TagStructure.NormalOrSelfClosing)]
-public class IconTagHelper : TagHelper
+public partial class IconTagHelper : TagHelper
 {
     public IconName Name { get; set; }
 
@@ -18,7 +30,13 @@ public class IconTagHelper : TagHelper
     {
         output.TagName = "span";
         output.TagMode = TagMode.StartTagAndEndTag;
-        output.Attributes.SetAttribute("class", $"icon icon-{Name.ToString().ToLowerInvariant()}");
+        output.Attributes.SetAttribute("class", $"icon icon-{GetFileName()}");
         output.Attributes.SetAttribute("aria-hidden", "true");
     }
+
+    // Heading2 becomes heading-2, like the file.
+    private string GetFileName() => WordStart().Replace(Name.ToString(), "-$0").ToLowerInvariant();
+
+    [GeneratedRegex("(?<!^)([A-Z]|[0-9])")]
+    private static partial Regex WordStart();
 }
