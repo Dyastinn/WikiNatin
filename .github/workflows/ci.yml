@@ -18,3 +18,12 @@ jobs:
       - run: dotnet format --verify-no-changes
       - run: dotnet build
       - run: dotnet test --no-build
+
+  # Installs, upgrades, backs up and restores with real containers.
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Also the tags, to upgrade from the newest release.
+      - run: tests/install-test.sh

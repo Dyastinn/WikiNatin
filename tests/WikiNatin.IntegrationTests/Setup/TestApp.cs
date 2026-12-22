@@ -9,7 +9,7 @@ namespace WikiNatin.IntegrationTests;
 
 // The real app with its own database setting, so tests never touch a developer's database.
 // Without a connection string, the database is unreachable.
-public class TestApp(string? database = null, string environment = "Development") : WebApplicationFactory<Program>
+public class TestApp(string? database = null, string environment = "Development", string? publicAddress = null) : WebApplicationFactory<Program>
 {
     private const string Unreachable = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none";
 
@@ -52,6 +52,7 @@ public class TestApp(string? database = null, string environment = "Development"
         builder.UseEnvironment(environment);
         builder.ConfigureLogging(logging => logging.AddProvider(new ErrorCollector(Errors)));
         builder.UseSetting("ConnectionStrings:Database", database ?? Unreachable);
+        builder.UseSetting("PublicAddress", publicAddress);
         builder.UseSetting("Files:Folder", FilesFolder);
         builder.UseSetting("Files:MaxMegabytes", "2");
     }

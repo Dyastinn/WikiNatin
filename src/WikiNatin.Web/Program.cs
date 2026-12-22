@@ -64,6 +64,7 @@ if (ServerCommands.IsCommand(args))
 
 app.UseFailedPage();
 app.UseSecurityHeaders();
+app.UsePublicAddress();
 app.UseStatusPages();
 app.UseStaticFiles();
 app.UseAuthentication();

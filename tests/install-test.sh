@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Tests with real containers what the other tests can't: installing, upgrading, backing up and restoring.
+#   tests/install-test.sh [version to upgrade from]
+# Without a version, it upgrades from the newest release (a tag such as v1.0.0), or skips that when there is none.
+# It works in a temporary folder with its own containers, so an install on this computer isn't touched.
+set -euo pipefail
+cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
+repo=$PWD
+from=${1:-$(git tag --list 'v*' --sort=-v:refname | head -n 1)}
+
+work=$(mktemp -d)
+clean_up() {
+    for name in one two; do
+        [ ! -f "$work/$name/compose.yaml" ] || (cd "$work/$name" && docker compose down -v --rmi local) > /dev/null 2>&1 || true
+    done
+    rm -rf "$work"
+}
+trap clean_up EXIT
+
+fail() { echo "FAILED: $*" >&2; exit 1; }
+step() { echo "== $*"; }
+
+# The files as they are now, also when they aren't committed yet.
+copy_current() { (cd "$repo" && git ls-files -co --exclude-standard -z | xargs -0 tar -c --ignore-failed-read 2> /dev/null) | tar -C "$1" -x; }
+
+create_env() { # folder, port, port of the database
+    printf 'COMPOSE_PROJECT_NAME=wikinatin-test-%s-%s\nPOSTGRES_PASSWORD=%s\nWIKINATIN_PORT=%s\nPOSTGRES_PORT=%s\n' \
+        "$1" "$$" "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')" "$2" "$3" > "$work/$1/.env"
+}
+
+browser() { curl -sS --fail -L -b "$work/cookies" -c "$work/cookies" "$@"; }
+send() { # address, then the fields
+    local address=$1 token
+    shift
+    token=$(browser "$address" | grep -o '__RequestVerificationToken"[^>]* value="[^"]*' | head -n 1 | sed 's/.*value="//')
+    browser "$address" --form-string "__RequestVerificationToken=$token" "$@" > "$work/answer.html"
+}
+
+# How many rows each table has, and the checksum of each file.
+describe() {
+    (cd "$work/$1"
+    docker compose exec -T db psql -U wikinatin -qAt -c "
+        SELECT table_name, (xpath('/row/n/text()', query_to_xml('SELECT count(*) AS n FROM ' || quote_ident(table_name), false, true, '')))[1]
+        FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1"
+    docker compose exec -T app sh -c 'cd /data/files && find . -type f -exec sha256sum {} + | sort')
+}
+
+mkdir "$work/one" "$work/two"
+create_env one 18090 15433
+create_env two 18091 15434
+one=http://localhost:18090
+two=http://localhost:18091
+
+if [ -n "$from" ]; then
+    step "Install $from"
+    git archive "$from" | tar -C "$work/one" -x
+else
+    step "Install (no release yet, so no upgrade)"
+    copy_current "$work/one"
+fi
+(cd "$work/one" && docker compose up -d --build --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "it does not start"; }
+
+send "$one/setup" --form-string "Form.Name=Ana" --form-string "Form.Email=ana@example.com" \
+    --form-string "Form.Password=correct horse battery" --form-string "Form.RepeatPassword=correct horse battery"
+send "$one/spaces/new" --form-string "Form.Name=Network"
+send "$one/pages/new/1" --form-string "Form.Title=Router" --form-string "Form.Html=<p>Restart it with care</p>"
+echo "The plan" > "$work/plan.txt"
+send "$one/pages/attach/1" -F "Upload=@$work/plan.txt"
+browser "$one/pages/1" | grep -q "Restart it with care" || fail "the page was not saved"
+[ "$(browser "$one/files/1")" = "The plan" ] || fail "the file was not saved"
+
+if [ -n "$from" ]; then
+    step "Upgrade to the current version"
+    find "$work/one" -mindepth 1 -maxdepth 1 ! -name .env -exec rm -rf {} +
+    copy_current "$work/one"
+    (cd "$work/one" && docker compose up -d --build --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "the upgrade does not start"; }
+    browser "$one/pages/1" | grep -q "Restart it with care" || fail "the page is gone, or the user was signed out"
+    [ "$(browser "$one/files/1")" = "The plan" ] || fail "the file is gone"
+fi
+
+step "Back up"
+touch -d '30 days ago' "$work/wikinatin-2020-01-01-000000.tar" "$work/other.tar"
+mkdir "$work/backups"
+mv "$work"/*.tar "$work/backups"
+"$work/one/backup.sh" "$work/backups"
+backup=$(ls "$work"/backups/wikinatin-"$(date +%Y)"-*.tar)
+[ "$(stat -c %a "$backup")" = 600 ] || fail "others can read the backup"
+[ ! -e "$work/backups/wikinatin-2020-01-01-000000.tar" ] || fail "an old backup was kept"
+[ -e "$work/backups/other.tar" ] || fail "a file that isn't a backup was deleted"
+
+step "Restore on a clean machine"
+copy_current "$work/two"
+"$work/two/restore.sh" "$backup" > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "restoring"; }
+describe one > "$work/one.txt"
+describe two > "$work/two.txt"
+grep -q '^page_revisions|1$' "$work/one.txt" && grep -q ' \./' "$work/one.txt" || fail "nothing to compare"
+diff "$work/one.txt" "$work/two.txt" || fail "the restored wiki is different"
+rm "$work/cookies"
+send "$two/signin" --form-string "Form.Email=ana@example.com" --form-string "Form.Password=correct horse battery"
+browser "$two/pages/1" | grep -q "Restart it with care" || fail "the restored page"
+[ "$(browser "$two/files/1")" = "The plan" ] || fail "the restored file"
+browser "$two/search?q=restrat" | grep -q "Router" || fail "searching in the restored wiki"
+
+step "Refuse to replace a wiki by accident"
+if "$work/two/restore.sh" "$backup" > "$work/log" 2>&1; then fail "it was replaced"; fi
+grep -q "add --replace" "$work/log" || fail "it does not say what to do"
+send "$two/spaces/new" --form-string "Form.Name=Too much"
+"$work/two/restore.sh" "$backup" --replace > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "replacing"; }
+describe two | diff "$work/one.txt" - || fail "the replaced wiki is different"
+
+step "Refuse a broken backup, and keep the wiki"
+head -c 30000 "$backup" > "$work/broken.tar"
+if "$work/two/restore.sh" "$work/broken.tar" --replace > "$work/log" 2>&1; then fail "a broken backup was accepted"; fi
+describe two | diff "$work/one.txt" - || fail "a broken backup changed the wiki"
+
+step "Report a failed backup"
+(cd "$work/one" && docker compose stop db) > /dev/null 2>&1
+if "$work/one/backup.sh" "$work/backups" > "$work/log" 2>&1; then fail "it says a failed backup is fine"; fi
+grep -q "The backup FAILED" "$work/log" || fail "it does not say that it failed"
+[ "$(find "$work/backups" -mindepth 1 | wc -l)" = 2 ] || fail "it left an unfinished backup"
+
+echo "Everything works."

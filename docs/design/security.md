@@ -5,7 +5,7 @@ Every feature is checked against the OWASP Top 10 (2025) before it is done. This
 | Risk | What we do | Status |
 | --- | --- | --- |
 | A01 Broken access control | One shared permission check on every read and change ([permissions.md](permissions.md)); hidden content returns 404 | Every page needs signing in, also new ones (fallback policy, tested on every address). Who may see what: done, tested on every address about content. Who may change what: done, tested on every form |
-| A02 Security misconfiguration | Strict Content Security Policy and other headers on every response; `/styleguide` and error details in Development only; the app container doesn't run as root | Done, except HTTPS and secure cookies: M8 |
+| A02 Security misconfiguration | Strict Content Security Policy and other headers on every response; links use only the address in `PUBLIC_ADDRESS`; `/styleguide` and error details in Development only; the app container doesn't run as root | Done. With HTTPS (`PUBLIC_ADDRESS`), every cookie is only for HTTPS |
 | A03 Software supply chain failures | Few packages, with fixed versions; the build fails on a known weakness in a NuGet package; weekly Dependabot updates; script files are committed with their version | Done |
 | A04 Cryptographic failures | Passwords hashed by ASP.NET Core Identity, never our own code; HTTPS in the install guide; no secrets in Git | Done, except the install guide: M8 |
 | A05 Injection | LINQ or SQL parameters, never SQL built from text; Razor encodes output; page HTML goes through an allowlist | Done, checked again for each feature |

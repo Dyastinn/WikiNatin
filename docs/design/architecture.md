@@ -31,11 +31,13 @@ src/
     Migrations/         tables and SQL functions
   WikiNatin.Ai/         chunking, embeddings, retrieval, indexing worker (created in M9)
 tests/
+  install-test.sh       install, upgrade, back up and restore
   WikiNatin.Tests/      unit tests
   WikiNatin.IntegrationTests/   Testcontainers + real Postgres
     Spaces/, Pages/ …   one folder for each feature, named like it
     App/                what is about the whole app: headers, sign-in on every address, UI text
     Setup/              helpers: the app, the database, test users and content
+backup.sh, restore.sh   for who runs the server, see install.md
 tools/
   tiptap/               script that packs Tiptap into one file, run only to update it
 ```

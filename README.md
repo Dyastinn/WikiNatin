@@ -2,30 +2,36 @@
 
 **Para sa mga susunod** (For those who come after)
 
-An open-source, self-hosted wiki for a team's support docs, how-tos and runbooks. It is in early development and not ready for real use yet.
+An open-source wiki for a team's support docs, how-tos and runbooks, on your own server. *Natin* is Tagalog for "ours", so it is *our wiki*: what one person learns is there for whoever comes next.
 
-## Run it
+![A page in WikiNatin, with the tree of its space on the left and what you can do on the right](docs/images/page.png)
 
-You need Docker.
+- **Spaces, sections and pages.** Sections can hold more sections. Drag to arrange, move or copy anything.
+- **An editor without markup,** with tables, images, code, colored notes and drafts that save themselves. Every old version is kept.
+- **Access for each role,** on a space, a section or one page. What someone can't open, they never see, not even in search.
+- **Search that understands how people type.** "pano" finds "paano", "rout" finds "router", and "sira" finds "broken".
+- **Runs on one server** with Docker. No cloud service, and nothing is sent anywhere.
+
+![Search results with the found words marked](docs/images/search.png)
+
+It is in early development. Version 1.0 comes when the first team has worked with it for a while.
+
+## Try it
+
+You need Docker and Git.
 
 ```bash
+git clone https://github.com/Dyastinn/WikiNatin.git
+cd WikiNatin
 cp .env.example .env
-docker compose up --build
+docker compose up -d --build --wait
 ```
 
-Then open <http://localhost:8090>. The first time, it asks you to create the Admin account. Do this right away: whoever opens it first becomes Admin.
+Then open <http://localhost:8090> and create the Admin account.
 
-An Admin who forgot their password gets a temporary one with this command:
+## Install it for your team
 
-```sh
-docker compose exec app dotnet WikiNatin.Web.dll reset-password ana@example.com
-```
-
-When something goes wrong, the page shows an error number. Look for it in the log:
-
-```sh
-docker compose logs app
-```
+Follow [docs/install.md](docs/install.md). It covers HTTPS, backups and upgrades, and what to do when something is wrong.
 
 ## Develop
 
@@ -43,9 +49,7 @@ To test one feature, use the name of its folder in `tests/WikiNatin.IntegrationT
 dotnet test tests/WikiNatin.IntegrationTests --filter .Roles.
 ```
 
-More about testing is in [docs/design/testing.md](docs/design/testing.md).
-
-The plan and design are in [docs/PLAN.md](docs/PLAN.md).
+More about testing is in [docs/design/testing.md](docs/design/testing.md). The plan and design are in [docs/PLAN.md](docs/PLAN.md).
 
 ## License
 

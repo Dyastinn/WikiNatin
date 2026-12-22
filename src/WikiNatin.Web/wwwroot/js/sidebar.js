@@ -13,7 +13,7 @@ function remember(sections, isOpen) {
             ids.add(dataset.section); // At the end, so the oldest are dropped first.
         }
     }
-    document.cookie = `open-sections=${[...ids].slice(-limit).join(".")}; path=/; samesite=lax`;
+    document.cookie = `open-sections=${[...ids].slice(-limit).join(".")}; path=/; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
 }
 
 // Closing a section also closes what is in it.
