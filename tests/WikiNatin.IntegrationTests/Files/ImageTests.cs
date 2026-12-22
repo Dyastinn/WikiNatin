@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.IntegrationTests.Files;
@@ -151,6 +152,86 @@ public class ImageTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     }
 
     [Fact]
+    public async Task Clean_up_deletes_only_old_images_that_nothing_uses()
+    {
+        var unused = await AddImageAsync(admin, $"item={reset}");
+        var inText = await AddImageAsync(admin, $"item={reset}");
+        var inOldVersion = await AddImageAsync(admin, $"item={reset}");
+        var onDeletedPage = await AddImageAsync(admin, $"space={space}");
+        var inDraft = await AddImageAsync(admin, $"item={reset}");
+        await SavePageAsync(admin, reset, 1, $"<img src=\"{inOldVersion}\">");
+        await SavePageAsync(admin, reset, 2, $"<img src=\"{inText}\">");
+        var other = await app.CreatePageAsync(space, "Other");
+        await SavePageAsync(admin, other, 1, $"<img src=\"{onDeletedPage}\">");
+        await admin.SubmitFormAsync($"/pages/delete/{other}");
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/pages/edit/{reset}?handler=Draft", new FormUrlEncodedContent(
+            await admin.AddTokenAsync("/password", [("Form.Html", $"<img src=\"{inDraft}\">"), ("RevisionNumber", "3")])))).StatusCode);
+        await admin.UploadAsync($"/pages/attach/{reset}", "attached.png", Png);
+        var attached = await ReadAsync(db => db.Files.MaxAsync(file => file.Id));
+        await admin.SubmitFormAsync($"/pages/files/delete/{reset}/{attached}");
+        await ReadAsync(db => db.Files.ExecuteUpdateAsync(set => set.SetProperty(file => file.CreatedAt, DateTimeOffset.UtcNow.AddDays(-8))));
+        var recent = await AddImageAsync(admin, $"item={reset}");
+
+        Assert.Equal(1, await CleanUpAsync());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync(unused)).StatusCode);
+        foreach (var image in new[] { inText, inOldVersion, inDraft, recent })
+        {
+            Assert.Equal((image, HttpStatusCode.OK), (image, (await admin.GetAsync(image)).StatusCode));
+        }
+
+        var kept = await ReadAsync(db => db.Files.Select(file => file.StorageKey).ToListAsync());
+        Assert.Equal(6, kept.Count);
+        Assert.Equal(kept.Order(), Directory.GetFiles(app.FilesFolder, "*", SearchOption.AllDirectories).Select(Path.GetFileName).Order());
+        Assert.Equal(0, await CleanUpAsync());
+    }
+
+    [Fact]
+    public async Task Clean_up_does_not_stop_at_the_first_hundred_or_at_a_missing_file()
+    {
+        await ReadAsync(async db =>
+        {
+            db.Files.AddRange(Enumerable.Range(1, 101).Select(_ => new StoredFile
+            {
+                Name = "x.png",
+                StorageKey = Guid.NewGuid().ToString("N"),
+                ContentType = "image/png",
+                Size = 1,
+                CreatedAt = DateTimeOffset.UtcNow.AddDays(-8),
+                CreatedById = app.AdminId,
+            }));
+            return await db.SaveChangesAsync();
+        });
+
+        Assert.Equal(101, await CleanUpAsync());
+    }
+
+    [Fact]
+    public async Task Clean_up_skips_an_image_that_is_being_saved_in_a_page()
+    {
+        var image = await AddImageAsync(admin, $"item={reset}");
+        await ReadAsync(db => db.Files.ExecuteUpdateAsync(set => set.SetProperty(file => file.CreatedAt, DateTimeOffset.UtcNow.AddDays(-8))));
+        await ReadAsync(async db =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            db.PageFiles.Add(new PageFile
+            {
+                NodeId = reset,
+                FileId = long.Parse(image.Split('/')[^1]),
+                IsInText = true,
+                AddedAt = DateTimeOffset.UtcNow,
+                AddedById = app.AdminId,
+            });
+            await db.SaveChangesAsync();
+            Assert.Equal(0, await CleanUpAsync());
+            await transaction.CommitAsync();
+            return true;
+        });
+
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync(image)).StatusCode);
+    }
+
+    [Fact]
     public async Task Only_real_images_are_taken()
     {
         foreach (var (name, content, message) in new[]
@@ -198,6 +279,14 @@ public class ImageTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
                 Assert.Equal((place, status), (place, (await cora.UploadAsync($"/files/images?{place}", "x.png", Png)).StatusCode));
             }
         }
+    }
+
+    // What the worker does every day.
+    private async Task<int> CleanUpAsync()
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<DeleteUnusedFilesHandler>()
+            .HandleAsync(new DeleteUnusedFilesCommand(DateTimeOffset.UtcNow.AddDays(-7)), CancellationToken.None);
     }
 
     private static async Task<string> AddImageAsync(HttpClient client, string place)

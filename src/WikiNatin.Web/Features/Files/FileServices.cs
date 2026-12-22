@@ -29,6 +29,8 @@ public static class FileServices
             .AddScoped<PutImagesHandler>()
             .AddScoped<DeleteFileHandler>()
             .AddScoped<GetUploadLimitsHandler>()
-            .AddScoped<SaveUploadLimitsHandler>();
+            .AddScoped<SaveUploadLimitsHandler>()
+            .AddScoped<DeleteUnusedFilesHandler>()
+            .AddHostedService<FileCleanUpWorker>();
     }
 }

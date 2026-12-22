@@ -94,7 +94,7 @@ Features: [m6-uploads.md](features/m6-uploads.md)
 - [x] **41 Attachments** (F-71): you can attach, download and delete files on a page.
 - [x] **42 Images in the editor** (F-70): you can paste or drop an image into a page.
 - [ ] **42a Space pictures** (F-76): you can give a space a picture. Without one it keeps its color.
-- [ ] **43 Keeping files** (F-75): old revisions still show their images, and images that were uploaded but never saved in a page are cleaned up.
+- [x] **43 Keeping files** (F-75): old revisions still show their images, and images that were uploaded but never saved in a page are cleaned up.
 
 ## Milestone 7: Keyword search
 
