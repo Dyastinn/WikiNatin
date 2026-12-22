@@ -6,7 +6,10 @@
 
 <article>
     <p class="path"><a asp-page="/Spaces/View" asp-route-id="@Model.Details.SpaceId">@Model.Details.SpaceName</a></p>
-    <h1>@Model.Details.Title</h1>
+    <div class="heading">
+        <h1>@Model.Details.Title</h1>
+        <a wiki-button="Secondary" asp-page="Edit" asp-route-id="@Model.Details.Id">@Text["App.Edit"]</a>
+    </div>
     <p>@Text["Pages.LastEdited", Text["Pages.UnknownAuthor"], Model.Details.EditedAt.ToLocalTime().ToString("d MMMM yyyy")]</p>
     <hr>
     @* Safe: PageContentReader cleaned this HTML before it was saved. *@

@@ -1,0 +1,26 @@
+@page "/pages/edit/{id:long}"
+@model EditModel
+@{
+    ViewData["Title"] = Text["Pages.Edit"].Value;
+}
+
+<p class="path"><a asp-page="/Spaces/View" asp-route-id="@Model.Current.SpaceId">@Model.Current.SpaceName</a></p>
+<h1>@Text["Pages.Edit"]</h1>
+
+@if (Model.HasConflict)
+{
+    <wiki-alert kind="Error">
+        @Text["Pages.Conflict"]
+        <a asp-page="View" asp-route-id="@Model.Current.Id" target="_blank">@Text["Pages.OpenNewest"]</a>
+    </wiki-alert>
+}
+
+<form method="post" class="form">
+    <input type="hidden" asp-for="RevisionNumber">
+    <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
+    <partial name="_Editor" for="Form.Html" />
+    <div class="actions">
+        <button wiki-button="Primary">@Text["App.Save"]</button>
+        <a wiki-button="Link" asp-page="View" asp-route-id="@Model.Current.Id">@Text["App.Cancel"]</a>
+    </div>
+</form>

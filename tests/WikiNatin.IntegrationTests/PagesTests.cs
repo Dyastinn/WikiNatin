@@ -116,6 +116,7 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
     [Theory]
     [InlineData("/pages/999")]
     [InlineData("/pages/new/999")]
+    [InlineData("/pages/edit/999")]
     public async Task Missing_page_or_space_returns_404(string address) =>
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(address)).StatusCode);
 
@@ -130,6 +131,8 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/{id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/new/{spaceId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/edit/{id}")).StatusCode);
+        Assert.Equal(EditPageResult.PageNotFound, await EditPageAsync(id, 1, "Reset"));
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/pages/{otherPage}")).StatusCode);
 
         // Raw SQL has no filter, so the page's own row must be marked too.
@@ -137,6 +140,113 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
         var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
         Assert.Equal([id], await db.Nodes.IgnoreQueryFilters()
             .Where(node => node.DeletedAt != null).Select(node => node.Id).ToListAsync());
+    }
+
+    [Fact]
+    public async Task Edit_form_starts_with_the_newest_text()
+    {
+        var id = await CreatePageAsync("Reset", "<p>One &amp; two</p>");
+        await EditPageAsync(id, 1, "Restart", "<p>Three</p>");
+
+        var form = await client.GetStringAsync($"/pages/edit/{id}");
+
+        Assert.Contains("value=\"Restart\"", form);
+        Assert.Contains("&lt;p&gt;Three&lt;/p&gt;</textarea>", form);
+        Assert.Matches("name=\"RevisionNumber\"[^>]* value=\"2\"", form);
+    }
+
+    [Fact]
+    public async Task Every_save_makes_a_revision_and_the_page_shows_the_newest()
+    {
+        var id = await CreatePageAsync("Reset", "<p>One</p>");
+        await SubmitEditAsync(id, 1, "Reset", "<p>Two</p>");
+        var response = await SubmitEditAsync(id, 2, " Restart ", "<h2>Three</h2><p>x</p>");
+
+        var page = await response.Content.ReadAsStringAsync();
+        var space = await client.GetStringAsync($"/spaces/{spaceId}");
+        Assert.Contains("<h1>Restart</h1>", page);
+        Assert.Contains("<h2>Three</h2><p>x</p>", page);
+        Assert.Contains("/restart\">Restart</a>", space);
+        Assert.DoesNotContain("Reset", space);
+        Assert.Equal(
+            [(1, "Reset", "One"), (2, "Reset", "Two"), (3, "Restart", "Three\nx")],
+            (await GetRevisionsAsync()).Select(revision => (revision.Number, revision.Title, revision.PlainText)));
+    }
+
+    [Fact]
+    public async Task Saving_over_someone_elses_save_is_stopped_once_and_keeps_the_text()
+    {
+        var id = await CreatePageAsync("Reset", "<p>One</p>");
+        await SubmitEditAsync(id, 1, "Reset", "<p>Theirs</p>");
+
+        var response = await SubmitEditAsync(id, 1, "My title", "<p>Mine</p>");
+
+        var form = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Someone else saved this page", form);
+        Assert.Contains("value=\"My title\"", form);
+        Assert.Contains("&lt;p&gt;Mine&lt;/p&gt;</textarea>", form);
+        Assert.Contains("<p>Theirs</p>", await client.GetStringAsync($"/pages/{id}"));
+
+        // The form now carries the newest number, so a second save goes through and theirs stays as revision 2.
+        Assert.Matches("name=\"RevisionNumber\"[^>]* value=\"2\"", form);
+        await SubmitEditAsync(id, 2, "My title", "<p>Mine</p>");
+        Assert.Equal(["One", "Theirs", "Mine"], (await GetRevisionsAsync()).Select(revision => revision.PlainText));
+    }
+
+    [Fact]
+    public async Task Only_one_of_many_saves_at_the_same_moment_succeeds()
+    {
+        var id = await CreatePageAsync("Reset", "<p>One</p>");
+
+        var results = await Task.WhenAll(
+            Enumerable.Range(1, 10).Select(number => EditPageAsync(id, 1, $"Title {number}")));
+
+        Assert.Single(results, EditPageResult.Saved);
+        Assert.Equal(9, results.Count(result => result == EditPageResult.Conflict));
+        var newest = (await GetRevisionsAsync())[^1];
+        Assert.Equal(2, newest.Number);
+        Assert.Contains($">{newest.Title}</a>", await client.GetStringAsync($"/spaces/{spaceId}"));
+    }
+
+    [Theory]
+    [InlineData("", "", "1", "Enter a title.")]
+    [InlineData("Deep", "<div>", "1", "nested too deeply")]
+    [InlineData("Future", "", "99", "Someone else saved this page")]
+    [InlineData("No number", "", "", "Kept text")]
+    public async Task Bad_edit_is_refused_and_nothing_is_saved(
+        string title, string repeated, string revisionNumber, string message)
+    {
+        var id = await CreatePageAsync("Reset", "<p>One</p>");
+        var html = "<p>Kept text</p>" + string.Concat(Enumerable.Repeat(repeated, 200));
+
+        var response = await client.SubmitFormAsync(
+            $"/pages/edit/{id}", ("Form.Title", title), ("Form.Html", html), ("RevisionNumber", revisionNumber));
+
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains(message, page);
+        Assert.Contains("Kept text", page);
+        Assert.Single(await GetRevisionsAsync());
+    }
+
+    [Fact]
+    public async Task Dangerous_html_is_removed_when_editing_too()
+    {
+        var id = await CreatePageAsync("Reset", "<p>One</p>");
+
+        await SubmitEditAsync(id, 1, "Reset", "<p onclick=\"alert(1)\">Hi</p><script>alert(1)</script>");
+
+        Assert.Equal("<p>Hi</p>", (await GetRevisionsAsync())[^1].Html);
+    }
+
+    [Fact]
+    public async Task Edit_without_antiforgery_token_is_refused()
+    {
+        var id = await CreatePageAsync("Reset", "<p>One</p>");
+        var form = new FormUrlEncodedContent(
+            [KeyValuePair.Create("Form.Title", "Changed"), KeyValuePair.Create("RevisionNumber", "1")]);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync($"/pages/edit/{id}", form)).StatusCode);
+        Assert.Single(await GetRevisionsAsync());
     }
 
     [Fact]
@@ -185,6 +295,18 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
         var result = await scope.ServiceProvider.GetRequiredService<CreatePageHandler>()
             .HandleAsync(new CreatePageCommand(inSpace ?? spaceId, title, html), CancellationToken.None);
         return result.PageId;
+    }
+
+    private Task<HttpResponseMessage> SubmitEditAsync(long id, int revisionNumber, string title, string html) =>
+        client.SubmitFormAsync(
+            $"/pages/edit/{id}",
+            ("Form.Title", title), ("Form.Html", html), ("RevisionNumber", revisionNumber.ToString()));
+
+    private async Task<EditPageResult> EditPageAsync(long id, int revisionNumber, string title, string html = "")
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<EditPageHandler>()
+            .HandleAsync(new EditPageCommand(id, revisionNumber, title, html), CancellationToken.None);
     }
 
     private async Task<List<PageRevision>> GetRevisionsAsync()

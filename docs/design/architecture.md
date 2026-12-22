@@ -140,7 +140,7 @@ Pages are written in Tiptap and saved as sanitized HTML with a plain-text copy.
 ### Saving a page
 
 1. The browser posts Tiptap's HTML, plus the revision number the editor started from.
-2. If the page has a newer revision, the save is refused and the user keeps their text (edit conflict, F-18).
+2. If the page has a newer revision, the save is refused and the user keeps their text (edit conflict, F-18). Once told, they can save again on top of it; the other version stays in the history.
 3. The server sanitizes the HTML with an allowlist (the HtmlSanitizer library). Never trust the editor's output, since anyone can post raw HTML.
 4. The server extracts plain text, then writes a new `page_revisions` row with the next number, which makes it the current one.
 5. The search word list is refreshed for the page's words.

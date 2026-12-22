@@ -1,0 +1,82 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
+
+namespace WikiNatin.Web.Features.Pages;
+
+public class EditModel(
+    GetPageHandler getPage, EditPageHandler editPage, IStringLocalizer<UiText> text) : PageModel
+{
+    [BindProperty]
+    public PageForm Form { get; set; } = new();
+
+    // The revision the person started from, sent back with the form to notice other people's saves.
+    [BindProperty]
+    public int RevisionNumber { get; set; }
+
+    public PageDetails Current { get; private set; } = null!;
+
+    public bool HasConflict { get; private set; }
+
+    public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
+    {
+        var result = await ShowAsync(id, cancellationToken);
+        if (Current is not null)
+        {
+            Form = new PageForm { Title = Current.Title, Html = Current.Html };
+            RevisionNumber = Current.RevisionNumber;
+        }
+
+        return result;
+    }
+
+    public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return await ShowAsync(id, cancellationToken);
+        }
+
+        var result = await editPage.HandleAsync(
+            new EditPageCommand(id, RevisionNumber, Form.Title!, Form.Html), cancellationToken);
+
+        switch (result)
+        {
+            case EditPageResult.Saved:
+                return RedirectToPage("View", new { id });
+            case EditPageResult.ContentRefused:
+                ModelState.AddModelError("Form.Html", text["Pages.ContentRefused"]);
+                return await ShowAsync(id, cancellationToken);
+            case EditPageResult.Conflict:
+                return await ShowConflictAsync(id, cancellationToken);
+            default:
+                return NotFound();
+        }
+    }
+
+    // Keeps the person's text. They have now been told, so saving again replaces the newest revision.
+    private async Task<IActionResult> ShowConflictAsync(long id, CancellationToken cancellationToken)
+    {
+        var result = await ShowAsync(id, cancellationToken);
+        if (Current is not null)
+        {
+            HasConflict = true;
+            RevisionNumber = Current.RevisionNumber;
+            ModelState.Remove(nameof(RevisionNumber)); // Otherwise the form shows the old number again.
+        }
+
+        return result;
+    }
+
+    private async Task<IActionResult> ShowAsync(long id, CancellationToken cancellationToken)
+    {
+        var current = await getPage.HandleAsync(new GetPageQuery(id), cancellationToken);
+        if (current is null)
+        {
+            return NotFound();
+        }
+
+        Current = current;
+        return Page();
+    }
+}

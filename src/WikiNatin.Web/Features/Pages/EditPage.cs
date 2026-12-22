@@ -1,0 +1,66 @@
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using WikiNatin.Data;
+
+namespace WikiNatin.Web.Features.Pages;
+
+// RevisionNumber is the revision the person started editing from.
+public record EditPageCommand(long Id, int RevisionNumber, string Title, string? Html);
+
+public enum EditPageResult
+{
+    Saved,
+    PageNotFound,
+    ContentRefused,
+
+    // Someone else saved the page in the meantime. Nothing was changed.
+    Conflict,
+}
+
+public class EditPageHandler(WikiDbContext db, PageContentReader contentReader)
+{
+    public async Task<EditPageResult> HandleAsync(EditPageCommand command, CancellationToken cancellationToken)
+    {
+        var node = await db.Nodes.SingleOrDefaultAsync(node => node.Id == command.Id, cancellationToken);
+        if (node is null)
+        {
+            return EditPageResult.PageNotFound;
+        }
+
+        var newest = await db.PageRevisions
+            .Where(revision => revision.NodeId == command.Id)
+            .MaxAsync(revision => revision.Number, cancellationToken);
+        if (newest != command.RevisionNumber)
+        {
+            return EditPageResult.Conflict;
+        }
+
+        var content = contentReader.Read(command.Html ?? "");
+        if (content is null)
+        {
+            return EditPageResult.ContentRefused;
+        }
+
+        node.Title = command.Title.Trim();
+        node.Revisions.Add(new PageRevision
+        {
+            Number = newest + 1,
+            Title = node.Title,
+            Html = content.Html,
+            PlainText = content.PlainText,
+            CreatedAt = DateTimeOffset.UtcNow,
+        });
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return EditPageResult.Saved;
+        }
+        catch (DbUpdateException error) when (
+            error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // Someone saved this revision number between the check and the save.
+            return EditPageResult.Conflict;
+        }
+    }
+}

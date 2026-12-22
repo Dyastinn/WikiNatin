@@ -165,6 +165,15 @@
   <data name="Pages.Create" xml:space="preserve">
     <value>Create page</value>
   </data>
+  <data name="Pages.Conflict" xml:space="preserve">
+    <value>Someone else saved this page while you were editing. Your text is below, but it isn't saved yet. Saving now replaces their version.</value>
+  </data>
+  <data name="Pages.Edit" xml:space="preserve">
+    <value>Edit page</value>
+  </data>
+  <data name="Pages.OpenNewest" xml:space="preserve">
+    <value>See their version</value>
+  </data>
   <data name="Pages.Heading" xml:space="preserve">
     <value>Pages</value>
   </data>

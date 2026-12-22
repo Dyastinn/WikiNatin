@@ -6,7 +6,7 @@ namespace WikiNatin.Web.Features.Pages;
 public record GetPageQuery(long Id);
 
 public record PageDetails(
-    long Id, long SpaceId, string SpaceName, string Title, string Html, DateTimeOffset EditedAt);
+    long Id, long SpaceId, string SpaceName, int RevisionNumber, string Title, string Html, DateTimeOffset EditedAt);
 
 public class GetPageHandler(WikiDbContext db)
 {
@@ -19,6 +19,7 @@ public class GetPageHandler(WikiDbContext db)
                 revision.NodeId,
                 revision.Node.SpaceId,
                 revision.Node.Space.Name,
+                revision.Number,
                 revision.Title,
                 revision.Html,
                 revision.CreatedAt))
