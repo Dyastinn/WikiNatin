@@ -1104,6 +1104,10 @@
     padding: var(--space-6) var(--side) 0;
 }
 
+.page-form-title .panel {
+    margin-bottom: var(--space-4);
+}
+
 .page-form-title .alert {
     margin-top: 0;
 }

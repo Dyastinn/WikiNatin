@@ -96,11 +96,15 @@ function start(field) {
         editorProps: {
             attributes: { role: "textbox", "aria-multiline": "true", "aria-labelledby": "editor-label" },
         },
-        onUpdate: () => {
-            textarea.value = editor.isEmpty ? "" : editor.getHTML();
-            textarea.dispatchEvent(new Event("input", { bubbles: true }));
-        },
         onTransaction: ({ editor }) => showState(editor),
+    });
+
+    // The editor adds an empty line after a table, but only at the first click. Doing that now, before listening
+    // for changes, keeps it from looking like something the person wrote.
+    editor.view.dispatch(editor.state.tr);
+    editor.on("update", () => {
+        textarea.value = editor.isEmpty ? "" : editor.getHTML();
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
     function showState(editor) {

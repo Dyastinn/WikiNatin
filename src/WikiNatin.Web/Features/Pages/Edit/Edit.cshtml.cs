@@ -7,7 +7,12 @@ using WikiNatin.Web.Infrastructure;
 namespace WikiNatin.Web.Features.Pages;
 
 public class EditModel(
-    GetPageHandler getPage, EditPageHandler editPage, IStringLocalizer text) : PageModel
+    GetPageHandler getPage,
+    EditPageHandler editPage,
+    GetDraftHandler getDraft,
+    SaveDraftHandler saveDraft,
+    DeleteDraftHandler deleteDraft,
+    IStringLocalizer text) : PageModel
 {
     [BindProperty]
     public PageForm Form { get; set; } = new();
@@ -20,6 +25,12 @@ public class EditModel(
 
     public bool HasConflict { get; private set; }
 
+    // Set when the form shows a draft.
+    public DateTimeOffset? DraftSavedAt { get; private set; }
+
+    // Every page needs signing in, so there always is one.
+    private long UserId => User.GetUserId()!.Value;
+
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
         var result = await ShowAsync(id, cancellationToken);
@@ -27,6 +38,7 @@ public class EditModel(
         {
             Form = new PageForm { Title = Current.Title, Html = Current.Html };
             RevisionNumber = Current.RevisionNumber;
+            await ShowDraftAsync(id, cancellationToken);
         }
 
         return result;
@@ -40,11 +52,12 @@ public class EditModel(
         }
 
         var result = await editPage.HandleAsync(
-            new EditPageCommand(id, RevisionNumber, Form.Title!, Form.Html, User.GetUserId()), cancellationToken);
+            new EditPageCommand(id, RevisionNumber, Form.Title!, Form.Html, UserId), cancellationToken);
 
         switch (result)
         {
             case EditPageResult.Saved:
+                await deleteDraft.HandleAsync(new DeleteDraftCommand(UserId, DraftPlace.ForPage(id)));
                 this.ShowMessage("Pages.Saved");
                 return RedirectToPage("/Pages/View/View", new { id });
             case EditPageResult.ContentRefused:
@@ -54,6 +67,42 @@ public class EditModel(
                 return await ShowConflictAsync(id, cancellationToken);
             default:
                 return NotFound();
+        }
+    }
+
+    // Sent by page-form.js while someone writes.
+    public async Task<IActionResult> OnPostDraftAsync(long id, CancellationToken cancellationToken)
+    {
+        if (!PageForm.IsValidDraft(ModelState, Form.Title))
+        {
+            return BadRequest();
+        }
+
+        var result = await saveDraft.HandleAsync(
+            new SaveDraftCommand(UserId, DraftPlace.ForPage(id), RevisionNumber, Form.Title, Form.Html), cancellationToken);
+        return result switch
+        {
+            SaveDraftResult.Saved => new NoContentResult(),
+            SaveDraftResult.ContentRefused => BadRequest(),
+            _ => NotFound(),
+        };
+    }
+
+    public async Task<IActionResult> OnPostDeleteDraftAsync(long id)
+    {
+        await deleteDraft.HandleAsync(new DeleteDraftCommand(UserId, DraftPlace.ForPage(id)));
+        this.ShowMessage("Pages.DraftDeleted");
+        return RedirectToPage(new { id });
+    }
+
+    private async Task ShowDraftAsync(long id, CancellationToken cancellationToken)
+    {
+        var draft = await getDraft.HandleAsync(new GetDraftQuery(UserId, DraftPlace.ForPage(id)), cancellationToken);
+        if (draft is not null)
+        {
+            Form = new PageForm { Title = draft.Title, Html = draft.Html };
+            DraftSavedAt = draft.UpdatedAt;
+            HasConflict = draft.RevisionNumber < Current.RevisionNumber;
         }
     }
 

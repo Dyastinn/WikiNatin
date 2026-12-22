@@ -9,5 +9,8 @@ public static class PageServices
         .AddScoped<EditPageHandler>()
         .AddScoped<DeletePageHandler>()
         .AddScoped<ListRevisionsHandler>()
-        .AddScoped<RestoreRevisionHandler>();
+        .AddScoped<RestoreRevisionHandler>()
+        .AddScoped<GetDraftHandler>()
+        .AddScoped<SaveDraftHandler>()
+        .AddScoped<DeleteDraftHandler>();
 }

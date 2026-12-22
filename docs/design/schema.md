@@ -8,6 +8,9 @@ erDiagram
     nodes |o--o{ nodes : "section contains"
     nodes ||--o{ page_revisions : "has versions"
     users |o--o{ page_revisions : "saved"
+    users ||--o{ page_drafts : "is writing"
+    nodes |o--o{ page_drafts : "page or section"
+    spaces |o--o{ page_drafts : "new page in"
     users |o--o{ nodes : "created"
     users |o--o{ spaces : "created"
 
@@ -43,6 +46,18 @@ erDiagram
         timestamptz created_at
         bigint author_id FK "the user, empty for older versions"
     }
+
+    page_drafts {
+        bigint id PK
+        bigint user_id FK "who is writing"
+        bigint page_id FK "empty for a new page"
+        bigint space_id FK "only for a new page"
+        bigint section_id FK "only for a new page in a section"
+        integer revision_number "started from this version, 0 = new page"
+        varchar title "can be empty"
+        text html "cleaned before saving"
+        timestamptz updated_at
+    }
 ```
 
 ## How to read it
@@ -50,7 +65,8 @@ erDiagram
 - A **space** contains sections and pages. A **section** is one row in `nodes`, and can contain pages and more sections, to any depth.
 - A **page** is one row in `nodes`, plus one row in `page_revisions` for every save.
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
-- Nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
+- A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
+- Apart from drafts, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
 - Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above.
 
 ## Rules and indexes
@@ -59,6 +75,7 @@ erDiagram
 | --- | --- |
 | `spaces.slug` is unique | Two spaces never get the same readable address |
 | `page_revisions.node_id` + `number` is unique | When two people save at the same moment, only one succeeds |
+| `page_drafts.user_id` + `page_id` + `space_id` + `section_id` is unique, and empty counts as equal | One draft for each person and place |
 | `nodes.space_id` + `parent_id` + `position` has an index | Listing what is in a space or section stays fast |
 
 The app, not the database, checks that a parent is a section in the same space (`CheckPlaceHandler`).

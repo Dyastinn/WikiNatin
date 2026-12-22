@@ -22,7 +22,7 @@ public static class FormPosts
         return await client.PostAsync(address, form);
     }
 
-    private static async Task<IEnumerable<KeyValuePair<string, string>>> AddTokenAsync(
+    public static async Task<IEnumerable<KeyValuePair<string, string>>> AddTokenAsync(
         this HttpClient client, string address, (string Name, string Value)[] fields)
     {
         var html = await client.GetStringAsync(address);

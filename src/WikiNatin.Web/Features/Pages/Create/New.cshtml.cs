@@ -12,6 +12,9 @@ public class NewModel(
     GetSpaceHandler getSpace,
     GetSectionHandler getSection,
     CreatePageHandler createPage,
+    GetDraftHandler getDraft,
+    SaveDraftHandler saveDraft,
+    DeleteDraftHandler deleteDraft,
     IStringLocalizer text) : PageModel
 {
     // The section to create it in, as ?section=5. Without it, the top level of the space.
@@ -29,8 +32,24 @@ public class NewModel(
 
     public SectionDetails? Section { get; private set; }
 
-    public async Task<IActionResult> OnGetAsync(long spaceId, CancellationToken cancellationToken) =>
-        await ShowAsync(spaceId, cancellationToken);
+    // Set when the form shows a draft.
+    public DateTimeOffset? DraftSavedAt { get; private set; }
+
+    // Every page needs signing in, so there always is one.
+    private long UserId => User.GetUserId()!.Value;
+
+    public async Task<IActionResult> OnGetAsync(long spaceId, CancellationToken cancellationToken)
+    {
+        var draft = await getDraft.HandleAsync(
+            new GetDraftQuery(UserId, DraftPlace.ForNewPage(spaceId, SectionId)), cancellationToken);
+        if (draft is not null)
+        {
+            Form = new PageForm { Title = draft.Title, Html = draft.Html };
+            DraftSavedAt = draft.UpdatedAt;
+        }
+
+        return await ShowAsync(spaceId, cancellationToken);
+    }
 
     public async Task<IActionResult> OnPostAsync(long spaceId, CancellationToken cancellationToken)
     {
@@ -40,11 +59,13 @@ public class NewModel(
         }
 
         var result = await createPage.HandleAsync(
-            new CreatePageCommand(spaceId, Form.Title!, Form.Html, User.GetUserId(), SectionId, BelowId), cancellationToken);
+            new CreatePageCommand(spaceId, Form.Title!, Form.Html, UserId, SectionId, BelowId), cancellationToken);
 
         switch (result.Status)
         {
             case CreatePageStatus.Created:
+                await deleteDraft.HandleAsync(
+                    new DeleteDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId)));
                 this.ShowMessage("Pages.Created");
                 return RedirectToPage("/Pages/View/View", new { id = result.PageId });
             case CreatePageStatus.ContentRefused:
@@ -53,6 +74,31 @@ public class NewModel(
             default:
                 return NotFound();
         }
+    }
+
+    // Sent by page-form.js while someone writes.
+    public async Task<IActionResult> OnPostDraftAsync(long spaceId, CancellationToken cancellationToken)
+    {
+        if (!PageForm.IsValidDraft(ModelState, Form.Title))
+        {
+            return BadRequest();
+        }
+
+        var result = await saveDraft.HandleAsync(
+            new SaveDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId), 0, Form.Title, Form.Html), cancellationToken);
+        return result switch
+        {
+            SaveDraftResult.Saved => new NoContentResult(),
+            SaveDraftResult.ContentRefused => BadRequest(),
+            _ => NotFound(),
+        };
+    }
+
+    public async Task<IActionResult> OnPostDeleteDraftAsync(long spaceId)
+    {
+        await deleteDraft.HandleAsync(new DeleteDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId)));
+        this.ShowMessage("Pages.DraftDeleted");
+        return RedirectToPage(new { spaceId, section = SectionId, below = BelowId });
     }
 
     private async Task<IActionResult> ShowAsync(long spaceId, CancellationToken cancellationToken)

@@ -5,13 +5,19 @@
     var placeUrl = Model.Section is null
         ? Url.Page("/Spaces/View/View", new { id = Model.Space.Id })!
         : Url.Page("/Sections/View/View", new { id = Model.Section.Id })!;
+    var place = new { section = Model.SectionId, below = Model.BelowId };
     var bar = new PageBar(
         Text["Pages.New"].Value, Model.Section?.Title ?? Model.Space.Name, placeUrl, placeUrl);
 }
 
-<form method="post" class="page-form" data-page-form>
+<form method="post" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft", place)">
     <partial name="_PageBar" model="bar" />
     <div class="page-form-title">
+        @if (Model.DraftSavedAt is not null)
+        {
+            var notice = new DraftNotice(Model.DraftSavedAt.Value, Url.Page(null, "DeleteDraft", place)!);
+            <partial name="Pages/Draft/_DraftNotice" model="notice" />
+        }
         <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
     </div>
     <partial name="Editor/_Editor" for="Form.Html" />

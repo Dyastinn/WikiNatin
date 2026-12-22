@@ -233,6 +233,71 @@ namespace WikiNatin.Data.Migrations
                     b.ToTable("nodes", (string)null);
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.PageDraft", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Html")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("html");
+
+                    b.Property<long?>("PageId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("page_id");
+
+                    b.Property<int>("RevisionNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision_number");
+
+                    b.Property<long?>("SectionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("section_id");
+
+                    b.Property<long?>("SpaceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("space_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_page_drafts");
+
+                    b.HasIndex("PageId")
+                        .HasDatabaseName("ix_page_drafts_page_id");
+
+                    b.HasIndex("SectionId")
+                        .HasDatabaseName("ix_page_drafts_section_id");
+
+                    b.HasIndex("SpaceId")
+                        .HasDatabaseName("ix_page_drafts_space_id");
+
+                    b.HasIndex("UserId", "PageId", "SpaceId", "SectionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_page_drafts_user_id_page_id_space_id_section_id");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("UserId", "PageId", "SpaceId", "SectionId"), false);
+
+                    b.ToTable("page_drafts", (string)null);
+                });
+
             modelBuilder.Entity("WikiNatin.Data.PageRevision", b =>
                 {
                     b.Property<long>("Id")
@@ -550,6 +615,31 @@ namespace WikiNatin.Data.Migrations
                     b.Navigation("Parent");
 
                     b.Navigation("Space");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.PageDraft", b =>
+                {
+                    b.HasOne("WikiNatin.Data.Node", null)
+                        .WithMany()
+                        .HasForeignKey("PageId")
+                        .HasConstraintName("fk_page_drafts_nodes_page_id");
+
+                    b.HasOne("WikiNatin.Data.Node", null)
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .HasConstraintName("fk_page_drafts_nodes_section_id");
+
+                    b.HasOne("WikiNatin.Data.Space", null)
+                        .WithMany()
+                        .HasForeignKey("SpaceId")
+                        .HasConstraintName("fk_page_drafts_spaces_space_id");
+
+                    b.HasOne("WikiNatin.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_drafts_asp_net_users_user_id");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.PageRevision", b =>

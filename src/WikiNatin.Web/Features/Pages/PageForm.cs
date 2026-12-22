@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Pages;
@@ -13,4 +14,15 @@ public class PageForm
 
     [StringLength(500_000, ErrorMessage = "Pages.ContentTooLong")]
     public string? Html { get; set; }
+
+    // A draft has the same limits as a page, but it can be without a title.
+    public static bool IsValidDraft(ModelStateDictionary state, string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            state.Remove("Form.Title");
+        }
+
+        return state.IsValid;
+    }
 }

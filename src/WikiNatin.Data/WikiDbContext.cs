@@ -12,6 +12,7 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public DbSet<Space> Spaces => Set<Space>();
     public DbSet<Node> Nodes => Set<Node>();
     public DbSet<PageRevision> PageRevisions => Set<PageRevision>();
+    public DbSet<PageDraft> PageDrafts => Set<PageDraft>();
 
     // The keys for the sign-in cookie and the forms.
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();

@@ -62,9 +62,9 @@ On a space or section page you can also press Arrange to drag items into another
 ```mermaid
 flowchart TD
     Open["Open New page or Edit page"]
-    Write["Write"]
+    Write["Write, saved as a draft every few seconds"]
     Action{"Save or leave?"}
-    Unsaved{"Unsaved text?"}
+    Unsaved{"Newest text not in the draft yet?"}
     Ask{"Browser asks: leave anyway?"}
     Left["Leaves the form"]
     Valid{"Title filled in and content accepted?"}
@@ -88,6 +88,8 @@ flowchart TD
     Warning --> Write
     Conflict -->|No| Saved
 ```
+
+Leaving keeps the draft. Opening the form again shows it, with a button to delete it. If someone else saved the page since then, the warning shows right away.
 
 A new page can't have a conflict, because nobody else has it open yet. After the warning, saving again replaces the other person's version, which stays stored as an older revision.
 

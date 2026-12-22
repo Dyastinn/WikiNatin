@@ -8,7 +8,7 @@
         Text["Pages.Edit"].Value, Model.Current.SpaceName, spaceUrl, pageUrl);
 }
 
-<form method="post" class="page-form" data-page-form>
+<form method="post" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft")">
     <partial name="_PageBar" model="bar" />
     <input type="hidden" asp-for="RevisionNumber">
     <div class="page-form-title">
@@ -18,6 +18,11 @@
                 @Text["Pages.Conflict"]
                 <a href="@pageUrl" target="_blank">@Text["Pages.OpenNewest"]</a>
             </wiki-alert>
+        }
+        @if (Model.DraftSavedAt is not null)
+        {
+            var notice = new DraftNotice(Model.DraftSavedAt.Value, Url.Page(null, "DeleteDraft")!);
+            <partial name="Pages/Draft/_DraftNotice" model="notice" />
         }
         <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
     </div>

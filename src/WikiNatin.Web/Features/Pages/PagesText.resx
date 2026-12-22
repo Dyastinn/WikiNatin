@@ -36,6 +36,21 @@
   <data name="Pages.Deleted" xml:space="preserve">
     <value>Page deleted</value>
   </data>
+  <data name="Pages.DraftDelete" xml:space="preserve">
+    <value>Delete draft</value>
+  </data>
+  <data name="Pages.DraftDeleteQuestion" xml:space="preserve">
+    <value>Delete this draft? Its text will be gone.</value>
+  </data>
+  <data name="Pages.DraftDeleted" xml:space="preserve">
+    <value>Draft deleted</value>
+  </data>
+  <data name="Pages.DraftNotice" xml:space="preserve">
+    <value>This is your draft, saved</value>
+  </data>
+  <data name="Pages.DraftSaved" xml:space="preserve">
+    <value>Draft saved</value>
+  </data>
   <data name="Pages.Edit" xml:space="preserve">
     <value>Edit page</value>
   </data>

@@ -1,0 +1,10 @@
+@model DraftNotice
+
+<wiki-panel>
+    <div class="heading">
+        <p>@Text["Pages.DraftNotice"] <wiki-time value="Model.SavedAt" relative="true" /></p>
+        <div class="actions">
+            <button wiki-button="Secondary" formaction="@Model.DeleteUrl" formnovalidate data-confirm="@Text["Pages.DraftDeleteQuestion"]">@Text["Pages.DraftDelete"]</button>
+        </div>
+    </div>
+</wiki-panel>
