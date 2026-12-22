@@ -153,6 +153,27 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     }
 
     [Fact]
+    public async Task Users_and_roles_are_in_settings_only_for_admin()
+    {
+        var other = app.CreateSignedOutClient();
+        other.DefaultRequestHeaders.Add("Cookie", await app.CreateUserAsync("Cora"));
+
+        var home = await client.GetStringAsync("/");
+        Assert.Contains("Settings</a>", home);
+        Assert.DoesNotContain("href=\"/roles\"", home);
+        Assert.DoesNotContain("Settings</a>", await other.GetStringAsync("/"));
+
+        foreach (var address in new[] { "/users", "/users/new", "/roles", "/roles/new" })
+        {
+            var html = await client.GetStringAsync(address);
+            var current = address.StartsWith("/users") ? "/users" : "/roles";
+            Assert.Contains("href=\"/users\"", html);
+            Assert.Contains("href=\"/roles\"", html);
+            Assert.Matches($"class=\"tree-link\"[^>]*(aria-current=\"true\"[^>]*href=\"{current}\"|href=\"{current}\"[^>]*aria-current=\"true\")", html);
+        }
+    }
+
+    [Fact]
     public async Task Missing_roles_and_requests_without_a_token_are_refused()
     {
         foreach (var address in new[] { "/roles/edit/999", "/roles/delete/999" })

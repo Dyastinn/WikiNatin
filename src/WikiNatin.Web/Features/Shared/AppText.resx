@@ -51,6 +51,9 @@
   <data name="App.Save" xml:space="preserve">
     <value>Save</value>
   </data>
+  <data name="App.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
   <data name="App.Tagline" xml:space="preserve">
     <value>Para sa mga susunod</value>
   </data>

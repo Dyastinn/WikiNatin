@@ -197,6 +197,11 @@
     pointer-events: none;
 }
 
+/* No arrows here, so no room for them */
+.settings-menu .tree-link {
+    padding-left: var(--space-2);
+}
+
 .tree-space {
     padding-left: var(--space-2);
     font-weight: var(--weight-bold);
@@ -349,6 +354,10 @@
 
 .icon-redo-2 {
     --icon: url("../icons/redo-2.svg");
+}
+
+.icon-settings {
+    --icon: url("../icons/settings.svg");
 }
 
 .icon-shield {

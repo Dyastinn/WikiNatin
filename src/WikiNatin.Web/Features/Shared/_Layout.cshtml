@@ -2,9 +2,10 @@
 @{
     var page = ViewContext.RouteData.Values["page"] as string ?? "";
     var isInSpaces = page == "/Index" || page.StartsWith("/Spaces/") || page.StartsWith("/Sections/") || page.StartsWith("/Pages/");
-    var isInUsers = page.StartsWith("/Users/");
-    var isInRoles = page.StartsWith("/Roles/");
-    var hasSidebar = IsSectionDefined("Sidebar");
+    var isInSettings = page.StartsWith("/Users/") || page.StartsWith("/Roles/");
+    var hasTree = IsSectionDefined("Sidebar");
+    var hasSidebar = hasTree || isInSettings;
+    var sidebarName = isInSettings ? Text["App.Settings"] : Text["Sections.Tree"];
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -21,7 +22,7 @@
     {
         <script type="module" src="~/js/menu.js" asp-append-version="true"></script>
     }
-    @if (hasSidebar)
+    @if (hasTree)
     {
         @* Without these settings, htmx uses inline styles and eval, which our security policy blocks. *@
         <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
@@ -33,7 +34,7 @@
     <header class="topbar">
         @if (hasSidebar)
         {
-            <button type="button" wiki-button="Secondary" popovertarget="sidebar"><wiki-icon name="PanelLeft" /><span class="visually-hidden">@Text["Sections.Tree"]</span></button>
+            <button type="button" wiki-button="Secondary" popovertarget="sidebar"><wiki-icon name="PanelLeft" /><span class="visually-hidden">@sidebarName</span></button>
         }
         <a class="brand" href="/">@Text["App.Name"]</a>
         @if (User.Identity!.IsAuthenticated)
@@ -42,8 +43,7 @@
                 <a wiki-nav-item="@isInSpaces" asp-page="/Index"><wiki-icon name="Library" />@Text["Spaces.Title"]</a>
                 @if (User.IsInRole(Role.Admin))
                 {
-                    <a wiki-nav-item="@isInUsers" asp-page="/Users/List/List"><wiki-icon name="Users" />@Text["Users.Title"]</a>
-                    <a wiki-nav-item="@isInRoles" asp-page="/Roles/List/List"><wiki-icon name="Shield" />@Text["Roles.Title"]</a>
+                    <a wiki-nav-item="@isInSettings" asp-page="/Users/List/List"><wiki-icon name="Settings" />@Text["App.Settings"]</a>
                 }
             </nav>
             <partial name="Accounts/_AccountMenu" />
@@ -52,8 +52,12 @@
     @if (hasSidebar)
     {
         @* On small screens it is closed until the button in the top bar opens it. *@
-        <nav class="sidebar" id="sidebar" popover aria-label="@Text["Sections.Tree"]">
-            @await RenderSectionAsync("Sidebar")
+        <nav class="sidebar" id="sidebar" popover aria-label="@sidebarName">
+            @if (isInSettings)
+            {
+                <partial name="_SettingsMenu" />
+            }
+            @await RenderSectionAsync("Sidebar", required: false)
         </nav>
     }
     <main class="content">

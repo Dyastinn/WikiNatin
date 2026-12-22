@@ -32,6 +32,7 @@ public enum IconName
     Pencil,
     Plus,
     Redo2,
+    Settings,
     Shield,
     SquareCode,
     Strikethrough,
