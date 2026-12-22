@@ -23,25 +23,8 @@ Run everything from the repo root (`~/Projects/WikiNatin`), not from `src/`.
   ```
 - [ ] Read `Program.cs` and say what each line does.
 
-## Tests
-None yet: there is no logic, and the test project is created in step 02.
-
 ## Done when
 - [ ] `dotnet build src/WikiNatin.Web` ends with 0 warnings and 0 errors.
 - [ ] `dotnet run --project src/WikiNatin.Web` shows "Hello World!" at the address it prints.
 - [ ] Adding `string name = null;` at the top of `Program.cs` makes the build fail. Remove it afterwards.
 - [ ] `git status` lists no `bin/` or `obj/` folders.
-
-## Not in this step
-| Left out | Created in |
-| --- | --- |
-| Solution file, integration test project, shared `Directory.Build.props` | Step 02, when there is a second project |
-| Razor Pages, layout, CSS | Step 03 |
-| Docker files | Step 06 |
-| `WikiNatin.Data` | Step 07, with the first table |
-| `global.json`, `LICENSE`, short `README.md` | Step 09, with CI |
-| `WikiNatin.Tests` (unit tests) | Step 11, with the first logic to unit test |
-| `WikiNatin.Ai` | Step 58 |
-
-## Notes
-What I learned, what I'd change.

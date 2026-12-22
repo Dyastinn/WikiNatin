@@ -12,7 +12,7 @@ The M0 RAG spike is optional learning in a folder outside this repo, so it has n
 
 Features: [m1-skeleton.md](features/m1-skeleton.md)
 
-- [ ] **01 Empty web app**: one project builds, and the browser shows "Hello World!".
+- [x] **01 Empty web app**: one project builds, and the browser shows "Hello World!".
 - [ ] **02 First test**: `dotnet test` checks that the home page answers. Creates the solution, `WikiNatin.IntegrationTests` and `Directory.Build.props`.
 - [ ] **03 Razor Pages: layout and home page** (F-01): the home page shows the name and tagline in the shared layout. Creates `tokens.css` and `base.css`.
 - [ ] **04 Resource files and Content Security Policy** (F-08, F-09): UI text comes from `.resx`, and the browser console shows no policy errors.

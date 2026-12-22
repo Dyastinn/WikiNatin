@@ -40,6 +40,8 @@ A step is done only when its own tests and all earlier tests pass.
 
 ## Step file template
 
+A step file holds everything needed to do the step, so nothing is only in the chat: concepts, example code, commands, hints and the commit command. It holds nothing else: no list of what's left out, and no notes section. Leave out Tests if the step has none.
+
 ```markdown
 # Step NN: <name>
 Milestone: <number>
@@ -49,6 +51,7 @@ Features: F-xx, F-yy
 What works at the end of this step.
 
 ## Concepts to learn first
+Each new idea in a line or two, with a short code example where it helps.
 
 ## Tasks
 - [ ] 
@@ -59,6 +62,6 @@ Each test to write: its kind (see design/testing.md) and what it proves.
 ## Done when
 A passing test or something you can click.
 
-## Notes
-What I learned, what I'd change.
+## Commit
+The commands to commit this step.
 ```
