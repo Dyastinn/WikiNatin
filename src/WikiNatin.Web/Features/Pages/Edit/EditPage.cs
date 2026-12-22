@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.Web.Features.Pages;
@@ -18,7 +19,8 @@ public enum EditPageResult
     Conflict,
 }
 
-public class EditPageHandler(WikiDbContext db, RequireAccessHandler requireAccess, PageContentReader contentReader)
+public class EditPageHandler(
+    WikiDbContext db, RequireAccessHandler requireAccess, ReadContentHandler readContent, PutImagesHandler putImages)
 {
     public async Task<EditPageResult> HandleAsync(EditPageCommand command, CancellationToken cancellationToken)
     {
@@ -39,12 +41,13 @@ public class EditPageHandler(WikiDbContext db, RequireAccessHandler requireAcces
             return EditPageResult.Conflict;
         }
 
-        var content = contentReader.Read(command.Html ?? "");
+        var content = await readContent.HandleAsync(new ReadContentQuery(command.Html, command.UserId), cancellationToken);
         if (content is null)
         {
             return EditPageResult.ContentRefused;
         }
 
+        await putImages.HandleAsync(new PutImagesCommand(node, content.ImageIds, command.UserId), cancellationToken);
         node.Title = command.Title.Trim();
         node.Revisions.Add(new PageRevision
         {

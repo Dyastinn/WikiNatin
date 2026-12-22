@@ -131,11 +131,19 @@ public class CopyItemHandler(
                 ) AS newest
             ),
             new_files AS (
-                INSERT INTO page_files (node_id, file_id, added_at, added_by_id)
-                SELECT item.new_id, file.file_id, {now}, {command.UserId}
+                INSERT INTO page_files (node_id, file_id, is_in_text, added_at, added_by_id)
+                SELECT item.new_id, file.file_id, file.is_in_text, {now}, {command.UserId}
                 FROM numbered AS item
                 JOIN page_files AS file ON file.node_id = item.id
                 WHERE file.deleted_at IS NULL
+                    -- An image that only older versions show stays with the original, because the copy starts without them.
+                    AND (NOT file.is_in_text OR (
+                        SELECT html LIKE '%"/files/' || file.file_id || '"%'
+                        FROM page_revisions
+                        WHERE node_id = item.id
+                        ORDER BY number DESC
+                        LIMIT 1
+                    ))
             )
             SELECT new_id FROM numbered WHERE id = {command.Id}
             """).ToListAsync(cancellationToken);

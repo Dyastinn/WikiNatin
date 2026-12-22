@@ -1,4 +1,5 @@
 import { Editor, Node, Placeholder, StarterKit, TableKit } from "../lib/tiptap/tiptap.js";
+import { createPictureEvents, Picture, startPictures } from "./editor-images.js";
 import "./menu.js";
 
 // A colored box: <aside data-kind="info">.
@@ -91,10 +92,12 @@ function start(field) {
             }),
             Tables,
             Callout,
+            Picture,
             Placeholder.configure({ placeholder: field.dataset.placeholder }),
         ],
         editorProps: {
             attributes: { role: "textbox", "aria-multiline": "true", "aria-labelledby": "editor-label" },
+            ...createPictureEvents(field, () => editor),
         },
         onTransaction: ({ editor }) => showState(editor),
     });
@@ -134,6 +137,7 @@ function start(field) {
     });
 
     startLinks(field, editor);
+    startPictures(field, editor);
     startFullScreen(field);
     startHelp(field, editor);
     showState(editor);

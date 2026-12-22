@@ -60,6 +60,9 @@
   <data name="Editor.DeleteTable" xml:space="preserve">
     <value>Delete table</value>
   </data>
+  <data name="Editor.Failed" xml:space="preserve">
+    <value>The editor couldn't load.</value>
+  </data>
   <data name="Editor.FullScreen" xml:space="preserve">
     <value>Full screen</value>
   </data>
@@ -114,6 +117,48 @@
   <data name="Editor.Paragraph" xml:space="preserve">
     <value>Paragraph</value>
   </data>
+  <data name="Editor.Picture" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="Editor.PictureDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Editor.PictureDescriptionHint" xml:space="preserve">
+    <value>For people who can’t see it, and for search.</value>
+  </data>
+  <data name="Editor.PictureFailed" xml:space="preserve">
+    <value>The picture couldn’t be uploaded. It may be too big, or the connection is gone.</value>
+  </data>
+  <data name="Editor.PictureFull" xml:space="preserve">
+    <value>Full width</value>
+  </data>
+  <data name="Editor.PictureLarge" xml:space="preserve">
+    <value>Large (75%)</value>
+  </data>
+  <data name="Editor.PictureMedium" xml:space="preserve">
+    <value>Medium (50%)</value>
+  </data>
+  <data name="Editor.PictureOnly" xml:space="preserve">
+    <value>Only pictures can go in the text. For other files, save the page and use Attach file.</value>
+  </data>
+  <data name="Editor.PictureOwnSize" xml:space="preserve">
+    <value>Its own size</value>
+  </data>
+  <data name="Editor.PicturePaste" xml:space="preserve">
+    <value>Paste a picture</value>
+  </data>
+  <data name="Editor.PictureRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Editor.PictureSize" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Editor.PictureSmall" xml:space="preserve">
+    <value>Small (25%)</value>
+  </data>
+  <data name="Editor.PictureUploading" xml:space="preserve">
+    <value>Uploading picture…</value>
+  </data>
   <data name="Editor.Placeholder" xml:space="preserve">
     <value>Start writing…</value>
   </data>
@@ -149,8 +194,5 @@
   </data>
   <data name="Editor.Undo" xml:space="preserve">
     <value>Undo</value>
-  </data>
-  <data name="Editor.Failed" xml:space="preserve">
-    <value>The editor couldn't load.</value>
   </data>
 </root>

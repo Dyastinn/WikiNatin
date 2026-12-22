@@ -92,9 +92,9 @@ Features: [m6-uploads.md](features/m6-uploads.md)
 - [x] **39 Store files, with limits** (F-73): files are saved, and ones too big or of a blocked type are refused.
 - [x] **40 Protected downloads and safe serving** (F-72, F-74): only people who can view the page can open its files.
 - [x] **41 Attachments** (F-71): you can attach, download and delete files on a page.
-- [ ] **42 Images in the editor** (F-70): you can paste or drop an image into a page.
+- [x] **42 Images in the editor** (F-70): you can paste or drop an image into a page.
 - [ ] **42a Space pictures** (F-76): you can give a space a picture. Without one it keeps its color.
-- [ ] **43 Keeping files** (F-75): old revisions still show their images.
+- [ ] **43 Keeping files** (F-75): old revisions still show their images, and images that were uploaded but never saved in a page are cleaned up.
 
 ## Milestone 7: Keyword search
 

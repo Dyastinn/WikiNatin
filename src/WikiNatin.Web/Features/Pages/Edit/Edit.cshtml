@@ -8,7 +8,8 @@
         Text["Pages.Edit"].Value, Model.Current.SpaceName, spaceUrl, pageUrl);
 }
 
-<form method="post" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft")">
+<form method="post" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft")"
+      data-image-url="@Url.Page("/Files/Images/AddImage", new { item = Model.Current.Id })">
     <partial name="_PageBar" model="bar" />
     <input type="hidden" asp-for="RevisionNumber">
     <div class="page-form-title">

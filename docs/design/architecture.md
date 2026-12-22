@@ -128,7 +128,7 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 | nodes | id, space\_id, parent\_id (null = top level), kind (section or page), title, position, is\_private, created\_at, created\_by\_id, deleted\_at | The tree of sections and pages. `position` is the order people gave, with sections and pages mixed |
 | page\_revisions | id, node\_id, number (unique per node), title, html, plain\_text, author\_id (empty for versions from before accounts, D5), created\_at | Every saved version of a page. The highest number is the current one |
 | files | id, name, storage\_key, content\_type, size, created\_at, created\_by\_id | Uploaded files. The content is on disk, not in the database |
-| page\_files | node\_id, file\_id, added\_at, added\_by\_id, deleted\_at | Which pages have a file (D17) |
+| page\_files | node\_id, file\_id, is\_in\_text, added\_at, added\_by\_id, deleted\_at | Which pages have a file (D17) |
 | file\_limits | id, max\_megabytes, max\_files, types | One row: the upload limits an Admin sets |
 | roles, user\_roles | role name; user and role pairs | Groups of users; these are Identity's own tables |
 | grants | id, space\_id or node\_id, role\_id, level (1 view, 2 edit, 3 manage) | Who can access what (see [permissions.md](permissions.md)) |

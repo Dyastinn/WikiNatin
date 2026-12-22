@@ -9,10 +9,14 @@ public record FileDetails(string Name, string ContentType, string StorageKey);
 
 public class GetFileHandler(WikiDbContext db)
 {
-    // Null when there is no such file, or the user can't view any page that has it. Nobody can tell which of the two.
-    public Task<FileDetails?> HandleAsync(GetFileQuery query, CancellationToken cancellationToken) =>
-        db.PageFiles
-            .Where(file => file.FileId == query.Id && db.AccessToNode(query.UserId, file.NodeId) != AccessLevel.None)
-            .Select(file => new FileDetails(file.File.Name, file.File.ContentType, file.File.StorageKey))
-            .FirstOrDefaultAsync(cancellationToken);
+    // Null when there is no such file, or the user can't open it. Nobody can tell which of the two.
+    public async Task<FileDetails?> HandleAsync(GetFileQuery query, CancellationToken cancellationToken) =>
+        await FindAsync(db.OnViewablePage(query.UserId), query.Id, cancellationToken)
+            ?? await FindAsync(db.NotSavedYet(query.UserId), query.Id, cancellationToken);
+
+    private static Task<FileDetails?> FindAsync(IQueryable<StoredFile> files, long id, CancellationToken cancellationToken) =>
+        files
+            .Where(file => file.Id == id)
+            .Select(file => new FileDetails(file.Name, file.ContentType, file.StorageKey))
+            .SingleOrDefaultAsync(cancellationToken);
 }

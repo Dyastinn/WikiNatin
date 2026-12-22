@@ -423,6 +423,10 @@ namespace WikiNatin.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
 
+                    b.Property<bool>("IsInText")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_in_text");
+
                     b.HasKey("NodeId", "FileId")
                         .HasName("pk_page_files");
 

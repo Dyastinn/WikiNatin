@@ -10,6 +10,13 @@ public class PageContentReaderTests
     [InlineData("<p>Hi</p><script>alert(1)</script>", "<p>Hi</p>")]
     [InlineData("<p onclick=\"alert(1)\">Hi</p>", "<p>Hi</p>")]
     [InlineData("<img src=\"x\" onerror=\"alert(1)\">", "")]
+    [InlineData("<img src=\"https://example.com/files/1\">", "")]
+    [InlineData("<img src=\"//example.com/files/1\">", "")]
+    [InlineData("<img src=\"data:image/png;base64,AAAA\">", "")]
+    [InlineData("<img src=\"/files/1?x\"><img src=\"/files/../signout\"><img src=\"/files/99999999999999999999\"><img>", "")]
+    [InlineData("<img src=\"/files/1\" onload=\"alert(1)\" style=\"width:9999px\" srcset=\"https://example.com/a 2x\">", "<img src=\"/files/1\">")]
+    [InlineData("<img src=\"/files/1\" width=\"101%\"><img src=\"/files/1\" width=\"4%\"><img src=\"/files/1\" width=\"99999\">", "<img src=\"/files/1\"><img src=\"/files/1\"><img src=\"/files/1\">")]
+    [InlineData("<table width=\"50%\"><tbody><tr><td width=\"50%\">1</td></tr></tbody></table>", "<table><tbody><tr><td>1</td></tr></tbody></table>")]
     [InlineData("<a href=\"javascript:alert(1)\">link</a>", "<a>link</a>")]
     [InlineData("<a href=\"&#106;avascript:alert(1)\">link</a>", "<a>link</a>")]
     [InlineData("<a href=\"data:text/html,x\">link</a>", "<a>link</a>")]
@@ -30,6 +37,8 @@ public class PageContentReaderTests
     [InlineData("<p><a href=\"https://example.com/a?b=1\">web</a> <a href=\"/pages/1/x\">page</a> <a href=\"mailto:a@example.com\">mail</a></p>")]
     [InlineData("<table><tbody><tr><th colspan=\"2\" rowspan=\"1\"><p>a</p></th></tr><tr><td colspan=\"1\" rowspan=\"1\"><p>b</p></td></tr></tbody></table>")]
     [InlineData("<aside data-kind=\"warning\"><p>Careful</p><ul><li><p>one</p></li></ul></aside>")]
+    [InlineData("<p>a</p><img src=\"/files/12\" alt=\"The router\"><p>b</p>")]
+    [InlineData("<img src=\"/files/1\" alt=\"\" width=\"5%\"><img src=\"/files/1\" alt=\"\" width=\"100%\">")]
     public void Everything_the_editor_makes_is_kept(string html) =>
         Assert.Equal(html, reader.Read(html)!.Html);
 
@@ -42,10 +51,22 @@ public class PageContentReaderTests
     [InlineData("<p>nag-<strong>login</strong></p>", "nag-login")]
     [InlineData("<p>1 &lt; 2 &amp; 3</p>", "1 < 2 & 3")]
     [InlineData("<p>a&nbsp;  b</p>", "a b")]
+    [InlineData("<p>a</p><img src=\"/files/1\" alt=\"The router\"><p>b</p>", "a\nThe router\nb")]
     [InlineData("<p>seen</p><script>hidden</script>", "seen")]
     [InlineData("", "")]
     public void Plain_text_keeps_blocks_apart(string html, string expected) =>
         Assert.Equal(expected, reader.Read(html)!.PlainText);
+
+    [Fact]
+    public void Only_the_given_images_are_kept()
+    {
+        var content = reader.Read("<p>a</p><img src=\"/files/1\" alt=\"one\"><img src=\"/files/2\" alt=\"two\"><img src=\"/files/1\">")!;
+        Assert.Equal([1L, 2L], content.ImageIds.Order());
+
+        var kept = PageContentReader.KeepImages(content, new HashSet<long> { 2 });
+        Assert.Equal(("<p>a</p><img src=\"/files/2\" alt=\"two\">", "a\ntwo"), (kept.Html, kept.PlainText));
+        Assert.Equal([2L], kept.ImageIds);
+    }
 
     [Fact]
     public void Html_nested_thousands_deep_is_refused() =>

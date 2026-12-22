@@ -9,6 +9,9 @@ public class PageFile
     public long FileId { get; set; }
     public StoredFile File { get; set; } = null!;
 
+    // An image in the text of the page, now or in an older version. Not listed as an attachment.
+    public bool IsInText { get; set; }
+
     public required DateTimeOffset AddedAt { get; set; }
     public long AddedById { get; set; }
     public User AddedBy { get; set; } = null!;

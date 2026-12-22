@@ -126,6 +126,7 @@ public class ChangeAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
             "Pages.EditModel.OnPostDeleteDraft",
             "Files.AttachModel.OnPost", // Needs a real file, see AttachTests.
             "Files.DeleteModel.OnPost",
+            "Files.AddImageModel.OnPost", // See ImageTests.
             "Files.LimitsModel.OnPost", // Only an Admin, see AttachTests.
         ];
         var handlers = typeof(AccessModel).Assembly.GetTypes()

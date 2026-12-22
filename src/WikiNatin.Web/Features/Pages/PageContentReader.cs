@@ -1,15 +1,18 @@
+using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Ganss.Xss;
 
 namespace WikiNatin.Web.Features.Pages;
 
-public record PageContent(string Html, string PlainText);
+// ImageIds are the uploaded files that the text shows as images.
+public record PageContent(string Html, string PlainText, IReadOnlySet<long> ImageIds);
 
 // Turns HTML from a browser into HTML that is safe to store and show.
 // The editor's output can't be trusted, because anyone can send a form without the editor.
-public class PageContentReader
+public partial class PageContentReader
 {
     // Real pages nest a few levels. Thousands would crash the code that walks the tree.
     private const int MaxDepth = 100;
@@ -34,8 +37,53 @@ public class PageContentReader
         // Only what is inside the body. Without this, the body itself is removed as an unknown tag.
         var body = document.Body!;
         sanitizer.SanitizeDom(document, body);
-        return new PageContent(body.InnerHtml, GetPlainText(body));
+        return CreateContent(body, id => id is not null);
     }
+
+    // The same text with only these images.
+    public static PageContent KeepImages(PageContent content, IReadOnlySet<long> ids) => content.ImageIds.IsSubsetOf(ids)
+        ? content
+        : CreateContent(new HtmlParser().ParseDocument(content.Html).Body!, id => id is not null && ids.Contains(id.Value));
+
+    private static PageContent CreateContent(IElement body, Func<long?, bool> isKept)
+    {
+        var ids = new HashSet<long>();
+        foreach (var image in body.QuerySelectorAll("img"))
+        {
+            var id = GetFileId(image.GetAttribute("src"));
+            if (isKept(id))
+            {
+                ids.Add(id!.Value);
+            }
+            else
+            {
+                image.Remove();
+            }
+        }
+
+        // Only an image has a size, in percent.
+        foreach (var element in body.QuerySelectorAll("[width]"))
+        {
+            if (element.LocalName != "img" || !ImageWidth().IsMatch(element.GetAttribute("width")!))
+            {
+                element.RemoveAttribute("width");
+            }
+        }
+
+        return new PageContent(body.InnerHtml, GetPlainText(body), ids);
+    }
+
+    // Null when it isn't one of our files. Images of other sites would tell them who reads the page.
+    private static long? GetFileId(string? address) =>
+        FileAddress().Match(address ?? "") is { Success: true } match
+        && long.TryParse(match.Groups[1].ValueSpan, CultureInfo.InvariantCulture, out var id) ? id : null;
+
+    [GeneratedRegex(@"\A/files/([1-9][0-9]*)\z")]
+    private static partial Regex FileAddress();
+
+    // 5% to 100%, like the editor.
+    [GeneratedRegex(@"\A([5-9]|[1-9][0-9]|100)%\z")]
+    private static partial Regex ImageWidth();
 
     // Only what the editor can make.
     private static HtmlSanitizer CreateSanitizer()
@@ -44,8 +92,8 @@ public class PageContentReader
         Replace(sanitizer.AllowedTags,
             "p", "h2", "h3", "h4", "ul", "ol", "li", "blockquote", "pre", "br", "hr",
             "aside", "table", "tbody", "tr", "th", "td",
-            "a", "code", "em", "s", "strong", "u");
-        Replace(sanitizer.AllowedAttributes, "href", "start", "colspan", "rowspan", "data-kind");
+            "a", "code", "em", "img", "s", "strong", "u");
+        Replace(sanitizer.AllowedAttributes, "href", "src", "alt", "width", "start", "colspan", "rowspan", "data-kind");
         Replace(sanitizer.AllowedSchemes, "http", "https", "mailto");
         sanitizer.AllowedCssProperties.Clear();
         sanitizer.AllowedAtRules.Clear();
@@ -110,6 +158,12 @@ public class PageContentReader
                 if (child is IText words)
                 {
                     text.Append(words.Data);
+                    continue;
+                }
+
+                if (child is IElement { LocalName: "img" } image)
+                {
+                    text.Append('\n').Append(image.GetAttribute("alt")).Append('\n');
                     continue;
                 }
 

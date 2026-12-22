@@ -326,6 +326,10 @@
     --icon: url("../icons/history.svg");
 }
 
+.icon-image {
+    --icon: url("../icons/image.svg");
+}
+
 .icon-info {
     --icon: url("../icons/info.svg");
 }
@@ -1252,6 +1256,22 @@
     background: none;
 }
 
+/* Never wider than the text, and never stretched. */
+.prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+}
+
+/* A quarter of a phone is too small to see anything. */
+@media (max-width: 600px) {
+    .prose img[width],
+    .editor-content .picture[style*="width"] {
+        min-width: 160px;
+    }
+}
+
 /* Tables scroll inside their own box when they don't fit. */
 .prose table {
     display: block;
@@ -1536,6 +1556,60 @@
     height: 0;
     color: var(--color-muted);
     pointer-events: none;
+}
+
+.editor-content .picture {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+}
+
+/* A chosen size is on the box around it. */
+.editor-content .picture[style*="width"] img {
+    width: 100%;
+}
+
+.editor-content .picture.ProseMirror-selectednode img {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* Drag it to make the picture bigger or smaller. */
+.picture-corner {
+    position: absolute;
+    right: -8px;
+    bottom: -8px;
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-bg);
+    border-radius: 50%;
+    background: var(--color-accent);
+    cursor: nwse-resize;
+    touch-action: none;
+}
+
+/* Easier to hit than it looks. */
+.picture-corner::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+}
+
+.picture:hover .picture-corner,
+.picture.ProseMirror-selectednode .picture-corner {
+    display: block;
+}
+
+.editor-note {
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-info-bg);
+    text-align: center;
+}
+
+.editor-note.is-error {
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
 }
 
 .editor-content .selectedCell {

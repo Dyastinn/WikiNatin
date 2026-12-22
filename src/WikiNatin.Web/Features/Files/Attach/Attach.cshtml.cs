@@ -45,23 +45,14 @@ public class AttachModel(
         await using var content = Upload.OpenReadStream();
         var result = await attachFile.HandleAsync(
             new AttachFileCommand(id, UserId, Upload.FileName, content), cancellationToken);
-        if (result == AttachFileResult.Attached)
+        if (result == StoreFileStatus.Stored)
         {
             this.ShowMessage("Files.Attached");
             return RedirectToPage("/Pages/View/View", null, new { id }, "attachments");
         }
 
         Limits = await getLimits.HandleAsync(cancellationToken);
-        Error = result switch
-        {
-            AttachFileResult.Empty => text["Files.Empty"],
-            AttachFileResult.TooBig => text["Files.TooBig", Limits.MaxMegabytes],
-            AttachFileResult.TypeNotAllowed => text["Files.TypeNotAllowed"],
-            AttachFileResult.TooManyPixels => text["Files.TooManyPixels"],
-            AttachFileResult.AnimatedNotAllowed => text["Files.Animated"],
-            AttachFileResult.TooManyFiles => text["Files.TooMany", Limits.MaxFiles],
-            _ => text["Files.WrongContent"],
-        };
+        Error = UploadErrors.Get(text, result, Limits);
         return await OnGetAsync(id, cancellationToken);
     }
 }

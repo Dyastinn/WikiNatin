@@ -17,11 +17,12 @@ Every feature is checked against the OWASP Top 10 (2025) before it is done. This
 
 ## Uploads
 
-From the OWASP File Upload rules. Every way to upload goes through `AttachFileHandler` or the same checks.
+From the OWASP File Upload rules. Every way to upload goes through `StoreFileHandler`.
 
 | Rule | How |
 | --- | --- |
 | Only who may | Edit on the page to add or delete, view to download, checked on every request |
+| Images in a text | Only our own files. Saving leaves out an image the person can't open. Until it is saved, only its uploader can open it |
 | Only needed types | A list of allowed endings that only an Admin changes, in Settings; the last ending counts, so `plan.pdf.exe` is an exe |
 | Don't believe the browser | We choose the content type, and check how the content starts |
 | Images are saved again | Removes hidden details, such as where a photo was taken, and anything behind the image. GIFs are copied block by block, so they keep moving. Images above 60 million pixels are refused before they are opened |

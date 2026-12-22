@@ -1,4 +1,5 @@
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 
@@ -19,11 +20,15 @@ public enum CreatePageStatus
 public record CreatePageResult(CreatePageStatus Status, long PageId = 0);
 
 public class CreatePageHandler(
-    WikiDbContext db, RequireAccessHandler requireAccess, HoldPlaceHandler holdPlace, PageContentReader contentReader)
+    WikiDbContext db,
+    RequireAccessHandler requireAccess,
+    HoldPlaceHandler holdPlace,
+    ReadContentHandler readContent,
+    PutImagesHandler putImages)
 {
     public async Task<CreatePageResult> HandleAsync(CreatePageCommand command, CancellationToken cancellationToken)
     {
-        var content = contentReader.Read(command.Html ?? "");
+        var content = await readContent.HandleAsync(new ReadContentQuery(command.Html, command.UserId), cancellationToken);
         if (content is null)
         {
             return new CreatePageResult(CreatePageStatus.ContentRefused);
@@ -62,6 +67,7 @@ public class CreatePageHandler(
             AuthorId = command.UserId,
         });
         db.Nodes.Add(node);
+        await putImages.HandleAsync(new PutImagesCommand(node, content.ImageIds, command.UserId), cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 

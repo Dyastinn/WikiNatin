@@ -1,7 +1,5 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Text;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -82,8 +80,8 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
             ("notes.txt", program, "isn’t what its name says"),
             ("sheet.xlsx", Pdf, "isn’t what its name says"),
             ("photo.png", Pdf, "isn’t what its name says"),
-            ("photo.jpg", CreateImage(SKEncodedImageFormat.Png), "isn’t what its name says"),
-            ("half.png", CreateImage(SKEncodedImageFormat.Png)[..60], "isn’t what its name says"),
+            ("photo.jpg", TestFiles.CreateImage(SKEncodedImageFormat.Png), "isn’t what its name says"),
+            ("half.png", TestFiles.CreateImage(SKEncodedImageFormat.Png)[..60], "isn’t what its name says"),
         })
         {
             var response = await AttachAsync(admin, name, content);
@@ -126,7 +124,7 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     public async Task Photo_is_kept_without_hidden_details()
     {
         // Details of a photo are in a part that starts with FF E1, right after the first two bytes.
-        var photo = CreateImage(SKEncodedImageFormat.Jpeg);
+        var photo = TestFiles.CreateImage(SKEncodedImageFormat.Jpeg);
         var details = "Exif\0\0Taken at Home Street 1"u8.ToArray();
         byte[] content = [.. photo[..2], 0xFF, 0xE1, 0, (byte)(details.Length + 2), .. details, .. photo[2..], .. "<?php hidden"u8];
 
@@ -227,7 +225,7 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
             return await db.SaveChangesAsync();
         });
 
-        Assert.Contains("up to 100 files", await (await AttachAsync(admin, "plan.pdf", Pdf)).Content.ReadAsStringAsync());
+        Assert.Contains("up to 100 attachments", await (await AttachAsync(admin, "plan.pdf", Pdf)).Content.ReadAsStringAsync());
 
         // In the database but not on disk.
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"/files/{await ReadAsync(db => db.Files.MinAsync(file => file.Id))}")).StatusCode);
@@ -247,7 +245,7 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         Assert.Contains("isn’t allowed", await ReadTextAsync(await AttachAsync(admin, "new.pdf", Pdf)));
         Assert.Contains("bigger than 1 MB", await ReadTextAsync(await AttachAsync(admin, "big.txt", [.. Enumerable.Repeat((byte)'a', 1024 * 1024 + 1)])));
         Assert.Contains("File attached", await ReadTextAsync(await AttachAsync(admin, "image.svg", "<svg/>"u8.ToArray())));
-        Assert.Contains("up to 2 files", await ReadTextAsync(await AttachAsync(admin, "notes.txt", "Hi"u8.ToArray())));
+        Assert.Contains("up to 2 attachments", await ReadTextAsync(await AttachAsync(admin, "notes.txt", "Hi"u8.ToArray())));
 
         // What was there stays. An svg can hold scripts, so it is sent as an unknown type.
         Assert.Equal(Pdf, await admin.GetByteArrayAsync($"/files/{await ReadAsync(db => db.Files.MinAsync(file => file.Id))}"));
@@ -328,29 +326,11 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     private static async Task<string> ReadTextAsync(HttpResponseMessage response) =>
         WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
 
-    private static byte[] CreateImage(SKEncodedImageFormat format)
-    {
-        using var image = new SKBitmap(8, 4);
-        image.Erase(SKColors.Teal);
-        using var data = image.Encode(format, 90);
-        return data.ToArray();
-    }
-
     private string[] GetFilesOnDisk() =>
         Directory.Exists(app.FilesFolder) ? Directory.GetFiles(app.FilesFolder, "*", SearchOption.AllDirectories) : [];
 
-    private async Task<HttpResponseMessage> AttachAsync(HttpClient browser, string name, byte[] content, long? page = null)
-    {
-        var token = Regex.Match(
-            await browser.GetStringAsync("/password"), "name=\"__RequestVerificationToken\"[^>]* value=\"([^\"]+)\"").Groups[1].Value;
-        var file = new ByteArrayContent(content);
-        file.Headers.ContentType = new MediaTypeHeaderValue("text/html"); // Never believed.
-        return await browser.PostAsync($"/pages/attach/{page ?? reset}", new MultipartFormDataContent
-        {
-            { new StringContent(token), "__RequestVerificationToken" },
-            { file, "Upload", name },
-        });
-    }
+    private Task<HttpResponseMessage> AttachAsync(HttpClient browser, string name, byte[] content, long? page = null) =>
+        browser.UploadAsync($"/pages/attach/{page ?? reset}", name, content);
 
     private static async Task<HttpResponseMessage> PostAsync(
         HttpClient browser, string address, params (string Name, string Value)[] fields) =>

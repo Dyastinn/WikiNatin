@@ -23,7 +23,10 @@ public static class FileServices
             .AddSingleton<FileStore>()
             .AddScoped<ListFilesHandler>()
             .AddScoped<GetFileHandler>()
+            .AddScoped<StoreFileHandler>()
             .AddScoped<AttachFileHandler>()
+            .AddScoped<FindUsableImagesHandler>()
+            .AddScoped<PutImagesHandler>()
             .AddScoped<DeleteFileHandler>()
             .AddScoped<GetUploadLimitsHandler>()
             .AddScoped<SaveUploadLimitsHandler>();

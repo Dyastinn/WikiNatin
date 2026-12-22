@@ -10,7 +10,8 @@
         Text["Pages.New"].Value, Model.Place.Name, placeUrl, placeUrl);
 }
 
-<form method="post" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft", place)">
+<form method="post" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft", place)"
+      data-image-url="@Url.Page("/Files/Images/AddImage", new { space = Model.Place.SpaceId, section = Model.SectionId })">
     <partial name="_PageBar" model="bar" />
     <div class="page-form-title">
         @if (Model.DraftSavedAt is not null)

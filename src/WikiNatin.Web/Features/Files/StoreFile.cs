@@ -1,0 +1,109 @@
+using WikiNatin.Data;
+
+namespace WikiNatin.Web.Features.Files;
+
+// Every upload goes through here: checks a file, puts it on disk and in the database. With a page, as its attachment.
+// Without one, only who uploaded it can open it, until a page is saved with it. Whoever calls this checks the access.
+public record StoreFileCommand(long UserId, string Name, Stream Content, UploadLimits Limits, long? PageId = null);
+
+public enum StoreFileStatus
+{
+    Stored,
+    Empty,
+    TooBig,
+    TypeNotAllowed,
+
+    // The content isn't what the end of the name says, or it is damaged.
+    WrongContent,
+    TooManyPixels,
+    AnimatedNotAllowed,
+    TooManyFiles,
+    NotAnImage,
+}
+
+public record StoreFileResult(StoreFileStatus Status, long FileId = 0);
+
+public class StoreFileHandler(WikiDbContext db, FileStore store, ILogger<StoreFileHandler> logger)
+{
+    public async Task<StoreFileResult> HandleAsync(StoreFileCommand command, CancellationToken cancellationToken)
+    {
+        var size = command.Content.Length;
+        var name = FileName.Clean(command.Name);
+        var extension = FileName.GetExtension(name);
+        if (size == 0)
+        {
+            return new StoreFileResult(StoreFileStatus.Empty);
+        }
+
+        if (size > command.Limits.MaxBytes)
+        {
+            return new StoreFileResult(StoreFileStatus.TooBig);
+        }
+
+        if (!command.Limits.Types.Contains(extension))
+        {
+            return new StoreFileResult(StoreFileStatus.TypeNotAllowed);
+        }
+
+        var (problem, content) = await CheckContentAsync(extension, command.Content, cancellationToken);
+        if (problem is not null)
+        {
+            return new StoreFileResult(problem.Value);
+        }
+
+        size = content.Length;
+        var key = await store.SaveAsync(content, cancellationToken);
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            var file = new StoredFile
+            {
+                Name = name,
+                StorageKey = key,
+                ContentType = FileType.GetContentType(extension),
+                Size = size,
+                CreatedAt = now,
+                CreatedById = command.UserId,
+            };
+            db.Files.Add(file);
+            if (command.PageId is not null)
+            {
+                db.PageFiles.Add(new PageFile { NodeId = command.PageId.Value, File = file, AddedAt = now, AddedById = command.UserId });
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("User {UserId} added file {FileId} of {Size} bytes, to page {PageId}.",
+                command.UserId, file.Id, size, command.PageId);
+            return new StoreFileResult(StoreFileStatus.Stored, file.Id);
+        }
+        catch
+        {
+            store.Delete(key);
+            throw;
+        }
+    }
+
+    // The content to keep: an image is saved again, anything else stays as it is.
+    private static async Task<(StoreFileStatus? Problem, Stream Content)> CheckContentAsync(
+        string extension, Stream content, CancellationToken cancellationToken)
+    {
+        if (FileType.IsImage(extension))
+        {
+            var bytes = new byte[content.Length];
+            await content.ReadExactlyAsync(bytes, cancellationToken);
+            var (problem, cleaned) = await ImageCleaner.CleanAsync(extension, bytes, cancellationToken);
+            return problem switch
+            {
+                ImageProblem.None => (null, new MemoryStream(cleaned)),
+                ImageProblem.TooManyPixels => (StoreFileStatus.TooManyPixels, content),
+                ImageProblem.Animated => (StoreFileStatus.AnimatedNotAllowed, content),
+                _ => (StoreFileStatus.WrongContent, content),
+            };
+        }
+
+        var start = new byte[4096];
+        var length = await content.ReadAtLeastAsync(start, start.Length, throwOnEndOfStream: false, cancellationToken);
+        content.Position = 0;
+        return (FileType.Matches(extension, start.AsSpan(0, length)) ? null : StoreFileStatus.WrongContent, content);
+    }
+}

@@ -119,6 +119,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Move | `/sections/move/{id}`, with `?to={id}` for the section that is open, `?space={id}` for another space, `?spaces=true` for the list of spaces and `?arrange=true` to go back to the list |
 | Copy | `/sections/copy/{id}`, with the same as Move |
 | Attach a file | `/pages/attach/{id}` |
+| Add an image from the editor | `/files/images`, with `?item={id}` for a page, or `?space={id}&section={id}` for a new one (only receives uploads) |
 | Download a file | `/files/{id}` |
 | Delete a file | `/pages/files/delete/{id}/{file}` |
 | Change the order | `/sections/reorder/{id}` (only receives forms) |

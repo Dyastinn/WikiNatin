@@ -72,6 +72,9 @@
                 <button type="button" class="editor-tool" data-link title="@Text["Editor.Link"]" aria-label="@Text["Editor.Link"]">
                     <wiki-icon name="Link" />
                 </button>
+                <button type="button" class="editor-tool" data-image title="@Text["Editor.Picture"]" aria-label="@Text["Editor.Picture"]">
+                    <wiki-icon name="Image" />
+                </button>
                 @{
                     await ShowMenu(IconName.Table, Text["Editor.Table"].Value,
                         ("insertTable", Text["Editor.InsertTable"].Value),
@@ -99,6 +102,7 @@
                 </button>
             </div>
         </div>
+        <p class="editor-note" role="status" data-image-note data-uploading="@Text["Editor.PictureUploading"]" data-failed="@Text["Editor.PictureFailed"]" data-not-a-picture="@Text["Editor.PictureOnly"]" hidden></p>
         <div class="editor-content prose"></div>
         <partial name="Components/_Loading" />
         <div class="editor-failed" data-editor-failed hidden>
@@ -115,6 +119,29 @@
             <button type="button" wiki-button="Primary" data-link-save>@Text["Editor.LinkSave"]</button>
             <button type="button" wiki-button="Secondary" data-link-remove>@Text["Editor.LinkRemove"]</button>
             <button type="button" wiki-button="Link" data-link-cancel>@Text["App.Cancel"]</button>
+        </div>
+    </dialog>
+    @* Has no name, so it is never sent with the page. *@
+    <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple data-image-files hidden>
+    <dialog class="dialog" data-image-dialog aria-label="@Text["Editor.Picture"]">
+        <div class="field">
+            <label for="image-size">@Text["Editor.PictureSize"]</label>
+            <select id="image-size" class="field-input">
+                <option value="">@Text["Editor.PictureOwnSize"]</option>
+                <option value="25%">@Text["Editor.PictureSmall"]</option>
+                <option value="50%">@Text["Editor.PictureMedium"]</option>
+                <option value="75%">@Text["Editor.PictureLarge"]</option>
+                <option value="100%">@Text["Editor.PictureFull"]</option>
+                <option value="custom" data-custom hidden></option>
+            </select>
+        </div>
+        <label for="image-description">@Text["Editor.PictureDescription"]</label>
+        <input id="image-description" class="field-input" maxlength="300" autocomplete="off" aria-describedby="image-hint">
+        <p class="field-hint" id="image-hint">@Text["Editor.PictureDescriptionHint"]</p>
+        <div class="actions">
+            <button type="button" wiki-button="Primary" data-image-save>@Text["App.Save"]</button>
+            <button type="button" wiki-button="Secondary" data-image-remove>@Text["Editor.PictureRemove"]</button>
+            <button type="button" wiki-button="Link" data-image-cancel>@Text["App.Cancel"]</button>
         </div>
     </dialog>
     <partial name="Editor/_EditorHelp" />
