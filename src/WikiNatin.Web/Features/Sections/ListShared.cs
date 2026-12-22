@@ -9,7 +9,7 @@ public record ListSharedQuery(long UserId, int Page);
 // Above are the names of the space and sections it is in, from the top down.
 public record SharedItem(long Id, NodeKind Kind, string Title, bool IsPrivate, IReadOnlyList<string> Above);
 
-public class ListSharedHandler(WikiDbContext db)
+public class ListSharedHandler(WikiDbContext db, ListAboveHandler listAbove)
 {
     // The sections and pages the user can view without being able to view what they are in. No list shows them there,
     // so this is the way in (D13).
@@ -32,21 +32,8 @@ public class ListSharedHandler(WikiDbContext db)
             .ThenBy(item => item.Title)
             .ThenBy(item => item.Id)
             .ToPagedListAsync(query.Page, cancellationToken);
-        var ids = items.Items.Select(item => item.Id).ToArray();
-
-        // Goes up one parent at a time, which LINQ can't do. {...} becomes a SQL parameter.
-        var sections = (await db.Database.SqlQuery<SectionAbove>($"""
-            WITH RECURSIVE above AS (
-                SELECT id AS item_id, parent_id, NULL::text AS title, 0 AS steps_up
-                FROM nodes
-                WHERE id = ANY ({ids})
-                UNION ALL
-                SELECT above.item_id, parent.parent_id, parent.title, above.steps_up + 1
-                FROM above
-                JOIN nodes AS parent ON parent.id = above.parent_id
-            )
-            SELECT item_id, title FROM above WHERE steps_up > 0 ORDER BY steps_up DESC
-            """).ToListAsync(cancellationToken)).ToLookup(section => section.ItemId, section => section.Title);
+        var sections = await listAbove.HandleAsync(
+            new ListAboveQuery([.. items.Items.Select(item => item.Id)]), cancellationToken);
         return new PagedList<SharedItem>(
             [.. items.Items.Select(item => new SharedItem(
                 item.Id, item.Kind, item.Title, item.IsPrivate, [item.Space, .. sections[item.Id]]))],
@@ -55,6 +42,4 @@ public class ListSharedHandler(WikiDbContext db)
     }
 
     private record Shared(long Id, NodeKind Kind, string Title, bool IsPrivate, string Space);
-
-    private record SectionAbove(long ItemId, string Title);
 }

@@ -104,6 +104,35 @@
     background: var(--color-accent);
 }
 
+/* Search, in the top bar. The button is inside the box. */
+
+.search {
+    position: relative;
+    flex: 1 1 120px;
+    max-width: clamp(280px, 26vw, 640px);
+}
+
+.search .field-input {
+    padding-right: 2.6em;
+}
+
+.search button {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6em;
+    border: 0;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.search button:hover {
+    color: var(--color-text);
+}
+
 /* Sidebar: the tree of the open space, left of the content */
 
 .shell:has(> .sidebar) {
@@ -2219,6 +2248,11 @@ kbd {
         display: inline-flex;
         order: 1; /* After the account. */
     }
+
+    /* Room for the search box. The name is in the title of the menu. */
+    .account-name {
+        display: none;
+    }
 }
 
 /* Phones and narrow windows */
@@ -2255,10 +2289,16 @@ kbd {
         display: inline-flex;
     }
 
-    /* The picture is enough. The name is in its title. */
-    .account-name,
+    /* The picture is enough. */
     .account-menu > summary .icon {
         display: none;
+    }
+
+    /* A row of its own, under the menu. */
+    .search {
+        order: 2;
+        flex-basis: 100%;
+        max-width: none;
     }
 
     /* One row that scrolls sideways, so the tools don't cover the text. */

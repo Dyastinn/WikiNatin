@@ -101,9 +101,9 @@ Features: [m6-uploads.md](features/m6-uploads.md)
 
 Features: [m7-keyword-search.md](features/m7-keyword-search.md)
 
-- [ ] **44 Full-text index and ranking** (F-61): database tests find pages, with title matches first.
-- [ ] **45 Permission filter** (F-65): hidden pages never appear in results or counts.
-- [ ] **46 Search box and results page** (F-60): you can search from the header.
+- [x] **44 Full-text index and ranking** (F-61): database tests find pages, with title matches first.
+- [x] **45 Permission filter** (F-65): hidden pages never appear in results or counts.
+- [x] **46 Search box and results page** (F-60): you can search from the header.
 - [ ] **47 Safe highlighted snippets** (F-63): matches are highlighted, and HTML in a page is shown as text.
 - [ ] **48 Search in one space** (F-64): a search inside a space stays there unless you widen it.
 - [ ] **49 Misspellings** (F-62): "pano" finds "paano", and the other way around.

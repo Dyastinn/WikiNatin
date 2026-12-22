@@ -20,6 +20,7 @@ public static class SectionServices
         .AddScoped<GetSectionHandler>()
         .AddScoped<GetPathHandler>()
         .AddScoped<ListChildrenHandler>()
+        .AddScoped<ListAboveHandler>()
         .AddScoped<ListSharedHandler>()
         .AddScoped<GetTreeHandler>();
 }

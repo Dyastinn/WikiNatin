@@ -1,0 +1,42 @@
+@page "/search"
+@model SearchModel
+@{
+    ViewData["Title"] = Text["Search.Title"].Value;
+}
+
+<div class="page">
+    @if (Model.Results is null)
+    {
+        <h1>@Text["Search.Title"]</h1>
+        <p class="empty">@Text["Search.TypeWords"]</p>
+        return;
+    }
+
+    <h1>@Text["Search.ResultsFor", Model.Words!.Trim()]</h1>
+    @if (Model.Results.Items.Count == 0)
+    {
+        <p class="empty">@Text["Search.Nothing"]</p>
+        <ul class="hints">
+            <li>@Text["Search.FewerWords"]</li>
+            <li>@Text["Search.Quotes"]</li>
+        </ul>
+        return;
+    }
+
+    <p class="page-note">@(Model.Results.Total == 1 ? Text["Search.OnePage"] : Text["Search.Pages", Model.Results.Total])</p>
+    <ul class="rows">
+        @foreach (var item in Model.Results.Items)
+        {
+            <li>
+                <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")">
+                    <wiki-icon name="FileText" />
+                    <span class="row-text">
+                        <span class="row-title">@item.Title@if (item.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span>
+                        <small>@string.Join(" › ", item.Above)</small>
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+    <partial name="Components/_Pager" model='new Pager(Model.Results.Page, Model.Results.Page < Model.Results.PageCount, $"&q={Uri.EscapeDataString(Model.Words!)}")' />
+</div>

@@ -1,0 +1,86 @@
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using WikiNatin.Data;
+using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Shared;
+
+namespace WikiNatin.Web.Features.Search;
+
+// Page is the page of the results, from 1.
+public record SearchPagesQuery(long UserId, string? Text, int Page);
+
+// Above are the names of the space and sections it is in, from the top down.
+public record SearchResult(long Id, string Title, bool IsPrivate, IReadOnlyList<string> Above);
+
+public partial class SearchPagesHandler(WikiDbContext db, ListAboveHandler listAbove)
+{
+    public const int PageSize = 20;
+    public const int MaxLength = 200;
+    private const int LastPage = 10_000;
+
+    // The pages with all the words, in their newest title or text. "Words in quotes" must follow each other, -word
+    // leaves pages out, and "or" finds either. A word in the title counts more than any number in the text.
+    public async Task<CountedList<SearchResult>> HandleAsync(SearchPagesQuery query, CancellationToken cancellationToken)
+    {
+        var page = Math.Clamp(query.Page, 1, LastPage);
+        List<Found> found;
+        try
+        {
+            found = await FindAsync(query.UserId, Clean(query.Text), page, cancellationToken);
+        }
+        catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.ProgramLimitExceeded)
+        {
+            found = []; // Such as 200 dashes: each one says to leave out what is after it.
+        }
+
+        if (found.Count == 0)
+        {
+            // Too far, for example in an old link. The first page again.
+            return page > 1
+                ? await HandleAsync(query with { Page = 1 }, cancellationToken)
+                : new CountedList<SearchResult>([], 1, PageSize, 0);
+        }
+
+        var sections = await listAbove.HandleAsync(new ListAboveQuery([.. found.Select(item => item.Id)]), cancellationToken);
+        return new CountedList<SearchResult>(
+            [.. found.Select(item => new SearchResult(item.Id, item.Title, item.IsPrivate, [item.Space, .. sections[item.Id]]))],
+            page,
+            PageSize,
+            found[0].Total);
+    }
+
+    // Leaves out what the user can't view before counting, so not even the number says that it exists.
+    private Task<List<Found>> FindAsync(long userId, string text, int page, CancellationToken cancellationToken) =>
+        db.Database.SqlQuery<Found>($"""
+            WITH visible AS MATERIALIZED (
+                SELECT node_id FROM access_in_spaces({userId}, NULL)
+            )
+            SELECT nodes.id, nodes.title, nodes.is_private, spaces.name AS space, (count(*) OVER ())::int AS total
+            FROM websearch_to_tsquery('simple', {text}) AS words
+            JOIN page_search ON page_search.search_vector @@ words
+            JOIN visible ON visible.node_id = page_search.node_id
+            JOIN nodes ON nodes.id = page_search.node_id
+            JOIN spaces ON spaces.id = nodes.space_id
+            ORDER BY ts_rank(page_search.search_vector, words) DESC, nodes.title, nodes.id
+            LIMIT {PageSize} OFFSET {(page - 1) * PageSize}
+            """).ToListAsync(cancellationToken);
+
+    // Postgres refuses a null character and half of an emoji, which cutting could leave. Slashes and < >
+    // become spaces, as in the pages (page_search_words in the migrations).
+    private static string Clean(string? text)
+    {
+        var clean = Separators().Replace(text ?? "", " ").Trim();
+        if (clean.Length <= MaxLength)
+        {
+            return clean;
+        }
+
+        return clean[..(char.IsHighSurrogate(clean[MaxLength - 1]) ? MaxLength - 1 : MaxLength)];
+    }
+
+    [GeneratedRegex(@"[\0/\\<>]")]
+    private static partial Regex Separators();
+
+    private record Found(long Id, string Title, bool IsPrivate, string Space, int Total);
+}

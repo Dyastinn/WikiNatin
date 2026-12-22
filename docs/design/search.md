@@ -4,7 +4,11 @@ Postgres full-text search, with misspelling and short-form handling for Taglish.
 
 - Full-text search with the `simple` configuration, not `english`. English stemming mangles Tagalog words, and `simple` treats both languages the same (medium-high confidence).
 - Results are filtered by permission in the same SQL query, before counting and paging. Snippets come from `ts_headline`, whose output is not safe HTML: plain text can contain a literal `<script>`. Have it mark matches with placeholder markers, HTML-encode the whole snippet, then turn the markers into `<mark>` tags.
-- Titles rank above body matches.
+- Titles rank above body matches: a word in the title counts more than any number of times in the text.
+- `page_search` has the words of the newest version of each page. A trigger (`fill_page_search`) fills it in when a version is saved, so every way to save a page counts, also a copy.
+- Slashes and `<` `>` become spaces, in pages and in searches. Postgres would read "user/password" as one word, and skip what is after a `<script>` shown as an example.
+- A page has all the words of a search, in any order. `"Words in quotes"` must follow each other, `-word` leaves pages out, and `or` finds either (`websearch_to_tsquery`). Only whole words are found, until misspellings (F-62).
+- Postgres takes about 1 MB of different words for one page. With more, only the title and the first 100,000 characters can be found, so saving never fails on it.
 
 ## Misspellings and short forms
 

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
 using WikiNatin.Data;
 
 #nullable disable
@@ -493,6 +494,28 @@ namespace WikiNatin.Data.Migrations
                     b.ToTable("page_revisions", (string)null);
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.PageSearch", b =>
+                {
+                    b.Property<long>("NodeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("node_id");
+
+                    b.Property<NpgsqlTsVector>("SearchVector")
+                        .IsRequired()
+                        .HasColumnType("tsvector")
+                        .HasColumnName("search_vector");
+
+                    b.HasKey("NodeId")
+                        .HasName("pk_page_search");
+
+                    b.HasIndex("SearchVector")
+                        .HasDatabaseName("ix_page_search_search_vector");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchVector"), "gin");
+
+                    b.ToTable("page_search", (string)null);
+                });
+
             modelBuilder.Entity("WikiNatin.Data.Role", b =>
                 {
                     b.Property<long>("Id")
@@ -936,6 +959,16 @@ namespace WikiNatin.Data.Migrations
                     b.Navigation("Author");
 
                     b.Navigation("Node");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.PageSearch", b =>
+                {
+                    b.HasOne("WikiNatin.Data.Node", null)
+                        .WithOne()
+                        .HasForeignKey("WikiNatin.Data.PageSearch", "NodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_search_nodes_node_id");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.Space", b =>

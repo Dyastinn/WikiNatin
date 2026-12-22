@@ -7,6 +7,7 @@ erDiagram
     spaces ||--o{ nodes : "contains"
     nodes |o--o{ nodes : "section contains"
     nodes ||--o{ page_revisions : "has versions"
+    nodes ||--o| page_search : "is found by"
     spaces |o--o{ grants : "opened by"
     nodes |o--o{ grants : "opened by"
     roles ||--o{ grants : "gets"
@@ -54,6 +55,11 @@ erDiagram
         text plain_text "for search"
         timestamptz created_at
         bigint author_id FK "the user, empty for older versions"
+    }
+
+    page_search {
+        bigint node_id PK "the page"
+        tsvector search_vector "words of the newest version"
     }
 
     grants {
@@ -108,6 +114,7 @@ erDiagram
 - A **space** contains sections and pages. A **section** is one row in `nodes`, and can contain pages and more sections, to any depth.
 - A **page** is one row in `nodes`, plus one row in `page_revisions` for every save.
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
+- **page_search** has the words of that version, ready to search. The database fills it in by itself when a version is saved ([search.md](search.md)).
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
 - A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file. A file without a page is the picture of a space or person, or an image in a text that isn't saved yet.
 - **file_limits** has one row: what an Admin set in Settings, Files.
