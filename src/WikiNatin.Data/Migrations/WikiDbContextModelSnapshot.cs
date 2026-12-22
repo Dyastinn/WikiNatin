@@ -221,6 +221,9 @@ namespace WikiNatin.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_nodes");
 
+                    b.HasIndex("CreatedById")
+                        .HasDatabaseName("ix_nodes_created_by_id");
+
                     b.HasIndex("ParentId")
                         .HasDatabaseName("ix_nodes_parent_id");
 
@@ -273,6 +276,9 @@ namespace WikiNatin.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_page_revisions");
+
+                    b.HasIndex("AuthorId")
+                        .HasDatabaseName("ix_page_revisions_author_id");
 
                     b.HasIndex("NodeId", "Number")
                         .IsUnique()
@@ -354,6 +360,9 @@ namespace WikiNatin.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_spaces");
+
+                    b.HasIndex("CreatedById")
+                        .HasDatabaseName("ix_spaces_created_by_id");
 
                     b.HasIndex("Slug")
                         .IsUnique()
@@ -519,6 +528,11 @@ namespace WikiNatin.Data.Migrations
 
             modelBuilder.Entity("WikiNatin.Data.Node", b =>
                 {
+                    b.HasOne("WikiNatin.Data.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .HasConstraintName("fk_nodes_users_created_by_id");
+
                     b.HasOne("WikiNatin.Data.Node", "Parent")
                         .WithMany()
                         .HasForeignKey("ParentId")
@@ -531,6 +545,8 @@ namespace WikiNatin.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_nodes_spaces_space_id");
 
+                    b.Navigation("CreatedBy");
+
                     b.Navigation("Parent");
 
                     b.Navigation("Space");
@@ -538,6 +554,11 @@ namespace WikiNatin.Data.Migrations
 
             modelBuilder.Entity("WikiNatin.Data.PageRevision", b =>
                 {
+                    b.HasOne("WikiNatin.Data.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .HasConstraintName("fk_page_revisions_users_author_id");
+
                     b.HasOne("WikiNatin.Data.Node", "Node")
                         .WithMany("Revisions")
                         .HasForeignKey("NodeId")
@@ -545,7 +566,19 @@ namespace WikiNatin.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_page_revisions_nodes_node_id");
 
+                    b.Navigation("Author");
+
                     b.Navigation("Node");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.Space", b =>
+                {
+                    b.HasOne("WikiNatin.Data.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .HasConstraintName("fk_spaces_users_created_by_id");
+
+                    b.Navigation("CreatedBy");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.Node", b =>

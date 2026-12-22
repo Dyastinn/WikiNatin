@@ -233,7 +233,7 @@ public class SpacesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<CreateSpaceHandler>()
-            .HandleAsync(new CreateSpaceCommand(name, description), CancellationToken.None);
+            .HandleAsync(new CreateSpaceCommand(name, description, null), CancellationToken.None);
     }
 
     private async Task<List<Space>> GetSpacesAsync()

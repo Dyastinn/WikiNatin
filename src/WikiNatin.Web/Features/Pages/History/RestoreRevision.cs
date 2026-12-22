@@ -1,7 +1,7 @@
 namespace WikiNatin.Web.Features.Pages;
 
-// NewestNumber is the newest revision the person knew about when they pressed Restore.
-public record RestoreRevisionCommand(long PageId, int Number, int NewestNumber);
+// NewestNumber is the newest revision the person knew about when they pressed Restore. UserId is that person.
+public record RestoreRevisionCommand(long PageId, int Number, int NewestNumber, long? UserId);
 
 public class RestoreRevisionHandler(GetPageHandler getPage, EditPageHandler editPage)
 {
@@ -12,6 +12,6 @@ public class RestoreRevisionHandler(GetPageHandler getPage, EditPageHandler edit
         return old is null
             ? EditPageResult.PageNotFound
             : await editPage.HandleAsync(
-                new EditPageCommand(command.PageId, command.NewestNumber, old.Title, old.Html), cancellationToken);
+                new EditPageCommand(command.PageId, command.NewestNumber, old.Title, old.Html, command.UserId), cancellationToken);
     }
 }

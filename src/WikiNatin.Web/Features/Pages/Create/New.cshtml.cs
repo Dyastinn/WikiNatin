@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Spaces;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -39,7 +40,7 @@ public class NewModel(
         }
 
         var result = await createPage.HandleAsync(
-            new CreatePageCommand(spaceId, Form.Title!, Form.Html, SectionId, BelowId), cancellationToken);
+            new CreatePageCommand(spaceId, Form.Title!, Form.Html, User.GetUserId(), SectionId, BelowId), cancellationToken);
 
         switch (result.Status)
         {

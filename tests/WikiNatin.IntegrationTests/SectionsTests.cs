@@ -128,7 +128,7 @@ public class SectionsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         Assert.Null(await services.GetRequiredService<DeletePageHandler>()
             .HandleAsync(new DeletePageCommand(section), CancellationToken.None));
         Assert.Equal(EditPageResult.PageNotFound, await services.GetRequiredService<EditPageHandler>()
-            .HandleAsync(new EditPageCommand(section, 1, "Changed", ""), CancellationToken.None));
+            .HandleAsync(new EditPageCommand(section, 1, "Changed", "", null), CancellationToken.None));
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/sections/{section}")).StatusCode);
     }
 
@@ -212,7 +212,7 @@ public class SectionsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<CreateSpaceHandler>()
-            .HandleAsync(new CreateSpaceCommand(name, null), CancellationToken.None);
+            .HandleAsync(new CreateSpaceCommand(name, null, null), CancellationToken.None);
     }
 
     private async Task<long> CreateSectionAsync(string name, long? parent = null, long? inSpace = null) =>
@@ -222,7 +222,7 @@ public class SectionsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<CreateSectionHandler>()
-            .HandleAsync(new CreateSectionCommand(inSpace, parent, name), CancellationToken.None);
+            .HandleAsync(new CreateSectionCommand(inSpace, parent, name, null), CancellationToken.None);
     }
 
     private async Task<long> CreatePageAsync(string title, long? section = null) =>
@@ -232,7 +232,7 @@ public class SectionsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<CreatePageHandler>()
-            .HandleAsync(new CreatePageCommand(spaceId, title, "<p>Hi</p>", section), CancellationToken.None);
+            .HandleAsync(new CreatePageCommand(spaceId, title, "<p>Hi</p>", null, section), CancellationToken.None);
     }
 
     private async Task<int> CountNodesAsync()

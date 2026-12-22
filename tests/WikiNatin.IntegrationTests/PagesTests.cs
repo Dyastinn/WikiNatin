@@ -34,7 +34,7 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         var space = await client.GetStringAsync($"/spaces/{spaceId}");
         Assert.Contains(">Reset the router</h1>", page);
         Assert.Contains("<h2>Steps</h2><p>Unplug it.</p>", page);
-        Assert.Contains("Last edited by Unknown", page);
+        Assert.Contains("Last edited by Test user", page);
         Assert.Contains(">Network</a>", page);
         Assert.Matches("/reset-the-router\">.*Reset the router</a>", space);
     }
@@ -325,7 +325,7 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
 
         await using var scope = app.Services.CreateAsyncScope();
         var restored = await scope.ServiceProvider.GetRequiredService<RestoreRevisionHandler>()
-            .HandleAsync(new RestoreRevisionCommand(other, 2, 1), CancellationToken.None);
+            .HandleAsync(new RestoreRevisionCommand(other, 2, 1, null), CancellationToken.None);
 
         Assert.Equal(EditPageResult.PageNotFound, restored);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/history/{other}/2")).StatusCode);
@@ -387,7 +387,7 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         Assert.Null(await services.GetRequiredService<DeletePageHandler>()
             .HandleAsync(new DeletePageCommand(id), CancellationToken.None));
         Assert.Equal(EditPageResult.PageNotFound, await services.GetRequiredService<RestoreRevisionHandler>()
-            .HandleAsync(new RestoreRevisionCommand(id, 1, 2), CancellationToken.None));
+            .HandleAsync(new RestoreRevisionCommand(id, 1, 2, null), CancellationToken.None));
         Assert.Equal(EditPageResult.PageNotFound, await EditPageAsync(id, 2, "Changed"));
     }
 
@@ -439,14 +439,14 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<CreateSpaceHandler>()
-            .HandleAsync(new CreateSpaceCommand(name, null), CancellationToken.None);
+            .HandleAsync(new CreateSpaceCommand(name, null, null), CancellationToken.None);
     }
 
     private async Task<long> CreatePageAsync(string title, string html, long? inSpace = null)
     {
         await using var scope = app.Services.CreateAsyncScope();
         var result = await scope.ServiceProvider.GetRequiredService<CreatePageHandler>()
-            .HandleAsync(new CreatePageCommand(inSpace ?? spaceId, title, html), CancellationToken.None);
+            .HandleAsync(new CreatePageCommand(inSpace ?? spaceId, title, html, null), CancellationToken.None);
         return result.PageId;
     }
 
@@ -459,7 +459,7 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<EditPageHandler>()
-            .HandleAsync(new EditPageCommand(id, revisionNumber, title, html), CancellationToken.None);
+            .HandleAsync(new EditPageCommand(id, revisionNumber, title, html, null), CancellationToken.None);
     }
 
     // A page saved this many times: "Title 1" with "Text 1", then "Title 2" with "Text 2"...

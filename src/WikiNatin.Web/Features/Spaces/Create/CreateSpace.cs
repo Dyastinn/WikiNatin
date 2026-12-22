@@ -2,7 +2,8 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Spaces;
 
-public record CreateSpaceCommand(string Name, string? Description);
+// UserId is who makes it.
+public record CreateSpaceCommand(string Name, string? Description, long? UserId);
 
 public class CreateSpaceHandler(WikiDbContext db, SpaceSlugSaver slugs)
 {
@@ -15,6 +16,7 @@ public class CreateSpaceHandler(WikiDbContext db, SpaceSlugSaver slugs)
             Slug = "",
             Description = command.Description?.Trim(),
             CreatedAt = DateTimeOffset.UtcNow,
+            CreatedById = command.UserId,
         };
         db.Spaces.Add(space);
         await slugs.SaveAsync(space, cancellationToken);

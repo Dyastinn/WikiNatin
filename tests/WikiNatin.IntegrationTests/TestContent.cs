@@ -12,20 +12,20 @@ public static class TestContent
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<CreateSpaceHandler>()
-            .HandleAsync(new CreateSpaceCommand(name, null), CancellationToken.None);
+            .HandleAsync(new CreateSpaceCommand(name, null, null), CancellationToken.None);
     }
 
     public static async Task<long> CreateSectionAsync(this TestApp app, long space, string name, long? parent = null)
     {
         await using var scope = app.Services.CreateAsyncScope();
         return (await scope.ServiceProvider.GetRequiredService<CreateSectionHandler>()
-            .HandleAsync(new CreateSectionCommand(space, parent, name), CancellationToken.None))!.Value;
+            .HandleAsync(new CreateSectionCommand(space, parent, name, null), CancellationToken.None))!.Value;
     }
 
     public static async Task<long> CreatePageAsync(this TestApp app, long space, string title, long? section = null)
     {
         await using var scope = app.Services.CreateAsyncScope();
         return (await scope.ServiceProvider.GetRequiredService<CreatePageHandler>()
-            .HandleAsync(new CreatePageCommand(space, title, "<p>Hi</p>", section), CancellationToken.None)).PageId;
+            .HandleAsync(new CreatePageCommand(space, title, "<p>Hi</p>", null, section), CancellationToken.None)).PageId;
     }
 }

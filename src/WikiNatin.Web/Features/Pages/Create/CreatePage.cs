@@ -4,7 +4,9 @@ using WikiNatin.Web.Features.Sections;
 namespace WikiNatin.Web.Features.Pages;
 
 // Without a section, the page is at the top level of the space. Without BelowId, it goes to the end.
-public record CreatePageCommand(long SpaceId, string Title, string? Html, long? SectionId = null, long? BelowId = null);
+// UserId is who writes it.
+public record CreatePageCommand(
+    long SpaceId, string Title, string? Html, long? UserId, long? SectionId = null, long? BelowId = null);
 
 public enum CreatePageStatus
 {
@@ -44,6 +46,7 @@ public class CreatePageHandler(
             Title = title,
             Position = position.Value,
             CreatedAt = now,
+            CreatedById = command.UserId,
         };
         node.Revisions.Add(new PageRevision
         {
@@ -52,6 +55,7 @@ public class CreatePageHandler(
             Html = content.Html,
             PlainText = content.PlainText,
             CreatedAt = now,
+            AuthorId = command.UserId,
         });
         db.Nodes.Add(node);
         await db.SaveChangesAsync(cancellationToken);

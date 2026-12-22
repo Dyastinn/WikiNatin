@@ -5,8 +5,11 @@ namespace WikiNatin.Web.Features.Spaces;
 
 public record ListSpacesQuery(int Page);
 
-// UpdatedAt is the newest save of a page in the space. Null when it has no pages.
-public record SpaceCard(long Id, string Name, string Slug, string? Description, DateTimeOffset? UpdatedAt)
+// The newest save of a page. By is null when it is from before accounts.
+public record LastSave(DateTimeOffset At, Person? By);
+
+// LastSave is null when the space has no pages.
+public record SpaceCard(long Id, string Name, string Slug, string? Description, LastSave? LastSave)
 {
     // The cover color, 1 to 8 (components.css). It comes from the id, so a space always keeps its color.
     public long Color => Id % 8 + 1;
@@ -25,6 +28,11 @@ public class ListSpacesHandler(WikiDbContext db)
                 space.Description,
                 db.PageRevisions
                     .Where(revision => revision.Node.SpaceId == space.Id)
-                    .Max(revision => (DateTimeOffset?)revision.CreatedAt)))
+                    .OrderByDescending(revision => revision.CreatedAt)
+                    .ThenByDescending(revision => revision.Id)
+                    .Select(revision => new LastSave(
+                        revision.CreatedAt,
+                        revision.Author == null ? null : new Person(revision.Author.Id, revision.Author.Name)))
+                    .FirstOrDefault()))
             .ToPagedListAsync(query.Page, cancellationToken);
 }

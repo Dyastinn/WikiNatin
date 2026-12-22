@@ -60,6 +60,12 @@
     <dt>@Text["Styleguide.Sample"]</dt>
     <dd><code>@Text["Styleguide.Sample"]</code></dd>
 </dl>
+<p>
+    @for (var id = 1; id <= 8; id++)
+    {
+        <wiki-avatar person="new(id, Model.SampleName)" />
+    }
+</p>
 <p><span class="badge">@Text["Styleguide.Sample"]</span> <span class="badge badge-off">@Text["Styleguide.Sample"]</span> <wiki-time value="DateTimeOffset.UnixEpoch" /></p>
 <hr>
 

@@ -4,8 +4,8 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Pages;
 
-// RevisionNumber is the revision the person started editing from.
-public record EditPageCommand(long Id, int RevisionNumber, string Title, string? Html);
+// RevisionNumber is the revision the person started editing from. UserId is that person.
+public record EditPageCommand(long Id, int RevisionNumber, string Title, string? Html, long? UserId);
 
 public enum EditPageResult
 {
@@ -50,6 +50,7 @@ public class EditPageHandler(WikiDbContext db, PageContentReader contentReader)
             Html = content.Html,
             PlainText = content.PlainText,
             CreatedAt = DateTimeOffset.UtcNow,
+            AuthorId = command.UserId,
         });
 
         try

@@ -22,7 +22,7 @@
                             <span class="badge">@Text["Pages.CurrentVersion"]</span>
                         }
                         <small>@revision.Title</small>
-                        <small>@Text["Pages.SavedBy", Text["Pages.UnknownAuthor"]] · <wiki-time value="revision.CreatedAt" /></small>
+                        <small><wiki-avatar person="revision.Author" />@Text["Pages.SavedBy", revision.Author?.Name ?? Text["Pages.UnknownAuthor"].Value] · <wiki-time value="revision.CreatedAt" /></small>
                     </span>
                 </a>
             </li>

@@ -37,14 +37,18 @@
                     <p>@space.Description</p>
                 }
                 <small>
-                    @if (space.UpdatedAt is null)
+                    @if (space.LastSave is null)
                     {
                         @Text["Spaces.NoPages"]
                     }
                     else
                     {
-                        <wiki-icon name="Pencil" />
-                        <span>@Text["App.Updated"] <wiki-time value="space.UpdatedAt.Value" relative="true" /></span>
+                        if (space.LastSave.By is null)
+                        {
+                            <wiki-icon name="Pencil" />
+                        }
+                        <wiki-avatar person="space.LastSave.By" />
+                        <span>@if (space.LastSave.By is not null) {<text>@space.LastSave.By.Name · </text>}@Text["App.Updated"] <wiki-time value="space.LastSave.At" relative="true" /></span>
                     }
                 </small>
             </div>

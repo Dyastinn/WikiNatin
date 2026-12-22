@@ -209,7 +209,7 @@ public class ChangeSectionsTests(PostgresFixture postgres) : IClassFixture<Postg
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<CreatePageHandler>()
-            .HandleAsync(new CreatePageCommand(space, "Late", "<p>Hi</p>", section), CancellationToken.None);
+            .HandleAsync(new CreatePageCommand(space, "Late", "<p>Hi</p>", null, section), CancellationToken.None);
     }
 
     private async Task<DateTimeOffset?> GetDeletedAtAsync(long id)

@@ -17,6 +17,7 @@ public class PageRevision
 
     public required DateTimeOffset CreatedAt { get; set; }
 
-    // The user who saved it. Empty until people can sign in (D5).
+    // The user who saved it. Empty for versions from before accounts.
     public long? AuthorId { get; set; }
+    public User? Author { get; set; }
 }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -37,7 +38,7 @@ public class RevisionModel(GetPageHandler getPage, RestoreRevisionHandler restor
     public async Task<IActionResult> OnPostAsync(long id, int number, CancellationToken cancellationToken)
     {
         var result = await restoreRevision.HandleAsync(
-            new RestoreRevisionCommand(id, number, NewestNumber), cancellationToken);
+            new RestoreRevisionCommand(id, number, NewestNumber, User.GetUserId()), cancellationToken);
 
         switch (result)
         {

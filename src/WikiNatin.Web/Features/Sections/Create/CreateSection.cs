@@ -3,7 +3,8 @@ using WikiNatin.Data;
 namespace WikiNatin.Web.Features.Sections;
 
 // Without a parent, the section is at the top level of the space. Without BelowId, it goes to the end.
-public record CreateSectionCommand(long SpaceId, long? ParentId, string Title, long? BelowId = null);
+// UserId is who makes it.
+public record CreateSectionCommand(long SpaceId, long? ParentId, string Title, long? UserId, long? BelowId = null);
 
 public class CreateSectionHandler(WikiDbContext db, HoldPlaceHandler holdPlace)
 {
@@ -26,6 +27,7 @@ public class CreateSectionHandler(WikiDbContext db, HoldPlaceHandler holdPlace)
             Title = command.Title.Trim(),
             Position = position.Value,
             CreatedAt = DateTimeOffset.UtcNow,
+            CreatedById = command.UserId,
         };
         db.Nodes.Add(node);
         await db.SaveChangesAsync(cancellationToken);

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -39,7 +40,7 @@ public class EditModel(
         }
 
         var result = await editPage.HandleAsync(
-            new EditPageCommand(id, RevisionNumber, Form.Title!, Form.Html), cancellationToken);
+            new EditPageCommand(id, RevisionNumber, Form.Title!, Form.Html, User.GetUserId()), cancellationToken);
 
         switch (result)
         {

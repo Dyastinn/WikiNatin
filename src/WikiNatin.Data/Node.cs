@@ -22,8 +22,9 @@ public class Node
     // Empty for sections from before this was stored.
     public DateTimeOffset? CreatedAt { get; set; }
 
-    // The user. Empty until people can sign in (D5).
+    // The user who made it. Empty for content from before accounts.
     public long? CreatedById { get; set; }
+    public User? CreatedBy { get; set; }
 
     public DateTimeOffset? DeletedAt { get; set; }
 

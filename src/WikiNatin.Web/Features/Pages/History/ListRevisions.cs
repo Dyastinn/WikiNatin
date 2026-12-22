@@ -5,7 +5,7 @@ namespace WikiNatin.Web.Features.Pages;
 
 public record ListRevisionsQuery(long PageId, int Page);
 
-public record RevisionSummary(int Number, string Title, DateTimeOffset CreatedAt);
+public record RevisionSummary(int Number, string Title, DateTimeOffset CreatedAt, Person? Author);
 
 public class ListRevisionsHandler(WikiDbContext db)
 {
@@ -14,6 +14,10 @@ public class ListRevisionsHandler(WikiDbContext db)
         db.PageRevisions
             .Where(revision => revision.NodeId == query.PageId)
             .OrderByDescending(revision => revision.Number)
-            .Select(revision => new RevisionSummary(revision.Number, revision.Title, revision.CreatedAt))
+            .Select(revision => new RevisionSummary(
+                revision.Number,
+                revision.Title,
+                revision.CreatedAt,
+                revision.Author == null ? null : new Person(revision.Author.Id, revision.Author.Name)))
             .ToPagedListAsync(query.Page, cancellationToken);
 }

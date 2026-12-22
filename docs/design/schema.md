@@ -7,6 +7,9 @@ erDiagram
     spaces ||--o{ nodes : "contains"
     nodes |o--o{ nodes : "section contains"
     nodes ||--o{ page_revisions : "has versions"
+    users |o--o{ page_revisions : "saved"
+    users |o--o{ nodes : "created"
+    users |o--o{ spaces : "created"
 
     spaces {
         bigint id PK
@@ -14,7 +17,7 @@ erDiagram
         varchar slug UK "unique, also among deleted spaces"
         text description "optional"
         timestamptz created_at "empty for older spaces"
-        bigint created_by_id "empty until sign-in exists"
+        bigint created_by_id FK "the user, empty for older content"
         timestamptz deleted_at "empty = not deleted"
     }
 
@@ -26,7 +29,7 @@ erDiagram
         varchar title "section name, or newest page title"
         integer position "order in its space or section"
         timestamptz created_at "empty for older sections"
-        bigint created_by_id "empty until sign-in exists"
+        bigint created_by_id FK "the user, empty for older content"
         timestamptz deleted_at "empty = not deleted"
     }
 
@@ -38,7 +41,7 @@ erDiagram
         text html "cleaned before saving"
         text plain_text "for search"
         timestamptz created_at
-        bigint author_id "empty until sign-in exists"
+        bigint author_id FK "the user, empty for older versions"
     }
 ```
 

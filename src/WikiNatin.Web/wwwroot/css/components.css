@@ -539,6 +539,23 @@
     cursor: grabbing;
 }
 
+/* Someone's initial on their color */
+.avatar {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.7em;
+    height: 1.7em;
+    margin-right: 6px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--cover);
+    color: var(--color-bg);
+    font-size: 0.86em;
+    font-weight: var(--weight-medium);
+    line-height: 1;
+}
+
 .badge {
     padding: 1px 8px;
     border-radius: 999px;
@@ -647,6 +664,10 @@
 }
 
 /* Always at the bottom, so it lines up in a row of cards. */
+.card small .avatar {
+    margin-right: 0;
+}
+
 .card small {
     display: flex;
     align-items: center;

@@ -10,8 +10,9 @@ public class Space
     // Empty for spaces from before this was stored.
     public DateTimeOffset? CreatedAt { get; set; }
 
-    // The user. Empty until people can sign in (D5).
+    // The user who made it. Empty for content from before accounts.
     public long? CreatedById { get; set; }
+    public User? CreatedBy { get; set; }
 
     // Set when the space is deleted. Deleted rows are hidden, not removed.
     public DateTimeOffset? DeletedAt { get; set; }
