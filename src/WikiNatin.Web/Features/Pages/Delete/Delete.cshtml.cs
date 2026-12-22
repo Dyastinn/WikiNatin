@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -27,6 +28,7 @@ public class DeleteModel(GetPageHandler getPage, DeletePageHandler deletePage) :
             return NotFound();
         }
 
+        this.ShowMessage("Pages.Deleted");
         return deleted.SectionId is null
             ? RedirectToPage("/Spaces/View/View", new { id = deleted.SpaceId })
             : RedirectToPage("/Sections/View/View", new { id = deleted.SectionId });

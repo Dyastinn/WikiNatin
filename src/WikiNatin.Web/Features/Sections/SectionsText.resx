@@ -18,6 +18,9 @@
   <data name="Sections.Create" xml:space="preserve">
     <value>Create section</value>
   </data>
+  <data name="Sections.Created" xml:space="preserve">
+    <value>Section created</value>
+  </data>
   <data name="Sections.Delete" xml:space="preserve">
     <value>Delete section</value>
   </data>
@@ -32,6 +35,9 @@
   </data>
   <data name="Sections.DeleteQuestion" xml:space="preserve">
     <value>Delete “{0}”?</value>
+  </data>
+  <data name="Sections.Deleted" xml:space="preserve">
+    <value>Section deleted</value>
   </data>
   <data name="Sections.Empty" xml:space="preserve">
     <value>Nothing here yet. Add a page or a section.</value>
@@ -59,6 +65,9 @@
   </data>
   <data name="Sections.RenameTitle" xml:space="preserve">
     <value>Rename section</value>
+  </data>
+  <data name="Sections.Renamed" xml:space="preserve">
+    <value>Section renamed</value>
   </data>
   <data name="Sections.Tree" xml:space="preserve">
     <value>Contents</value>

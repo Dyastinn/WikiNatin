@@ -8,6 +8,7 @@ public enum IconName
     Bold,
     ChevronDown,
     ChevronRight,
+    CircleCheck,
     CircleQuestionMark,
     Code,
     FileText,
@@ -31,6 +32,7 @@ public enum IconName
     Trash2,
     Underline,
     Undo2,
+    X,
 }
 
 // <wiki-icon name="Plus" /> shows wwwroot/icons/plus.svg in the color of the text around it.

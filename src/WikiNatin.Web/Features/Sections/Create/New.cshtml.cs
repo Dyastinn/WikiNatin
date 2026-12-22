@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Spaces;
 
 namespace WikiNatin.Web.Features.Sections;
@@ -44,6 +45,12 @@ public class NewModel(
 
         var id = await createSection.HandleAsync(
             new CreateSectionCommand(spaceId, SectionId, Form.Name!), cancellationToken);
-        return id is null ? NotFound() : RedirectToPage("/Sections/View/View", new { id });
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        this.ShowMessage("Sections.Created");
+        return RedirectToPage("/Sections/View/View", new { id });
     }
 }

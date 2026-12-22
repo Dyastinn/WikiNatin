@@ -209,6 +209,10 @@
     --icon: url("../icons/chevron-right.svg");
 }
 
+.icon-circle-check {
+    --icon: url("../icons/circle-check.svg");
+}
+
 .icon-circle-question-mark {
     --icon: url("../icons/circle-question-mark.svg");
 }
@@ -299,6 +303,10 @@
 
 .icon-undo-2 {
     --icon: url("../icons/undo-2.svg");
+}
+
+.icon-x {
+    --icon: url("../icons/x.svg");
 }
 
 /* A heading with its buttons on the right */
@@ -1032,6 +1040,83 @@ body:has(.is-full-screen) {
     }
 }
 
+/* Says that something worked. It slides in at the top, near the Save button, and goes away by itself. */
+
+.message {
+    position: fixed;
+    z-index: 20;
+    top: var(--space-2);
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--space-4));
+    padding: 6px 6px 6px var(--space-6);
+    border-radius: var(--radius);
+    background: var(--color-success-text);
+    color: var(--color-bg);
+    font-size: 1.15em;
+    font-weight: var(--weight-bold);
+    box-shadow: var(--shadow-raised);
+    transform: translateX(-50%);
+    animation:
+        message-in 0.35s ease-out,
+        message-out 0.4s 5s forwards;
+    pointer-events: none;
+}
+
+/* Only the X can be clicked. The rest lets clicks through to what is under it. */
+.message-close {
+    display: grid;
+    place-items: center;
+    width: 2.2em;
+    height: 2.2em;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.message-close:hover {
+    background: rgb(255 255 255 / 20%);
+}
+
+.message-close:focus-visible {
+    outline-color: currentColor;
+    outline-offset: -2px;
+}
+
+/* It doesn't go away while someone is about to close it. */
+.message:hover,
+.message:focus-within {
+    animation-play-state: paused;
+}
+
+@keyframes message-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -150%);
+    }
+}
+
+@keyframes message-out {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .message {
+        animation: message-out 0.4s 5s forwards;
+    }
+}
+
 /* A button that opens a short list */
 
 .menu {
@@ -1250,6 +1335,11 @@ kbd {
 
     .editor-tool {
         min-width: 44px;
+        height: 44px;
+    }
+
+    .message-close {
+        width: 44px;
         height: 44px;
     }
 

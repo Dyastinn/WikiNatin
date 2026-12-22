@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Spaces;
 
@@ -33,6 +34,12 @@ public class EditModel(GetSpaceHandler getSpace, EditSpaceHandler editSpace) : P
         var isSaved = await editSpace.HandleAsync(
             new EditSpaceCommand(Id, Form.Name!, Form.Description), cancellationToken);
 
-        return isSaved ? RedirectToPage("/Spaces/View/View", new { id = Id }) : NotFound();
+        if (!isSaved)
+        {
+            return NotFound();
+        }
+
+        this.ShowMessage("Spaces.Saved");
+        return RedirectToPage("/Spaces/View/View", new { id = Id });
     }
 }

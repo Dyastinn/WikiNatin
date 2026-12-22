@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Spaces;
 
@@ -19,8 +20,14 @@ public class DeleteModel(GetSpaceHandler getSpace, DeleteSpaceHandler deleteSpac
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken) =>
-        await deleteSpace.HandleAsync(new DeleteSpaceCommand(id), cancellationToken)
-            ? RedirectToPage("/Index")
-            : NotFound();
+    public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken)
+    {
+        if (!await deleteSpace.HandleAsync(new DeleteSpaceCommand(id), cancellationToken))
+        {
+            return NotFound();
+        }
+
+        this.ShowMessage("Spaces.Deleted");
+        return RedirectToPage("/Index");
+    }
 }

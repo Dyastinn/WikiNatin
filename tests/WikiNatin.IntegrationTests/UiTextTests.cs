@@ -15,10 +15,10 @@ public class UiTextTests
         var webFolder = application.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath;
         var text = application.Services.GetRequiredService<IStringLocalizer>();
 
-        // Act: find each name in Text["..."] (pages) and ErrorMessage = "..." (forms).
+        // Act: find each name in Text["..."] (pages), ErrorMessage = "..." (forms) and ShowMessage("...").
         var names = Directory
             .EnumerateFiles(Path.Combine(webFolder, "Features"), "*.cs*", SearchOption.AllDirectories)
-            .SelectMany(file => Regex.Matches(File.ReadAllText(file), "(?:Text\\[|ErrorMessage = )\"([^\"]+)\""))
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), "(?:Text\\[|ErrorMessage = |ShowMessage\\()\"([^\"]+)\""))
             .Select(match => match.Groups[1].Value)
             .Distinct()
             .ToList();

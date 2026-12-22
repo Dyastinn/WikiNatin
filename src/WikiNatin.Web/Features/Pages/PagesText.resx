@@ -21,6 +21,9 @@
   <data name="Pages.ContentTooLong" xml:space="preserve">
     <value>The content is too long.</value>
   </data>
+  <data name="Pages.Created" xml:space="preserve">
+    <value>Page created</value>
+  </data>
   <data name="Pages.CurrentVersion" xml:space="preserve">
     <value>Current</value>
   </data>
@@ -30,14 +33,14 @@
   <data name="Pages.DeleteQuestion" xml:space="preserve">
     <value>Delete “{0}”?</value>
   </data>
+  <data name="Pages.Deleted" xml:space="preserve">
+    <value>Page deleted</value>
+  </data>
   <data name="Pages.Edit" xml:space="preserve">
     <value>Edit page</value>
   </data>
   <data name="Pages.History" xml:space="preserve">
     <value>Page history</value>
-  </data>
-  <data name="Pages.HistoryNote" xml:space="preserve">
-    <value>Every save is kept. Open a version to read it or bring it back.</value>
   </data>
   <data name="Pages.HistoryShort" xml:space="preserve">
     <value>History</value>
@@ -59,6 +62,12 @@
   </data>
   <data name="Pages.RestoreConflict" xml:space="preserve">
     <value>Someone else saved this page while you were reading. Nothing was restored yet. Restoring now replaces their version.</value>
+  </data>
+  <data name="Pages.Restored" xml:space="preserve">
+    <value>Version restored</value>
+  </data>
+  <data name="Pages.Saved" xml:space="preserve">
+    <value>Page saved</value>
   </data>
   <data name="Pages.SavedBy" xml:space="preserve">
     <value>Saved by {0}</value>

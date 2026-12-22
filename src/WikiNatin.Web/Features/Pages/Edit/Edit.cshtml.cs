@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -43,6 +44,7 @@ public class EditModel(
         switch (result)
         {
             case EditPageResult.Saved:
+                this.ShowMessage("Pages.Saved");
                 return RedirectToPage("/Pages/View/View", new { id });
             case EditPageResult.ContentRefused:
                 ModelState.AddModelError("Form.Html", text["Pages.ContentRefused"]);

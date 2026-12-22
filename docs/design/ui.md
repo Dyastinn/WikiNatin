@@ -17,6 +17,8 @@ No Node, npm, Tailwind, daisyUI or Bootstrap.
 
 Every text box uses `<wiki-field>`. Required fields get a red * by themselves, from `[Required]` in the form class.
 
+After something is saved, created or deleted, a short message says so on the next page (`this.ShowMessage("Pages.Saved")`). It goes away after 5 seconds or with its X, so never use it for errors or anything people must read.
+
 ## Screen sizes
 
 - Phones first: plain blocks that stack, wrapping rows, and widths that shrink. Add a media query only when that isn't enough.

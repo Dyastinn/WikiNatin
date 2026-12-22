@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Sections;
 
@@ -30,8 +31,12 @@ public class RenameModel(GetSectionHandler getSection, RenameSectionHandler rena
             return Page();
         }
 
-        return await renameSection.HandleAsync(new RenameSectionCommand(Id, Form.Name!), cancellationToken)
-            ? RedirectToPage("/Sections/View/View", new { id = Id })
-            : NotFound();
+        if (!await renameSection.HandleAsync(new RenameSectionCommand(Id, Form.Name!), cancellationToken))
+        {
+            return NotFound();
+        }
+
+        this.ShowMessage("Sections.Renamed");
+        return RedirectToPage("/Sections/View/View", new { id = Id });
     }
 }

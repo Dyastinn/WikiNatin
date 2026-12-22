@@ -15,11 +15,17 @@
   <data name="Spaces.Create" xml:space="preserve">
     <value>Create space</value>
   </data>
+  <data name="Spaces.Created" xml:space="preserve">
+    <value>Space created</value>
+  </data>
   <data name="Spaces.Delete" xml:space="preserve">
     <value>Delete space</value>
   </data>
   <data name="Spaces.DeleteQuestion" xml:space="preserve">
     <value>Delete “{0}” and everything inside it?</value>
+  </data>
+  <data name="Spaces.Deleted" xml:space="preserve">
+    <value>Space deleted</value>
   </data>
   <data name="Spaces.Description" xml:space="preserve">
     <value>Description</value>
@@ -44,6 +50,9 @@
   </data>
   <data name="Spaces.None" xml:space="preserve">
     <value>No spaces yet. Create the first one.</value>
+  </data>
+  <data name="Spaces.Saved" xml:space="preserve">
+    <value>Space saved</value>
   </data>
   <data name="Spaces.Title" xml:space="preserve">
     <value>Spaces</value>

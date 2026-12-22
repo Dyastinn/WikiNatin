@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
 using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Spaces;
 
 namespace WikiNatin.Web.Features.Pages;
@@ -39,6 +40,7 @@ public class NewModel(
         switch (result.Status)
         {
             case CreatePageStatus.Created:
+                this.ShowMessage("Pages.Created");
                 return RedirectToPage("/Pages/View/View", new { id = result.PageId });
             case CreatePageStatus.ContentRefused:
                 ModelState.AddModelError("Form.Html", text["Pages.ContentRefused"]);

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -41,6 +42,7 @@ public class RevisionModel(GetPageHandler getPage, RestoreRevisionHandler restor
         switch (result)
         {
             case EditPageResult.Saved:
+                this.ShowMessage("Pages.Restored");
                 return RedirectToPage("/Pages/View/View", new { id });
             case EditPageResult.Conflict:
                 HasConflict = true;
