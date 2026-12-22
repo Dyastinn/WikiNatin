@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Sections;
 
@@ -9,7 +11,8 @@ public class ViewModel(
     GetSectionHandler getSection,
     GetPathHandler getPath,
     ListChildrenHandler listChildren,
-    GetTreeHandler getTree) : PageModel
+    GetTreeHandler getTree,
+    GetPlaceHandler getPlace) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "p")]
     public int PageNumber { get; set; } = 1;
@@ -19,6 +22,9 @@ public class ViewModel(
     public bool IsArranging { get; set; }
 
     public SectionDetails Section { get; private set; } = null!;
+
+    // What the signed-in user can do here. Null when nothing. Doesn't hide the page yet (step 34).
+    public PlaceDetails? Place { get; private set; }
 
     // The sections above this one.
     public IReadOnlyList<PathSection> Path { get; private set; } = [];
@@ -36,6 +42,8 @@ public class ViewModel(
         }
 
         Section = section;
+        Place = await getPlace.HandleAsync(
+            new GetPlaceQuery(User.GetUserId()!.Value, AccessPlace.ForNode(id)), cancellationToken);
         Path = await getPath.HandleAsync(new GetPathQuery(section.ParentId), cancellationToken);
         Children = await listChildren.HandleAsync(
             new ListChildrenQuery(section.SpaceId, id, PageNumber), cancellationToken);

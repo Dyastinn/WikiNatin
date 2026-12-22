@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Permissions.Add" xml:space="preserve">
+    <value>Add role</value>
+  </data>
+  <data name="Permissions.Always" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="Permissions.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Permissions.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Permissions.EditChoice" xml:space="preserve">
+    <value>Edit: read and change</value>
+  </data>
+  <data name="Permissions.From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Permissions.FromAbove" xml:space="preserve">
+    <value>Also have access</value>
+  </data>
+  <data name="Permissions.Here" xml:space="preserve">
+    <value>Added here</value>
+  </data>
+  <data name="Permissions.Level" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Permissions.MakePrivate" xml:space="preserve">
+    <value>Make private</value>
+  </data>
+  <data name="Permissions.Manage" xml:space="preserve">
+    <value>Manage</value>
+  </data>
+  <data name="Permissions.ManageChoice" xml:space="preserve">
+    <value>Manage: also delete and give access</value>
+  </data>
+  <data name="Permissions.NoLongerPrivate" xml:space="preserve">
+    <value>No longer private</value>
+  </data>
+  <data name="Permissions.NoRoles" xml:space="preserve">
+    <value>No roles added here.</value>
+  </data>
+  <data name="Permissions.NotYet" xml:space="preserve">
+    <value>You can prepare access here. It doesn’t hide or block anything yet.</value>
+  </data>
+  <data name="Permissions.NowPrivate" xml:space="preserve">
+    <value>Now private</value>
+  </data>
+  <data name="Permissions.Private" xml:space="preserve">
+    <value>Private</value>
+  </data>
+  <data name="Permissions.PrivateOff" xml:space="preserve">
+    <value>Keep out the roles from above. Only Admin and the roles you add here keep access.</value>
+  </data>
+  <data name="Permissions.PrivateOn" xml:space="preserve">
+    <value>Roles from above have no access. Only Admin and the roles added here do.</value>
+  </data>
+  <data name="Permissions.PrivateTitle" xml:space="preserve">
+    <value>Private</value>
+  </data>
+  <data name="Permissions.Question" xml:space="preserve">
+    <value>Who can open “{0}”?</value>
+  </data>
+  <data name="Permissions.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Permissions.Removed" xml:space="preserve">
+    <value>Access removed</value>
+  </data>
+  <data name="Permissions.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Permissions.Saved" xml:space="preserve">
+    <value>Access saved</value>
+  </data>
+  <data name="Permissions.StopPrivate" xml:space="preserve">
+    <value>Stop private</value>
+  </data>
+  <data name="Permissions.Title" xml:space="preserve">
+    <value>Access</value>
+  </data>
+  <data name="Permissions.View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Permissions.ViewChoice" xml:space="preserve">
+    <value>View: read</value>
+  </data>
+  <data name="Permissions.WouldLoseAccess" xml:space="preserve">
+    <value>Nothing was changed, because you would lose access yourself.</value>
+  </data>
+</root>

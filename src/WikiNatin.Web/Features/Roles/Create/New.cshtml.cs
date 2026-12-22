@@ -17,13 +17,14 @@ public class NewModel(CreateRoleHandler createRole, IStringLocalizer text) : Pag
             return Page();
         }
 
-        if (await createRole.HandleAsync(new CreateRoleCommand(Form.Name!)) is null)
+        var id = await createRole.HandleAsync(new CreateRoleCommand(Form.Name!));
+        if (id is null)
         {
             ModelState.AddModelError("Form.Name", text["Roles.NameTaken"]);
             return Page();
         }
 
         this.ShowMessage("Roles.Created");
-        return RedirectToPage("/Roles/List/List");
+        return RedirectToPage("/Roles/View/View", new { id });
     }
 }

@@ -102,7 +102,8 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Every page needs signing in, except sign-in and setup | |
 | Users, in Settings, only for Admin | `/users`, `/users/new`, `/users/edit/{id}` |
 | Change password | `/password`. With a temporary password, every other page leads here |
-| Roles, in Settings, only for Admin | `/roles`, `/roles/new`, `/roles/edit/{id}`, `/roles/delete/{id}` |
+| Roles, in Settings, only for Admin | `/roles`, `/roles/new`, `/roles/{id}`, `/roles/rename/{id}`, `/roles/delete/{id}` |
+| Access, needs manage | `/access?space={id}`, or `/access?item={id}` for a section or page |
 | Setup, only until the first account exists | `/setup` |
 | Home | `/` |
 | New space | `/spaces/new` |

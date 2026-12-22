@@ -8,6 +8,8 @@ public static class RoleServices
         .AddScoped<CreateRoleHandler>()
         .AddScoped<RenameRoleHandler>()
         .AddScoped<ListMembersHandler>()
+        .AddScoped<ListOtherUsersHandler>()
+        .AddScoped<SetMemberHandler>()
         .AddScoped<DeleteRoleHandler>()
         .AddScoped<ListRoleChoicesHandler>()
         .AddScoped<SetUserRolesHandler>();

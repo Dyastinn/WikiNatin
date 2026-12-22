@@ -1,0 +1,103 @@
+@page "/roles/{id:long}"
+@using WikiNatin.Data
+@model Roles.ViewModel
+@{
+    ViewData["Title"] = Model.Details.Name;
+    var addUrl = Url.Page(null, "AddMember");
+    var removeUrl = Url.Page(null, "RemoveMember");
+    var accessPage = "a";
+}
+
+<div class="page">
+    <p class="path"><a asp-page="/Roles/List/List">@Text["Roles.Title"]</a></p>
+    <div class="heading">
+        <h1 class="page-title">@Model.Details.Name</h1>
+        @if (!Model.Details.IsAdmin)
+        {
+            <div class="actions">
+                <a wiki-button="Secondary" asp-page="/Roles/Rename/Rename" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["Sections.Rename"]</a>
+                <a wiki-button="Secondary" asp-page="/Roles/Delete/Delete" asp-route-id="@Model.Details.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+            </div>
+        }
+    </div>
+
+    @if (Model.Details.IsAdmin)
+    {
+        <p class="page-note">@Text["Roles.AdminNote"]</p>
+    }
+    <hr>
+
+    @if (Model.IsLastAdmin)
+    {
+        <wiki-alert kind="Error">@Text["Roles.LastAdmin"]</wiki-alert>
+    }
+    <h2>@Text["Roles.Members"]</h2>
+    @if (Model.Members.Items.Count == 0)
+    {
+        <p class="empty">@Text["Roles.NoMembers"]</p>
+    }
+    <ul class="rows">
+        @foreach (var member in Model.Members.Items)
+        {
+            <li>
+                <form method="post" action="@removeUrl" asp-antiforgery="true" class="row-form">
+                    <input type="hidden" name="userId" value="@member.Id">
+                    <span class="row-form-name">
+                        <wiki-icon name="CircleUser" />
+                        <span class="row-text"><a asp-page="/Users/Edit/Edit" asp-route-id="@member.Id">@member.Name</a><small>@member.Email</small></span>
+                    </span>
+                    <button wiki-button="Link" aria-label="@Text["Roles.RemoveMemberName", member.Name]">@Text["Roles.RemoveMember"]</button>
+                </form>
+            </li>
+        }
+    </ul>
+    <partial name="Components/_Pager" model="new Pager(Model.Members.Page, Model.Members.HasMore)" />
+    @if (Model.OtherUsers.Count > 0)
+    {
+        <form method="post" action="@addUrl" asp-antiforgery="true" class="row-form">
+            <select name="userId" class="field-input row-form-name" aria-label="@Text["Roles.User"]">
+                @foreach (var user in Model.OtherUsers)
+                {
+                    <option value="@user.Id">@user.Name (@user.Email)</option>
+                }
+            </select>
+            <button wiki-button="Primary">@Text["Roles.AddMember"]</button>
+        </form>
+    }
+
+    @if (!Model.Details.IsAdmin)
+    {
+        <h2>@Text["Roles.Access"]</h2>
+        @if (Model.Access.Items.Count == 0)
+        {
+            <p class="empty">@Text["Roles.NoAccess"]</p>
+        }
+        <ul class="rows">
+            @foreach (var item in Model.Access.Items)
+            {
+                var icon = item.Kind switch { null => IconName.Library, NodeKind.Section => IconName.Folder, _ => IconName.FileText };
+                <li>
+                    <a class="row-link" asp-page="/Permissions/Access/Access" asp-route-space="@item.SpaceId" asp-route-item="@item.NodeId">
+                        <wiki-icon name="@icon" />
+                        <span class="row-text"><span class="row-title">@item.Name</span><small>@item.SpaceName</small></span>
+                        <small>@Text[$"Permissions.{item.Level}"]</small>
+                    </a>
+                </li>
+            }
+        </ul>
+        <partial name="Components/_Pager" model="new Pager(Model.Access.Page, Model.Access.HasMore, null, accessPage)" />
+        @if (Model.OtherSpaces.Count > 0)
+        {
+            <form method="post" action="@Url.Page(null, "AddAccess")" asp-antiforgery="true" class="row-form">
+                <select name="spaceId" class="field-input row-form-name" aria-label="@Text["Roles.Space"]">
+                    @foreach (var space in Model.OtherSpaces)
+                    {
+                        <option value="@space.Id">@space.Name</option>
+                    }
+                </select>
+                <partial name="Permissions/_LevelSelect" model="AccessLevel.View" />
+                <button wiki-button="Primary">@Text["Roles.AddAccess"]</button>
+            </form>
+        }
+    }
+</div>

@@ -10,13 +10,14 @@
         <a wiki-button="Primary" asp-page="/Roles/Create/New"><wiki-icon name="Plus" />@Text["Roles.New"]</a>
     </div>
 </div>
+<p class="page-note">@Text["Roles.Intro"]</p>
 <hr>
 
 <ul class="rows">
     @foreach (var role in Model.Roles.Items)
     {
         <li>
-            <a class="row-link" asp-page="/Roles/Edit/Edit" asp-route-id="@role.Id">
+            <a class="row-link" asp-page="/Roles/View/View" asp-route-id="@role.Id">
                 <wiki-icon name="Shield" />
                 <span class="row-text">
                     <span class="row-title">@role.Name</span>

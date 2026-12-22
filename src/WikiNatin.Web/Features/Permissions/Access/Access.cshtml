@@ -1,0 +1,107 @@
+@page "/access"
+@using WikiNatin.Data
+@using WikiNatin.Web.Features.Sections
+@model Permissions.AccessModel
+@{
+    ViewData["Title"] = Text["Permissions.Title"].Value;
+    var place = new { space = Model.SpaceId, item = Model.ItemId };
+    var setUrl = Url.Page(null, "Set", place);
+    var removeUrl = Url.Page(null, "Remove", place);
+    var id = Model.SpaceId ?? Model.ItemId;
+    var backUrl = Model.Details.Kind switch
+    {
+        null => Url.Page("/Spaces/View/View", new { id }),
+        NodeKind.Section => Url.Page("/Sections/View/View", new { id }),
+        _ => Url.Page("/Pages/View/View", new { id }),
+    };
+}
+
+<div class="page">
+    <partial name="Sections/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Path)" />
+    <div class="heading">
+        <h1 class="page-title">@Text["Permissions.Question", Model.Details.Name]</h1>
+        <div class="actions">
+            <a wiki-button="Secondary" href="@backUrl">@Text["Permissions.Back"]</a>
+        </div>
+    </div>
+    @* Until step 34. *@
+    <p class="page-note">@Text["Permissions.NotYet"]</p>
+    <hr>
+
+    @if (Model.WouldLoseAccess)
+    {
+        <wiki-alert kind="Error">@Text["Permissions.WouldLoseAccess"]</wiki-alert>
+    }
+
+    <h2>@Text["Permissions.Here"]</h2>
+    @if (Model.Grants.Count == 0)
+    {
+        <p class="empty">@Text["Permissions.NoRoles"]</p>
+    }
+    <ul class="rows">
+        @foreach (var grant in Model.Grants)
+        {
+            <li>
+                <form method="post" action="@setUrl" asp-antiforgery="true" class="row-form">
+                    <input type="hidden" name="roleId" value="@grant.RoleId">
+                    <span class="row-form-name"><wiki-icon name="Shield" />@grant.RoleName</span>
+                    <partial name="Permissions/_LevelSelect" model="grant.Level" />
+                    <button wiki-button="Secondary">@Text["App.Save"]</button>
+                    <button wiki-button="Link" formaction="@removeUrl">@Text["Permissions.Remove"]</button>
+                </form>
+            </li>
+        }
+    </ul>
+
+    @if (Model.OtherRoles.Count > 0)
+    {
+        <form method="post" action="@setUrl" asp-antiforgery="true" class="row-form">
+            <select name="roleId" class="field-input row-form-name" aria-label="@Text["Permissions.Role"]">
+                @foreach (var role in Model.OtherRoles)
+                {
+                    <option value="@role.Id">@role.Name</option>
+                }
+            </select>
+            <partial name="Permissions/_LevelSelect" model="AccessLevel.View" />
+            <button wiki-button="Primary">@Text["Permissions.Add"]</button>
+        </form>
+    }
+
+    <h2>@Text["Permissions.FromAbove"]</h2>
+    <ul class="rows">
+        <li class="row-form">
+            <span class="row-form-name"><wiki-icon name="Shield" />@Role.Admin</span>
+            <small>@Text["Permissions.Manage"] · @Text["Permissions.Always"]</small>
+        </li>
+        @foreach (var grant in Model.GrantsAbove)
+        {
+            <li class="row-form">
+                <span class="row-form-name"><wiki-icon name="Shield" />@grant.RoleName</span>
+                <small>
+                    @Text[$"Permissions.{grant.Level}"] · @Text["Permissions.From"]
+                    @if (grant.CanManage)
+                    {
+                        <a asp-page="/Permissions/Access/Access" asp-route-space="@grant.SpaceId" asp-route-item="@grant.NodeId">@grant.PlaceName</a>
+                    }
+                    else
+                    {
+                        @grant.PlaceName
+                    }
+                </small>
+            </li>
+        }
+    </ul>
+
+    @if (Model.Details.Kind is not null)
+    {
+        <h2>@Text["Permissions.PrivateTitle"]</h2>
+        <form method="post" action="@Url.Page(null, "Private", place)" asp-antiforgery="true" class="row-form">
+            <span class="row-form-note">@Text[Model.Details.IsPrivate ? "Permissions.PrivateOn" : "Permissions.PrivateOff"]</span>
+            <button wiki-button="Secondary" name="isPrivate" value="@(Model.Details.IsPrivate ? "false" : "true")">@Text[Model.Details.IsPrivate ? "Permissions.StopPrivate" : "Permissions.MakePrivate"]</button>
+        </form>
+    }
+</div>
+
+@section Sidebar {
+    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Tree, Model.ItemId)" />
+}

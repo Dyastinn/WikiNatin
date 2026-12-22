@@ -332,6 +332,10 @@
     --icon: url("../icons/list-ordered.svg");
 }
 
+.icon-lock {
+    --icon: url("../icons/lock.svg");
+}
+
 .icon-log-out {
     --icon: url("../icons/log-out.svg");
 }
@@ -494,6 +498,51 @@
 
 /* Rows that people can put in order: a grip in front, and a menu at the end */
 
+/* A row with something to choose and buttons. Wraps when it is narrow. */
+.row-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+}
+
+/* On its own under a list, it lines up with the text above. */
+:not(li) > form.row-form {
+    padding: var(--space-2) 0;
+}
+
+.panel + h2,
+.rows + h2,
+.row-form + h2,
+.empty + h2 {
+    margin-top: var(--space-6);
+}
+
+.row-form-name {
+    display: flex;
+    flex: 1 1 10em;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    font-weight: var(--weight-medium);
+    overflow-wrap: anywhere;
+}
+
+.row-form-note {
+    flex: 1 1 14em;
+    color: var(--color-muted);
+}
+
+.row-form select.field-input {
+    width: auto;
+    max-width: 100%;
+}
+
+.row-form a {
+    color: inherit;
+}
+
 .rows-ordered li {
     display: flex;
     align-items: center;
@@ -571,6 +620,11 @@
     background: var(--color-info-bg);
     color: var(--color-accent);
     font-size: 0.86em;
+}
+
+.badge .icon {
+    display: inline-block;
+    vertical-align: -0.15em;
 }
 
 .badge-off {
@@ -1722,6 +1776,12 @@ kbd {
 
 /* Touch screens: easy to tap, and 16px text stops iPhones from zooming in on a field. */
 @media (pointer: coarse) {
+    .row-form a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
     .button,
     .nav-item,
     .field-input {

@@ -9,6 +9,10 @@
     <h1 class="page-title">@Model.Space.Name</h1>
     <div class="actions">
         <a wiki-button="Secondary" asp-page="/Spaces/Edit/Edit" asp-route-id="@Model.Space.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
+        @if (Model.Place is not null)
+        {
+            <partial name="Permissions/_AccessButton" model="Model.Place" />
+        }
         <a wiki-button="Secondary" asp-page="/Spaces/Delete/Delete" asp-route-id="@Model.Space.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
     </div>
 </div>

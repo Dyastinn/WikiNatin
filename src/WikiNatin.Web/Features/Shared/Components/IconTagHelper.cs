@@ -26,6 +26,7 @@ public enum IconName
     Link,
     List,
     ListOrdered,
+    Lock,
     LogOut,
     Maximize2,
     PanelLeft,

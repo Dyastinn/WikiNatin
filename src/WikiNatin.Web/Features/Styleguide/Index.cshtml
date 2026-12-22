@@ -1,5 +1,6 @@
 @page
 @using WikiNatin.Web.Features.Sections
+@using WikiNatin.Data
 @using WikiNatin.Web.Features.Roles
 @model IndexModel
 @{
@@ -42,6 +43,12 @@
         </a>
     </li>
 </ul>
+<form class="row-form">
+    <span class="row-form-name"><wiki-icon name="Shield" />@Text["Styleguide.Sample"]</span>
+    <partial name="Permissions/_LevelSelect" model="AccessLevel.Edit" />
+    <button type="button" wiki-button="Secondary">@Text["App.Save"]</button>
+</form>
+<partial name="Permissions/_PrivateBadge" model="true" />
 <ul class="cards">
     @for (var color = 1; color <= 8; color++)
     {

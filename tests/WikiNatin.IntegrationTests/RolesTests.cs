@@ -30,15 +30,15 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         var it = await CreateRoleAsync(" IT <b> ");
         var ben = await CreateUserAsync("Ben", it);
         Assert.Contains("IT &lt;b&gt;", await client.GetStringAsync("/roles"));
-        Assert.Contains("Ben", await client.GetStringAsync($"/roles/edit/{it}"));
+        Assert.Contains("Ben", await client.GetStringAsync($"/roles/{it}"));
 
-        await client.SubmitFormAsync($"/roles/edit/{it}", ("Form.Name", "Tech"));
+        await client.SubmitFormAsync($"/roles/rename/{it}", ("Form.Name", "Tech"));
         Assert.Contains(">Tech</span>", await client.GetStringAsync("/roles"));
-        Assert.Contains("Members: 1.", await client.GetStringAsync($"/roles/delete/{it}"));
+        Assert.Contains("People: 1.", await client.GetStringAsync($"/roles/delete/{it}"));
 
         await client.SubmitFormAsync($"/roles/delete/{it}");
         Assert.DoesNotContain("Tech", await client.GetStringAsync("/roles"));
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/roles/edit/{it}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/roles/{it}")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/users/edit/{ben}")).StatusCode);
         Assert.Empty(await GetRolesAsync(ben));
     }
@@ -52,7 +52,7 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         await CreateRoleAsync("IT");
         var hr = await CreateRoleAsync("HR");
 
-        foreach (var address in new[] { "/roles/new", $"/roles/edit/{hr}" })
+        foreach (var address in new[] { "/roles/new", $"/roles/rename/{hr}" })
         {
             var response = await client.SubmitFormAsync(address, ("Form.Name", name));
             Assert.Contains(error, await response.Content.ReadAsStringAsync());
@@ -71,7 +71,7 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/roles/delete/{admin}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await PostAsync(client, $"/roles/delete/{admin}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound,
-            (await PostAsync(client, $"/roles/edit/{admin}", ("Form.Name", "Boss"))).StatusCode);
+            (await PostAsync(client, $"/roles/rename/{admin}", ("Form.Name", "Boss"))).StatusCode);
         Assert.Contains(">Admin</span>", await client.GetStringAsync("/roles"));
     }
 
@@ -142,7 +142,7 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         var other = app.CreateSignedOutClient();
         other.DefaultRequestHeaders.Add("Cookie", await app.CreateUserAsync("Cora"));
 
-        foreach (var address in new[] { "/roles", "/roles/new", $"/roles/edit/{it}", $"/roles/delete/{it}" })
+        foreach (var address in new[] { "/roles", "/roles/new", $"/roles/{it}", $"/roles/rename/{it}", $"/roles/delete/{it}" })
         {
             Assert.Equal((address, HttpStatusCode.Forbidden), (address, (await other.GetAsync(address)).StatusCode));
             Assert.Equal((address, HttpStatusCode.Forbidden),
@@ -176,7 +176,7 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     [Fact]
     public async Task Missing_roles_and_requests_without_a_token_are_refused()
     {
-        foreach (var address in new[] { "/roles/edit/999", "/roles/delete/999" })
+        foreach (var address in new[] { "/roles/rename/999", "/roles/delete/999" })
         {
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(address)).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await PostAsync(client, address, ("Form.Name", "IT"))).StatusCode);

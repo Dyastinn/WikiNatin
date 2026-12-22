@@ -12,6 +12,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Roles.Access" xml:space="preserve">
+    <value>Can open</value>
+  </data>
+  <data name="Roles.AddAccess" xml:space="preserve">
+    <value>Give access</value>
+  </data>
+  <data name="Roles.AddMember" xml:space="preserve">
+    <value>Add person</value>
+  </data>
   <data name="Roles.AdminNote" xml:space="preserve">
     <value>Can do everything</value>
   </data>
@@ -25,7 +34,7 @@
     <value>Delete role</value>
   </data>
   <data name="Roles.DeleteNote" xml:space="preserve">
-    <value>Members: {0}. They keep their account.</value>
+    <value>People: {0}. They keep their account, but lose the access this role gave them.</value>
   </data>
   <data name="Roles.DeleteQuestion" xml:space="preserve">
     <value>Delete “{0}”?</value>
@@ -33,11 +42,23 @@
   <data name="Roles.Deleted" xml:space="preserve">
     <value>Role deleted</value>
   </data>
+  <data name="Roles.Intro" xml:space="preserve">
+    <value>A role is a group of people. Give a role access to a space, and everyone in it gets that access.</value>
+  </data>
+  <data name="Roles.LastAdmin" xml:space="preserve">
+    <value>This is the last Admin. Make someone else Admin first.</value>
+  </data>
+  <data name="Roles.MemberAdded" xml:space="preserve">
+    <value>Person added</value>
+  </data>
   <data name="Roles.MemberCount" xml:space="preserve">
-    <value>Members: {0}</value>
+    <value>People: {0}</value>
+  </data>
+  <data name="Roles.MemberRemoved" xml:space="preserve">
+    <value>Person removed</value>
   </data>
   <data name="Roles.Members" xml:space="preserve">
-    <value>Members</value>
+    <value>People</value>
   </data>
   <data name="Roles.Name" xml:space="preserve">
     <value>Name</value>
@@ -54,13 +75,31 @@
   <data name="Roles.New" xml:space="preserve">
     <value>New role</value>
   </data>
+  <data name="Roles.NoAccess" xml:space="preserve">
+    <value>Nothing yet. Choose a space below, or press Access on a section or page.</value>
+  </data>
   <data name="Roles.NoMembers" xml:space="preserve">
-    <value>No members yet. Choose roles on the page of a user.</value>
+    <value>Nobody yet.</value>
+  </data>
+  <data name="Roles.RemoveMember" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Roles.RemoveMemberName" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="Roles.Rename" xml:space="preserve">
+    <value>Rename role</value>
   </data>
   <data name="Roles.Saved" xml:space="preserve">
-    <value>Role saved</value>
+    <value>Role renamed</value>
+  </data>
+  <data name="Roles.Space" xml:space="preserve">
+    <value>Space</value>
   </data>
   <data name="Roles.Title" xml:space="preserve">
     <value>Roles</value>
+  </data>
+  <data name="Roles.User" xml:space="preserve">
+    <value>User</value>
   </data>
 </root>
