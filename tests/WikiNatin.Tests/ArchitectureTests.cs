@@ -1,4 +1,6 @@
+using System.Reflection;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Razor.Hosting;
 using WikiNatin.Data;
 
 namespace WikiNatin.Tests;
@@ -35,6 +37,20 @@ public class ArchitectureTests
                 .Select(used => $"{type.FullName} uses {used.FullName}"));
 
         Assert.Empty(wrong);
+    }
+
+    [Fact]
+    public void Each_page_of_a_feature_is_in_the_folder_of_its_action()
+    {
+        // Such as /Features/Sections/Delete/Delete.cshtml. The styleguide is one page without actions.
+        var pages = typeof(Program).Assembly.GetCustomAttributes<RazorCompiledItemAttribute>()
+            .Where(item => item.Kind == "mvc.1.0.razor-page")
+            .Select(item => item.Identifier)
+            .Where(path => path is not ("/Features/Index.cshtml" or "/Features/Styleguide/Index.cshtml"))
+            .ToList();
+
+        Assert.NotEmpty(pages);
+        Assert.DoesNotContain(pages, path => path.Split('/').Length != 5);
     }
 
     // Null for what belongs to no feature. Shared is for all of them.

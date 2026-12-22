@@ -6,7 +6,7 @@ using WikiNatin.Web.Infrastructure;
 namespace WikiNatin.Web.Features.Search;
 
 // The search box is in the top bar, on every page (_Layout.cshtml).
-public class SearchModel(GetSearchPlaceHandler getPlace, SearchPagesHandler searchPages) : PageModel
+public class ResultsModel(GetSearchPlaceHandler getPlace, SearchPagesHandler searchPages) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "q")]
     public string? Words { get; set; }

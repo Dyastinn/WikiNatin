@@ -6,7 +6,7 @@ Every feature with logic ships with its tests in the same step. The goal is to c
 
 | Kind | Project | Use it for | Tools |
 | --- | --- | --- | --- |
-| Unit | WikiNatin.Tests | Logic with no database or web server: slugs, sanitizing, plain text, chunking, rank fusion | xUnit |
+| Unit | WikiNatin.Tests | Logic with no database or web server: slugs, sanitizing, plain text, splitting a search, chunking, rank fusion | xUnit |
 | Database | WikiNatin.IntegrationTests | Migrations, SQL, tree queries, permissions, search | xUnit + Testcontainers |
 | Page | WikiNatin.IntegrationTests | A real request through the app: status code, HTML, headers, redirects, saved data | `WebApplicationFactory`, plus Testcontainers once a page needs data |
 | Manual | "Done when" in the features file | What needs a real browser: typing in Tiptap, paste and drop, keyboard use, looks | A person |

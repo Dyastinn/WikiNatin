@@ -11,10 +11,10 @@ public class ListRolesHandler(WikiDbContext db)
     public Task<CountedList<RoleDetails>> HandleAsync(ListRolesQuery query, CancellationToken cancellationToken)
     {
         var roles = db.Roles.AsQueryable();
-        foreach (var word in SearchWords.ToPatterns(query.Words))
+        foreach (var word in LikePatterns.From(query.Words))
         {
-            roles = roles.Where(role => EF.Functions.ILike(role.Name!, word, SearchWords.Escape)
-                || EF.Functions.ILike(role.Description!, word, SearchWords.Escape));
+            roles = roles.Where(role => EF.Functions.ILike(role.Name!, word, LikePatterns.Escape)
+                || EF.Functions.ILike(role.Description!, word, LikePatterns.Escape));
         }
 
         return roles

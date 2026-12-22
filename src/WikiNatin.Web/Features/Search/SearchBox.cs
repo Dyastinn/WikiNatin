@@ -1,4 +1,4 @@
-namespace WikiNatin.Web.Features.Shared;
+namespace WikiNatin.Web.Features.Search;
 
 // What _SearchBox.cshtml needs. With a place, it searches only there until someone removes the place from the box.
 // Words are what the page shows results for.

@@ -22,10 +22,10 @@ public class ListOtherUsersHandler(WikiDbContext db)
             .Where(user => user.DisabledAt == null
                 && (query.IsAdmin || !onlyForAdmin.Contains(user.Id))
                 && !db.UserRoles.Any(member => member.UserId == user.Id && member.RoleId == query.RoleId));
-        foreach (var word in SearchWords.ToPatterns(query.Words))
+        foreach (var word in LikePatterns.From(query.Words))
         {
-            users = users.Where(user => EF.Functions.ILike(user.Name, word, SearchWords.Escape)
-                || EF.Functions.ILike(user.Email!, word, SearchWords.Escape));
+            users = users.Where(user => EF.Functions.ILike(user.Name, word, LikePatterns.Escape)
+                || EF.Functions.ILike(user.Email!, word, LikePatterns.Escape));
         }
 
         // One extra row tells whether there are more.

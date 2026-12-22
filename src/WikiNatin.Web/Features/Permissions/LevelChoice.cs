@@ -15,9 +15,3 @@ public class LevelChoice
     // The level when the page was opened. Only rows that differ are saved, so nobody undoes what someone else changed.
     public AccessLevel Before { get; set; }
 }
-
-public static class LevelChoices
-{
-    public static IReadOnlyList<LevelChoice> GetChanged(this IEnumerable<LevelChoice> choices) =>
-        [.. choices.Where(choice => choice.Level != choice.Before).DistinctBy(choice => choice.Id)];
-}

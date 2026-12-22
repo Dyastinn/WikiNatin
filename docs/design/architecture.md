@@ -17,7 +17,7 @@ src/
       Sections/         tree, move, reorder
       Permissions/      grants, access checks
       Files/            uploads, images, downloads, limits
-      Search/           keyword search
+      Search/           search box, results, words that mean the same
       Ask/              AI search UI (optional module)
       Accounts/         setup, sign-in, own name, picture and password
       Users/, Roles/    managed by Admin, or a role that can
@@ -26,7 +26,7 @@ src/
     Infrastructure/     what belongs to no feature
     wwwroot/            CSS, scripts, icons, lib/
   WikiNatin.Data/       DbContext
-    Content/            spaces, sections, pages, revisions, drafts, files
+    Content/            spaces, sections, pages, revisions, drafts, files, search
     Access/             users, roles, grants, access checks
     Migrations/         tables and SQL functions
   WikiNatin.Ai/         chunking, embeddings, retrieval, indexing worker (created in M9)
@@ -67,7 +67,7 @@ Features/Sections/
 - **Queries** never change data, and return small records with only the needed columns, not entities.
 - **Commands** change data and return only what the page needs next, such as the new id.
 - **Pages** hold no database code. They call the handler directly.
-- **Between features:** a feature may call another feature's handlers, but never copies its logic or uses its other classes, except the small records that go in and out of a handler or a partial. A test checks what the classes get. The home page, for example, calls `ListSpacesHandler`. If a feature ever has to be separated, its handlers are the place to cut.
+- **Between features:** a feature may call another feature's handlers, but never copies its logic or uses its other classes, except the small records that go in and out of a handler or a partial. A test checks what the classes get. Three small helpers without a database are also used by others: `NoAccessException`, `OpenSections` (reads the cookie of the sidebar) and `UploadErrors` (the text for a refused file). The home page, for example, calls `ListSpacesHandler`. If a feature ever has to be separated, its handlers are the place to cut.
 
 There is no mediator: it would add a hop without removing code. There is also no second database for reads, because one Postgres is enough at wiki scale. Add a mediator only if the same extra step, such as logging, starts repeating in every handler.
 
@@ -121,7 +121,7 @@ EF Core is the default, with Postgres functions (stored procedures) when queries
 
 1. LINQ through EF Core.
 2. Raw SQL called from C# (`FromSql`, `SqlQuery`) when LINQ can't express it, such as recursive tree queries.
-3. A Postgres function only when the same logic must run inside the database from several places. The permission check is the likely first case, since page views, search and AI retrieval all need it.
+3. A Postgres function only when the same logic must run inside the database from several places. The permission check is one, since page views, search and AI retrieval all need it. The other is filling the search tables: a trigger does it, so no way to save a page can forget it.
 
 Every function is created in an EF migration (`migrationBuilder.Sql`), so it is versioned with the schema and runs in the test database.
 
@@ -172,7 +172,7 @@ Pages are written in Tiptap and saved as sanitized HTML with a plain-text copy.
 2. If the page has a newer revision, the save is refused and the user keeps their text (edit conflict, F-18). Once told, they can save again on top of it; the other version stays in the history.
 3. The server sanitizes the HTML with an allowlist (the HtmlSanitizer library). Never trust the editor's output, since anyone can post raw HTML.
 4. The server extracts plain text, then writes a new `page_revisions` row with the next number, which makes it the current one.
-5. The database updates the search index of the page (`fill_page_search`). It also adds new words to the search word list, for misspellings for the page's words.
+5. The database updates the search index of the page (`fill_page_search`). It also adds the new words of the page to `search_words`, for misspellings.
 6. If AI search is on, it adds an indexing job for the page.
 
 ### Uploads

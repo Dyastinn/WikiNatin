@@ -1,7 +1,7 @@
 @model ListSearch
 
 <form method="get" role="search" class="list-search">
-    <input type="search" name="q" value="@Model.Words" maxlength="@SearchWords.MaxLength" class="field-input" placeholder="@Model.Label" aria-label="@Model.Label">
+    <input type="search" name="q" value="@Model.Words" maxlength="@LikePatterns.MaxLength" class="field-input" placeholder="@Model.Label" aria-label="@Model.Label">
     <input type="hidden" name="size" value="@TableSize.ToValue(Model.Size)">
     <button wiki-button="Secondary"><wiki-icon name="Search" />@Text["App.Search"]</button>
     @if (!string.IsNullOrWhiteSpace(Model.Words))

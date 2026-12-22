@@ -15,10 +15,10 @@ public class ListUsersHandler(WikiDbContext db)
     {
         var onlyForAdmin = db.ProtectedUserIds();
         var users = db.Users.AsQueryable();
-        foreach (var word in SearchWords.ToPatterns(query.Words))
+        foreach (var word in LikePatterns.From(query.Words))
         {
-            users = users.Where(user => EF.Functions.ILike(user.Name, word, SearchWords.Escape)
-                || EF.Functions.ILike(user.Email!, word, SearchWords.Escape));
+            users = users.Where(user => EF.Functions.ILike(user.Name, word, LikePatterns.Escape)
+                || EF.Functions.ILike(user.Email!, word, LikePatterns.Escape));
         }
 
         return users

@@ -116,7 +116,7 @@
 
     <h2 id="add">@Text["Roles.AddMember"]</h2>
     <form method="get" action="#add" role="search" class="list-search">
-        <input type="search" name="add" value="@Model.AddWords" maxlength="@SearchWords.MaxLength" class="field-input" placeholder="@Text["Users.Search"]" aria-label="@Text["Users.Search"]">
+        <input type="search" name="add" value="@Model.AddWords" maxlength="@LikePatterns.MaxLength" class="field-input" placeholder="@Text["Users.Search"]" aria-label="@Text["Users.Search"]">
         <button wiki-button="Secondary"><wiki-icon name="Search" />@Text["App.Search"]</button>
     </form>
     @if (Model.OtherUsers is { Items.Count: 0 })

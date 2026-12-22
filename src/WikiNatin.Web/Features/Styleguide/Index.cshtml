@@ -4,6 +4,7 @@
 @using WikiNatin.Data
 @using WikiNatin.Web.Features.Permissions
 @using WikiNatin.Web.Features.Roles
+@using WikiNatin.Web.Features.Search
 @model IndexModel
 @{
     ViewData["Title"] = Text["Styleguide.Title"].Value;
@@ -114,7 +115,7 @@
 
 <h2>@Text["Styleguide.Field"]</h2>
 <div class="form">
-    <partial name="Components/_SearchBox" model="new SearchBox(new SearchPlace(1, Model.SampleName))" />
+    <partial name="Search/_SearchBox" model="new SearchBox(new SearchPlace(1, Model.SampleName))" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" />
     <wiki-field for="RequiredSample" label="@Text["Styleguide.Sample"]" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" hint="@Text["Styleguide.Sample"]" />

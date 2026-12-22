@@ -1,8 +1,8 @@
 @page "/search"
-@model SearchModel
+@model Search.ResultsModel
 @{
     ViewData["Title"] = Text["Search.Title"].Value;
-    ViewData[SearchPlace.Key] = Model.Place;
+    ViewData[Search.SearchPlace.Key] = Model.Place;
     var space = Model.Place?.SpaceName;
 }
 
@@ -20,7 +20,7 @@
         <p class="empty">@(space is null ? Text["Search.Nothing"] : Text["Search.NothingIn", space])</p>
         @if (space is not null)
         {
-            <p><a asp-page="/Search/Search" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a></p>
+            <p><a asp-page="/Search/Results/Results" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a></p>
         }
         <ul class="hints">
             <li>@Text["Search.FewerWords"]</li>
@@ -37,7 +37,7 @@
     {
         <p class="page-note">
             @(Model.Results.Total == 1 ? Text["Search.OnePageIn", space] : Text["Search.PagesIn", Model.Results.Total, space])
-            · <a asp-page="/Search/Search" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a>
+            · <a asp-page="/Search/Results/Results" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a>
         </p>
     }
     <ul class="rows">

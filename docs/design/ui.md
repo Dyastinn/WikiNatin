@@ -15,13 +15,14 @@ No Node, npm, Tailwind, daisyUI or Bootstrap.
 
 ## Forms
 
-Every text box uses `<wiki-field>`. Required fields get a red * by themselves, from `[Required]` in the form class.
+Every text box in a form that saves something uses `<wiki-field>`; search boxes have their own partials. Required fields get a red * by themselves, from `[Required]` in the form class.
 
 After something is saved, created or deleted, a short message says so on the next page (`this.ShowMessage("Pages.Saved")`). It goes away after 5 seconds or with its X, so never use it for errors or anything people must read.
 
 ## Lists
 
-- A table to look things up in, such as Users, has `_ListSearch` above it and `_TablePager` below it. The query uses `SearchWords.ToPatterns` with `ILIKE`, and `ToCountedListAsync`, which also counts. On a phone each row becomes a block.
+- A table to look things up in, such as Users, has `_ListSearch` above it and `_TablePager` below it. The query uses `LikePatterns.From` with `ILIKE`, and `ToCountedListAsync`, which also counts. On a phone each row becomes a block.
+- Search results also use `CountedList`, to say how many pages were found, but with `_Pager`.
 - Other lists that can grow use `ToPagedListAsync` and `_Pager`, with only Previous and Next, because they don't need the count.
 
 ## Screen sizes
