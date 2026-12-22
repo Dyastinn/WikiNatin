@@ -23,6 +23,7 @@ Read only what the task needs, not the whole docs/ folder.
 
 ## Rules
 - Every feature with logic ships with tests in the same step, following docs/design/testing.md. When reviewing, name missing tests.
+- Each step creates only the files, projects, packages, tables and components it uses. Anything for later waits for the step that first uses it.
 - Vertical slices under Features/. No mediator.
 - Data access: LINQ first, then raw SQL, then a Postgres function created in a migration.
 - Every path that shows or changes content checks permissions, and each has a test.

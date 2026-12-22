@@ -6,6 +6,8 @@ The install is one app container plus Postgres. AI models are optional: without 
 
 ## Project layout
 
+This is the full layout once everything is built. Each project and folder is created in the step that first needs it (see [roadmap.md](../roadmap.md)).
+
 ```
 src/
   WikiNatin.Web/        Razor Pages, htmx partials, startup and DI

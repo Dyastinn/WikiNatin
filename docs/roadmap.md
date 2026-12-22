@@ -1,0 +1,121 @@
+# Roadmap: every step
+
+All planned steps in build order, one line each. Tick a step when its tests and all earlier tests pass.
+
+This is the only list of steps. It's an overview, so later steps may be split, merged or reordered as we learn. The full file in `steps/` is written just before each step starts.
+
+Each step creates only the files, projects, packages, tables and components it uses. Where a line says "Creates", that is the first step that needs them.
+
+The M0 RAG spike is optional learning in a folder outside this repo, so it has no number here. The question log (F-89) starts now and is finished in milestone 8.
+
+## Milestone 1: Skeleton
+
+Features: [m1-skeleton.md](features/m1-skeleton.md)
+
+- [ ] **01 Empty web app**: one project builds, and the browser shows "Hello World!".
+- [ ] **02 First test**: `dotnet test` checks that the home page answers. Creates the solution, `WikiNatin.IntegrationTests` and `Directory.Build.props`.
+- [ ] **03 Razor Pages: layout and home page** (F-01): the home page shows the name and tagline in the shared layout. Creates `tokens.css` and `base.css`.
+- [ ] **04 Resource files and Content Security Policy** (F-08, F-09): UI text comes from `.resx`, and the browser console shows no policy errors.
+- [ ] **05 Styleguide** (F-02): `/styleguide` shows the first two components, panel and alert, in Development only. Creates `components.css`.
+- [ ] **06 Docker Compose** (F-03, F-04): `docker compose up` starts the app and Postgres, and the data survives a restart.
+- [ ] **07 EF Core migrations** (F-05, F-06): the `spaces` table exists, and the home page and `/health` report the database status. Creates `WikiNatin.Data`.
+- [ ] **08 Testcontainers** (tests of F-05, F-06): tests start a real Postgres and apply the migrations.
+- [ ] **09 CI** (F-07): every push to GitHub builds the app and runs all tests. Creates `global.json`, `LICENSE` and a short `README.md`.
+
+## Milestone 2: Spaces and pages
+
+Features: [m2-spaces-and-pages.md](features/m2-spaces-and-pages.md)
+
+- [ ] **10 Tiptap bundle check** (F-14, first part): in a throwaway folder outside the repo, Tiptap runs from one file under our Content Security Policy (checked by hand). Nothing is committed yet.
+- [ ] **11 List and create spaces** (F-10, F-11): you can create a space and see it on the home page. Creates `WikiNatin.Tests`, and the button and text field components.
+- [ ] **12 Edit and delete spaces** (F-12, F-13): you can rename a space, and a deleted one disappears.
+- [ ] **13 Sanitizer and plain text** (F-17, F-21): unit tests prove dangerous HTML is removed and plain text is extracted.
+- [ ] **14 Create and view a page** (F-14, F-15): you can write a page in Tiptap and open it at its own address. Adds the Tiptap file.
+- [ ] **15 Edit a page with revisions** (F-16): each save makes a new revision.
+- [ ] **16 Edit conflict warning** (F-18): a second person saving over your change is stopped and keeps their text.
+- [ ] **17 Revision history and restore** (F-19): you can open an old revision and bring it back.
+- [ ] **18 Delete a page** (F-20): a deleted page returns 404 everywhere.
+
+## Milestone 3: Sections tree
+
+Features: [m3-sections-tree.md](features/m3-sections-tree.md)
+
+- [ ] **19 Create sections and pages inside them** (F-30, F-32): sections nest, and pages live inside them.
+- [ ] **20 Section page and breadcrumbs** (F-34, F-35): you can see where a page is and what a section contains (first recursive query).
+- [ ] **21 Sidebar tree with htmx** (F-33): sections expand in the sidebar without reloading the page. Adds htmx and the side nav component.
+- [ ] **22 Rename and delete sections** (F-31): deleting warns how many pages go with it.
+- [ ] **23 Reorder** (F-36): you can move items up and down.
+- [ ] **24 Move within a space** (F-37): you can move a page or section to another parent.
+
+## Milestone 4: Accounts and roles
+
+Features: [m4-accounts-and-roles.md](features/m4-accounts-and-roles.md)
+
+- [ ] **25 Identity tables and first-run setup** (F-40): a new install asks you to create the Admin account.
+- [ ] **26 Sign in, sign out and lockout** (F-41): you can sign in and out, and five wrong passwords lock the account.
+- [ ] **27 Sign-in required everywhere** (F-42): signed-out visitors are sent to sign-in.
+- [ ] **28 User admin** (F-43): Admin can create, edit and disable users.
+- [ ] **29 Passwords** (F-44): temporary passwords must be changed at first sign-in.
+- [ ] **30 Roles** (F-45): Admin can create roles and put users in them.
+- [ ] **31 Authorship** (F-46): pages show who last edited them.
+
+## Milestone 5: Permissions
+
+Features: [m5-permissions.md](features/m5-permissions.md)
+
+- [ ] **32 Access check and test matrix** (F-50, F-56): database tests prove who can do what on a fixed tree.
+- [ ] **33 Enforce on pages that show content** (F-53, F-54): users see only what they were granted; the rest returns 404.
+- [ ] **34 Enforce on changes** (F-54): users can change only what their level allows.
+- [ ] **35 Way in to a granted section** (F-57): someone with access to one section can reach it from the home page.
+- [ ] **36 Grants UI** (F-51): you can give a role access from the space, section or page.
+- [ ] **37 "Who can see this" panel** (F-52): you can see who has access and where it comes from.
+- [ ] **38 Moving between spaces** (F-55): a move warns who will gain access.
+
+## Milestone 6: Keyword search
+
+Features: [m6-keyword-search.md](features/m6-keyword-search.md)
+
+- [ ] **39 Full-text index and ranking** (F-61): database tests find pages, with title matches first.
+- [ ] **40 Permission filter** (F-65): hidden pages never appear in results or counts.
+- [ ] **41 Search box and results page** (F-60): you can search from the header.
+- [ ] **42 Safe highlighted snippets** (F-63): matches are highlighted, and HTML in a page is shown as text.
+- [ ] **43 Search in one space** (F-64): a search inside a space stays there unless you widen it.
+- [ ] **44 Misspellings** (F-62): "pano" finds "paano", and the other way around.
+- [ ] **45 Spelling variants** (F-66): Admin can link short forms, such as "d" and "hindi".
+
+## Milestone 7: Uploads
+
+Features: [m7-uploads.md](features/m7-uploads.md)
+
+- [ ] **46 Store files, with limits** (F-73): files are saved, and ones too big or of a blocked type are refused.
+- [ ] **47 Protected downloads and safe serving** (F-72, F-74): only people who can view the page can open its files.
+- [ ] **48 Attachments** (F-71): you can attach, download and delete files on a page.
+- [ ] **49 Images in the editor** (F-70): you can paste or drop an image into a page.
+- [ ] **50 Keeping files** (F-75): old revisions still show their images.
+
+## Milestone 8: v1 for our team
+
+Features: [m8-v1-release.md](features/m8-v1-release.md)
+
+- [ ] **51 Error pages, logs and version** (F-85, F-87): errors are friendly, and the footer shows the version.
+- [ ] **52 Security baseline** (F-86): tests prove headers, cookies and form protection are in place.
+- [ ] **53 Backup and restore** (F-80, F-81): a backup restores onto a clean machine.
+- [ ] **54 Upgrade** (F-82): a new image updates an existing install and keeps its data.
+- [ ] **55 Install guide and README** (F-83, F-84): someone else can install WikiNatin by following the guide.
+- [ ] **56 Finish the question log** (F-89): at least 30 anonymized questions are committed.
+- [ ] **57 First real content** (F-88): Our team is using WikiNatin, and **v1 ships**.
+
+## Milestone 9: AI search (v1.1)
+
+Features: [m9-ai-search.md](features/m9-ai-search.md)
+
+A draft: review it after v1 ships, before starting.
+
+- [ ] **58 AI project, settings and AI off** (F-90, F-98): Admin can choose a model, and without one everything works as before. Creates `WikiNatin.Ai`.
+- [ ] **59 Chunking** (F-91, first part): unit tests prove pages are split into sensible chunks.
+- [ ] **60 Indexing worker** (F-91): saving a page updates its chunks in the background.
+- [ ] **61 Index status and reindex** (F-92): Admin can see failed jobs and reindex everything.
+- [ ] **62 Permission-safe vector search** (F-94): database tests find pages by meaning, only among those the user can view.
+- [ ] **63 Hybrid ranking** (F-95): vector and keyword results are merged into one list.
+- [ ] **64 Eval set in CI** (F-97): CI fails if search quality drops.
+- [ ] **65 Ask page** (F-93, F-96): you can ask a question and get an answer with sources, or "No page covers this yet".

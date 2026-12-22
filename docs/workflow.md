@@ -32,7 +32,9 @@ Each feature has an ID (F-xx), a short description, **Done when** (acceptance cr
 
 ## Step size
 
-A step is small enough to finish in one or two sittings, and ends with something that works. If it has more than one new concept or more than about eight tasks, split it. Each `features/` file lists its planned steps; the full step file is still written just before the step starts. M9 gets its list after v1 ships.
+A step is small enough to finish in one or two sittings, and ends with something that works. If it has more than one new concept or more than about eight tasks, split it. [roadmap.md](roadmap.md) lists every planned step; the full step file is still written just before the step starts. The M9 steps are a draft until v1 ships.
+
+**Only what's needed:** a step creates only the files, projects, packages, tables and components it uses. Anything for later is created in the step that first uses it.
 
 A step is done only when its own tests and all earlier tests pass.
 
