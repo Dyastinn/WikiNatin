@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 
 namespace WikiNatin.Web.Features.Pages;
@@ -15,7 +16,11 @@ public enum SaveDraftResult
     ContentRefused,
 }
 
-public class SaveDraftHandler(WikiDbContext db, CheckPlaceHandler checkPlace, PageContentReader contentReader)
+public class SaveDraftHandler(
+    WikiDbContext db,
+    RequireAccessHandler requireAccess,
+    CheckPlaceHandler checkPlace,
+    PageContentReader contentReader)
 {
     public async Task<SaveDraftResult> HandleAsync(SaveDraftCommand command, CancellationToken cancellationToken)
     {
@@ -23,6 +28,9 @@ public class SaveDraftHandler(WikiDbContext db, CheckPlaceHandler checkPlace, Pa
         {
             return SaveDraftResult.PlaceNotFound;
         }
+
+        await requireAccess.HandleAsync(
+            new RequireAccessQuery(command.UserId, command.Place.GetAccessPlace(), AccessLevel.Edit), cancellationToken);
 
         var content = contentReader.Read(command.Html ?? "");
         if (content is null)

@@ -24,7 +24,7 @@
 <hr>
 
 <h2>@Text["Styleguide.Tree"]</h2>
-<partial name="Sections/Tree/_Tree" model='new Sidebar(Text["Styleguide.Sample"].Value, Model.Tree, 2)' />
+<partial name="Sections/Tree/_Tree" model='new Sidebar(Text["Styleguide.Sample"].Value, AccessLevel.View, Model.Tree, 2)' />
 <hr>
 
 <h2>@Text["Styleguide.Icon"]</h2>
@@ -34,6 +34,10 @@
         <wiki-icon name="@icon" />
     }
 </div>
+<hr>
+
+<h2>@Text["Sections.Shared"]</h2>
+<partial name="Sections/_SharedList" model="Model.Shared" />
 <hr>
 
 <h2>@Text["Styleguide.List"]</h2>

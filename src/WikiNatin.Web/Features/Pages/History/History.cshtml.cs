@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -15,7 +16,7 @@ public class HistoryModel(GetPageHandler getPage, ListRevisionsHandler listRevis
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
-        var current = await getPage.HandleAsync(new GetPageQuery(id), cancellationToken);
+        var current = await getPage.HandleAsync(new GetPageQuery(id, User.GetUserId()!.Value), cancellationToken);
         if (current is null)
         {
             return NotFound();

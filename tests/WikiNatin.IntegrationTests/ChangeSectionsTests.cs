@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Pages;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 
 namespace WikiNatin.IntegrationTests;
@@ -133,10 +134,14 @@ public class ChangeSectionsTests(PostgresFixture postgres) : IClassFixture<Postg
         await using var scope = app.Services.CreateAsyncScope();
         var rename = scope.ServiceProvider.GetRequiredService<RenameSectionHandler>();
         var delete = scope.ServiceProvider.GetRequiredService<DeleteSectionHandler>();
-        foreach (var id in new[] { page, gone, 999 })
+        Assert.False(await rename.HandleAsync(new RenameSectionCommand(page, "Changed", app.AdminId), CancellationToken.None));
+        Assert.Null(await delete.HandleAsync(new DeleteSectionCommand(page, app.AdminId), CancellationToken.None));
+        foreach (var id in new[] { gone, 999 })
         {
-            Assert.False(await rename.HandleAsync(new RenameSectionCommand(id, "Changed"), CancellationToken.None));
-            Assert.Null(await delete.HandleAsync(new DeleteSectionCommand(id), CancellationToken.None));
+            await Assert.ThrowsAsync<NoAccessException>(
+                () => rename.HandleAsync(new RenameSectionCommand(id, "Changed", app.AdminId), CancellationToken.None));
+            await Assert.ThrowsAsync<NoAccessException>(
+                () => delete.HandleAsync(new DeleteSectionCommand(id, app.AdminId), CancellationToken.None));
         }
 
         Assert.Contains(">Reset</h1>", await client.GetStringAsync($"/pages/{page}"));
@@ -202,14 +207,14 @@ public class ChangeSectionsTests(PostgresFixture postgres) : IClassFixture<Postg
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<DeleteSectionHandler>()
-            .HandleAsync(new DeleteSectionCommand(id), CancellationToken.None);
+            .HandleAsync(new DeleteSectionCommand(id, app.AdminId), CancellationToken.None);
     }
 
     private async Task<CreatePageResult> SavePageAsync(long section)
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<CreatePageHandler>()
-            .HandleAsync(new CreatePageCommand(space, "Late", "<p>Hi</p>", null, section), CancellationToken.None);
+            .HandleAsync(new CreatePageCommand(space, "Late", "<p>Hi</p>", app.AdminId, section), CancellationToken.None);
     }
 
     private async Task<DateTimeOffset?> GetDeletedAtAsync(long id)

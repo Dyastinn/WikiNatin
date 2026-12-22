@@ -16,7 +16,7 @@ public class AuthorshipTests(PostgresFixture postgres) : IClassFixture<PostgresF
         app = await postgres.StartAppAsync();
         client = app.CreateClient();
         cora = app.CreateSignedOutClient();
-        cora.DefaultRequestHeaders.Add("Cookie", await app.CreateUserAsync("Cora <b>"));
+        cora.DefaultRequestHeaders.Add("Cookie", await app.CreateUserAsync("Cora <b>", allSpaces: AccessLevel.Manage, canCreateSpaces: true));
     }
 
     public async Task DisposeAsync() => await app.DisposeAsync();
@@ -39,6 +39,7 @@ public class AuthorshipTests(PostgresFixture postgres) : IClassFixture<PostgresF
     public async Task Page_history_and_space_card_show_who_saved_last()
     {
         var page = await app.CreatePageAsync(await app.CreateSpaceAsync("Network"), "Reset");
+        await app.ForgetAuthorsAsync();
         await SaveAsync(client, page, 1);
         await SaveAsync(cora, page, 2);
 
@@ -69,6 +70,7 @@ public class AuthorshipTests(PostgresFixture postgres) : IClassFixture<PostgresF
     public async Task Content_from_before_accounts_shows_unknown()
     {
         var page = await app.CreatePageAsync(await app.CreateSpaceAsync("Network"), "Reset");
+        await app.ForgetAuthorsAsync();
 
         var html = await client.GetStringAsync($"/pages/{page}");
 
@@ -80,6 +82,7 @@ public class AuthorshipTests(PostgresFixture postgres) : IClassFixture<PostgresF
     public async Task Disabled_people_keep_their_name_on_what_they_wrote()
     {
         var page = await app.CreatePageAsync(await app.CreateSpaceAsync("Network"), "Reset");
+        await app.ForgetAuthorsAsync();
         await SaveAsync(cora, page, 1);
 
         await ReadAsync(db => db.Users.Where(user => user.Name == "Cora <b>")

@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
 
 // One old version of a page, with a button to bring it back.
-public class RevisionModel(GetPageHandler getPage, RestoreRevisionHandler restoreRevision) : PageModel
+public class RevisionModel(
+    GetPlaceHandler getPlace, GetPageHandler getPage, RestoreRevisionHandler restoreRevision) : PageModel
 {
     // Sent back with the form, to notice when someone saved the page in the meantime.
     [BindProperty]
@@ -14,12 +16,16 @@ public class RevisionModel(GetPageHandler getPage, RestoreRevisionHandler restor
 
     public PageDetails Old { get; private set; } = null!;
 
+    public bool CanRestore { get; private set; }
+
     public bool HasConflict { get; private set; }
+
+    private long UserId => User.GetUserId()!.Value;
 
     public async Task<IActionResult> OnGetAsync(long id, int number, CancellationToken cancellationToken)
     {
-        var old = await getPage.HandleAsync(new GetPageQuery(id, number), cancellationToken);
-        var newest = await getPage.HandleAsync(new GetPageQuery(id), cancellationToken);
+        var old = await getPage.HandleAsync(new GetPageQuery(id, UserId, number), cancellationToken);
+        var newest = await getPage.HandleAsync(new GetPageQuery(id, UserId), cancellationToken);
         if (old is null || newest is null)
         {
             return NotFound();
@@ -30,6 +36,8 @@ public class RevisionModel(GetPageHandler getPage, RestoreRevisionHandler restor
             return RedirectToPage("/Pages/View/View", new { id });
         }
 
+        var place = await getPlace.HandleAsync(new GetPlaceQuery(UserId, AccessPlace.ForNode(id)), cancellationToken);
+        CanRestore = place is { CanEdit: true };
         Old = old;
         NewestNumber = newest.RevisionNumber;
         return Page();
@@ -38,7 +46,7 @@ public class RevisionModel(GetPageHandler getPage, RestoreRevisionHandler restor
     public async Task<IActionResult> OnPostAsync(long id, int number, CancellationToken cancellationToken)
     {
         var result = await restoreRevision.HandleAsync(
-            new RestoreRevisionCommand(id, number, NewestNumber, User.GetUserId()), cancellationToken);
+            new RestoreRevisionCommand(id, number, NewestNumber, UserId), cancellationToken);
 
         switch (result)
         {

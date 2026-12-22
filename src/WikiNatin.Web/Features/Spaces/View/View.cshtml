@@ -8,12 +8,15 @@
 <div class="heading">
     <h1 class="page-title">@Model.Space.Name</h1>
     <div class="actions">
-        <a wiki-button="Secondary" asp-page="/Spaces/Edit/Edit" asp-route-id="@Model.Space.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
-        @if (Model.Place is not null)
+        @if (Model.Place.CanEdit)
         {
-            <partial name="Permissions/_AccessButton" model="Model.Place" />
+            <a wiki-button="Secondary" asp-page="/Spaces/Edit/Edit" asp-route-id="@Model.Space.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
         }
-        <a wiki-button="Secondary" asp-page="/Spaces/Delete/Delete" asp-route-id="@Model.Space.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+        <partial name="Permissions/_AccessButton" model="Model.Place" />
+        @if (Model.Place.CanManage)
+        {
+            <a wiki-button="Secondary" asp-page="/Spaces/Delete/Delete" asp-route-id="@Model.Space.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+        }
     </div>
 </div>
 @if (Model.Space.Description is not null)
@@ -23,8 +26,8 @@
 
 <hr>
 
-<partial name="Sections/_ChildrenList" model="new ChildrenList(Model.Space.Id, null, Model.Children, Model.IsArranging)" />
+<partial name="Sections/_ChildrenList" model="new ChildrenList(Model.Space.Id, null, Model.Children, Model.IsArranging, Model.Place.CanEdit)" />
 
 @section Sidebar {
-    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Space.Name, Model.Tree, null)" />
+    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Space.Name, Model.Place.Level, Model.Tree, null)" />
 }

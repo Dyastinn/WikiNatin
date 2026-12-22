@@ -7,6 +7,7 @@
 <div class="page">
     <h1>@Text["Spaces.Delete"]</h1>
     <p>@Text["Spaces.DeleteQuestion", Model.Space.Name]</p>
+    <partial name="Sections/Delete/_InsideCount" model="Model.Inside" />
 
     <form method="post" class="form">
         <div class="actions">

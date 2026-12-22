@@ -12,6 +12,8 @@ public static class IdentityServices
     // The rule for the pages about users and roles.
     public const string ManageUsers = "ManageUsers";
 
+    public const string CreateSpaces = "CreateSpaces";
+
     // A long password is stronger than a short one with symbols, so length is the only rule.
     public const int PasswordMinLength = 12;
 
@@ -49,6 +51,7 @@ public static class IdentityServices
         // Every page needs a signed-in user, also a page that is added later. Only [AllowAnonymous] opens one.
         services.AddAuthorizationBuilder()
             .AddPolicy(ManageUsers, policy => policy.RequireAssertion(context => context.User.CanManageUsers()))
+            .AddPolicy(CreateSpaces, policy => policy.RequireAssertion(context => context.User.CanCreateSpaces()))
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
         // The keys that protect the sign-in cookie. In the database, so an update of the app or a second copy of

@@ -1,4 +1,5 @@
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 
 namespace WikiNatin.Web.Features.Pages;
@@ -6,7 +7,7 @@ namespace WikiNatin.Web.Features.Pages;
 // Without a section, the page is at the top level of the space. Without BelowId, it goes to the end.
 // UserId is who writes it.
 public record CreatePageCommand(
-    long SpaceId, string Title, string? Html, long? UserId, long? SectionId = null, long? BelowId = null);
+    long SpaceId, string Title, string? Html, long UserId, long? SectionId = null, long? BelowId = null);
 
 public enum CreatePageStatus
 {
@@ -18,7 +19,7 @@ public enum CreatePageStatus
 public record CreatePageResult(CreatePageStatus Status, long PageId = 0);
 
 public class CreatePageHandler(
-    WikiDbContext db, HoldPlaceHandler holdPlace, PageContentReader contentReader)
+    WikiDbContext db, RequireAccessHandler requireAccess, HoldPlaceHandler holdPlace, PageContentReader contentReader)
 {
     public async Task<CreatePageResult> HandleAsync(CreatePageCommand command, CancellationToken cancellationToken)
     {
@@ -35,6 +36,9 @@ public class CreatePageHandler(
         {
             return new CreatePageResult(CreatePageStatus.PlaceNotFound);
         }
+
+        await requireAccess.HandleAsync(
+            new RequireAccessQuery(command.UserId, AccessPlace.ForNew(command.SpaceId, command.SectionId), AccessLevel.Edit), cancellationToken);
 
         var title = command.Title.Trim();
         var now = DateTimeOffset.UtcNow;

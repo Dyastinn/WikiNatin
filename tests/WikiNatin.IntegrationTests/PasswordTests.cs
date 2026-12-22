@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
+using WikiNatin.Data;
 using WikiNatin.Web.Features.Accounts;
 using WikiNatin.Web.Features.Users;
 using WikiNatin.Web.Infrastructure;
@@ -23,8 +24,14 @@ public class PasswordTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         app = await postgres.StartAppAsync();
         admin = app.CreateClient();
         await using var scope = app.Services.CreateAsyncScope();
+
+        // Able to create spaces, so only the temporary password stands in the way.
+        var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
+        var role = new Role { Name = "Writers", CanCreateSpaces = true };
+        db.Roles.Add(role);
+        await db.SaveChangesAsync();
         var created = await scope.ServiceProvider.GetRequiredService<CreateUserHandler>()
-            .HandleAsync(new CreateUserCommand("Ben", Email, [], 0), CancellationToken.None);
+            .HandleAsync(new CreateUserCommand("Ben", Email, [role.Id], app.AdminId), CancellationToken.None);
         (id, temporary) = (created.User!.Id, created.User.TemporaryPassword);
         ben = await SignInAsync(temporary);
     }

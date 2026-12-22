@@ -20,8 +20,8 @@ public class ViewModel(
 
     public SpaceSummary Space { get; private set; } = null!;
 
-    // What the signed-in user can do here. Null when nothing. Doesn't hide the page yet (step 34).
-    public PlaceDetails? Place { get; private set; }
+    // What the signed-in user can do here.
+    public PlaceDetails Place { get; private set; } = null!;
 
     public PagedList<ChildSummary> Children { get; private set; } = null!;
 
@@ -29,18 +29,20 @@ public class ViewModel(
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
-        var space = await getSpace.HandleAsync(new GetSpaceQuery(id), cancellationToken);
-        if (space is null)
+        var userId = User.GetUserId()!.Value;
+        var space = await getSpace.HandleAsync(new GetSpaceQuery(id, userId), cancellationToken);
+        var place = await getPlace.HandleAsync(new GetPlaceQuery(userId, AccessPlace.ForSpace(id)), cancellationToken);
+        if (space is null || place is null)
         {
             return NotFound();
         }
 
         Space = space;
-        Place = await getPlace.HandleAsync(
-            new GetPlaceQuery(User.GetUserId()!.Value, AccessPlace.ForSpace(id)), cancellationToken);
-        Children = await listChildren.HandleAsync(new ListChildrenQuery(id, null, PageNumber), cancellationToken);
+        Place = place;
+        IsArranging &= place.CanEdit;
+        Children = await listChildren.HandleAsync(new ListChildrenQuery(id, null, userId, PageNumber), cancellationToken);
         Tree = await getTree.HandleAsync(
-            new GetTreeQuery(id, [], null, OpenSections.Read(Request)), cancellationToken);
+            new GetTreeQuery(id, userId, [], null, OpenSections.Read(Request)), cancellationToken);
         return Page();
     }
 }

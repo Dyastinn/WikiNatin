@@ -1,0 +1,20 @@
+@using WikiNatin.Web.Features.Sections
+@model InsideCount
+
+@* What is deleted together with a space or section. *@
+@if (Model is { Pages: 0, Sections: 0 })
+{
+    <p class="page-note">@Text["Sections.DeleteEmpty"]</p>
+}
+else
+{
+    <wiki-alert kind="Error">
+        @Text["Sections.DeleteInside"]
+        <strong>@Text["Sections.DeleteCount", Model.Pages, Model.Sections]</strong>
+        @if (Model.Hidden > 0)
+        {
+            <br>
+            @Text["Sections.DeleteHidden", Model.Hidden]
+        }
+    </wiki-alert>
+}

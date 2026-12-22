@@ -12,8 +12,8 @@ public class ViewModel(
 {
     public PageDetails Details { get; private set; } = null!;
 
-    // What the signed-in user can do here. Null when nothing. Doesn't hide the page yet (step 34).
-    public PlaceDetails? Place { get; private set; }
+    // What the signed-in user can do here.
+    public PlaceDetails Place { get; private set; } = null!;
 
     // The sections the page is in.
     public IReadOnlyList<PathSection> Path { get; private set; } = [];
@@ -22,19 +22,20 @@ public class ViewModel(
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
-        var details = await getPage.HandleAsync(new GetPageQuery(id), cancellationToken);
-        if (details is null)
+        var userId = User.GetUserId()!.Value;
+        var details = await getPage.HandleAsync(new GetPageQuery(id, userId), cancellationToken);
+        var place = await getPlace.HandleAsync(new GetPlaceQuery(userId, AccessPlace.ForNode(id)), cancellationToken);
+        if (details is null || place is null)
         {
             return NotFound();
         }
 
         Details = details;
-        Place = await getPlace.HandleAsync(
-            new GetPlaceQuery(User.GetUserId()!.Value, AccessPlace.ForNode(id)), cancellationToken);
-        Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId), cancellationToken);
+        Place = place;
+        Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId, userId), cancellationToken);
         Tree = await getTree.HandleAsync(
             new GetTreeQuery(
-                details.SpaceId, [.. Path.Select(section => section.Id)], id, OpenSections.Read(Request)), cancellationToken);
+                details.SpaceId, userId, [.. Path.Select(section => section.Id)], id, OpenSections.Read(Request)), cancellationToken);
         return Page();
     }
 }

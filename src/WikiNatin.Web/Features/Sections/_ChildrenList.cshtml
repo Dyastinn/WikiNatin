@@ -17,12 +17,15 @@
             {
                 <a wiki-button="Secondary" href="@Url.Page(null, new { p = pageInLink, arrange = (string?)null })"><wiki-icon name="Check" />@Text["Sections.Done"]</a>
             }
-            else if (items.Count > 0 || page > 1)
+            else if (Model.CanEdit && (items.Count > 0 || page > 1))
             {
                 <a wiki-button="Secondary" href="@Url.Page(null, new { p = pageInLink, arrange = "true" })"><wiki-icon name="GripVertical" />@Text["Sections.Arrange"]</a>
             }
-            <a wiki-button="Secondary" asp-page="/Sections/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Sections.New"]</a>
-            <a wiki-button="Primary" asp-page="/Pages/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Pages.New"]</a>
+            @if (Model.CanEdit)
+            {
+                <a wiki-button="Secondary" asp-page="/Sections/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Sections.New"]</a>
+                <a wiki-button="Primary" asp-page="/Pages/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Pages.New"]</a>
+            }
         </div>
     </div>
 
@@ -34,7 +37,7 @@
 
     @if (items.Count == 0)
     {
-        <p class="empty">@Text["Sections.Empty"]</p>
+        <p class="empty">@Text[Model.CanEdit ? "Sections.Empty" : "Sections.EmptyForYou"]</p>
     }
 
     <ul class="rows @(Model.IsArranging ? "rows-ordered" : null)">
@@ -44,7 +47,7 @@
             var isFirst = index == 0 && page == 1;
             var isLast = index == items.Count - 1 && !Model.Children.HasMore;
             var reorderUrl = Url.Page("/Sections/Reorder/Reorder", new { id = child.Id, p = page });
-            <li data-item="@child.Id">
+            <li data-item="@child.Id" data-fixed="@(child.Level == AccessLevel.Manage ? "false" : "true")">
                 @if (Model.IsArranging)
                 {
                     <button type="button" class="row-grip" id="grip-@child.Id" data-grip title="@Text["Sections.Drag"]" aria-label="@Text["Sections.DragItem", child.Title]"><wiki-icon name="GripVertical" /></button>
@@ -53,7 +56,7 @@
                 {
                     <a class="row-link" asp-page="/Sections/View/View" asp-route-id="@child.Id" asp-route-slug="@Slug.From(child.Title, "section")">
                         <wiki-icon name="Folder" />
-                        <span class="row-text"><span class="row-title">@child.Title</span></span>
+                        <span class="row-text"><span class="row-title">@child.Title@if (child.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span></span>
                         <small>@(child.ItemCount switch { 0 => Text["Sections.TreeEmpty"], 1 => Text["Sections.OneItem"], _ => Text["Sections.Items", child.ItemCount] })</small>
                     </a>
                 }
@@ -62,7 +65,7 @@
                     <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@child.Id" asp-route-slug="@Slug.From(child.Title, "page")">
                         <wiki-icon name="FileText" />
                         <span class="row-text">
-                            <span class="row-title">@child.Title</span>
+                            <span class="row-title">@child.Title@if (child.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span>
                             @if (!string.IsNullOrEmpty(child.Preview))
                             {
                                 <small class="row-preview">@child.Preview</small>
@@ -89,7 +92,10 @@
                                 <button name="To" value="Above" hidden></button>
                                 <button name="To" value="Below" hidden></button>
                             </form>
-                            <a class="menu-item" asp-page="/Sections/Move/Move" asp-route-id="@child.Id">@Text["Sections.MoveTo"]</a>
+                            @if (child.Level == AccessLevel.Manage)
+                            {
+                                <a class="menu-item" asp-page="/Sections/Move/Move" asp-route-id="@child.Id">@Text["Sections.MoveTo"]</a>
+                            }
                         </div>
                     </details>
                 }

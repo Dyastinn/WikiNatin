@@ -56,7 +56,7 @@ Network            IT: view
 ```
 
 - A private section can contain another private one. Each starts again with only its own grants.
-- Someone with manage on the space can't open a private section either, unless their role has a grant on it. So whoever makes something private must keep access themselves (F-58), and deleting or moving a section must say when it contains private items they can't see.
+- Someone with manage on the space can't open a private section either, unless their role has a grant on it. So whoever makes something private must keep access themselves (F-58), and deleting a space or section says how many items in it they can't see. Moving says it from step 38.
 - There are no "deny" rules for a single role.
 
 ## Showing the way to a granted section
@@ -84,6 +84,12 @@ Changing content (needs the level in "Who can do what"), checked on the server w
 - Add, change and remove grants; make private
 
 A change to something the user can't view returns 404. If they can view it but lack the level, it returns 403.
+
+Every handler that changes something calls `RequireAccessHandler` first, and so does the page that shows its form. It throws `NoAccessException`, which `NoAccessFilter` turns into the 404 or 403. Buttons someone can't use are hidden.
+
+- Changing the order needs edit on the space or section around the item, not on the item. It goes past items the person can't view.
+- Moving to a place the person can't view says the place is gone, like for one that doesn't exist.
+- Someone can always throw away their own draft.
 
 ## Testing
 

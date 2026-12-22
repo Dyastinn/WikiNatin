@@ -1,16 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
-using WikiNatin.Web.Features.Sections;
+using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
-using WikiNatin.Web.Features.Spaces;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
 
 public class NewModel(
-    GetSpaceHandler getSpace,
-    GetSectionHandler getSection,
+    RequireAccessHandler requireAccess,
     CreatePageHandler createPage,
     GetDraftHandler getDraft,
     SaveDraftHandler saveDraft,
@@ -28,9 +27,8 @@ public class NewModel(
     [BindProperty]
     public PageForm Form { get; set; } = new();
 
-    public SpaceSummary Space { get; private set; } = null!;
-
-    public SectionDetails? Section { get; private set; }
+    // The section or space to create it in.
+    public PlaceDetails Place { get; private set; } = null!;
 
     // Set when the form shows a draft.
     public DateTimeOffset? DraftSavedAt { get; private set; }
@@ -103,22 +101,14 @@ public class NewModel(
 
     private async Task<IActionResult> ShowAsync(long spaceId, CancellationToken cancellationToken)
     {
-        var space = await getSpace.HandleAsync(new GetSpaceQuery(spaceId), cancellationToken);
-        if (space is null)
+        var place = await requireAccess.HandleAsync(
+            new RequireAccessQuery(UserId, AccessPlace.ForNew(spaceId, SectionId), AccessLevel.Edit), cancellationToken);
+        if (place.SpaceId != spaceId || place.Kind == NodeKind.Page)
         {
             return NotFound();
         }
 
-        if (SectionId is not null)
-        {
-            Section = await getSection.HandleAsync(new GetSectionQuery(SectionId.Value), cancellationToken);
-            if (Section?.SpaceId != spaceId)
-            {
-                return NotFound();
-            }
-        }
-
-        Space = space;
+        Place = place;
         return Page();
     }
 }

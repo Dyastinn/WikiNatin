@@ -72,12 +72,6 @@
   <data name="Permissions.None" xml:space="preserve">
     <value>None</value>
   </data>
-  <data name="Permissions.NotYet" xml:space="preserve">
-    <value>You can prepare access here. Until it is active, everyone can open and change everything.</value>
-  </data>
-  <data name="Permissions.NotYetTitle" xml:space="preserve">
-    <value>Not active yet</value>
-  </data>
   <data name="Permissions.Question" xml:space="preserve">
     <value>Who can open “{0}”?</value>
   </data>

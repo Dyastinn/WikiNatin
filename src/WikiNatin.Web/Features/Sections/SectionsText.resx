@@ -18,6 +18,9 @@
   <data name="Sections.Arrange" xml:space="preserve">
     <value>Arrange</value>
   </data>
+  <data name="Sections.CantMoveHere" xml:space="preserve">
+    <value>You need Manage here to move something in.</value>
+  </data>
   <data name="Sections.Contents" xml:space="preserve">
     <value>Contents</value>
   </data>
@@ -35,6 +38,9 @@
   </data>
   <data name="Sections.DeleteEmpty" xml:space="preserve">
     <value>Nothing is inside.</value>
+  </data>
+  <data name="Sections.DeleteHidden" xml:space="preserve">
+    <value>{0} of them are limited, and you can’t see them.</value>
   </data>
   <data name="Sections.DeleteInside" xml:space="preserve">
     <value>Everything inside is deleted too.</value>
@@ -56,6 +62,9 @@
   </data>
   <data name="Sections.Empty" xml:space="preserve">
     <value>Nothing here yet. Add a page or a section.</value>
+  </data>
+  <data name="Sections.EmptyForYou" xml:space="preserve">
+    <value>Nothing here yet.</value>
   </data>
   <data name="Sections.Inside" xml:space="preserve">
     <value>Inside {0}</value>
@@ -131,6 +140,9 @@
   </data>
   <data name="Sections.SectionBelow" xml:space="preserve">
     <value>New section below</value>
+  </data>
+  <data name="Sections.Shared" xml:space="preserve">
+    <value>Shared with you</value>
   </data>
   <data name="Sections.Tree" xml:space="preserve">
     <value>Contents</value>

@@ -516,7 +516,26 @@
     margin-top: var(--space-4);
 }
 
+/* The lock behind the name of something limited */
+.private-icon {
+    margin-left: 0.4em;
+    font-size: 0.85em;
+    color: var(--color-muted);
+}
+
+/* It stands in text, where an icon has no size of its own */
+.private-icon .icon {
+    display: inline-block;
+    vertical-align: -0.15em;
+}
+
+.tree-link .private-icon {
+    margin-left: 0;
+}
+
 .panel + h2,
+.cards + h2,
+.cards + .actions + h2,
 .rows + h2,
 .row-form + h2,
 .empty + h2 {
@@ -831,6 +850,11 @@
 
 .button-danger {
     background: var(--color-error-text);
+}
+
+.button:disabled {
+    opacity: 0.45;
+    cursor: default;
 }
 
 .button-secondary {

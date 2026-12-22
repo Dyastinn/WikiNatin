@@ -1,4 +1,5 @@
 @page
+@using WikiNatin.Web.Infrastructure
 @model IndexModel
 @{
     ViewData["Title"] = Text["Home.Title"].Value;
@@ -15,14 +16,20 @@
 
 <hr>
 
-<div class="heading">
-    <h2>@Text["Spaces.Title"]</h2>
-    <a wiki-button="Primary" asp-page="/Spaces/Create/New"><wiki-icon name="Plus" />@Text["Spaces.New"]</a>
-</div>
-
-@if (Model.List.Items.Count == 0)
+@if (Model.List.Items.Count > 0 || Model.Shared.Items.Count == 0 || User.CanCreateSpaces())
 {
-    <p class="empty">@Text["Spaces.None"]</p>
+    <div class="heading">
+        <h2>@Text["Spaces.Title"]</h2>
+        @if (User.CanCreateSpaces())
+        {
+            <a wiki-button="Primary" asp-page="/Spaces/Create/New"><wiki-icon name="Plus" />@Text["Spaces.New"]</a>
+        }
+    </div>
+}
+
+@if (Model.List.Items.Count == 0 && Model.Shared.Items.Count == 0)
+{
+    <p class="empty">@Text[User.IsAdmin() ? "Spaces.None" : "Spaces.NoneForYou"]</p>
 }
 
 <ul class="cards">
@@ -57,3 +64,10 @@
 </ul>
 
 <partial name="Components/_Pager" model="new Pager(Model.List.Page, Model.List.HasMore)" />
+
+@if (Model.Shared.Items.Count > 0)
+{
+    <h2>@Text["Sections.Shared"]</h2>
+    <partial name="Sections/_SharedList" model="Model.Shared.Items" />
+    <partial name="Components/_Pager" model='new Pager(Model.Shared.Page, Model.Shared.HasMore, null, "s")' />
+}

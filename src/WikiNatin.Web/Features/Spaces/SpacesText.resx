@@ -54,6 +54,9 @@
   <data name="Spaces.None" xml:space="preserve">
     <value>No spaces yet. Create the first one.</value>
   </data>
+  <data name="Spaces.NoneForYou" xml:space="preserve">
+    <value>You can’t open any space yet. Ask an Admin to add you to a role.</value>
+  </data>
   <data name="Spaces.Saved" xml:space="preserve">
     <value>Space saved</value>
   </data>

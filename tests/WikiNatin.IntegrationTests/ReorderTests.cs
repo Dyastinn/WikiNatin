@@ -182,7 +182,7 @@ public class ReorderTests(PostgresFixture postgres) : IClassFixture<PostgresFixt
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<ReorderItemHandler>()
-            .HandleAsync(new ReorderItemCommand(id, to, neighbor), CancellationToken.None);
+            .HandleAsync(new ReorderItemCommand(id, to, app.AdminId, neighbor), CancellationToken.None);
     }
 
     // Sends the form of a row, which is on the page of the space or section.

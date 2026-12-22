@@ -15,7 +15,7 @@ function send(row, to, neighbor) {
 
 // Moves the rows around the dragged one, never the dragged one itself: the browser would let go of it.
 function place() {
-    drag.isOverTree = dragOverTree(drag);
+    drag.isOverTree = !drag.isFixed && dragOverTree(drag);
     if (drag.isOverTree) {
         return;
     }
@@ -67,7 +67,7 @@ document.addEventListener("pointerdown", (event) => {
         const row = grip.closest("li");
         grip.setPointerCapture(event.pointerId);
         row.classList.add("is-dragged");
-        drag = { row, id: row.dataset.item, title: row.querySelector(".row-title").textContent, before: row.nextElementSibling, x: event.clientX, y: event.clientY, pointer: event.pointerId };
+        drag = { row, id: row.dataset.item, isFixed: row.dataset.fixed === "true", title: row.querySelector(".row-title").textContent, before: row.nextElementSibling, x: event.clientX, y: event.clientY, pointer: event.pointerId };
         requestAnimationFrame(follow);
     }
 });

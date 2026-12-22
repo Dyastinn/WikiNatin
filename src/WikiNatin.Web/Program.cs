@@ -18,11 +18,13 @@ builder.Services.AddRazorPages(options =>
         options.RootDirectory = "/Features";
         options.Conventions.AuthorizeFolder("/Users", IdentityServices.ManageUsers);
         options.Conventions.AuthorizeFolder("/Roles", IdentityServices.ManageUsers);
+        options.Conventions.AuthorizeFolder("/Spaces/Create", IdentityServices.CreateSpaces);
     })
     .AddMvcOptions(options =>
     {
         options.Filters.AddService<SetupFilter>();
         options.Filters.AddService<PasswordFilter>();
+        options.Filters.AddService<NoAccessFilter>();
     })
     .AddDataAnnotationsLocalization(options =>
         options.DataAnnotationLocalizerProvider = (_, factory) => new FeatureText(factory));

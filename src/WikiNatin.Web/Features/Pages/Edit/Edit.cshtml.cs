@@ -1,12 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
+using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
 
 public class EditModel(
+    RequireAccessHandler requireAccess,
     GetPageHandler getPage,
     EditPageHandler editPage,
     GetDraftHandler getDraft,
@@ -122,7 +125,9 @@ public class EditModel(
 
     private async Task<IActionResult> ShowAsync(long id, CancellationToken cancellationToken)
     {
-        var current = await getPage.HandleAsync(new GetPageQuery(id), cancellationToken);
+        await requireAccess.HandleAsync(
+            new RequireAccessQuery(UserId, AccessPlace.ForNode(id), AccessLevel.Edit), cancellationToken);
+        var current = await getPage.HandleAsync(new GetPageQuery(id, UserId), cancellationToken);
         if (current is null)
         {
             return NotFound();

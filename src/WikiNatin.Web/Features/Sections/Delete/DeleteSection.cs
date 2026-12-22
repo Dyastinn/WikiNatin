@@ -1,19 +1,26 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.Web.Features.Sections;
 
-public record DeleteSectionCommand(long Id);
+public record DeleteSectionCommand(long Id, long UserId);
 
 // Where the section was.
 public record DeletedSection(long SpaceId, long? ParentId);
 
-public class DeleteSectionHandler(WikiDbContext db, GetSectionHandler getSection)
+public class DeleteSectionHandler(
+    WikiDbContext db,
+    RequireAccessHandler requireAccess,
+    GetSectionHandler getSection,
+    ILogger<DeleteSectionHandler> logger)
 {
     // Hides the section and everything in it, at every level, but keeps the rows. Null when there is no such section.
     public async Task<DeletedSection?> HandleAsync(DeleteSectionCommand command, CancellationToken cancellationToken)
     {
-        var section = await getSection.HandleAsync(new GetSectionQuery(command.Id), cancellationToken);
+        await requireAccess.HandleAsync(
+            new RequireAccessQuery(command.UserId, AccessPlace.ForNode(command.Id), AccessLevel.Manage), cancellationToken);
+        var section = await getSection.HandleAsync(new GetSectionQuery(command.Id, command.UserId), cancellationToken);
         if (section is null)
         {
             return null;
@@ -39,6 +46,7 @@ public class DeleteSectionHandler(WikiDbContext db, GetSectionHandler getSection
             """, cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
+        logger.LogInformation("User {UserId} deleted section {SectionId}.", command.UserId, command.Id);
         return deleted > 0 ? new DeletedSection(section.SpaceId, section.ParentId) : null;
     }
 }

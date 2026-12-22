@@ -23,7 +23,7 @@
 }
 
 <div class="page">
-    <partial name="Sections/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Path)" />
+    <partial name="Sections/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Details.CanViewSpace, Model.Path)" />
     <div class="heading">
         <h1 class="page-title">@Text["Permissions.Question", Model.Details.Name]</h1>
         <div class="actions">
@@ -31,7 +31,6 @@
         </div>
     </div>
     <hr>
-    <partial name="Permissions/_NotYet" />
 
     @if (Model.WouldLoseAccess)
     {
@@ -125,5 +124,5 @@
 </div>
 
 @section Sidebar {
-    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Tree, Model.ItemId)" />
+    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Details.SpaceLevel, Model.Tree, Model.ItemId)" />
 }

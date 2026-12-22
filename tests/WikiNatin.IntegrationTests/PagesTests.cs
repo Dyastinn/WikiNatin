@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Pages;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Spaces;
 
@@ -135,7 +136,7 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/{id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/new/{spaceId}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/edit/{id}")).StatusCode);
-        Assert.Equal(EditPageResult.PageNotFound, await EditPageAsync(id, 1, "Reset"));
+        await Assert.ThrowsAsync<NoAccessException>(() => EditPageAsync(id, 1, "Reset"));
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/history/{id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/history/{id}/1")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/pages/{otherPage}")).StatusCode);
@@ -258,6 +259,7 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     public async Task History_lists_every_version_newest_first_and_marks_the_current_one()
     {
         var id = await CreateEditedPageAsync(3);
+        await app.ForgetAuthorsAsync();
 
         var history = await client.GetStringAsync($"/pages/history/{id}");
 
@@ -325,7 +327,7 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
 
         await using var scope = app.Services.CreateAsyncScope();
         var restored = await scope.ServiceProvider.GetRequiredService<RestoreRevisionHandler>()
-            .HandleAsync(new RestoreRevisionCommand(other, 2, 1, null), CancellationToken.None);
+            .HandleAsync(new RestoreRevisionCommand(other, 2, 1, app.AdminId), CancellationToken.None);
 
         Assert.Equal(EditPageResult.PageNotFound, restored);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/history/{other}/2")).StatusCode);
@@ -384,11 +386,11 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
 
         await using var scope = app.Services.CreateAsyncScope();
         var services = scope.ServiceProvider;
-        Assert.Null(await services.GetRequiredService<DeletePageHandler>()
-            .HandleAsync(new DeletePageCommand(id), CancellationToken.None));
+        await Assert.ThrowsAsync<NoAccessException>(() => services.GetRequiredService<DeletePageHandler>()
+            .HandleAsync(new DeletePageCommand(id, app.AdminId), CancellationToken.None));
         Assert.Equal(EditPageResult.PageNotFound, await services.GetRequiredService<RestoreRevisionHandler>()
-            .HandleAsync(new RestoreRevisionCommand(id, 1, 2, null), CancellationToken.None));
-        Assert.Equal(EditPageResult.PageNotFound, await EditPageAsync(id, 2, "Changed"));
+            .HandleAsync(new RestoreRevisionCommand(id, 1, 2, app.AdminId), CancellationToken.None));
+        await Assert.ThrowsAsync<NoAccessException>(() => EditPageAsync(id, 2, "Changed"));
     }
 
     [Fact]
@@ -435,18 +437,13 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     public async Task Editor_files_are_served(string address) =>
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(address)).StatusCode);
 
-    private async Task<long> CreateSpaceAsync(string name)
-    {
-        await using var scope = app.Services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<CreateSpaceHandler>()
-            .HandleAsync(new CreateSpaceCommand(name, null, null), CancellationToken.None);
-    }
+    private Task<long> CreateSpaceAsync(string name) => app.CreateSpaceAsync(name);
 
     private async Task<long> CreatePageAsync(string title, string html, long? inSpace = null)
     {
         await using var scope = app.Services.CreateAsyncScope();
         var result = await scope.ServiceProvider.GetRequiredService<CreatePageHandler>()
-            .HandleAsync(new CreatePageCommand(inSpace ?? spaceId, title, html, null), CancellationToken.None);
+            .HandleAsync(new CreatePageCommand(inSpace ?? spaceId, title, html, app.AdminId), CancellationToken.None);
         return result.PageId;
     }
 
@@ -459,7 +456,7 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<EditPageHandler>()
-            .HandleAsync(new EditPageCommand(id, revisionNumber, title, html, null), CancellationToken.None);
+            .HandleAsync(new EditPageCommand(id, revisionNumber, title, html, app.AdminId), CancellationToken.None);
     }
 
     // A page saved this many times: "Title 1" with "Text 1", then "Title 2" with "Text 2"...

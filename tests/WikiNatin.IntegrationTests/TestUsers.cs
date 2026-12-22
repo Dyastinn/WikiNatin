@@ -11,7 +11,10 @@ public static class TestUsers
 {
     // Creates a user and returns the cookie they would get from signing in. They have no password, because
     // hashing one takes long, and most tests don't need it. The app checks the cookie as usual.
-    public static async Task<string> CreateUserAsync(this TestApp app, string name, bool isAdmin = false)
+    // With a level or canCreateSpaces, they also get a role of their own.
+    public static async Task<string> CreateUserAsync(
+        this TestApp app, string name, bool isAdmin = false,
+        AccessLevel allSpaces = AccessLevel.None, bool canCreateSpaces = false)
     {
         await using var scope = app.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
@@ -27,6 +30,16 @@ public static class TestUsers
             }
 
             await users.AddToRoleAsync(user, Role.Admin);
+        }
+
+        if (allSpaces != AccessLevel.None || canCreateSpaces)
+        {
+            var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
+            var role = new Role { Name = $"Role of {name}", AllSpacesLevel = allSpaces, CanCreateSpaces = canCreateSpaces };
+            db.Roles.Add(role);
+            await db.SaveChangesAsync();
+            db.UserRoles.Add(new IdentityUserRole<long> { UserId = user.Id, RoleId = role.Id });
+            await db.SaveChangesAsync();
         }
 
         const string scheme = "Identity.Application"; // IdentityConstants.ApplicationScheme

@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Spaces;
 
@@ -149,18 +150,15 @@ public class SpacesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     public async Task Missing_space_returns_404() => await AssertNotFoundAsync(999);
 
     [Fact]
-    public async Task Changes_to_a_space_deleted_meanwhile_return_404()
+    public async Task Changes_to_a_space_deleted_meanwhile_are_refused()
     {
         await using var scope = app.Services.CreateAsyncScope();
         var services = scope.ServiceProvider;
 
-        var isEdited = await services.GetRequiredService<EditSpaceHandler>()
-            .HandleAsync(new EditSpaceCommand(999, "Name", null), CancellationToken.None);
-        var isDeleted = await services.GetRequiredService<DeleteSpaceHandler>()
-            .HandleAsync(new DeleteSpaceCommand(999), CancellationToken.None);
-
-        Assert.False(isEdited);
-        Assert.False(isDeleted);
+        await Assert.ThrowsAsync<NoAccessException>(() => services.GetRequiredService<EditSpaceHandler>()
+            .HandleAsync(new EditSpaceCommand(999, "Name", null, app.AdminId), CancellationToken.None));
+        await Assert.ThrowsAsync<NoAccessException>(() => services.GetRequiredService<DeleteSpaceHandler>()
+            .HandleAsync(new DeleteSpaceCommand(999, app.AdminId), CancellationToken.None));
     }
 
     [Fact]
@@ -229,12 +227,7 @@ public class SpacesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
             $"UPDATE page_revisions SET created_at = {time} WHERE node_id = {page}");
     }
 
-    private async Task<long> CreateAsync(string name, string? description = null)
-    {
-        await using var scope = app.Services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<CreateSpaceHandler>()
-            .HandleAsync(new CreateSpaceCommand(name, description, null), CancellationToken.None);
-    }
+    private Task<long> CreateAsync(string name, string? description = null) => app.CreateSpaceAsync(name, description);
 
     private async Task<List<Space>> GetSpacesAsync()
     {

@@ -3,9 +3,10 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Sections;
 
-public record GetPathQuery(long? SectionId);
+public record GetPathQuery(long? SectionId, long UserId);
 
-public record PathSection(long Id, string Title);
+// Without CanView, only the name can be shown, not a link (D13).
+public record PathSection(long Id, string Title, bool CanView);
 
 public class GetPathHandler(WikiDbContext db)
 {
@@ -29,7 +30,7 @@ public class GetPathHandler(WikiDbContext db)
                 JOIN path ON parent.id = path.parent_id
                 WHERE parent.deleted_at IS NULL
             )
-            SELECT id, title FROM path ORDER BY steps_up DESC
+            SELECT id, title, access_to_node({query.UserId}, id) > 0 AS can_view FROM path ORDER BY steps_up DESC
             """).ToListAsync(cancellationToken);
     }
 }

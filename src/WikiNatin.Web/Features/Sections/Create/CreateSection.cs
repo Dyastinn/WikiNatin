@@ -1,12 +1,14 @@
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.Web.Features.Sections;
 
 // Without a parent, the section is at the top level of the space. Without BelowId, it goes to the end.
 // UserId is who makes it.
-public record CreateSectionCommand(long SpaceId, long? ParentId, string Title, long? UserId, long? BelowId = null);
+public record CreateSectionCommand(long SpaceId, long? ParentId, string Title, long UserId, long? BelowId = null);
 
-public class CreateSectionHandler(WikiDbContext db, HoldPlaceHandler holdPlace)
+public class CreateSectionHandler(
+    WikiDbContext db, RequireAccessHandler requireAccess, HoldPlaceHandler holdPlace)
 {
     // Returns the new id, or null when the space or parent section doesn't exist.
     public async Task<long?> HandleAsync(CreateSectionCommand command, CancellationToken cancellationToken)
@@ -18,6 +20,9 @@ public class CreateSectionHandler(WikiDbContext db, HoldPlaceHandler holdPlace)
         {
             return null;
         }
+
+        await requireAccess.HandleAsync(
+            new RequireAccessQuery(command.UserId, AccessPlace.ForNew(command.SpaceId, command.ParentId), AccessLevel.Edit), cancellationToken);
 
         var node = new Node
         {

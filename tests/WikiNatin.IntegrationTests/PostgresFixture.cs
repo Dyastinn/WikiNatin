@@ -1,6 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Testcontainers.PostgreSql;
+using WikiNatin.Data;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.IntegrationTests;
@@ -29,6 +31,7 @@ public class PostgresFixture
         if (isSetUp)
         {
             app.SignInCookie = await app.CreateUserAsync("Test user", isAdmin: true);
+            app.AdminId = await scope.ServiceProvider.GetRequiredService<WikiDbContext>().Users.Select(user => user.Id).SingleAsync();
         }
 
         return app;

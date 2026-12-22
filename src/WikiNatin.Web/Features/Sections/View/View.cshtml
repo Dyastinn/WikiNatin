@@ -4,23 +4,26 @@
     ViewData["Title"] = Model.Section.Title;
 }
 
-<partial name="Sections/_PathTrail" model="new PathTrail(Model.Section.SpaceId, Model.Section.SpaceName, Model.Path)" />
+<partial name="Sections/_PathTrail" model="new PathTrail(Model.Section.SpaceId, Model.Section.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
 <div class="heading">
     <h1 class="page-title">@Model.Section.Title</h1>
     <div class="actions">
-        <a wiki-button="Secondary" asp-page="/Sections/Rename/Rename" asp-route-id="@Model.Section.Id"><wiki-icon name="Pencil" />@Text["Sections.Rename"]</a>
-        @if (Model.Place is not null)
+        @if (Model.Place.CanEdit)
         {
-            <partial name="Permissions/_AccessButton" model="Model.Place" />
+            <a wiki-button="Secondary" asp-page="/Sections/Rename/Rename" asp-route-id="@Model.Section.Id"><wiki-icon name="Pencil" />@Text["Sections.Rename"]</a>
         }
-        <a wiki-button="Secondary" asp-page="/Sections/Delete/Delete" asp-route-id="@Model.Section.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+        <partial name="Permissions/_AccessButton" model="Model.Place" />
+        @if (Model.Place.CanManage)
+        {
+            <a wiki-button="Secondary" asp-page="/Sections/Delete/Delete" asp-route-id="@Model.Section.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+        }
     </div>
 </div>
-<partial name="Permissions/_PrivateBadge" model="Model.Place?.IsPrivate == true" />
+<partial name="Permissions/_PrivateBadge" model="Model.Place.IsPrivate" />
 <hr>
 
-<partial name="Sections/_ChildrenList" model="new ChildrenList(Model.Section.SpaceId, Model.Section.Id, Model.Children, Model.IsArranging)" />
+<partial name="Sections/_ChildrenList" model="new ChildrenList(Model.Section.SpaceId, Model.Section.Id, Model.Children, Model.IsArranging, Model.Place.CanEdit)" />
 
 @section Sidebar {
-    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Section.SpaceName, Model.Tree, Model.Section.Id)" />
+    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Section.SpaceName, Model.Place.SpaceLevel, Model.Tree, Model.Section.Id)" />
 }

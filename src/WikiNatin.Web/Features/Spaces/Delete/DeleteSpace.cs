@@ -1,15 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.Web.Features.Spaces;
 
-public record DeleteSpaceCommand(long Id);
+public record DeleteSpaceCommand(long Id, long UserId);
 
-public class DeleteSpaceHandler(WikiDbContext db)
+public class DeleteSpaceHandler(
+    WikiDbContext db, RequireAccessHandler requireAccess, ILogger<DeleteSpaceHandler> logger)
 {
     // Hides the space and its pages but keeps their rows. False when it doesn't exist or is already deleted.
     public async Task<bool> HandleAsync(DeleteSpaceCommand command, CancellationToken cancellationToken)
     {
+        await requireAccess.HandleAsync(
+            new RequireAccessQuery(command.UserId, AccessPlace.ForSpace(command.Id), AccessLevel.Manage), cancellationToken);
         var now = DateTimeOffset.UtcNow;
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
@@ -24,6 +28,7 @@ public class DeleteSpaceHandler(WikiDbContext db)
             .ExecuteUpdateAsync(node => node.SetProperty(n => n.DeletedAt, now), cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
+        logger.LogInformation("User {UserId} deleted space {SpaceId}.", command.UserId, command.Id);
         return deleted > 0;
     }
 }

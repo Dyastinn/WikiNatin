@@ -23,8 +23,8 @@ public class ViewModel(
 
     public SectionDetails Section { get; private set; } = null!;
 
-    // What the signed-in user can do here. Null when nothing. Doesn't hide the page yet (step 34).
-    public PlaceDetails? Place { get; private set; }
+    // What the signed-in user can do here.
+    public PlaceDetails Place { get; private set; } = null!;
 
     // The sections above this one.
     public IReadOnlyList<PathSection> Path { get; private set; } = [];
@@ -35,21 +35,23 @@ public class ViewModel(
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
-        var section = await getSection.HandleAsync(new GetSectionQuery(id), cancellationToken);
-        if (section is null)
+        var userId = User.GetUserId()!.Value;
+        var section = await getSection.HandleAsync(new GetSectionQuery(id, userId), cancellationToken);
+        var place = await getPlace.HandleAsync(new GetPlaceQuery(userId, AccessPlace.ForNode(id)), cancellationToken);
+        if (section is null || place is null)
         {
             return NotFound();
         }
 
         Section = section;
-        Place = await getPlace.HandleAsync(
-            new GetPlaceQuery(User.GetUserId()!.Value, AccessPlace.ForNode(id)), cancellationToken);
-        Path = await getPath.HandleAsync(new GetPathQuery(section.ParentId), cancellationToken);
+        Place = place;
+        IsArranging &= place.CanEdit;
+        Path = await getPath.HandleAsync(new GetPathQuery(section.ParentId, userId), cancellationToken);
         Children = await listChildren.HandleAsync(
-            new ListChildrenQuery(section.SpaceId, id, PageNumber), cancellationToken);
+            new ListChildrenQuery(section.SpaceId, id, userId, PageNumber), cancellationToken);
         Tree = await getTree.HandleAsync(
             new GetTreeQuery(
-                section.SpaceId, [.. Path.Select(parent => parent.Id), id], null, OpenSections.Read(Request)), cancellationToken);
+                section.SpaceId, userId, [.. Path.Select(parent => parent.Id), id], null, OpenSections.Read(Request)), cancellationToken);
         return Page();
     }
 }

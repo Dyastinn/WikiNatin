@@ -3,12 +3,12 @@ using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Spaces;
 
-public record ListSpacesQuery(int Page);
+public record ListSpacesQuery(long UserId, int Page);
 
 // The newest save of a page. By is null when it is from before accounts.
 public record LastSave(DateTimeOffset At, Person? By);
 
-// LastSave is null when the space has no pages.
+// LastSave is null when the space has no pages the user can view.
 public record SpaceCard(long Id, string Name, string Slug, string? Description, LastSave? LastSave)
 {
     // The cover color, 1 to 8 (components.css). It comes from the id, so a space always keeps its color.
@@ -17,8 +17,12 @@ public record SpaceCard(long Id, string Name, string Slug, string? Description, 
 
 public class ListSpacesHandler(WikiDbContext db)
 {
-    public Task<PagedList<SpaceCard>> HandleAsync(ListSpacesQuery query, CancellationToken cancellationToken) =>
-        db.Spaces
+    // Only the spaces the user can view.
+    public Task<PagedList<SpaceCard>> HandleAsync(ListSpacesQuery query, CancellationToken cancellationToken)
+    {
+        var visible = db.AccessInSpaces(query.UserId, null).Select(access => access.NodeId);
+        return db.Spaces
+            .Where(space => db.AccessToSpace(query.UserId, space.Id) != AccessLevel.None)
             .OrderBy(space => space.Name)
             .ThenBy(space => space.Id)
             .Select(space => new SpaceCard(
@@ -27,7 +31,7 @@ public class ListSpacesHandler(WikiDbContext db)
                 space.Slug,
                 space.Description,
                 db.PageRevisions
-                    .Where(revision => revision.Node.SpaceId == space.Id)
+                    .Where(revision => revision.Node.SpaceId == space.Id && visible.Contains(revision.NodeId))
                     .OrderByDescending(revision => revision.CreatedAt)
                     .ThenByDescending(revision => revision.Id)
                     .Select(revision => new LastSave(
@@ -35,4 +39,5 @@ public class ListSpacesHandler(WikiDbContext db)
                         revision.Author == null ? null : new Person(revision.Author.Id, revision.Author.Name)))
                     .FirstOrDefault()))
             .ToPagedListAsync(query.Page, cancellationToken);
+    }
 }

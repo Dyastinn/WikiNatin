@@ -126,9 +126,9 @@ public class SectionsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         await using var scope = app.Services.CreateAsyncScope();
         var services = scope.ServiceProvider;
         Assert.Null(await services.GetRequiredService<DeletePageHandler>()
-            .HandleAsync(new DeletePageCommand(section), CancellationToken.None));
+            .HandleAsync(new DeletePageCommand(section, app.AdminId), CancellationToken.None));
         Assert.Equal(EditPageResult.PageNotFound, await services.GetRequiredService<EditPageHandler>()
-            .HandleAsync(new EditPageCommand(section, 1, "Changed", "", null), CancellationToken.None));
+            .HandleAsync(new EditPageCommand(section, 1, "Changed", "", app.AdminId), CancellationToken.None));
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/sections/{section}")).StatusCode);
     }
 
@@ -208,12 +208,7 @@ public class SectionsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     private static List<string> GetLinks(string html) =>
         [.. Regex.Matches(html, "<a [^>]*>(?:<span[^>]*></span>)?([^<]*)</a>").Select(match => match.Groups[1].Value)];
 
-    private async Task<long> CreateSpaceAsync(string name)
-    {
-        await using var scope = app.Services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<CreateSpaceHandler>()
-            .HandleAsync(new CreateSpaceCommand(name, null, null), CancellationToken.None);
-    }
+    private Task<long> CreateSpaceAsync(string name) => app.CreateSpaceAsync(name);
 
     private async Task<long> CreateSectionAsync(string name, long? parent = null, long? inSpace = null) =>
         (await TryCreateSectionAsync(name, parent, inSpace ?? spaceId))!.Value;
@@ -222,7 +217,7 @@ public class SectionsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<CreateSectionHandler>()
-            .HandleAsync(new CreateSectionCommand(inSpace, parent, name, null), CancellationToken.None);
+            .HandleAsync(new CreateSectionCommand(inSpace, parent, name, app.AdminId), CancellationToken.None);
     }
 
     private async Task<long> CreatePageAsync(string title, long? section = null) =>
@@ -232,7 +227,7 @@ public class SectionsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<CreatePageHandler>()
-            .HandleAsync(new CreatePageCommand(spaceId, title, "<p>Hi</p>", null, section), CancellationToken.None);
+            .HandleAsync(new CreatePageCommand(spaceId, title, "<p>Hi</p>", app.AdminId, section), CancellationToken.None);
     }
 
     private async Task<int> CountNodesAsync()

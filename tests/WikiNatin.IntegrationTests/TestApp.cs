@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Npgsql;
+using WikiNatin.Data;
 
 namespace WikiNatin.IntegrationTests;
 
@@ -14,6 +15,9 @@ public class TestApp(string? database = null, string environment = "Development"
 
     // Sent by every client, so tests are signed in as this user. Null when nobody is.
     public string? SignInCookie { get; set; }
+
+    // The user of that cookie. An Admin.
+    public long AdminId { get; set; }
 
     public HttpClient CreateSignedOutClient(bool followsRedirects = true)
     {
@@ -42,10 +46,11 @@ public class TestApp(string? database = null, string environment = "Development"
     }
 
     // Every test has its own database. Connections kept open for it would add up to the limit of Postgres.
+    // They are found by the same connection string as in the app.
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
-        await using var connection = new NpgsqlConnection(database ?? Unreachable);
+        await using var connection = new NpgsqlConnection(DataServices.TurnOffJit(database ?? Unreachable));
         NpgsqlConnection.ClearPool(connection);
         GC.SuppressFinalize(this);
     }

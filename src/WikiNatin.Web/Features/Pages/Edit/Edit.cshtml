@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = Text["Pages.Edit"].Value;
     var pageUrl = Url.Page("/Pages/View/View", new { id = Model.Current.Id })!;
-    var spaceUrl = Url.Page("/Spaces/View/View", new { id = Model.Current.SpaceId })!;
+    var spaceUrl = Model.Current.CanViewSpace ? Url.Page("/Spaces/View/View", new { id = Model.Current.SpaceId }) : null;
     var bar = new PageBar(
         Text["Pages.Edit"].Value, Model.Current.SpaceName, spaceUrl, pageUrl);
 }

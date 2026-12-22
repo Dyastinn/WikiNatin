@@ -15,6 +15,7 @@ public class UserClaimsFactory(
     public const string DisplayName = "display_name";
     public const string MustChangePassword = "must_change_password";
     public const string ManageUsers = "manage_users";
+    public const string CreateSpaces = "create_spaces";
 
     protected override async Task<ClaimsIdentity> GenerateClaimsAsync(User user)
     {
@@ -28,6 +29,11 @@ public class UserClaimsFactory(
         if (await db.ProtectedUserIds().ContainsAsync(user.Id))
         {
             identity.AddClaim(new Claim(ManageUsers, "true"));
+        }
+
+        if (await db.CanCreateSpacesAsync(user.Id, CancellationToken.None))
+        {
+            identity.AddClaim(new Claim(CreateSpaces, "true"));
         }
 
         return identity;
@@ -46,6 +52,9 @@ public static class CurrentUser
 
     // Admin, or in a role that can. Not every user and role: some only Admin can change (D16).
     public static bool CanManageUsers(this ClaimsPrincipal user) => user.HasClaim(UserClaimsFactory.ManageUsers, "true");
+
+    // Admin, or in a role that can.
+    public static bool CanCreateSpaces(this ClaimsPrincipal user) => user.HasClaim(UserClaimsFactory.CreateSpaces, "true");
 
     public static string? GetDisplayName(this ClaimsPrincipal user) => user.FindFirstValue(UserClaimsFactory.DisplayName);
 }

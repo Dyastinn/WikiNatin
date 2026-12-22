@@ -24,6 +24,12 @@ public static class Admins
                 && db.Roles.Any(role => role.Id == member.RoleId && role.Name == Role.Admin),
             cancellationToken);
 
+    public static Task<bool> CanCreateSpacesAsync(this WikiDbContext db, long userId, CancellationToken cancellationToken) =>
+        db.UserRoles.AnyAsync(
+            member => member.UserId == userId
+                && db.Roles.Any(role => role.Id == member.RoleId && (role.Name == Role.Admin || role.CanCreateSpaces)),
+            cancellationToken);
+
     // The roles that only Admin can change or give to someone.
     public static IQueryable<long> ProtectedRoleIds(this WikiDbContext db) =>
         db.Roles.Where(role => role.Name == Role.Admin || role.CanManageUsers).Select(role => role.Id);

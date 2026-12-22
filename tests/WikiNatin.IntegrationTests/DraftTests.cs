@@ -19,7 +19,7 @@ public class DraftTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         app = await postgres.StartAppAsync();
         client = app.CreateClient();
         cora = app.CreateSignedOutClient();
-        cora.DefaultRequestHeaders.Add("Cookie", await app.CreateUserAsync("Cora"));
+        cora.DefaultRequestHeaders.Add("Cookie", await app.CreateUserAsync("Cora", allSpaces: AccessLevel.Manage));
         space = await app.CreateSpaceAsync("Network");
         page = await app.CreatePageAsync(space, "Reset");
     }

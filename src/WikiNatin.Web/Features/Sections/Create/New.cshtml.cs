@@ -1,14 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
-using WikiNatin.Web.Features.Spaces;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Sections;
 
 public class NewModel(
-    GetSpaceHandler getSpace,
-    CheckPlaceHandler checkPlace,
+    RequireAccessHandler requireAccess,
     GetPathHandler getPath,
     CreateSectionHandler createSection) : PageModel
 {
@@ -23,21 +23,23 @@ public class NewModel(
     [BindProperty]
     public SectionForm Form { get; set; } = new();
 
-    public SpaceSummary Space { get; private set; } = null!;
+    // The section or space to create it in.
+    public PlaceDetails Place { get; private set; } = null!;
 
     public IReadOnlyList<PathSection> Path { get; private set; } = [];
 
     public async Task<IActionResult> OnGetAsync(long spaceId, CancellationToken cancellationToken)
     {
-        var space = await getSpace.HandleAsync(new GetSpaceQuery(spaceId), cancellationToken);
-        if (space is null
-            || !await checkPlace.HandleAsync(new CheckPlaceQuery(spaceId, SectionId), cancellationToken))
+        var userId = User.GetUserId()!.Value;
+        var place = await requireAccess.HandleAsync(
+            new RequireAccessQuery(userId, AccessPlace.ForNew(spaceId, SectionId), AccessLevel.Edit), cancellationToken);
+        if (place.SpaceId != spaceId || place.Kind == NodeKind.Page)
         {
             return NotFound();
         }
 
-        Space = space;
-        Path = await getPath.HandleAsync(new GetPathQuery(SectionId), cancellationToken);
+        Place = place;
+        Path = await getPath.HandleAsync(new GetPathQuery(SectionId, userId), cancellationToken);
         return Page();
     }
 
@@ -49,7 +51,7 @@ public class NewModel(
         }
 
         var id = await createSection.HandleAsync(
-            new CreateSectionCommand(spaceId, SectionId, Form.Name!, User.GetUserId(), BelowId), cancellationToken);
+            new CreateSectionCommand(spaceId, SectionId, Form.Name!, User.GetUserId()!.Value, BelowId), cancellationToken);
         if (id is null)
         {
             return NotFound();

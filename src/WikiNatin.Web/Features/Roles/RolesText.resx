@@ -46,7 +46,7 @@
     <value>Create spaces</value>
   </data>
   <data name="Roles.CreateSpacesNote" xml:space="preserve">
-    <value>Add new spaces to the wiki.</value>
+    <value>Add new spaces to the wiki. This role can then manage them.</value>
   </data>
   <data name="Roles.Created" xml:space="preserve">
     <value>Role created</value>

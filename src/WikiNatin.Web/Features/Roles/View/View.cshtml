@@ -41,7 +41,6 @@
             .Prepend(new LevelRow("AllSpaces", null, IconName.Shield, Text["Permissions.AllSpaces"], null, Model.Details.AllSpacesLevel))
             .ToList();
         var table = new LevelTable(Text["Roles.Access"], rows);
-        <partial name="Permissions/_NotYet" />
         <form method="post" action="@Url.Page(null, null, new { handler = "Access", s = Model.Spaces.Page })" asp-antiforgery="true" class="form">
             <partial name="Permissions/_LevelTable" model="table" />
             <partial name="Permissions/_LevelHelp" />

@@ -9,10 +9,11 @@ let label = null;
 let timer;
 
 // What the pointer is on: the link of a section or of the space, but nothing inside the dragged item itself.
+// data-fixed="true" marks what the person can't manage. That can't be moved, and nothing can be moved into it.
 function findTarget(element, id) {
     const link = element?.closest(".tree-link");
     const section = link?.nextElementSibling?.dataset.section;
-    const canDrop = link && (section || link.matches(".tree-space"));
+    const canDrop = link && link.dataset.fixed !== "true" && (section || link.matches(".tree-space"));
     return canDrop && section !== id && !link.closest(`details[data-section="${id}"]`) ? link : null;
 }
 
@@ -109,7 +110,7 @@ sidebar.addEventListener("dragstart", (event) => event.preventDefault());
 sidebar.addEventListener("pointerdown", (event) => {
     const link = event.target.closest(".tree-link");
     const id = link?.parentElement.dataset.node;
-    if (id && event.pointerType === "mouse" && event.button === 0) {
+    if (id && link.dataset.fixed !== "true" && event.pointerType === "mouse" && event.button === 0) {
         drag = { link, id, title: link.textContent, x: event.clientX, y: event.clientY, isMoving: false };
     }
 });

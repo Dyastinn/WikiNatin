@@ -72,9 +72,9 @@ public class AccessModel(
             .Where(role => role.Name != Role.Admin && !added.Contains(role.Id))];
         GrantsAbove = await listGrantsAbove.HandleAsync(
             new ListGrantsAboveQuery(UserId, details.Place), cancellationToken);
-        Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId), cancellationToken);
+        Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId, UserId), cancellationToken);
         Tree = await getTree.HandleAsync(
-            new GetTreeQuery(details.SpaceId, [.. Path.Select(section => section.Id)], ItemId, OpenSections.Read(Request)),
+            new GetTreeQuery(details.SpaceId, UserId, [.. Path.Select(section => section.Id)], ItemId, OpenSections.Read(Request)),
             cancellationToken);
         return Page();
     }

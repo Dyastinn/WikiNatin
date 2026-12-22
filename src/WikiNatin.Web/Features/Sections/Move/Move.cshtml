@@ -19,25 +19,29 @@
             <li><a asp-page="/Sections/Move/Move" asp-route-id="@item.Id" aria-current="@(Model.PlaceId is null ? "location" : null)">@item.SpaceName</a></li>
             @foreach (var above in Model.Path)
             {
-                <li><a asp-page="/Sections/Move/Move" asp-route-id="@item.Id" asp-route-to="@above.Id" aria-current="@(above.Id == Model.PlaceId ? "location" : null)">@above.Title</a></li>
+                if (above.CanView)
+                {
+                    <li><a asp-page="/Sections/Move/Move" asp-route-id="@item.Id" asp-route-to="@above.Id" aria-current="@(above.Id == Model.PlaceId ? "location" : null)">@above.Title</a></li>
+                }
+                else
+                {
+                    <li>@above.Title</li>
+                }
             }
         </ol>
     </nav>
 
     <form method="post" action="@Url.Page("/Sections/Move/Move", new { id = item.Id, to = Model.PlaceId })" asp-antiforgery="true" class="form">
         <div class="actions">
-            <button wiki-button="Primary" disabled="@isThere">@Text["Sections.MoveHere"]</button>
-            @if (item.SectionId is null)
-            {
-                <a wiki-button="Link" asp-page="/Spaces/View/View" asp-route-id="@item.SpaceId" asp-route-arrange="true">@Text["App.Cancel"]</a>
-            }
-            else
-            {
-                <a wiki-button="Link" asp-page="/Sections/View/View" asp-route-id="@item.SectionId" asp-route-arrange="true">@Text["App.Cancel"]</a>
-            }
+            <button wiki-button="Primary" disabled="@(isThere || !Model.CanMoveHere)">@Text["Sections.MoveHere"]</button>
+            <a wiki-button="Link" href="@Model.BackUrl">@Text["App.Cancel"]</a>
             @if (isThere)
             {
                 <span class="page-note">@Text["Sections.AlreadyHere"]</span>
+            }
+            else if (!Model.CanMoveHere)
+            {
+                <span class="page-note">@Text["Sections.CantMoveHere"]</span>
             }
         </div>
     </form>

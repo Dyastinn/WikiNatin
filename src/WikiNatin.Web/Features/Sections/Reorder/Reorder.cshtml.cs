@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Sections;
 
@@ -28,7 +29,7 @@ public class ReorderModel(ReorderItemHandler reorderItem) : PageModel
             return BadRequest();
         }
 
-        var item = await reorderItem.HandleAsync(new ReorderItemCommand(id, To, NeighborId), cancellationToken);
+        var item = await reorderItem.HandleAsync(new ReorderItemCommand(id, To, User.GetUserId()!.Value, NeighborId), cancellationToken);
         if (item is null)
         {
             return NotFound();

@@ -77,9 +77,9 @@ Features: [m5-permissions.md](features/m5-permissions.md)
 - [x] **32 Access check and test matrix** (F-50, F-56): database tests prove who can do what on a fixed tree.
 - [x] **33 Giving access** (F-51, F-58): you can give a role access on a space, section or page, and make a section or page private.
 - [x] **33a The page of a role** (F-51, F-45): you choose in one table what a role can open, and whether it can create spaces and manage users.
-- [ ] **34 Enforce on pages that show content** (F-53, F-54): users see only what they were granted; the rest returns 404.
-- [ ] **35 Enforce on changes** (F-54): users can change only what their level allows, drafts included. Only Admin and roles that can create spaces do that.
-- [ ] **36 Way in to a granted section** (F-57): someone with access to one section can reach it from the home page.
+- [x] **34 Enforce on pages that show content** (F-53, F-54): users see only what they were granted; the rest returns 404. Only Admin and roles that can create spaces do that.
+- [x] **35 Enforce on changes** (F-54): users can change only what their level allows, drafts included.
+- [x] **36 Way in to a granted section** (F-57): someone with access to one section can reach it from the home page. Deleting something leads to a place they can open.
 - [ ] **37 "Who can see this" panel** (F-52): you can see who has access and where it comes from.
 - [ ] **38 Moving between spaces** (F-55): a move warns who will gain access.
 

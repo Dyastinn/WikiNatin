@@ -1,4 +1,5 @@
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -18,6 +19,10 @@ public record DraftPlace
     public static DraftPlace ForPage(long id) => new() { PageId = id };
 
     public static DraftPlace ForNewPage(long spaceId, long? sectionId) => new() { SpaceId = spaceId, SectionId = sectionId };
+
+    // What someone needs to be able to edit, to write there.
+    public AccessPlace GetAccessPlace() =>
+        PageId is null ? AccessPlace.ForNew(SpaceId!.Value, SectionId) : AccessPlace.ForNode(PageId.Value);
 }
 
 public static class DraftQueries

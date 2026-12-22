@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
 
@@ -173,7 +174,7 @@ public class MoveTests(PostgresFixture postgres) : IClassFixture<PostgresFixture
 
         foreach (var id in new[] { reset, 999 })
         {
-            Assert.Equal(MoveItemResult.ItemNotFound, await MoveAsync(id, cables));
+            await Assert.ThrowsAsync<NoAccessException>(() => MoveAsync(id, cables));
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/sections/move/{id}")).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await PostAsync(id, cables, token)).StatusCode);
         }
@@ -204,7 +205,7 @@ public class MoveTests(PostgresFixture postgres) : IClassFixture<PostgresFixture
     {
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<MoveItemHandler>()
-            .HandleAsync(new MoveItemCommand(id, section), CancellationToken.None);
+            .HandleAsync(new MoveItemCommand(id, section, app.AdminId), CancellationToken.None);
     }
 
     private Task<HttpResponseMessage> PostAsync(long id, object place, string token) =>

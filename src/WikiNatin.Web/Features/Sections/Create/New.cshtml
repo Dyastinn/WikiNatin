@@ -5,7 +5,7 @@
 }
 
 <div class="page">
-    <partial name="Sections/_PathTrail" model="new PathTrail(Model.Space.Id, Model.Space.Name, Model.Path)" />
+    <partial name="Sections/_PathTrail" model="new PathTrail(Model.Place.SpaceId, Model.Place.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
     <h1>@Text["Sections.New"]</h1>
 
     <form method="post" class="form">
@@ -14,7 +14,7 @@
             <button wiki-button="Primary">@Text["Sections.Create"]</button>
             @if (Model.SectionId is null)
             {
-                <a wiki-button="Link" asp-page="/Spaces/View/View" asp-route-id="@Model.Space.Id">@Text["App.Cancel"]</a>
+                <a wiki-button="Link" asp-page="/Spaces/View/View" asp-route-id="@Model.Place.SpaceId">@Text["App.Cancel"]</a>
             }
             else
             {

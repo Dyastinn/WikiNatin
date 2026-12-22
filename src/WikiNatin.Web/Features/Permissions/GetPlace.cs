@@ -5,7 +5,8 @@ namespace WikiNatin.Web.Features.Permissions;
 
 public record GetPlaceQuery(long UserId, AccessPlace Place);
 
-// Kind is null for a space. SectionId is the section it is in. Level is what the user can do there.
+// Kind is null for a space. SectionId is the section it is in. Level is what the user can do there, and SpaceLevel in
+// the space around it.
 public record PlaceDetails(
     AccessPlace Place,
     string Name,
@@ -13,9 +14,14 @@ public record PlaceDetails(
     bool IsPrivate,
     long SpaceId,
     string SpaceName,
+    AccessLevel SpaceLevel,
     long? SectionId,
     AccessLevel Level)
 {
+    public bool CanViewSpace => SpaceLevel != AccessLevel.None;
+
+    public bool CanEdit => Level >= AccessLevel.Edit;
+
     public bool CanManage => Level == AccessLevel.Manage;
 }
 
@@ -29,12 +35,14 @@ public class GetPlaceHandler(WikiDbContext db)
             ? await db.Spaces
                 .Where(space => space.Id == place.SpaceId)
                 .Select(space => new PlaceDetails(
-                    place, space.Name, null, false, space.Id, space.Name, null, db.AccessToSpace(query.UserId, space.Id)))
+                    place, space.Name, null, false, space.Id, space.Name,
+                    db.AccessToSpace(query.UserId, space.Id), null, db.AccessToSpace(query.UserId, space.Id)))
                 .SingleOrDefaultAsync(cancellationToken)
             : await db.Nodes
                 .Where(node => node.Id == place.NodeId)
                 .Select(node => new PlaceDetails(
-                    place, node.Title, node.Kind, node.IsPrivate, node.SpaceId, node.Space.Name, node.ParentId,
+                    place, node.Title, node.Kind, node.IsPrivate, node.SpaceId, node.Space.Name,
+                    db.AccessToSpace(query.UserId, node.SpaceId), node.ParentId,
                     db.AccessToNode(query.UserId, node.Id)))
                 .SingleOrDefaultAsync(cancellationToken);
         return details?.Level == AccessLevel.None ? null : details;

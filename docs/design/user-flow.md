@@ -105,8 +105,8 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Roles, in Settings, for who manages users | `/roles`, `/roles/new`, `/roles/{id}`, `/roles/edit/{id}`, `/roles/delete/{id}` |
 | Access, needs manage | `/access?space={id}`, or `/access?item={id}` for a section or page |
 | Setup, only until the first account exists | `/setup` |
-| Home | `/` |
-| New space | `/spaces/new` |
+| Home, with the spaces someone can view, and what is shared with them inside others | `/`, with `?s=` for more shared items |
+| New space, for Admin and roles that can create spaces | `/spaces/new` |
 | Space | `/spaces/{id}/{slug}` |
 | Edit space | `/spaces/edit/{id}` |
 | Delete space | `/spaces/delete/{id}` |

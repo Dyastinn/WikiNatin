@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.Web.Features.Sections;
 
@@ -14,11 +15,11 @@ public enum ReorderTo
 }
 
 // Changes the place of a page or section among what is in the same space or section.
-public record ReorderItemCommand(long Id, ReorderTo To, long? NeighborId = null);
+public record ReorderItemCommand(long Id, ReorderTo To, long UserId, long? NeighborId = null);
 
 public record ReorderedItem(long SpaceId, long? SectionId, bool IsChanged);
 
-public class ReorderItemHandler(WikiDbContext db)
+public class ReorderItemHandler(WikiDbContext db, RequireAccessHandler requireAccess)
 {
     // Null when there is no such item. Nothing changes when it is already there, or the neighbor is gone.
     public async Task<ReorderedItem?> HandleAsync(ReorderItemCommand command, CancellationToken cancellationToken)
@@ -32,16 +33,33 @@ public class ReorderItemHandler(WikiDbContext db)
             return null;
         }
 
+        await requireAccess.HandleAsync(
+            new RequireAccessQuery(command.UserId, AccessPlace.ForNode(command.Id), AccessLevel.View), cancellationToken);
+
+        // Whoever can view the item may know that it is there, also when they can't view what it is in.
+        var level = await db.Nodes
+            .Where(node => node.Id == command.Id)
+            .Select(node => node.ParentId == null
+                ? db.AccessToSpace(command.UserId, node.SpaceId)
+                : db.AccessToNode(command.UserId, node.ParentId.Value))
+            .SingleOrDefaultAsync(cancellationToken);
+        if (level < AccessLevel.Edit)
+        {
+            throw new NoAccessException(canView: true);
+        }
+
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.LockTreeAsync(item.SpaceId, cancellationToken);
 
-        var ids = await db.Nodes
+        var visible = db.AccessInSpaces(command.UserId, item.SpaceId).Select(access => access.NodeId);
+        var siblings = await db.Nodes
             .Where(node => node.SpaceId == item.SpaceId && node.ParentId == item.ParentId)
             .OrderBy(node => node.Position)
             .ThenBy(node => node.Id)
-            .Select(node => node.Id)
+            .Select(node => new { node.Id, CanView = visible.Contains(node.Id) })
             .ToListAsync(cancellationToken);
-        var isChanged = Reorder(ids, command);
+        var ids = siblings.ConvertAll(node => node.Id);
+        var isChanged = Reorder(ids, siblings.Where(node => node.CanView).Select(node => node.Id).ToList(), command);
         if (isChanged)
         {
             await db.Database.ExecuteSqlAsync($"""
@@ -55,19 +73,23 @@ public class ReorderItemHandler(WikiDbContext db)
         return new ReorderedItem(item.SpaceId, item.ParentId, isChanged);
     }
 
-    private static bool Reorder(List<long> ids, ReorderItemCommand command)
+    // Goes past the neighbor that the person sees. What they can't view doesn't count, or nothing would seem to happen.
+    private static bool Reorder(List<long> ids, List<long> visible, ReorderItemCommand command)
     {
-        var from = ids.IndexOf(command.Id);
-        var neighbor = command.To switch
+        var place = visible.IndexOf(command.Id);
+        var next = command.To switch
         {
-            ReorderTo.Up => from - 1,
-            ReorderTo.Down => from + 1,
-            _ => ids.IndexOf(command.NeighborId ?? 0),
+            ReorderTo.Up => place - 1,
+            ReorderTo.Down => place + 1,
+            _ => visible.IndexOf(command.NeighborId ?? 0),
         };
-        if (from < 0 || neighbor < 0 || neighbor >= ids.Count || neighbor == from)
+        if (place < 0 || next < 0 || next >= visible.Count || next == place)
         {
             return false;
         }
+
+        var from = ids.IndexOf(command.Id);
+        var neighbor = ids.IndexOf(visible[next]);
 
         var to = command.To is ReorderTo.Down or ReorderTo.Below ? neighbor + 1 : neighbor;
         if (to > from)

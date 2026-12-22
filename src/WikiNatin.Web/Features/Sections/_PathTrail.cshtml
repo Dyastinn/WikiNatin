@@ -3,10 +3,24 @@
 
 <nav class="path" id="path" aria-label="@Text["Sections.Path"]">
     <ol>
-        <li><a asp-page="/Spaces/View/View" asp-route-id="@Model.SpaceId">@Model.SpaceName</a></li>
+        @if (Model.CanViewSpace)
+        {
+            <li><a asp-page="/Spaces/View/View" asp-route-id="@Model.SpaceId">@Model.SpaceName</a></li>
+        }
+        else
+        {
+            <li>@Model.SpaceName</li>
+        }
         @foreach (var parent in Model.Sections)
         {
-            <li><a asp-page="/Sections/View/View" asp-route-id="@parent.Id" asp-route-slug="@Slug.From(parent.Title, "section")">@parent.Title</a></li>
+            if (parent.CanView)
+            {
+                <li><a asp-page="/Sections/View/View" asp-route-id="@parent.Id" asp-route-slug="@Slug.From(parent.Title, "section")">@parent.Title</a></li>
+            }
+            else
+            {
+                <li>@parent.Title</li>
+            }
         }
     </ol>
 </nav>
