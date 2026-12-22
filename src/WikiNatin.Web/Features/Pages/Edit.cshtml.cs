@@ -5,7 +5,7 @@ using Microsoft.Extensions.Localization;
 namespace WikiNatin.Web.Features.Pages;
 
 public class EditModel(
-    GetPageHandler getPage, EditPageHandler editPage, IStringLocalizer<UiText> text) : PageModel
+    GetPageHandler getPage, EditPageHandler editPage, IStringLocalizer text) : PageModel
 {
     [BindProperty]
     public PageForm Form { get; set; } = new();

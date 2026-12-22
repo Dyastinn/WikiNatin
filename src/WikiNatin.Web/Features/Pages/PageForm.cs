@@ -3,7 +3,7 @@ using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Pages;
 
-// What a person fills in to write a page. Error messages are names in UiText.resx.
+// What a person fills in to write a page. Error messages are names in PagesText.resx.
 public class PageForm
 {
     [Required(ErrorMessage = "Pages.TitleRequired")]

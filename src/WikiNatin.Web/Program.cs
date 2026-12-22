@@ -1,5 +1,5 @@
+using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
-using WikiNatin.Web;
 using WikiNatin.Web.Features.Pages;
 using WikiNatin.Web.Features.Spaces;
 using WikiNatin.Web.Infrastructure;
@@ -10,9 +10,10 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 builder.Services.AddRazorPages(options => options.RootDirectory = "/Features")
     .AddDataAnnotationsLocalization(options =>
-        options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(UiText)));
+        options.DataAnnotationLocalizerProvider = (_, factory) => new FeatureText(factory));
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddLocalization();
+builder.Services.AddSingleton<IStringLocalizer, FeatureText>();
 builder.Services.AddWikiData();
 builder.Services.AddSpaces();
 builder.Services.AddPages();

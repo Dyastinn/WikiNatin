@@ -17,6 +17,22 @@ const Callout = Node.create({
     renderHTML: ({ HTMLAttributes }) => ["aside", HTMLAttributes, 0],
 });
 
+// Outside a table these do nothing, so the keys keep their normal use there.
+const Tables = TableKit.extend({
+    addKeyboardShortcuts() {
+        return {
+            "Alt-Shift-Enter": () => !isInTable(this.editor) && this.editor.commands.insertTable(newTable),
+            "Alt-Shift-ArrowDown": () => this.editor.commands.addRowAfter(),
+            "Alt-Shift-ArrowUp": () => this.editor.commands.addRowBefore(),
+            "Alt-Shift-ArrowRight": () => this.editor.commands.addColumnAfter(),
+            "Alt-Shift-ArrowLeft": () => this.editor.commands.addColumnBefore(),
+            "Alt-Shift-Backspace": () => this.editor.commands.deleteRow(),
+            "Alt-Shift-Delete": () => this.editor.commands.deleteColumn(),
+        };
+    },
+});
+const newTable = { rows: 3, cols: 3, withHeaderRow: true };
+
 // What each tool does. isActive shows it as pressed, and canRun turns it off when it does nothing here.
 const isInTable = (editor) => editor.isActive("table");
 const tools = {
@@ -32,10 +48,12 @@ const tools = {
     blockquote: { run: (chain) => chain.toggleBlockquote(), isActive: (editor) => editor.isActive("blockquote") },
     codeBlock: { run: (chain) => chain.toggleCodeBlock(), isActive: (editor) => editor.isActive("codeBlock") },
     insertTable: {
-        run: (chain) => chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
+        run: (chain) => chain.insertTable(newTable),
         canRun: (editor) => !isInTable(editor),
     },
+    addRowAbove: { run: (chain) => chain.addRowBefore(), canRun: isInTable },
     addRow: { run: (chain) => chain.addRowAfter(), canRun: isInTable },
+    addColumnLeft: { run: (chain) => chain.addColumnBefore(), canRun: isInTable },
     addColumn: { run: (chain) => chain.addColumnAfter(), canRun: isInTable },
     deleteRow: { run: (chain) => chain.deleteRow(), canRun: isInTable },
     deleteColumn: { run: (chain) => chain.deleteColumn(), canRun: isInTable },
@@ -70,7 +88,7 @@ function start(field) {
                 heading: { levels: [2, 3, 4] },
                 link: { openOnClick: false, HTMLAttributes: { target: null, rel: null } },
             }),
-            TableKit,
+            Tables,
             Callout,
             Placeholder.configure({ placeholder: field.dataset.placeholder }),
         ],

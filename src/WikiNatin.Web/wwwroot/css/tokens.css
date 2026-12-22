@@ -21,10 +21,12 @@
     --space-6: 24px;
 
     --font-body: "Inter", system-ui, sans-serif;
-    --text-body: 14px;
-    --text-label: 13px;
-    --text-title: 18px;
-    --text-page: 26px;
+    /* Text grows a little on large screens, and stays as it is up to about 1400px wide. */
+    --text-body: clamp(14px, 12.8px + 0.085vw, 16px);
+    --text-label: clamp(13px, 11.8px + 0.085vw, 15px);
+    --text-title: clamp(18px, 15.6px + 0.17vw, 22px);
+    --text-page: clamp(26px, 20.4px + 0.4vw, 34px);
+    --text-prose: clamp(16px, 13.6px + 0.17vw, 20px);
     --weight-medium: 500;
     --weight-bold: 600;
 
@@ -33,10 +35,9 @@
     --shadow-soft: 0 1px 2px rgb(16 24 40 / 6%);
     --shadow-raised: 0 8px 24px rgb(16 24 40 / 14%);
 
-    /* Grows with the window, between 200 and 300px. */
-    --sidebar-width: clamp(200px, 18vw, 300px);
-    --form-width: 960px;
-    --page-width: 780px;
+    /* Widths grow with the window. */
+    --sidebar-width: clamp(200px, 14vw, 340px);
+    --page-width: max(780px, 50vw);
     --bar-height: 60px;
 }
 

@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
-using WikiNatin.Web;
 
 namespace WikiNatin.IntegrationTests;
 
@@ -14,7 +13,7 @@ public class UiTextTests
         // Arrange
         await using var application = new TestApp();
         var webFolder = application.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath;
-        var text = application.Services.GetRequiredService<IStringLocalizer<UiText>>();
+        var text = application.Services.GetRequiredService<IStringLocalizer>();
 
         // Act: find each name in Text["..."] (pages) and ErrorMessage = "..." (forms).
         var names = Directory
@@ -28,5 +27,23 @@ public class UiTextTests
         // Assert
         Assert.NotEmpty(names);
         Assert.Empty(missing);
+    }
+
+    [Fact]
+    public async Task Every_text_is_in_the_file_of_its_feature()
+    {
+        await using var application = new TestApp();
+        var webFolder = application.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath;
+
+        var files = Directory.GetFiles(webFolder, "*Text.resx", SearchOption.AllDirectories);
+
+        Assert.NotEmpty(files);
+        foreach (var file in files)
+        {
+            var feature = Path.GetFileName(file)[..^"Text.resx".Length];
+            Assert.All(
+                Regex.Matches(File.ReadAllText(file), "<data name=\"([^\"]+)\""),
+                name => Assert.StartsWith(feature + ".", name.Groups[1].Value));
+        }
     }
 }

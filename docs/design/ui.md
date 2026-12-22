@@ -20,9 +20,11 @@ Every text box uses `<wiki-field>`. Required fields get a red * by themselves, f
 ## Screen sizes
 
 - Phones first: plain blocks that stack, wrapping rows, and widths that shrink. Add a media query only when that isn't enough.
-- Up to 768px wide, the side menu becomes a bar on top. Above that, the side menu and the content both grow with the window. Only forms (960px) and wiki pages (780px) have a maximum width, to stay readable.
+- Up to 768px wide, the side menu becomes a bar on top. Above that, the side menu, page column, forms and windows all grow with the screen.
+- Nothing stops at a fixed width. Use the width and text tokens in `tokens.css`, or `vw`. Text also grows a little on screens wider than about 1400px, so long lines stay readable.
 - Touch styles use `pointer: coarse`: 44px targets and 16px text in fields.
 - While writing a page, the bar with Save and the row of tools stay on top. On phones the tools are one row that scrolls sideways, and menus open at the bottom of the screen.
+- Times use `<wiki-time>`: the server writes UTC, and the browser shows it in the time zone of the person reading.
 - Wide content, such as tables and code in pages, scrolls inside its own box, never the whole page.
 
 ## Look
@@ -33,7 +35,7 @@ A clean, quiet settings-app style (like Untitled UI):
 - 1px light borders, about 8px rounded corners, very soft shadows on fields and buttons.
 - Dotted dividers between groups.
 - A left nav with a blue bar on the active item, next to a content panel; two-column form grids.
-- Compact text: 14px body, 13px labels. Wiki pages are for reading, so they use 16px text and a 780px column, the same while writing.
+- Compact text on normal screens: 14px body, 13px labels, 16px for wiki pages. All of it grows on large screens. Writing and reading use the same column.
 
 Bootstrap was considered and rejected: reaching this look means overriding most of its defaults, and its JavaScript isn't needed.
 

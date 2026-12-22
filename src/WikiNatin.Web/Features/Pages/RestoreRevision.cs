@@ -1,0 +1,17 @@
+namespace WikiNatin.Web.Features.Pages;
+
+// NewestNumber is the newest revision the person knew about when they pressed Restore.
+public record RestoreRevisionCommand(long PageId, int Number, int NewestNumber);
+
+public class RestoreRevisionHandler(GetPageHandler getPage, EditPageHandler editPage)
+{
+    // Restoring is an edit with the old title and text, so nothing in the history is lost.
+    public async Task<EditPageResult> HandleAsync(RestoreRevisionCommand command, CancellationToken cancellationToken)
+    {
+        var old = await getPage.HandleAsync(new GetPageQuery(command.PageId, command.Number), cancellationToken);
+        return old is null
+            ? EditPageResult.PageNotFound
+            : await editPage.HandleAsync(
+                new EditPageCommand(command.PageId, command.NewestNumber, old.Title, old.Html), cancellationToken);
+    }
+}

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Editor.AddColumn" xml:space="preserve">
+    <value>Add column to the right</value>
+  </data>
+  <data name="Editor.AddColumnLeft" xml:space="preserve">
+    <value>Add column to the left</value>
+  </data>
+  <data name="Editor.AddRow" xml:space="preserve">
+    <value>Add row below</value>
+  </data>
+  <data name="Editor.AddRowAbove" xml:space="preserve">
+    <value>Add row above</value>
+  </data>
+  <data name="Editor.Bold" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="Editor.BulletList" xml:space="preserve">
+    <value>Bullet list</value>
+  </data>
+  <data name="Editor.Callout" xml:space="preserve">
+    <value>Callout</value>
+  </data>
+  <data name="Editor.CalloutDanger" xml:space="preserve">
+    <value>Danger</value>
+  </data>
+  <data name="Editor.CalloutInfo" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Editor.CalloutRemove" xml:space="preserve">
+    <value>Remove callout</value>
+  </data>
+  <data name="Editor.CalloutTip" xml:space="preserve">
+    <value>Tip</value>
+  </data>
+  <data name="Editor.CalloutWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Editor.CodeBlock" xml:space="preserve">
+    <value>Code block</value>
+  </data>
+  <data name="Editor.DeleteColumn" xml:space="preserve">
+    <value>Delete column</value>
+  </data>
+  <data name="Editor.DeleteRow" xml:space="preserve">
+    <value>Delete row</value>
+  </data>
+  <data name="Editor.DeleteTable" xml:space="preserve">
+    <value>Delete table</value>
+  </data>
+  <data name="Editor.FullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="Editor.Heading" xml:space="preserve">
+    <value>Heading</value>
+  </data>
+  <data name="Editor.Help" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="Editor.HelpAnywhere" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Editor.HelpTable" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Editor.HelpTyping" xml:space="preserve">
+    <value>Line start</value>
+  </data>
+  <data name="Editor.InlineCode" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Editor.InsertTable" xml:space="preserve">
+    <value>Insert table</value>
+  </data>
+  <data name="Editor.Italic" xml:space="preserve">
+    <value>Italic</value>
+  </data>
+  <data name="Editor.Label" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="Editor.LineBreak" xml:space="preserve">
+    <value>Line break</value>
+  </data>
+  <data name="Editor.Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Editor.LinkAddress" xml:space="preserve">
+    <value>Link address</value>
+  </data>
+  <data name="Editor.LinkRemove" xml:space="preserve">
+    <value>Remove link</value>
+  </data>
+  <data name="Editor.LinkSave" xml:space="preserve">
+    <value>Save link</value>
+  </data>
+  <data name="Editor.NextCell" xml:space="preserve">
+    <value>Next cell</value>
+  </data>
+  <data name="Editor.NumberedList" xml:space="preserve">
+    <value>Numbered list</value>
+  </data>
+  <data name="Editor.Paragraph" xml:space="preserve">
+    <value>Paragraph</value>
+  </data>
+  <data name="Editor.Placeholder" xml:space="preserve">
+    <value>Start writing…</value>
+  </data>
+  <data name="Editor.Quote" xml:space="preserve">
+    <value>Quote</value>
+  </data>
+  <data name="Editor.Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="Editor.SavePage" xml:space="preserve">
+    <value>Save the page</value>
+  </data>
+  <data name="Editor.SmallHeading" xml:space="preserve">
+    <value>Small heading</value>
+  </data>
+  <data name="Editor.Strikethrough" xml:space="preserve">
+    <value>Strikethrough</value>
+  </data>
+  <data name="Editor.Subheading" xml:space="preserve">
+    <value>Subheading</value>
+  </data>
+  <data name="Editor.Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Editor.TextStyle" xml:space="preserve">
+    <value>Text style</value>
+  </data>
+  <data name="Editor.Tools" xml:space="preserve">
+    <value>Formatting</value>
+  </data>
+  <data name="Editor.Underline" xml:space="preserve">
+    <value>Underline</value>
+  </data>
+  <data name="Editor.Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+</root>

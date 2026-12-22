@@ -8,9 +8,12 @@
     <p class="path"><a asp-page="/Spaces/View" asp-route-id="@Model.Details.SpaceId">@Model.Details.SpaceName</a></p>
     <div class="heading">
         <h1 class="page-title">@Model.Details.Title</h1>
-        <a wiki-button="Secondary" asp-page="Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
+        <div class="actions">
+            <a wiki-button="Secondary" asp-page="Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
+            <a wiki-button="Secondary" asp-page="History" asp-route-id="@Model.Details.Id"><wiki-icon name="History" />@Text["Pages.HistoryShort"]</a>
+        </div>
     </div>
-    <p class="page-note">@Text["Pages.LastEdited", Text["Pages.UnknownAuthor"], Model.Details.EditedAt.ToLocalTime().ToString("d MMMM yyyy")]</p>
+    <p class="page-note">@Text["Pages.LastEdited", Text["Pages.UnknownAuthor"]] · <wiki-time value="Model.Details.EditedAt" /></p>
     @* Safe: PageContentReader cleaned this HTML before it was saved. *@
     <div class="prose">@Html.Raw(Model.Details.Html)</div>
 </article>

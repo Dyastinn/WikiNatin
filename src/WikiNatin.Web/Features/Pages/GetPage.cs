@@ -3,17 +3,19 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Pages;
 
-public record GetPageQuery(long Id);
+// Without a number, the newest revision.
+public record GetPageQuery(long Id, int? RevisionNumber = null);
 
 public record PageDetails(
     long Id, long SpaceId, string SpaceName, int RevisionNumber, string Title, string Html, DateTimeOffset EditedAt);
 
 public class GetPageHandler(WikiDbContext db)
 {
-    // The newest revision. Null when the page or its space doesn't exist or is deleted.
+    // Null when the page, its space or the revision doesn't exist or is deleted.
     public Task<PageDetails?> HandleAsync(GetPageQuery query, CancellationToken cancellationToken) =>
         db.PageRevisions
             .Where(revision => revision.NodeId == query.Id)
+            .Where(revision => query.RevisionNumber == null || revision.Number == query.RevisionNumber)
             .OrderByDescending(revision => revision.Number)
             .Select(revision => new PageDetails(
                 revision.NodeId,

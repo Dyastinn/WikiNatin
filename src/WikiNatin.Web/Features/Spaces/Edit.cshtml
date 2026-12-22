@@ -4,12 +4,14 @@
     ViewData["Title"] = Text["Spaces.Edit"].Value;
 }
 
-<h1>@Text["Spaces.Edit"]</h1>
+<div class="page">
+    <h1>@Text["Spaces.Edit"]</h1>
 
-<form method="post" class="form">
-    <partial name="_SpaceFields" for="Form" />
-    <div class="actions">
-        <button wiki-button="Primary">@Text["App.Save"]</button>
-        <a wiki-button="Link" asp-page="View" asp-route-id="@Model.Id">@Text["App.Cancel"]</a>
-    </div>
-</form>
+    <form method="post" class="form">
+        <partial name="_SpaceFields" for="Form" />
+        <div class="actions">
+            <button wiki-button="Primary">@Text["App.Save"]</button>
+            <a wiki-button="Link" asp-page="View" asp-route-id="@Model.Id">@Text["App.Cancel"]</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Pages.Conflict" xml:space="preserve">
+    <value>Someone else saved this page while you were editing. Your text is below, but it isn't saved yet. Saving now replaces their version.</value>
+  </data>
+  <data name="Pages.ContentRefused" xml:space="preserve">
+    <value>This content is nested too deeply to be saved.</value>
+  </data>
+  <data name="Pages.ContentTooLong" xml:space="preserve">
+    <value>The content is too long.</value>
+  </data>
+  <data name="Pages.CurrentVersion" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="Pages.Edit" xml:space="preserve">
+    <value>Edit page</value>
+  </data>
+  <data name="Pages.Heading" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="Pages.History" xml:space="preserve">
+    <value>Page history</value>
+  </data>
+  <data name="Pages.HistoryNote" xml:space="preserve">
+    <value>Every save is kept. Open a version to read it or bring it back.</value>
+  </data>
+  <data name="Pages.HistoryShort" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="Pages.LastEdited" xml:space="preserve">
+    <value>Last edited by {0}</value>
+  </data>
+  <data name="Pages.New" xml:space="preserve">
+    <value>New page</value>
+  </data>
+  <data name="Pages.None" xml:space="preserve">
+    <value>No pages yet. Write the first one.</value>
+  </data>
+  <data name="Pages.OldVersion" xml:space="preserve">
+    <value>This is version {0}, saved</value>
+  </data>
+  <data name="Pages.OpenNewest" xml:space="preserve">
+    <value>See their version</value>
+  </data>
+  <data name="Pages.Restore" xml:space="preserve">
+    <value>Restore this version</value>
+  </data>
+  <data name="Pages.RestoreConflict" xml:space="preserve">
+    <value>Someone else saved this page while you were reading. Nothing was restored yet. Restoring now replaces their version.</value>
+  </data>
+  <data name="Pages.SavedBy" xml:space="preserve">
+    <value>Saved by {0}</value>
+  </data>
+  <data name="Pages.SeeCurrent" xml:space="preserve">
+    <value>See the current version</value>
+  </data>
+  <data name="Pages.Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Pages.TitleRequired" xml:space="preserve">
+    <value>Enter a title.</value>
+  </data>
+  <data name="Pages.TitleTooLong" xml:space="preserve">
+    <value>The title can have up to {1} characters.</value>
+  </data>
+  <data name="Pages.UnknownAuthor" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Pages.Unsaved" xml:space="preserve">
+    <value>Not saved yet</value>
+  </data>
+  <data name="Pages.Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+</root>

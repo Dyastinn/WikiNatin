@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
@@ -34,7 +35,7 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
         var space = await client.GetStringAsync($"/spaces/{spaceId}");
         Assert.Contains(">Reset the router</h1>", page);
         Assert.Contains("<h2>Steps</h2><p>Unplug it.</p>", page);
-        Assert.Contains("Last edited by Unknown on", page);
+        Assert.Contains("Last edited by Unknown", page);
         Assert.Contains(">Network</a>", page);
         Assert.Matches("/reset-the-router\">.*Reset the router</a>", space);
     }
@@ -117,6 +118,8 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
     [InlineData("/pages/999")]
     [InlineData("/pages/new/999")]
     [InlineData("/pages/edit/999")]
+    [InlineData("/pages/history/999")]
+    [InlineData("/pages/history/999/1")]
     public async Task Missing_page_or_space_returns_404(string address) =>
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(address)).StatusCode);
 
@@ -133,6 +136,8 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/new/{spaceId}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/edit/{id}")).StatusCode);
         Assert.Equal(EditPageResult.PageNotFound, await EditPageAsync(id, 1, "Reset"));
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/history/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/history/{id}/1")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/pages/{otherPage}")).StatusCode);
 
         // Raw SQL has no filter, so the page's own row must be marked too.
@@ -250,6 +255,94 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task History_lists_every_version_newest_first_and_marks_the_current_one()
+    {
+        var id = await CreateEditedPageAsync(3);
+
+        var history = await client.GetStringAsync($"/pages/history/{id}");
+
+        Assert.Matches("(?s)Version 3.*Current.*Title 3.*Version 2.*Title 2.*Version 1.*Title 1", history);
+        Assert.Single(Regex.Matches(history, "class=\"badge\""));
+        Assert.Contains("Saved by Unknown", history);
+    }
+
+    [Fact]
+    public async Task Long_history_is_split()
+    {
+        var id = await CreateEditedPageAsync(PagedList.PageSize + 1);
+
+        Assert.DoesNotContain("Title 1<", await client.GetStringAsync($"/pages/history/{id}"));
+        Assert.Contains("Title 1<", await client.GetStringAsync($"/pages/history/{id}?p=2"));
+    }
+
+    [Fact]
+    public async Task Old_version_can_be_read_and_the_newest_opens_the_page_itself()
+    {
+        var id = await CreateEditedPageAsync(2);
+
+        var old = await client.GetStringAsync($"/pages/history/{id}/1");
+        var newest = await client.GetAsync($"/pages/history/{id}/2");
+
+        Assert.Contains(">Title 1</h1>", old);
+        Assert.Contains("<p>Text 1</p>", old);
+        Assert.Equal($"/pages/{id}", newest.RequestMessage!.RequestUri!.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task Restoring_revision_2_of_5_creates_revision_6_and_keeps_the_rest()
+    {
+        var id = await CreateEditedPageAsync(5);
+
+        var response = await client.SubmitFormAsync($"/pages/history/{id}/2", ("NewestNumber", "5"));
+
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains(">Title 2</h1>", page);
+        Assert.Contains("<p>Text 2</p>", page);
+        Assert.Contains("Title 2</a>", await client.GetStringAsync($"/spaces/{spaceId}"));
+        Assert.Equal(
+            [(1, "Text 1"), (2, "Text 2"), (3, "Text 3"), (4, "Text 4"), (5, "Text 5"), (6, "Text 2")],
+            (await GetRevisionsAsync()).Select(revision => (revision.Number, revision.PlainText)));
+    }
+
+    [Fact]
+    public async Task Restoring_over_someone_elses_save_is_stopped_once()
+    {
+        var id = await CreateEditedPageAsync(3);
+
+        var response = await client.SubmitFormAsync($"/pages/history/{id}/1", ("NewestNumber", "2"));
+
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Nothing was restored yet", page);
+        Assert.Matches("name=\"NewestNumber\"[^>]* value=\"3\"", page);
+        Assert.Equal(3, (await GetRevisionsAsync()).Count);
+    }
+
+    [Fact]
+    public async Task Version_of_another_page_returns_404_and_cannot_be_restored()
+    {
+        var id = await CreateEditedPageAsync(2);
+        var other = await CreatePageAsync("Other", "<p>Other</p>");
+
+        await using var scope = app.Services.CreateAsyncScope();
+        var restored = await scope.ServiceProvider.GetRequiredService<RestoreRevisionHandler>()
+            .HandleAsync(new RestoreRevisionCommand(other, 2, 1), CancellationToken.None);
+
+        Assert.Equal(EditPageResult.PageNotFound, restored);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/pages/history/{other}/2")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/pages/history/{id}/1")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Restore_without_antiforgery_token_is_refused()
+    {
+        var id = await CreateEditedPageAsync(2);
+        var form = new FormUrlEncodedContent([KeyValuePair.Create("NewestNumber", "2")]);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync($"/pages/history/{id}/1", form)).StatusCode);
+        Assert.Equal(2, (await GetRevisionsAsync()).Count);
+    }
+
+    [Fact]
     public async Task Space_lists_only_its_own_pages_and_splits_a_long_list()
     {
         await CreatePageAsync("Elsewhere", "", await CreateSpaceAsync("Servers"));
@@ -307,6 +400,18 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
         await using var scope = app.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<EditPageHandler>()
             .HandleAsync(new EditPageCommand(id, revisionNumber, title, html), CancellationToken.None);
+    }
+
+    // A page saved this many times: "Title 1" with "Text 1", then "Title 2" with "Text 2"...
+    private async Task<long> CreateEditedPageAsync(int revisions)
+    {
+        var id = await CreatePageAsync("Title 1", "<p>Text 1</p>");
+        for (var number = 2; number <= revisions; number++)
+        {
+            await EditPageAsync(id, number - 1, $"Title {number}", $"<p>Text {number}</p>");
+        }
+
+        return id;
     }
 
     private async Task<List<PageRevision>> GetRevisionsAsync()

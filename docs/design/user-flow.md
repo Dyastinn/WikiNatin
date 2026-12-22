@@ -14,7 +14,8 @@ flowchart TD
     Page["Page: read"]
     NewPage["New page"]
     EditPage["Edit page"]
-    History["Revision history (step 17)"]
+    History["Page history"]
+    Old["Old version: read"]
     DeletePage["Delete page (step 18)"]
 
     Home -->|New space| NewSpace
@@ -30,11 +31,14 @@ flowchart TD
     Space -->|Open a page| Page
     Page -->|Edit| EditPage
     EditPage -->|Save| Page
-    Page -.-> History
+    Page -->|History| History
+    History -->|Open a version| Old
+    Old -->|Restore| Page
+    Old -->|See the current version| Page
     Page -.-> DeletePage
 
     classDef planned stroke-dasharray: 5 5
-    class History,DeletePage planned
+    class DeletePage planned
 ```
 
 ## Writing and saving a page
@@ -83,6 +87,8 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | New page | `/pages/new/{space id}` |
 | Page | `/pages/{id}/{slug}` |
 | Edit page | `/pages/edit/{id}` |
+| Page history | `/pages/history/{id}` |
+| Old version | `/pages/history/{id}/{number}` |
 
 The slug can be left out or wrong: the id finds the page.
 

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Spaces.Create" xml:space="preserve">
+    <value>Create space</value>
+  </data>
+  <data name="Spaces.Delete" xml:space="preserve">
+    <value>Delete space</value>
+  </data>
+  <data name="Spaces.DeleteQuestion" xml:space="preserve">
+    <value>Delete “{0}” and everything inside it?</value>
+  </data>
+  <data name="Spaces.Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Spaces.DescriptionTooLong" xml:space="preserve">
+    <value>The description can have up to {1} characters.</value>
+  </data>
+  <data name="Spaces.Edit" xml:space="preserve">
+    <value>Edit space</value>
+  </data>
+  <data name="Spaces.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Spaces.NameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Spaces.NameTooLong" xml:space="preserve">
+    <value>The name can have up to {1} characters.</value>
+  </data>
+  <data name="Spaces.New" xml:space="preserve">
+    <value>New space</value>
+  </data>
+  <data name="Spaces.None" xml:space="preserve">
+    <value>No spaces yet. Create the first one.</value>
+  </data>
+  <data name="Spaces.Title" xml:space="preserve">
+    <value>Spaces</value>
+  </data>
+</root>

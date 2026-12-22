@@ -54,7 +54,7 @@ Readable:
 - One class per file, named after what it does. `Program.cs` only lists what the app uses.
 - A page's code stays in its feature folder. Move code to a shared class when a second feature needs it, not before.
 - `Infrastructure/` holds what belongs to no feature, such as security headers and migrations.
-- Comments say why, not what. Text names in `UiText.resx` start with their feature (`Home.Title`).
+- Comments say why, not what. Each feature keeps its UI text next to its pages, such as `Features/Pages/PagesText.resx`, and names start with the feature (`Pages.New`). Text used by several features is in `Features/Shared/AppText.resx`.
 - `.editorconfig` sets the code style, and CI fails when the code doesn't follow it.
 
 Scalable:
@@ -83,7 +83,7 @@ WikiNatin runs on .NET 10 with Razor Pages, PostgreSQL and EF Core.
 | Editor | Tiptap (pre-bundled ES module committed to `wwwroot/lib/`), stored as sanitized HTML | Rich editing without building an editor, and without a JavaScript build |
 | Styling | Our own CSS in three files: tokens, base, components | No Node or build step; see [ui.md](ui.md) |
 | Auth | ASP.NET Core Identity (local accounts), OIDC later | Built-in accounts first; company sign-in later |
-| UI text | ASP.NET Core localization (.resx), English first | Tagalog UI later means adding one file |
+| UI text | ASP.NET Core localization (.resx), English first | One file per feature; a Tagalog UI later means one more file next to each, such as `PagesText.tl.resx` |
 | Keyword search | Postgres full-text search + pg\_trgm | Handles Taglish, misspellings and short forms; see [search.md](search.md) |
 | AI | Microsoft.Extensions.AI, Ollama by default, cloud providers by config | Local by default keeps company docs on-prem |
 | Deployment | Docker Compose: app + Postgres, with volumes | One-server install |

@@ -3,7 +3,7 @@ using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Spaces;
 
-// What a person fills in to create or edit a space. Error messages are names in UiText.resx.
+// What a person fills in to create or edit a space. Error messages are names in SpacesText.resx.
 public class SpaceForm
 {
     [Required(ErrorMessage = "Spaces.NameRequired")]

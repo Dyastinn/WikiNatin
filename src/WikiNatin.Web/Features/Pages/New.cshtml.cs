@@ -6,7 +6,7 @@ using WikiNatin.Web.Features.Spaces;
 namespace WikiNatin.Web.Features.Pages;
 
 public class NewModel(
-    GetSpaceHandler getSpace, CreatePageHandler createPage, IStringLocalizer<UiText> text) : PageModel
+    GetSpaceHandler getSpace, CreatePageHandler createPage, IStringLocalizer text) : PageModel
 {
     [BindProperty]
     public PageForm Form { get; set; } = new();
