@@ -12,6 +12,10 @@ public class ViewModel(
     [BindProperty(SupportsGet = true, Name = "p")]
     public int PageNumber { get; set; } = 1;
 
+    // Shows the tools to change the order, as ?arrange=true.
+    [BindProperty(SupportsGet = true, Name = "arrange")]
+    public bool IsArranging { get; set; }
+
     public SpaceSummary Space { get; private set; } = null!;
 
     public PagedList<ChildSummary> Children { get; private set; } = null!;

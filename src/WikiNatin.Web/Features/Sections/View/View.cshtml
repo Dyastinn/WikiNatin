@@ -14,7 +14,7 @@
 </div>
 <hr>
 
-<partial name="Sections/_ChildrenList" model="new ChildrenList(Model.Section.SpaceId, Model.Section.Id, Model.Children)" />
+<partial name="Sections/_ChildrenList" model="new ChildrenList(Model.Section.SpaceId, Model.Section.Id, Model.Children, Model.IsArranging)" />
 
 @section Sidebar {
     <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Section.SpaceName, Model.Tree, Model.Section.Id)" />

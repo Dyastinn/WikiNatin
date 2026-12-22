@@ -7,6 +7,7 @@ public enum IconName
 {
     ArrowUp,
     Bold,
+    Check,
     ChevronDown,
     ChevronRight,
     CircleCheck,

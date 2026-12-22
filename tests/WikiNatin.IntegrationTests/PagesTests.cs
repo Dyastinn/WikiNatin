@@ -416,9 +416,9 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
         var second = await client.GetStringAsync($"/spaces/{spaceId}?p=2");
 
         Assert.DoesNotContain("Elsewhere", first + second);
-        Assert.Contains(">Page 050</a>", first);
-        Assert.DoesNotContain(">Page 051</a>", first);
-        Assert.Contains(">Page 051</a>", second);
+        Assert.Contains(">Page 050</span>", first);
+        Assert.DoesNotContain(">Page 051</span>", first);
+        Assert.Contains(">Page 051</span>", second);
     }
 
     [Fact]

@@ -63,6 +63,38 @@ public class ReorderTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Matches("(?s)id=\"tree\".*FAQ.*Intro.*Wi-Fi.*id=\"contents\"", html);
     }
 
+    // So nobody drags something by accident while reading.
+    [Fact]
+    public async Task Tools_to_change_the_order_only_show_while_arranging()
+    {
+        foreach (var address in new[] { $"/spaces/{space}", $"/sections/{wifi}" })
+        {
+            await app.CreatePageAsync(space, "One", wifi);
+            await app.CreatePageAsync(space, "Two", wifi);
+            var reading = await client.GetStringAsync(address);
+            var arranging = await client.GetStringAsync($"{address}?arrange=true");
+
+            foreach (var tool in new[] { "data-grip", "/sections/reorder/", "below=", "reorder.js" })
+            {
+                Assert.DoesNotContain(tool, reading);
+                Assert.Contains(tool, arranging);
+            }
+
+            Assert.Contains($"href=\"{address}?arrange=true\"", reading);
+            Assert.Contains($"href=\"{address}\"><span class=\"icon icon-check\"", Regex.Replace(arranging, " class=\"button[^\"]*\"", ""));
+            Assert.Contains("New page", reading);
+            Assert.Contains("New section", reading);
+        }
+    }
+
+    [Fact]
+    public async Task Nothing_to_arrange_without_two_items()
+    {
+        await app.CreatePageAsync(space, "Alone", wifi);
+
+        Assert.DoesNotContain("arrange=true", await client.GetStringAsync($"/sections/{wifi}"));
+    }
+
     [Fact]
     public async Task Only_the_same_section_changes()
     {
@@ -75,7 +107,7 @@ public class ReorderTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.False(elsewhere!.IsChanged);
         Assert.Equal(["Two", "One"], GetRows(await client.GetStringAsync($"/sections/{wifi}")));
         Assert.Equal(["Intro", "Wi-Fi", "FAQ"], await GetRowsAsync());
-        var response = await SubmitAsync(one, ("To", "Up"), from: $"/sections/{wifi}");
+        var response = await SubmitAsync(one, ("To", "Up"), from: $"/sections/{wifi}?arrange=true");
         Assert.Equal($"/sections/{wifi}", response.RequestMessage!.RequestUri!.AbsolutePath);
     }
 
@@ -110,12 +142,13 @@ public class ReorderTests(PostgresFixture postgres) : IAsyncLifetime
             await app.CreatePageAsync(space, $"Page {number}");
         }
 
-        var second = $"/spaces/{space}?p=2";
+        var second = $"/spaces/{space}?p=2&arrange=true";
         Assert.Equal(["Page 51"], GetRows(await client.GetStringAsync(second)));
+        Assert.Contains("?p=1&amp;arrange=true\"", await client.GetStringAsync(second));
         var last = long.Parse(Regex.Match(await client.GetStringAsync(second), "data-item=\"(\\d+)\"").Groups[1].Value);
         var response = await SubmitAsync(last, ("To", "Up"), from: second, listPage: 2);
 
-        Assert.Equal("?p=2", response.RequestMessage!.RequestUri!.Query);
+        Assert.Equal("?p=2&arrange=true", response.RequestMessage!.RequestUri!.Query);
         Assert.Equal(["Page 50"], GetRows(await response.Content.ReadAsStringAsync()));
     }
 
@@ -159,7 +192,7 @@ public class ReorderTests(PostgresFixture postgres) : IAsyncLifetime
     private async Task<HttpResponseMessage> SubmitAsync(
         long id, (string, string) field, (string, string)? second = null, string? from = null, int listPage = 1)
     {
-        var html = await client.GetStringAsync(from ?? $"/spaces/{space}");
+        var html = await client.GetStringAsync(from ?? $"/spaces/{space}?arrange=true");
         Assert.Contains($"/sections/reorder/{id}?p={listPage}\"", html);
         var token = Regex.Match(html, "name=\"__RequestVerificationToken\"[^>]* value=\"([^\"]+)\"").Groups[1].Value;
         var fields = new List<(string Name, string Value)> { field, ("__RequestVerificationToken", token) };
@@ -175,5 +208,5 @@ public class ReorderTests(PostgresFixture postgres) : IAsyncLifetime
     private async Task<List<string>> GetRowsAsync() => GetRows(await client.GetStringAsync($"/spaces/{space}"));
 
     private static List<string> GetRows(string html) =>
-        [.. Regex.Matches(html, "<a class=\"row-link\"[^>]*><span[^>]*></span>([^<]*)</a>").Select(match => match.Groups[1].Value)];
+        [.. Regex.Matches(html, "<span class=\"row-title\">([^<]*)</span>").Select(match => match.Groups[1].Value)];
 }

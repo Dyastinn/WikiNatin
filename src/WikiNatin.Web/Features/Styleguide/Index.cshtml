@@ -30,7 +30,16 @@
 <h2>@Text["Styleguide.List"]</h2>
 <ul class="rows">
     <li><a href="#"><wiki-icon name="FileText" />@Text["Styleguide.Sample"]</a></li>
-    <li><a href="#"><wiki-icon name="FileText" />@Text["Styleguide.Sample"]</a></li>
+    <li>
+        <a class="row-link" href="#">
+            <wiki-icon name="FileText" />
+            <span class="row-text">
+                <span class="row-title">@Text["Styleguide.Sample"]</span>
+                <small class="row-preview">@Text["Styleguide.Sample"]</small>
+            </span>
+            <small><wiki-time value="DateTimeOffset.UnixEpoch" relative="true" /></small>
+        </a>
+    </li>
 </ul>
 <ul class="cards">
     @for (var color = 1; color <= 8; color++)

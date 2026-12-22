@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Sections.Arrange" xml:space="preserve">
+    <value>Arrange</value>
+  </data>
   <data name="Sections.Contents" xml:space="preserve">
     <value>Contents</value>
   </data>
@@ -39,6 +42,9 @@
   <data name="Sections.Deleted" xml:space="preserve">
     <value>Section deleted</value>
   </data>
+  <data name="Sections.Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
   <data name="Sections.Drag" xml:space="preserve">
     <value>Drag to change the order</value>
   </data>
@@ -50,6 +56,9 @@
   </data>
   <data name="Sections.Inside" xml:space="preserve">
     <value>Inside {0}</value>
+  </data>
+  <data name="Sections.Items" xml:space="preserve">
+    <value>{0} items</value>
   </data>
   <data name="Sections.More" xml:space="preserve">
     <value>More</value>
@@ -74,6 +83,9 @@
   </data>
   <data name="Sections.New" xml:space="preserve">
     <value>New section</value>
+  </data>
+  <data name="Sections.OneItem" xml:space="preserve">
+    <value>1 item</value>
   </data>
   <data name="Sections.PageBelow" xml:space="preserve">
     <value>New page below</value>

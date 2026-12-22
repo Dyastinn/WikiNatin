@@ -205,6 +205,10 @@
     --icon: url("../icons/bold.svg");
 }
 
+.icon-check {
+    --icon: url("../icons/check.svg");
+}
+
 .icon-chevron-down {
     --icon: url("../icons/chevron-down.svg");
 }
@@ -393,6 +397,26 @@
     font-weight: normal;
 }
 
+/* A row that says more: a title with the start of the text under it, and a note at the end */
+
+.row-link small {
+    flex: none;
+}
+
+.row-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.rows .row-preview {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+}
+
 /* Rows that people can put in order: a grip in front, and a menu at the end */
 
 .rows-ordered li {
@@ -405,7 +429,7 @@
     background: var(--color-bg-active);
 }
 
-.row-link {
+.rows-ordered .row-link {
     flex: 1;
     min-width: 0;
 }
@@ -1486,6 +1510,26 @@ kbd {
     .menu-items {
         position: fixed;
         inset: auto var(--space-2) var(--space-2);
+    }
+
+    /* The note goes under the text, instead of next to it. */
+    .rows li > .row-link {
+        flex-wrap: wrap;
+        row-gap: 0;
+    }
+
+    .rows .row-preview {
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+
+    .row-text {
+        flex-basis: 60%;
+    }
+
+    .row-link > small {
+        flex-basis: 100%;
+        padding-left: calc(1.15em + var(--space-2));
     }
 
     .page-bar {

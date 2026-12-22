@@ -203,7 +203,7 @@ public class SectionsTests(PostgresFixture postgres) : IAsyncLifetime
         GetLinks(Regex.Match(html, "(?s)<nav class=\"path\".*?</nav>").Value);
 
     private static List<string> GetRows(string html) =>
-        [.. Regex.Matches(html, "<a class=\"row-link\"[^>]*><span[^>]*></span>([^<]*)</a>").Select(match => match.Groups[1].Value)];
+        [.. Regex.Matches(html, "<span class=\"row-title\">([^<]*)</span>").Select(match => match.Groups[1].Value)];
 
     // The text of each link, without its icon.
     private static List<string> GetLinks(string html) =>

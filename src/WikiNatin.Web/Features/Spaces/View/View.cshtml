@@ -19,7 +19,7 @@
 
 <hr>
 
-<partial name="Sections/_ChildrenList" model="new ChildrenList(Model.Space.Id, null, Model.Children)" />
+<partial name="Sections/_ChildrenList" model="new ChildrenList(Model.Space.Id, null, Model.Children, Model.IsArranging)" />
 
 @section Sidebar {
     <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Space.Name, Model.Tree, null)" />

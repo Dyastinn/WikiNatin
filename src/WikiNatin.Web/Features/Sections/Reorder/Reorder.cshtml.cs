@@ -41,7 +41,7 @@ public class ReorderModel(ReorderItemHandler reorderItem) : PageModel
 
         int? page = PageNumber > 1 ? PageNumber : null;
         return item.SectionId is null
-            ? RedirectToPage("/Spaces/View/View", new { id = item.SpaceId, p = page })
-            : RedirectToPage("/Sections/View/View", new { id = item.SectionId, p = page });
+            ? RedirectToPage("/Spaces/View/View", new { id = item.SpaceId, p = page, arrange = "true" })
+            : RedirectToPage("/Sections/View/View", new { id = item.SectionId, p = page, arrange = "true" });
     }
 }

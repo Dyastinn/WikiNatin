@@ -11,12 +11,19 @@ function toRelative(date) {
     return relativeFormat.format(-Math.floor(seconds / size), unit);
 }
 
-for (const time of document.querySelectorAll("time[datetime]")) {
-    const date = new Date(time.dateTime);
-    if ("relative" in time.dataset) {
-        time.textContent = toRelative(date);
-        time.title = format.format(date);
-    } else {
-        time.textContent = format.format(date);
+function show(root) {
+    for (const time of root.querySelectorAll("time[datetime]")) {
+        const date = new Date(time.dateTime);
+        if ("relative" in time.dataset) {
+            time.textContent = toRelative(date);
+            time.title = format.format(date);
+        } else {
+            time.textContent = format.format(date);
+        }
     }
 }
+
+show(document);
+
+// Also what htmx puts on the page later.
+document.addEventListener("htmx:load", (event) => show(event.target));
