@@ -93,6 +93,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Delete space | `/spaces/delete/{id}` |
 | New section | `/sections/new/{space id}`, or with `?section={id}` inside a section |
 | Section | `/sections/{id}/{slug}` |
+| Sidebar, one section | `/sections/tree/{id}` (only a piece of a page, loaded by htmx) |
 | New page | `/pages/new/{space id}`, or with `?section={id}` inside a section |
 | Page | `/pages/{id}/{slug}` |
 | Edit page | `/pages/edit/{id}` |

@@ -1,4 +1,5 @@
 @page
+@using WikiNatin.Web.Features.Sections
 @model IndexModel
 @{
     ViewData["Title"] = Text["Styleguide.Title"].Value;
@@ -11,6 +12,10 @@
     <a wiki-nav-item="true" href="#"><wiki-icon name="Library" />@Text["Styleguide.Sample"]</a>
     <a wiki-nav-item="false" href="#"><wiki-icon name="Library" />@Text["Styleguide.Sample"]</a>
 </nav>
+<hr>
+
+<h2>@Text["Styleguide.Tree"]</h2>
+<partial name="_Tree" model='new Sidebar(Text["Styleguide.Sample"].Value, Model.Tree, 2)' />
 <hr>
 
 <h2>@Text["Styleguide.Icon"]</h2>

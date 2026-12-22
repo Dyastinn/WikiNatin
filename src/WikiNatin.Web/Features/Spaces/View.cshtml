@@ -20,3 +20,7 @@
 <hr>
 
 <partial name="_ChildrenList" model="new ChildrenList(Model.Space.Id, null, Model.Children)" />
+
+@section Sidebar {
+    <partial name="_Tree" model="new Sidebar(Model.Space.Name, Model.Tree, null)" />
+}

@@ -51,7 +51,7 @@ Features: [m3-sections-tree.md](features/m3-sections-tree.md)
 
 - [x] **19 Create sections and pages inside them** (F-30, F-32): sections nest, and pages live inside them.
 - [x] **20 Section page and breadcrumbs** (F-34, F-35): you can see where a page is and what a section contains (first recursive query).
-- [ ] **21 Sidebar tree with htmx** (F-33): sections expand in the sidebar without reloading the page. Adds htmx and the side nav component.
+- [x] **21 Sidebar tree with htmx** (F-33): sections expand in the sidebar without reloading the page. Adds htmx and the side nav component.
 - [ ] **22 Rename and delete sections** (F-31): deleting warns how many pages go with it.
 - [ ] **23 Reorder** (F-36): you can move items up and down.
 - [ ] **24 Move within a space** (F-37): you can move a page or section to another parent.

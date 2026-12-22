@@ -7,6 +7,7 @@ public enum IconName
 {
     Bold,
     ChevronDown,
+    ChevronRight,
     CircleQuestionMark,
     Code,
     FileText,
@@ -19,6 +20,7 @@ public enum IconName
     List,
     ListOrdered,
     Maximize2,
+    PanelLeft,
     Pencil,
     Plus,
     Redo2,

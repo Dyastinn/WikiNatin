@@ -42,4 +42,7 @@
   <data name="Styleguide.Title" xml:space="preserve">
     <value>Styleguide</value>
   </data>
+  <data name="Styleguide.Tree" xml:space="preserve">
+    <value>Tree</value>
+  </data>
 </root>

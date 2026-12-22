@@ -38,6 +38,7 @@
     /* Widths grow with the window. */
     --page-width: max(780px, 50vw);
     --bar-height: 60px;
+    --topbar-height: 52px;
 }
 
 /* Phones and narrow windows */
@@ -45,5 +46,12 @@
     :root {
         --space-6: 16px;
         --text-page: 22px;
+    }
+}
+
+/* Touch screens: room for 44px targets */
+@media (pointer: coarse) {
+    :root {
+        --topbar-height: 60px;
     }
 }

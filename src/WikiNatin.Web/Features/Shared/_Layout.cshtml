@@ -1,6 +1,7 @@
 @{
     var page = ViewContext.RouteData.Values["page"] as string ?? "";
     var isInSpaces = page == "/Index" || page.StartsWith("/Spaces/") || page.StartsWith("/Sections/") || page.StartsWith("/Pages/");
+    var hasSidebar = IsSectionDefined("Sidebar");
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -12,14 +13,32 @@
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
     <script type="module" src="~/js/local-time.js" asp-append-version="true"></script>
+    @if (hasSidebar)
+    {
+        @* Without these settings, htmx uses inline styles and eval, which our security policy blocks. *@
+        <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
+        <script src="~/lib/htmx/htmx.min.js" asp-append-version="true" defer></script>
+        <script type="module" src="~/js/sidebar.js" asp-append-version="true"></script>
+    }
 </head>
 <body class="shell">
     <header class="topbar">
+        @if (hasSidebar)
+        {
+            <button type="button" wiki-button="Secondary" popovertarget="sidebar"><wiki-icon name="PanelLeft" /><span class="visually-hidden">@Text["Sections.Tree"]</span></button>
+        }
         <a class="brand" href="/">@Text["App.Name"]</a>
         <nav class="nav" aria-label="@Text["App.Menu"]">
             <a wiki-nav-item="@isInSpaces" asp-page="/Index"><wiki-icon name="Library" />@Text["Spaces.Title"]</a>
         </nav>
     </header>
+    @if (hasSidebar)
+    {
+        @* On small screens it is closed until the button in the top bar opens it. *@
+        <nav class="sidebar" id="sidebar" popover aria-label="@Text["Sections.Tree"]">
+            @await RenderSectionAsync("Sidebar")
+        </nav>
+    }
     <main class="content">
         @RenderBody()
     </main>

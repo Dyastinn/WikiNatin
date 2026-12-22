@@ -12,6 +12,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-6);
+    min-height: var(--topbar-height);
     padding: var(--space-2) calc(var(--space-2) + var(--space-6));
 }
 
@@ -65,6 +66,127 @@
     background: var(--color-accent);
 }
 
+/* Sidebar: the tree of the open space, left of the content */
+
+.shell:has(> .sidebar) {
+    grid-template-columns: clamp(220px, 17vw, 440px) minmax(0, 1fr);
+}
+
+.shell:has(> .sidebar) > .topbar {
+    grid-column: 1 / -1;
+}
+
+.sidebar + .content {
+    margin-left: 0;
+}
+
+/* The browser hides a popover until it is opened. Here it is always shown, except on small screens (below). */
+.sidebar {
+    position: sticky;
+    inset: 0 auto auto;
+    display: block;
+    align-self: start;
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - var(--topbar-height));
+    margin: 0;
+    padding: var(--space-1) var(--space-2) var(--space-6);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    border: 0;
+    background: none;
+    color: inherit;
+}
+
+.topbar > .button {
+    display: none;
+}
+
+/* Tree: each section has a link, and an arrow in front that opens it in place */
+
+.tree {
+    --arrow: 1.7em;
+}
+
+.tree ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tree li {
+    position: relative;
+}
+
+.tree li li {
+    padding-left: 0.9em;
+}
+
+.tree-link {
+    display: flex;
+    gap: var(--space-2);
+    padding: 5px var(--space-2) 5px var(--arrow);
+    border-radius: var(--radius);
+    color: inherit;
+    text-decoration: none;
+}
+
+.tree-link .icon {
+    margin-top: 0.18em;
+    color: var(--color-muted);
+}
+
+.tree-link:hover,
+.tree summary:hover {
+    background: var(--color-bg-active);
+}
+
+.tree-link[aria-current] {
+    background: var(--color-info-bg);
+    color: var(--color-accent);
+    font-weight: var(--weight-medium);
+}
+
+.tree-link[aria-current] .icon {
+    color: inherit;
+}
+
+.tree-space {
+    padding-left: var(--space-2);
+    font-weight: var(--weight-bold);
+}
+
+.tree summary {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: var(--arrow);
+    height: calc(1.5em + 10px);
+    border-radius: var(--radius);
+    color: var(--color-muted);
+    list-style: none;
+    cursor: pointer;
+}
+
+.tree li li > details > summary {
+    left: 0.9em;
+}
+
+.tree summary::-webkit-details-marker {
+    display: none;
+}
+
+.tree details[open] > summary .icon {
+    transform: rotate(90deg);
+}
+
+.tree-empty {
+    padding: 5px var(--space-2) 5px var(--arrow);
+    color: var(--color-muted);
+}
+
 /* Icons take the color of the text around them */
 
 .icon {
@@ -81,6 +203,10 @@
 
 .icon-chevron-down {
     --icon: url("../icons/chevron-down.svg");
+}
+
+.icon-chevron-right {
+    --icon: url("../icons/chevron-right.svg");
 }
 
 .icon-circle-question-mark {
@@ -129,6 +255,10 @@
 
 .icon-maximize-2 {
     --icon: url("../icons/maximize-2.svg");
+}
+
+.icon-panel-left {
+    --icon: url("../icons/panel-left.svg");
 }
 
 .icon-pencil {
@@ -976,6 +1106,38 @@ kbd {
 
 /* Phones and narrow windows */
 @media (max-width: 768px) {
+    /* The sidebar slides over the page when the button in the top bar opens it. */
+    .shell:has(> .sidebar) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sidebar + .content {
+        margin-left: var(--space-2);
+    }
+
+    .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(85vw, 400px);
+        height: 100dvh;
+        max-height: none;
+        padding: var(--space-4) var(--space-2);
+        background: var(--color-bg);
+        box-shadow: var(--shadow-raised);
+    }
+
+    .sidebar:not(:popover-open) {
+        display: none;
+    }
+
+    .sidebar::backdrop {
+        background: rgb(16 24 40 / 35%);
+    }
+
+    .topbar > .button {
+        display: inline-flex;
+    }
+
     /* One row that scrolls sideways, so the tools don't cover the text. */
     .editor-tools {
         flex-wrap: nowrap;
@@ -1016,6 +1178,23 @@ kbd {
     .menu-item,
     .editor-select {
         min-height: 44px;
+    }
+
+    .tree {
+        --arrow: 44px;
+    }
+
+    .tree-link {
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .tree-link .icon {
+        margin-top: 0;
+    }
+
+    .tree summary {
+        height: 44px;
     }
 
     .editor-tool {

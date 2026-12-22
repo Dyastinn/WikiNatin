@@ -19,3 +19,7 @@
     @* Safe: PageContentReader cleaned this HTML before it was saved. *@
     <div class="prose">@Html.Raw(Model.Details.Html)</div>
 </article>
+
+@section Sidebar {
+    <partial name="_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Tree, Model.Details.Id)" />
+}

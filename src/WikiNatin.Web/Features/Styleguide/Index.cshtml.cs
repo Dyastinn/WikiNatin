@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Data;
+using WikiNatin.Web.Features.Sections;
 
 namespace WikiNatin.Web.Features.Styleguide;
 
@@ -11,6 +13,12 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
 
     [Required]
     public string? RequiredSample { get; }
+
+    // An open section with the current page in it, and a closed section.
+    public TreeLevel Tree { get; } = new(1, null, [
+        new TreeItem(1, NodeKind.Section, "Wi-Fi", new TreeLevel(1, 1, [new TreeItem(2, NodeKind.Page, "Reset")], true)),
+        new TreeItem(3, NodeKind.Section, "Zones"),
+    ], false);
 
     public IActionResult OnGet() => environment.IsDevelopment() ? Page() : NotFound();
 }
