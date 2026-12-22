@@ -8,7 +8,7 @@
     @foreach (var item in level.Items)
     {
         var current = item.Id == Model.CurrentId ? "page" : null;
-        <li>
+        <li data-node="@item.Id">
             @if (item.Kind == NodeKind.Page)
             {
                 <a class="tree-link" asp-page="/Pages/View/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")" aria-current="@current"><wiki-icon name="FileText" />@item.Title</a>

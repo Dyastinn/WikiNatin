@@ -74,7 +74,7 @@ public class ReorderTests(PostgresFixture postgres) : IAsyncLifetime
             var reading = await client.GetStringAsync(address);
             var arranging = await client.GetStringAsync($"{address}?arrange=true");
 
-            foreach (var tool in new[] { "data-grip", "/sections/reorder/", "below=", "reorder.js" })
+            foreach (var tool in new[] { "data-grip", "/sections/reorder/", "/sections/move/", "below=", "reorder.js" })
             {
                 Assert.DoesNotContain(tool, reading);
                 Assert.Contains(tool, arranging);
@@ -88,10 +88,8 @@ public class ReorderTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Nothing_to_arrange_without_two_items()
+    public async Task Nothing_to_arrange_when_empty()
     {
-        await app.CreatePageAsync(space, "Alone", wifi);
-
         Assert.DoesNotContain("arrange=true", await client.GetStringAsync($"/sections/{wifi}"));
     }
 

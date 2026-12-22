@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Sections.AlreadyHere" xml:space="preserve">
+    <value>Already here</value>
+  </data>
   <data name="Sections.Arrange" xml:space="preserve">
     <value>Arrange</value>
   </data>
@@ -66,11 +69,26 @@
   <data name="Sections.MoreFor" xml:space="preserve">
     <value>More for {0}</value>
   </data>
+  <data name="Sections.Move" xml:space="preserve">
+    <value>Move</value>
+  </data>
   <data name="Sections.MoveDown" xml:space="preserve">
     <value>Move down</value>
   </data>
+  <data name="Sections.MoveHere" xml:space="preserve">
+    <value>Move here</value>
+  </data>
+  <data name="Sections.MoveItem" xml:space="preserve">
+    <value>Move “{0}”</value>
+  </data>
+  <data name="Sections.MoveTo" xml:space="preserve">
+    <value>Move to…</value>
+  </data>
   <data name="Sections.MoveUp" xml:space="preserve">
     <value>Move up</value>
+  </data>
+  <data name="Sections.Moved" xml:space="preserve">
+    <value>Moved</value>
   </data>
   <data name="Sections.Name" xml:space="preserve">
     <value>Name</value>
@@ -84,6 +102,9 @@
   <data name="Sections.New" xml:space="preserve">
     <value>New section</value>
   </data>
+  <data name="Sections.NoPlaces" xml:space="preserve">
+    <value>No sections inside</value>
+  </data>
   <data name="Sections.OneItem" xml:space="preserve">
     <value>1 item</value>
   </data>
@@ -92,6 +113,9 @@
   </data>
   <data name="Sections.Path" xml:space="preserve">
     <value>Path</value>
+  </data>
+  <data name="Sections.PlaceGone" xml:space="preserve">
+    <value>That section was moved or deleted. Choose another one.</value>
   </data>
   <data name="Sections.Rename" xml:space="preserve">
     <value>Rename</value>

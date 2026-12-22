@@ -55,7 +55,7 @@ Features: [m3-sections-tree.md](features/m3-sections-tree.md)
 - [x] **22 Rename and delete sections** (F-31): deleting warns how many pages go with it.
 - [x] **23 Reorder** (F-36): you can drag pages and sections into any order, and add new ones below another.
 - [x] **23a Arrange button** (F-35, F-36): dragging and the row menu only show after pressing Arrange, and each row says more about its page or section.
-- [ ] **24 Move within a space** (F-37): you can move a page or section to another parent.
+- [x] **24 Move within a space** (F-37): you can move a page or section to another section, from its menu or by dragging it to the sidebar.
 
 ## Milestone 4: Accounts and roles
 

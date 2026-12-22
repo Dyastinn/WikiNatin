@@ -1,6 +1,8 @@
 // Changes the order of a list by dragging a row by its grip, or with the arrow keys on the grip.
 // The server saves it, and htmx shows the list again (_ChildrenList.cshtml).
+// A row can also be dropped on a section in the sidebar (tree-drop.js).
 import "./menu.js";
+import { dragOverTree, endOverTree } from "./tree-drop.js";
 
 const edge = 80; // This close to the top or bottom of the window, the page scrolls along.
 let drag = null;
@@ -13,6 +15,10 @@ function send(row, to, neighbor) {
 
 // Moves the rows around the dragged one, never the dragged one itself: the browser would let go of it.
 function place() {
+    drag.isOverTree = dragOverTree(drag);
+    if (drag.isOverTree) {
+        return;
+    }
     const { row, y } = drag;
     const middle = (other) => other.getBoundingClientRect().top + other.offsetHeight / 2;
     while (row.previousElementSibling && y < middle(row.previousElementSibling)) {
@@ -27,23 +33,26 @@ function follow() {
     if (!drag) {
         return;
     }
-    if (drag.y < edge) {
+    place();
+    if (drag.isOverTree) {
+        // The sidebar scrolls instead.
+    } else if (drag.y < edge) {
         scrollBy(0, -8);
     } else if (drag.y > innerHeight - edge) {
         scrollBy(0, 8);
     }
-    place();
     requestAnimationFrame(follow);
 }
 
 function stop(isDropped) {
-    const { row, before } = drag;
+    const { row, before, id, isOverTree } = drag;
     drag = null;
+    endOverTree(id, isDropped);
     row.classList.remove("is-dragged");
     if (row.nextElementSibling === before) {
         return;
     }
-    if (!isDropped) {
+    if (!isDropped || isOverTree) {
         row.parentElement.insertBefore(row, before);
     } else if (row.previousElementSibling) {
         send(row, "Below", row.previousElementSibling);
@@ -58,17 +67,19 @@ document.addEventListener("pointerdown", (event) => {
         const row = grip.closest("li");
         grip.setPointerCapture(event.pointerId);
         row.classList.add("is-dragged");
-        drag = { row, before: row.nextElementSibling, y: event.clientY, pointer: event.pointerId };
+        drag = { row, id: row.dataset.item, title: row.querySelector(".row-title").textContent, before: row.nextElementSibling, x: event.clientX, y: event.clientY, pointer: event.pointerId };
         requestAnimationFrame(follow);
     }
 });
 document.addEventListener("pointermove", (event) => {
     if (drag?.pointer === event.pointerId) {
+        drag.x = event.clientX;
         drag.y = event.clientY;
     }
 });
 document.addEventListener("pointerup", (event) => {
     if (drag?.pointer === event.pointerId) {
+        drag.x = event.clientX;
         drag.y = event.clientY;
         place();
         stop(true);

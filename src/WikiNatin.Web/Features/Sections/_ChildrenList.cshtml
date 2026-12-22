@@ -8,8 +8,8 @@
     var pagerExtra = Model.IsArranging ? "&arrange=true" : null;
 }
 
-@* After a change of order, htmx replaces this list, the tree and the message. Without it, the page reloads. *@
-<div id="contents" hx-target="#contents" hx-select="#contents" hx-select-oob="#tree,#message" hx-swap="outerHTML">
+@* After a change of order, htmx replaces this list, the tree, the path and the message. Without it, the page reloads. *@
+<div id="contents" hx-target="#contents" hx-select="#contents" hx-select-oob="#tree,#path,#message" hx-swap="outerHTML">
     <div class="heading">
         <h2>@Text["Sections.Contents"]</h2>
         <div class="actions">
@@ -17,7 +17,7 @@
             {
                 <a wiki-button="Secondary" href="@Url.Page(null, new { p = pageInLink, arrange = (string?)null })"><wiki-icon name="Check" />@Text["Sections.Done"]</a>
             }
-            else if (items.Count > 1 || page > 1)
+            else if (items.Count > 0 || page > 1)
             {
                 <a wiki-button="Secondary" href="@Url.Page(null, new { p = pageInLink, arrange = "true" })"><wiki-icon name="GripVertical" />@Text["Sections.Arrange"]</a>
             }
@@ -25,6 +25,12 @@
             <a wiki-button="Primary" asp-page="/Pages/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Pages.New"]</a>
         </div>
     </div>
+
+    @if (Model.IsArranging)
+    {
+        @* For tree-drop.js. *@
+        @Html.AntiForgeryToken()
+    }
 
     @if (items.Count == 0)
     {
@@ -83,6 +89,7 @@
                                 <button name="To" value="Above" hidden></button>
                                 <button name="To" value="Below" hidden></button>
                             </form>
+                            <a class="menu-item" asp-page="/Sections/Move/Move" asp-route-id="@child.Id">@Text["Sections.MoveTo"]</a>
                         </div>
                     </details>
                 }

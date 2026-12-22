@@ -1,0 +1,56 @@
+@page "/sections/move/{id:long}"
+@model MoveModel
+@{
+    ViewData["Title"] = Text["Sections.Move"].Value;
+    var item = Model.Item;
+    var isThere = item.SectionId == Model.PlaceId;
+    var pagerExtra = Model.PlaceId is null ? null : $"&to={Model.PlaceId}";
+}
+
+<div class="page">
+    <h1>@Text["Sections.MoveItem", item.Title]</h1>
+    @if (Model.IsPlaceGone)
+    {
+        <wiki-alert kind="Error">@Text["Sections.PlaceGone"]</wiki-alert>
+    }
+
+    <nav class="path" aria-label="@Text["Sections.Path"]">
+        <ol>
+            <li><a asp-page="/Sections/Move/Move" asp-route-id="@item.Id" aria-current="@(Model.PlaceId is null ? "location" : null)">@item.SpaceName</a></li>
+            @foreach (var above in Model.Path)
+            {
+                <li><a asp-page="/Sections/Move/Move" asp-route-id="@item.Id" asp-route-to="@above.Id" aria-current="@(above.Id == Model.PlaceId ? "location" : null)">@above.Title</a></li>
+            }
+        </ol>
+    </nav>
+
+    <form method="post" action="@Url.Page("/Sections/Move/Move", new { id = item.Id, to = Model.PlaceId })" asp-antiforgery="true" class="form">
+        <div class="actions">
+            <button wiki-button="Primary" disabled="@isThere">@Text["Sections.MoveHere"]</button>
+            @if (item.SectionId is null)
+            {
+                <a wiki-button="Link" asp-page="/Spaces/View/View" asp-route-id="@item.SpaceId" asp-route-arrange="true">@Text["App.Cancel"]</a>
+            }
+            else
+            {
+                <a wiki-button="Link" asp-page="/Sections/View/View" asp-route-id="@item.SectionId" asp-route-arrange="true">@Text["App.Cancel"]</a>
+            }
+            @if (isThere)
+            {
+                <span class="page-note">@Text["Sections.AlreadyHere"]</span>
+            }
+        </div>
+    </form>
+
+    @if (Model.Places.Items.Count == 0)
+    {
+        <p class="empty">@Text["Sections.NoPlaces"]</p>
+    }
+    <ul class="rows">
+        @foreach (var place in Model.Places.Items)
+        {
+            <li><a asp-page="/Sections/Move/Move" asp-route-id="@item.Id" asp-route-to="@place.Id"><wiki-icon name="Folder" />@place.Title</a></li>
+        }
+    </ul>
+    <partial name="Components/_Pager" model="new Pager(Model.Places.Page, Model.Places.HasMore, pagerExtra)" />
+</div>

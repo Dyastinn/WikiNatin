@@ -55,7 +55,7 @@ flowchart TD
     DeletePage -->|Cancel| Page
 ```
 
-On a space or section page you can also press Arrange to drag items into another order, or add a page or section below one of them. After deleting a page or section, you go to the section it was in, or to the space.
+On a space or section page you can also press Arrange to drag items into another order, add a page or section below one of them, or move one to another section. After deleting a page or section, you go to the section it was in, or to the space.
 
 ## Writing and saving a page
 
@@ -105,6 +105,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Rename section | `/sections/rename/{id}` |
 | Delete section | `/sections/delete/{id}` |
 | Arrange | `?arrange=true` on a space or section |
+| Move | `/sections/move/{id}`, with `?to={id}` for the section that is open |
 | Change the order | `/sections/reorder/{id}` (only receives forms) |
 | Sidebar, one section | `/sections/tree/{id}` (only a piece of a page, loaded by htmx) |
 | New page | `/pages/new/{space id}`, or with `?section={id}` inside a section |

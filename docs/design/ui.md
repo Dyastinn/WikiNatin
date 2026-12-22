@@ -29,7 +29,7 @@ After something is saved, created or deleted, a short message says so on the nex
 - Nothing stops at a fixed width. Use the width and text tokens in `tokens.css`, or `vw`. Text also grows a little on screens wider than about 1400px, so long lines stay readable.
 - Touch styles use `pointer: coarse`: 44px targets and 16px text in fields.
 - While writing a page, the bar with Save and the row of tools stay on top. On phones the tools are one row that scrolls sideways, and menus open at the bottom of the screen.
-- Anything you can drag can also be moved with the keyboard and from its menu (⋮). Dragging works with a mouse and with touch, and only after pressing Arrange.
+- Anything you can drag can also be moved with the keyboard and from its menu (⋮). Dragging works only after pressing Arrange. Changing the order works with a mouse and with touch; dragging to the sidebar only with a mouse, because on phones the sidebar covers the page.
 - Times use `<wiki-time>`: the server writes UTC, and the browser shows it in the time zone of the person reading.
 - Wide content, such as tables and code in pages, scrolls inside its own box, never the whole page.
 
