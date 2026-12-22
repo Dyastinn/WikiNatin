@@ -13,7 +13,7 @@ public class IndexModel(DatabaseStatus database, ListSpacesHandler listSpaces) :
     public int PageNumber { get; set; } = 1;
 
     // Null when the database is not ready.
-    public PagedList<SpaceSummary>? List { get; private set; }
+    public PagedList<SpaceCard>? List { get; private set; }
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {

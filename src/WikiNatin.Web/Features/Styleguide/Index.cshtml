@@ -33,8 +33,17 @@
     <li><a href="#"><wiki-icon name="FileText" />@Text["Styleguide.Sample"]</a></li>
 </ul>
 <ul class="cards">
-    <li class="card"><wiki-icon name="Library" /><a href="#">@Text["Styleguide.Sample"]</a><p>@Text["Styleguide.Sample"]</p></li>
-    <li class="card"><wiki-icon name="Library" /><a href="#">@Text["Styleguide.Sample"]</a></li>
+    @for (var color = 1; color <= 8; color++)
+    {
+        <li class="card">
+            <div class="card-cover cover-@color"><wiki-icon name="Library" /></div>
+            <div class="card-text">
+                <a href="#">@Text["Styleguide.Sample"]</a>
+                <p>@Text["Styleguide.Sample"]</p>
+                <small><wiki-icon name="Pencil" /><wiki-time value="DateTimeOffset.UnixEpoch" relative="true" /></small>
+            </div>
+        </li>
+    }
 </ul>
 <p class="empty">@Text["Styleguide.Sample"]</p>
 <p><span class="badge">@Text["Styleguide.Sample"]</span> <wiki-time value="DateTimeOffset.UnixEpoch" /></p>

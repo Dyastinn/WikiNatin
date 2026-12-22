@@ -29,12 +29,25 @@
     @foreach (var space in Model.List.Items)
     {
         <li class="card">
-            <wiki-icon name="Library" />
-            <a asp-page="/Spaces/View/View" asp-route-id="@space.Id" asp-route-slug="@space.Slug">@space.Name</a>
-            @if (space.Description is not null)
-            {
-                <p>@space.Description</p>
-            }
+            <div class="card-cover cover-@space.Color"><wiki-icon name="Library" /></div>
+            <div class="card-text">
+                <a asp-page="/Spaces/View/View" asp-route-id="@space.Id" asp-route-slug="@space.Slug">@space.Name</a>
+                @if (space.Description is not null)
+                {
+                    <p>@space.Description</p>
+                }
+                <small>
+                    @if (space.UpdatedAt is null)
+                    {
+                        @Text["Spaces.NoPages"]
+                    }
+                    else
+                    {
+                        <wiki-icon name="Pencil" />
+                        <span>@Text["Spaces.Updated"] <wiki-time value="space.UpdatedAt.Value" relative="true" /></span>
+                    }
+                </small>
+            </div>
         </li>
     }
 </ul>

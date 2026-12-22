@@ -66,7 +66,7 @@ Features: [m4-accounts-and-roles.md](features/m4-accounts-and-roles.md)
 - [ ] **28 User admin** (F-43): Admin can create, edit and disable users.
 - [ ] **29 Passwords** (F-44): temporary passwords must be changed at first sign-in.
 - [ ] **30 Roles** (F-45): Admin can create roles and put users in them.
-- [ ] **31 Authorship** (F-46): pages show who last edited them.
+- [ ] **31 Authorship** (F-46): pages and space cards show who last edited them, with a picture or their initial on a color.
 - [ ] **31a Drafts** (F-23): your text is saved by itself while you write.
 
 ## Milestone 5: Permissions
@@ -101,6 +101,7 @@ Features: [m7-uploads.md](features/m7-uploads.md)
 - [ ] **47 Protected downloads and safe serving** (F-72, F-74): only people who can view the page can open its files.
 - [ ] **48 Attachments** (F-71): you can attach, download and delete files on a page.
 - [ ] **49 Images in the editor** (F-70): you can paste or drop an image into a page.
+- [ ] **49a Space pictures** (F-76): you can give a space a picture. Without one it keeps its color.
 - [ ] **50 Keeping files** (F-75): old revisions still show their images.
 
 ## Milestone 8: v1 release

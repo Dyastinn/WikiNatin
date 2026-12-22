@@ -5,6 +5,8 @@ namespace WikiNatin.Web.Features.Spaces;
 
 public record GetSpaceQuery(long Id);
 
+public record SpaceSummary(long Id, string Name, string Slug, string? Description);
+
 public class GetSpaceHandler(WikiDbContext db)
 {
     // Null when the space doesn't exist or is deleted.

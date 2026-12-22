@@ -204,6 +204,32 @@ public class SpacesTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task Odd_page_number_gives_no_error(string address) =>
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(address)).StatusCode);
 
+    [Fact]
+    public async Task Card_shows_when_a_page_in_the_space_was_last_saved()
+    {
+        var network = await CreateAsync("Network");
+        await CreateAsync("Servers");
+        var old = await app.CreatePageAsync(network, "Old");
+        var newest = await app.CreatePageAsync(network, "Newest", await app.CreateSectionAsync(network, "Wi-Fi"));
+        await SetSavedAtAsync(old, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        await SetSavedAtAsync(newest, new DateTime(2021, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+        var home = await client.GetStringAsync("/");
+        Assert.Contains("datetime=\"2021-01-01", home);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(home, "<time"));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(home, "No pages yet"));
+
+        await client.SubmitFormAsync($"/pages/delete/{newest}");
+        Assert.Contains("datetime=\"2020-01-01", await client.GetStringAsync("/"));
+    }
+
+    private async Task SetSavedAtAsync(long page, DateTime time)
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<WikiDbContext>().Database.ExecuteSqlAsync(
+            $"UPDATE page_revisions SET created_at = {time} WHERE node_id = {page}");
+    }
+
     private async Task<long> CreateAsync(string name, string? description = null)
     {
         await using var scope = app.Services.CreateAsyncScope();

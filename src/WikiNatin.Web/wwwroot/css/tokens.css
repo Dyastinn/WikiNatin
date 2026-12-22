@@ -15,6 +15,16 @@
     --color-warning-text: #92400e;
     --color-warning-bg: #fffbeb;
 
+    /* Covers of spaces, behind a white icon */
+    --color-cover-1: #a94747;
+    --color-cover-2: #a85a26;
+    --color-cover-3: #84701a;
+    --color-cover-4: #3f7d4e;
+    --color-cover-5: #2a7f86;
+    --color-cover-6: #3b6cb3;
+    --color-cover-7: #6b57b0;
+    --color-cover-8: #a44a83;
+
     --space-1: 4px;
     --space-2: 8px;
     --space-4: 16px;
