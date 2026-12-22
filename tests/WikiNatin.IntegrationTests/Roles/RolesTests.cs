@@ -33,7 +33,7 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         Assert.Contains("Ben", await client.GetStringAsync($"/roles/{it}"));
 
         await client.SubmitFormAsync($"/roles/edit/{it}", ("Form.Name", "Tech"), ("Form.Description", " Servers <b> "));
-        Assert.Contains(">Tech</span>", await client.GetStringAsync("/roles"));
+        Assert.Contains(">Tech</a>", await client.GetStringAsync("/roles"));
         Assert.Contains("<p class=\"page-note\">Servers &lt;b&gt;</p>", await client.GetStringAsync($"/roles/{it}"));
         Assert.Contains("value=\"Servers &lt;b&gt;\"", await client.GetStringAsync($"/roles/edit/{it}"));
         Assert.Contains("People: 1.", await client.GetStringAsync($"/roles/delete/{it}"));
@@ -68,6 +68,54 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     }
 
     [Fact]
+    public async Task Search_finds_a_part_of_the_name_or_description()
+    {
+        await client.SubmitFormAsync("/roles/new", ("Form.Name", "Network team"), ("Form.Description", "Routers and Wi-Fi"));
+        await client.SubmitFormAsync("/roles/new", ("Form.Name", "HR"));
+
+        foreach (var words in new[] { "work", "ROUTER", "team wi-fi" })
+        {
+            var html = await client.GetStringAsync($"/roles?q={Uri.EscapeDataString(words)}");
+            Assert.Contains(">Network team</a>", html);
+            Assert.DoesNotContain(">HR</a>", html);
+        }
+
+        Assert.Contains("Nothing found.", await client.GetStringAsync("/roles?q=nothing"));
+        Assert.Contains(">HR</a>", await client.GetStringAsync("/roles?q="));
+    }
+
+    [Fact]
+    public async Task People_to_add_are_found_by_name_or_email()
+    {
+        var it = await CreateRoleAsync("IT");
+        await CreateUserAsync("Dan-member", it);
+        for (var number = 1; number <= 11; number++)
+        {
+            await app.CreateUserAsync($"Dan {number:00}");
+        }
+
+        await app.CreateUserAsync("Ella <b>");
+
+        // Nobody is listed before searching.
+        Assert.DoesNotContain("Dan 01", await client.GetStringAsync($"/roles/{it}"));
+
+        var many = await client.GetStringAsync($"/roles/{it}?add=dan");
+        Assert.Contains("aria-label=\"Add Dan 10\"", many);
+        Assert.DoesNotContain("Dan 11", many);
+        Assert.Contains("There are more.", many);
+        Assert.DoesNotContain("aria-label=\"Add Dan-member\"", many);
+
+        var one = await client.GetStringAsync($"/roles/{it}?add=ELLA");
+        Assert.Contains("Ella &lt;b&gt;", one);
+        Assert.DoesNotContain("There are more.", one);
+        var ella = long.Parse(Regex.Match(one, "name=\"userId\" value=\"(\\d+)\">(?:(?!</form>).)*Ella", RegexOptions.Singleline).Groups[1].Value);
+        await PostAsync(client, $"/roles/{it}?handler=AddMember", ("userId", $"{ella}"));
+        Assert.Equal([it], await GetRolesAsync(ella));
+
+        Assert.Contains("Nobody found.", await client.GetStringAsync($"/roles/{it}?add=ella"));
+    }
+
+    [Fact]
     public async Task Admin_role_stays_as_it_is()
     {
         await client.SubmitFormAsync("/roles/new", ("Form.Name", "IT"));
@@ -76,7 +124,7 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         Assert.Equal(HttpStatusCode.NotFound, (await PostAsync(client, $"/roles/delete/{admin}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound,
             (await PostAsync(client, $"/roles/edit/{admin}", ("Form.Name", "Boss"))).StatusCode);
-        Assert.Contains(">Admin</span>", await client.GetStringAsync("/roles"));
+        Assert.Contains(">Admin</a>", await client.GetStringAsync("/roles"));
     }
 
     [Fact]
@@ -153,7 +201,7 @@ public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
                 (address, (await PostAsync(other, address, ("Form.Name", "Changed"))).StatusCode));
         }
 
-        Assert.Contains(">IT</span>", await client.GetStringAsync("/roles"));
+        Assert.Contains(">IT</a>", await client.GetStringAsync("/roles"));
     }
 
     [Fact]

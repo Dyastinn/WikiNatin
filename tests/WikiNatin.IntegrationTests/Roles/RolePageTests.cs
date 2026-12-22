@@ -235,6 +235,7 @@ public class RolePageTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         // The Admin is also in an ordinary role, and there is another user who manages users.
         await PostAsync(admin, $"/roles/{it}?handler=AddMember", ("userId", $"{adminId}"));
         await PostAsync(admin, $"/roles/{managers}?handler=AddMember", ("userId", $"{benId}"));
+        var hr = await CreateRoleAsync(admin, "HR");
         var before = await ReadAsync(db => db.Users.OrderBy(user => user.Id).Select(user => user.PasswordHash).ToListAsync());
         foreach (var user in new[] { adminId, benId })
         {
@@ -246,6 +247,10 @@ public class RolePageTests(PostgresFixture postgres) : IClassFixture<PostgresFix
             await AssertRefusedAsync($"/roles/{it}?handler=RemoveMember", ("userId", $"{user}"));
             Assert.DoesNotContain($"/users/edit/{user}\"", await cora.GetStringAsync("/users"));
             Assert.Contains($"/users/edit/{user}\"", await admin.GetStringAsync("/users"));
+
+            // Nor are they offered to add to a role.
+            Assert.DoesNotContain($"name=\"userId\" value=\"{user}\"", await cora.GetStringAsync($"/roles/{hr}?add=e"));
+            Assert.Contains($"name=\"userId\" value=\"{user}\"", await admin.GetStringAsync($"/roles/{hr}?add=e"));
         }
 
         Assert.Equal(before, await ReadAsync(db => db.Users.OrderBy(user => user.Id).Select(user => user.PasswordHash).ToListAsync()));

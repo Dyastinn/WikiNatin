@@ -8,37 +8,49 @@
 <h1 class="page-title">@Text["Users.Title"]</h1>
 <hr>
 
-<ul class="rows">
-    @foreach (var user in Model.Users.Items)
-    {
-        <li>
-            @if (user.IsProtected && !User.IsAdmin())
+<partial name="Components/_ListSearch" model='new ListSearch(Text["Users.Search"], Model.Words, Model.Users.Size)' />
+@if (Model.Users.Total > 0)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">@Text["Users.Name"]</th>
+                <th scope="col">@Text["Users.Email"]</th>
+                <th scope="col">@Text["Users.Status"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Users.Items)
             {
-                <div class="row-form">
-                    <span class="row-form-name"><wiki-icon name="CircleUser" /><span class="row-text">@user.Name<small>@user.Email</small></span></span>
-                    <small>@Text["Roles.OnlyAdmin"]</small>
-                </div>
-                continue;
+                <tr>
+                    <td>
+                        <wiki-icon name="CircleUser" />
+                        @if (user.IsProtected && !User.IsAdmin())
+                        {
+                            <span class="table-name">@user.Name<small>@Text["Roles.OnlyAdmin"]</small></span>
+                        }
+                        else
+                        {
+                            <a class="table-name" asp-page="/Users/Edit/Edit" asp-route-id="@user.Id">@user.Name</a>
+                        }
+                    </td>
+                    <td>@user.Email</td>
+                    <td>
+                        @if (user.IsAdmin)
+                        {
+                            <span class="badge">@Text["Users.Admin"]</span>
+                        }
+                        @if (user.IsDisabled)
+                        {
+                            <span class="badge badge-off">@Text["Users.Disabled"]</span>
+                        }
+                    </td>
+                </tr>
             }
-            <a class="row-link" asp-page="/Users/Edit/Edit" asp-route-id="@user.Id">
-                <wiki-icon name="CircleUser" />
-                <span class="row-text">
-                    <span class="row-title">@user.Name</span>
-                    <small>@user.Email</small>
-                </span>
-                @if (user.IsAdmin)
-                {
-                    <span class="badge">@Text["Users.Admin"]</span>
-                }
-                @if (user.IsDisabled)
-                {
-                    <span class="badge badge-off">@Text["Users.Disabled"]</span>
-                }
-            </a>
-        </li>
-    }
-</ul>
-<partial name="Components/_Pager" model="new Pager(Model.Users.Page, Model.Users.HasMore)" />
+        </tbody>
+    </table>
+}
+<partial name="Components/_TablePager" model="new TablePager(Model.Users, Model.Words)" />
 
 @section Actions {
     <a wiki-button="Action" asp-page="/Users/Create/New"><wiki-icon name="Plus" />@Text["Users.New"]</a>

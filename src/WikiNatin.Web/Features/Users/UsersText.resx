@@ -69,8 +69,14 @@
   <data name="Users.Saved" xml:space="preserve">
     <value>User saved</value>
   </data>
+  <data name="Users.Search" xml:space="preserve">
+    <value>Search name or email</value>
+  </data>
   <data name="Users.ShownOnce" xml:space="preserve">
     <value>Copy it now. It is shown only once.</value>
+  </data>
+  <data name="Users.Status" xml:space="preserve">
+    <value>Status</value>
   </data>
   <data name="Users.TemporaryPassword" xml:space="preserve">
     <value>Temporary password</value>

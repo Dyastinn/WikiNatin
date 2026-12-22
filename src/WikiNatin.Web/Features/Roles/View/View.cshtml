@@ -78,7 +78,7 @@
         <partial name="Components/_Pager" model="new Pager(Model.Items.Page, Model.Items.HasMore, null, itemPage)" />
     }
 
-    <h2>@Text["Roles.Members"]</h2>
+    <h2 id="people">@Text["Roles.Members"]</h2>
     @if (Model.IsLastAdmin)
     {
         <wiki-alert kind="Error">@Text["Roles.LastAdmin"]</wiki-alert>
@@ -113,17 +113,34 @@
         }
     </ul>
     <partial name="Components/_Pager" model="new Pager(Model.Members.Page, Model.Members.HasMore)" />
-    @if (Model.OtherUsers.Count > 0)
+
+    <h2 id="add">@Text["Roles.AddMember"]</h2>
+    <form method="get" action="#add" role="search" class="list-search">
+        <input type="search" name="add" value="@Model.AddWords" maxlength="@SearchWords.MaxLength" class="field-input" placeholder="@Text["Users.Search"]" aria-label="@Text["Users.Search"]">
+        <button wiki-button="Secondary"><wiki-icon name="Search" />@Text["App.Search"]</button>
+    </form>
+    @if (Model.OtherUsers is { Items.Count: 0 })
     {
-        <form method="post" action="@addUrl" asp-antiforgery="true" class="row-form">
-            <select name="userId" class="field-input row-form-name" aria-label="@Text["Roles.User"]">
-                @foreach (var user in Model.OtherUsers)
-                {
-                    <option value="@user.Id">@user.Name (@user.Email)</option>
-                }
-            </select>
-            <button wiki-button="Secondary">@Text["Roles.AddMember"]</button>
-        </form>
+        <p class="empty">@Text["Roles.NobodyFound"]</p>
+    }
+    else if (Model.OtherUsers is not null)
+    {
+        <ul class="rows">
+            @foreach (var user in Model.OtherUsers.Items)
+            {
+                <li>
+                    <form method="post" action="@addUrl" asp-antiforgery="true" class="row-form">
+                        <input type="hidden" name="userId" value="@user.Id">
+                        <span class="row-form-name"><wiki-icon name="CircleUser" /><span class="row-text">@user.Name<small>@user.Email</small></span></span>
+                        <button wiki-button="Secondary" aria-label="@Text["Roles.AddMemberName", user.Name]"><wiki-icon name="Plus" />@Text["Roles.Add"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
+        @if (Model.OtherUsers.HasMore)
+        {
+            <p class="page-note">@Text["Roles.MoreFound"]</p>
+        }
     }
 </div>
 

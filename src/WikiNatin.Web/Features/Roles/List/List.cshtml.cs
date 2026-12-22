@@ -7,11 +7,18 @@ namespace WikiNatin.Web.Features.Roles;
 // Only who can manage users can open the pages in this folder (Program.cs).
 public class ListModel(ListRolesHandler listRoles) : PageModel
 {
+    [BindProperty(SupportsGet = true, Name = "q")]
+    public string? Words { get; set; }
+
     [BindProperty(SupportsGet = true, Name = "p")]
     public int PageNumber { get; set; } = 1;
 
-    public PagedList<RoleDetails> Roles { get; private set; } = null!;
+    // How many rows: 10, 25, 50, 100 or all.
+    [BindProperty(SupportsGet = true)]
+    public string? Size { get; set; }
+
+    public CountedList<RoleDetails> Roles { get; private set; } = null!;
 
     public async Task OnGetAsync(CancellationToken cancellationToken) =>
-        Roles = await listRoles.HandleAsync(new ListRolesQuery(PageNumber), cancellationToken);
+        Roles = await listRoles.HandleAsync(new ListRolesQuery(Words, PageNumber, TableSize.Parse(Size)), cancellationToken);
 }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Styleguide;
 
@@ -24,6 +25,8 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
         new TreeItem(1, NodeKind.Section, "Wi-Fi", true, AccessLevel.Manage, new TreeLevel(1, 1, [new TreeItem(2, NodeKind.Page, "Reset", false, AccessLevel.Manage)], true)),
         new TreeItem(3, NodeKind.Section, "Zones", false, AccessLevel.Manage),
     ], false);
+
+    public CountedList Numbers { get; } = new CountedList<string>([], 5, 25, 230);
 
     public IReadOnlyList<SharedItem> Shared { get; } = [new(4, NodeKind.Section, "Printers", false, ["Network", "Hardware"])];
 

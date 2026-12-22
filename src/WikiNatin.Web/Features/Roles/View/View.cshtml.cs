@@ -27,6 +27,10 @@ public class ViewModel(
     [BindProperty(SupportsGet = true, Name = "p")]
     public int PageNumber { get; set; } = 1;
 
+    // Who to look for, to add to the role.
+    [BindProperty(SupportsGet = true, Name = "add")]
+    public string? AddWords { get; set; }
+
     public RoleDetails Details { get; private set; } = null!;
 
     public bool ShowsAccess => User.IsAdmin() && !Details.IsAdmin;
@@ -38,7 +42,8 @@ public class ViewModel(
 
     public PagedList<MemberSummary> Members { get; private set; } = null!;
 
-    public IReadOnlyList<MemberSummary> OtherUsers { get; private set; } = [];
+    // Null when nobody is looked for.
+    public OtherUsers? OtherUsers { get; private set; }
 
     public bool IsLastAdmin { get; private set; }
 
@@ -65,7 +70,12 @@ public class ViewModel(
         }
 
         Members = await listMembers.HandleAsync(new ListMembersQuery(id, PageNumber), cancellationToken);
-        OtherUsers = await listOtherUsers.HandleAsync(new ListOtherUsersQuery(id, User.IsAdmin()), cancellationToken);
+        if (!string.IsNullOrWhiteSpace(AddWords))
+        {
+            OtherUsers = await listOtherUsers.HandleAsync(
+                new ListOtherUsersQuery(id, AddWords, User.IsAdmin()), cancellationToken);
+        }
+
         return Page();
     }
 
@@ -122,7 +132,7 @@ public class ViewModel(
         {
             case SetUserRolesResult.Saved:
                 this.ShowMessage(message);
-                return RedirectToPage(new { id = command.RoleId });
+                return RedirectToPage(null, null, new { id = command.RoleId }, "people");
             case SetUserRolesResult.LastAdmin:
                 IsLastAdmin = true;
                 return await OnGetAsync(command.RoleId, cancellationToken);

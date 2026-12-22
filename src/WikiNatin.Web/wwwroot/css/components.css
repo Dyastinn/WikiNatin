@@ -394,6 +394,10 @@
     --icon: url("../icons/redo-2.svg");
 }
 
+.icon-search {
+    --icon: url("../icons/search.svg");
+}
+
 .icon-settings {
     --icon: url("../icons/settings.svg");
 }
@@ -713,6 +717,169 @@
 .badge-off {
     background: var(--color-bg-active);
     color: var(--color-muted);
+}
+
+/* A table to look things up in, with a search box above it and page numbers below it */
+
+.list-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+}
+
+.list-search .field-input {
+    flex: 1 1 140px;
+    max-width: clamp(320px, 30vw, 640px);
+}
+
+/* What was found, at the end of a page. Leaves room for the button that goes back to the top. */
+.list-search ~ .rows:last-child,
+.list-search ~ .page-note:last-child {
+    margin-bottom: 64px;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 10px var(--space-2);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.table th {
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+    overflow-wrap: normal;
+}
+
+.table td:not(:first-child) {
+    color: var(--color-muted);
+}
+
+.table td:first-child {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.table td > .icon {
+    flex: none;
+    color: var(--color-muted);
+}
+
+.table-name {
+    color: inherit;
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+}
+
+.table-name small {
+    display: block;
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    font-weight: normal;
+}
+
+.table tr {
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* The whole row can be pressed. */
+.table tbody tr {
+    position: relative;
+}
+
+.table a.table-name::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.table tbody tr:has(a.table-name):hover {
+    background: var(--color-bg-active);
+}
+
+.table-pager,
+.table-pager nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.table-pager {
+    justify-content: space-between;
+    margin: var(--space-4) 0 64px; /* Room for the button that goes back to the top. */
+    color: var(--color-muted);
+}
+
+.table-pager p {
+    margin: 0;
+}
+
+.table-size {
+    margin: 0 auto 0 var(--space-4);
+}
+
+.table-size .field-input {
+    width: auto;
+    margin-left: var(--space-1);
+}
+
+.page-number,
+.page-gap {
+    min-width: 2.2em;
+    padding: 6px 4px;
+    border-radius: var(--radius);
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+}
+
+.page-number:hover {
+    background: var(--color-bg-active);
+}
+
+.page-number[aria-current] {
+    background: var(--color-info-bg);
+    color: var(--color-accent);
+    font-weight: var(--weight-medium);
+}
+
+/* On a phone, each row is a block, with the name on top. The numbers make room for Previous and Next. */
+@media (max-width: 600px) {
+    .table thead {
+        display: none;
+    }
+
+    .table tr {
+        display: block;
+        padding: 10px 0;
+    }
+
+    .table td {
+        display: block;
+        padding: 0 0 0 calc(1.15em + var(--space-2));
+    }
+
+    .table td:first-child {
+        padding: 0;
+    }
+
+    .table td[data-label]::before {
+        content: attr(data-label) ": ";
+    }
+
+    .page-number,
+    .page-gap {
+        display: none;
+    }
 }
 
 /* Names and values */
@@ -2109,6 +2276,11 @@ kbd {
         display: inline-flex;
         align-items: center;
         min-height: 44px;
+    }
+
+    .page-number {
+        min-width: 44px;
+        padding-block: 11px;
     }
 
     .button,

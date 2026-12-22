@@ -48,6 +48,9 @@
   <data name="Styleguide.Sample" xml:space="preserve">
     <value>Sample text</value>
   </data>
+  <data name="Styleguide.Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
   <data name="Styleguide.Title" xml:space="preserve">
     <value>Styleguide</value>
   </data>

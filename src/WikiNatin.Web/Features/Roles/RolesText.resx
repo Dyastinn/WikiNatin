@@ -21,8 +21,14 @@
   <data name="Roles.AccessSaved" xml:space="preserve">
     <value>Access saved</value>
   </data>
+  <data name="Roles.Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
   <data name="Roles.AddMember" xml:space="preserve">
     <value>Add person</value>
+  </data>
+  <data name="Roles.AddMemberName" xml:space="preserve">
+    <value>Add {0}</value>
   </data>
   <data name="Roles.AdminNote" xml:space="preserve">
     <value>Can do everything</value>
@@ -105,6 +111,9 @@
   <data name="Roles.Members" xml:space="preserve">
     <value>People</value>
   </data>
+  <data name="Roles.MoreFound" xml:space="preserve">
+    <value>There are more. Type more of the name.</value>
+  </data>
   <data name="Roles.Name" xml:space="preserve">
     <value>Name</value>
   </data>
@@ -126,6 +135,9 @@
   <data name="Roles.NoMembers" xml:space="preserve">
     <value>Nobody yet.</value>
   </data>
+  <data name="Roles.NobodyFound" xml:space="preserve">
+    <value>Nobody found. People who are already in this role aren’t listed.</value>
+  </data>
   <data name="Roles.OnlyAdmin" xml:space="preserve">
     <value>Only Admin can change this</value>
   </data>
@@ -144,10 +156,10 @@
   <data name="Roles.Saved" xml:space="preserve">
     <value>Role saved</value>
   </data>
+  <data name="Roles.Search" xml:space="preserve">
+    <value>Search name or description</value>
+  </data>
   <data name="Roles.Title" xml:space="preserve">
     <value>Roles</value>
-  </data>
-  <data name="Roles.User" xml:space="preserve">
-    <value>User</value>
   </data>
 </root>

@@ -137,6 +137,19 @@
 <h2>@Text["Styleguide.Message"]</h2>
 <partial name="Components/_Message" model='Text["Styleguide.Sample"].Value' />
 
+<h2>@Text["Styleguide.Table"]</h2>
+<partial name="Components/_ListSearch" model="new ListSearch(Model.SampleName, Model.SampleName, Model.Numbers.Size)" />
+<table class="table">
+    <thead><tr><th scope="col">@Text["Roles.Name"]</th><th scope="col">@Text["Roles.Members"]</th></tr></thead>
+    <tbody>
+        <tr>
+            <td><wiki-icon name="Shield" /><a class="table-name" href="#">@Model.SampleName</a></td>
+            <td data-label="@Text["Roles.Members"]">4</td>
+        </tr>
+    </tbody>
+</table>
+<partial name="Components/_TablePager" model="new TablePager(Model.Numbers, null)" />
+
 <h2>@Text["Styleguide.Pager"]</h2>
 <partial name="Components/_Pager" model="new Pager(2, true)" />
 

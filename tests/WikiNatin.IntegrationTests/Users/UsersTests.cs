@@ -43,7 +43,7 @@ public class UsersTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
             $"/users/edit/{id}", ("Form.Name", " Benjie "), ("Form.Email", " benjie@example.com "));
 
         Assert.Contains("User saved", await response.Content.ReadAsStringAsync());
-        Assert.Contains(">Benjie</span>", await client.GetStringAsync("/users"));
+        Assert.Contains(">Benjie</a>", await client.GetStringAsync("/users"));
         Assert.False(await CanSignInAsync("ben@example.com", password));
         Assert.True(await CanSignInAsync("benjie@example.com", password));
     }
@@ -170,15 +170,68 @@ public class UsersTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     }
 
     [Fact]
-    public async Task Long_list_is_split()
+    public async Task Long_list_has_numbered_pages()
     {
-        for (var number = 1; number <= PagedList.PageSize; number++)
+        for (var number = 1; number <= TableSize.Default; number++)
         {
             await app.CreateUserAsync($"Person {number:000}");
         }
 
-        Assert.DoesNotContain("Test user</span>\n                    <small>", await client.GetStringAsync("/users"));
-        Assert.Contains("Test user</span>\n                    <small>", await client.GetStringAsync("/users?p=2"));
+        var first = await client.GetStringAsync("/users");
+        Assert.Contains("1–10 of 11", WebUtility.HtmlDecode(first));
+        Assert.DoesNotContain(">Test user</a>", first);
+
+        foreach (var address in new[] { "/users?p=2", "/users?p=99" })
+        {
+            var last = await client.GetStringAsync(address);
+            Assert.Contains("11–11 of 11", WebUtility.HtmlDecode(last));
+            Assert.Contains(">Test user</a>", last);
+        }
+
+        // The search stays when going to the next page.
+        await app.CreateUserAsync("Person 999");
+        Assert.Contains("href=\"?p=2&amp;size=10&amp;q=e%20p\"", await client.GetStringAsync("/users?q=e%20p"));
+
+        foreach (var size in new[] { "25", "all" })
+        {
+            var html = await client.GetStringAsync($"/users?size={size}");
+            Assert.Contains("1–12 of 12", WebUtility.HtmlDecode(html));
+            Assert.Contains($"<option value=\"{size}\" selected=\"selected\">", html);
+        }
+    }
+
+    [Theory]
+    [InlineData("reyes", "Ana Reyes")]
+    [InlineData("REYES ana", "Ana Reyes")]
+    [InlineData("santos@", "Ben <b>")]
+    [InlineData("peñ", "Cora Peña")]
+    [InlineData("100%", "100% Bot")]
+    [InlineData("a_b", "a_b")]
+    [InlineData("\\", "Back\\slash")]
+    public async Task Search_finds_a_part_of_the_name_or_email(string words, string expected)
+    {
+        await CreateAsync("Ana Reyes", "ana@example.com");
+        await CreateAsync("Ben <b>", "santos@example.com");
+        await CreateAsync("Cora Peña", "cora@example.com");
+        await CreateAsync("100% Bot", "bot@example.com");
+        await CreateAsync("a_b", "under@example.com");
+        await CreateAsync("Back\\slash", "slash@example.com");
+
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/users?q={Uri.EscapeDataString(words)}"));
+
+        Assert.Contains("1–1 of 1", html);
+        Assert.Contains($">{expected}</a>", html);
+    }
+
+    [Fact]
+    public async Task Strange_searches_give_no_error()
+    {
+        Assert.Contains("Nothing found.", await client.GetStringAsync("/users?q=nobody"));
+        Assert.Contains("Nothing found.", await client.GetStringAsync($"/users?q={new string('a', 5000)}"));
+        Assert.Contains("Test user", await client.GetStringAsync("/users?q=%20%00%20"));
+
+        var html = await client.GetStringAsync("/users?q=%22%3E%3Cscript%3Ealert(1)%3C/script%3E");
+        Assert.DoesNotContain("<script>alert(1)", html);
     }
 
     private async Task<string> CreateAsync(string name, string email)
