@@ -141,7 +141,7 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 | roles, user\_roles | role name; user and role pairs | Groups of users; these are Identity's own tables |
 | grants | id, space\_id or node\_id, role\_id, level (1 view, 2 edit, 3 manage) | Who can access what (see [permissions.md](permissions.md)) |
 | page\_search | node\_id, search\_vector (title weighted above body) | Full-text index, one row per current page (M7) |
-| search\_words | word | Every distinct word in current page text, for misspelling expansion (see [search.md](search.md)) |
+| search\_words | word, letters (without hyphens) | Every distinct word in page text, for misspelling expansion (see [search.md](search.md)) |
 | spelling\_variants | group\_id, word | Short forms trigrams can't link (F-66) |
 | page\_chunks | id, node\_id, revision\_id, chunk\_index, content, embedding, model\_name | AI search index (M9) |
 | jobs | id, kind, node\_id, status, attempts, run\_after | Background work queue |
@@ -172,7 +172,7 @@ Pages are written in Tiptap and saved as sanitized HTML with a plain-text copy.
 2. If the page has a newer revision, the save is refused and the user keeps their text (edit conflict, F-18). Once told, they can save again on top of it; the other version stays in the history.
 3. The server sanitizes the HTML with an allowlist (the HtmlSanitizer library). Never trust the editor's output, since anyone can post raw HTML.
 4. The server extracts plain text, then writes a new `page_revisions` row with the next number, which makes it the current one.
-5. The database updates the search index of the page (`fill_page_search`). With misspellings (F-62), the search word list is also refreshed for the page's words.
+5. The database updates the search index of the page (`fill_page_search`). It also adds new words to the search word list, for misspellings for the page's words.
 6. If AI search is on, it adds an indexing job for the page.
 
 ### Uploads

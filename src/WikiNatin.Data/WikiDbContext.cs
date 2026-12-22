@@ -17,6 +17,7 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public DbSet<PageFile> PageFiles => Set<PageFile>();
     public DbSet<FileLimits> FileLimits => Set<FileLimits>();
     public DbSet<PageSearch> PageSearch => Set<PageSearch>();
+    public DbSet<SearchWord> SearchWords => Set<SearchWord>();
     public DbSet<Grant> Grants => Set<Grant>();
 
     // The keys for the sign-in cookie and the forms.
@@ -37,6 +38,10 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(WikiDbContext).Assembly);
+
+        // For words that look alike (SearchWord).
+        modelBuilder.HasPostgresExtension("pg_trgm");
+        modelBuilder.HasPostgresExtension("fuzzystrmatch");
 
         modelBuilder.HasDbFunction(typeof(WikiDbContext).GetMethod(nameof(AccessToSpace))!).HasName("access_to_space");
         modelBuilder.HasDbFunction(typeof(WikiDbContext).GetMethod(nameof(AccessToNode))!).HasName("access_to_node");

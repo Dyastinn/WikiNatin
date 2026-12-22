@@ -62,6 +62,11 @@ erDiagram
         tsvector search_vector "words of the newest version"
     }
 
+    search_words {
+        text word PK "in the newest version of a page, or was"
+        text letters "without hyphens, filled in by the database"
+    }
+
     grants {
         bigint id PK
         bigint role_id FK
@@ -115,6 +120,7 @@ erDiagram
 - A **page** is one row in `nodes`, plus one row in `page_revisions` for every save.
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
 - **page_search** has the words of that version, ready to search. The database fills it in by itself when a version is saved ([search.md](search.md)).
+- **search_words** lists every word of letters in pages, to find the ones that look like a misspelled word. The database adds to it when a version is saved.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
 - A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file. A file without a page is the picture of a space or person, or an image in a text that isn't saved yet.
 - **file_limits** has one row: what an Admin set in Settings, Files.

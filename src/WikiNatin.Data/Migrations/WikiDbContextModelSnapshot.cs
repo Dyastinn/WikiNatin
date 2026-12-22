@@ -21,6 +21,8 @@ namespace WikiNatin.Data.Migrations
                 .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "fuzzystrmatch");
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
@@ -568,6 +570,31 @@ namespace WikiNatin.Data.Migrations
                         {
                             t.HasCheckConstraint("ck_roles_all_spaces_level", "all_spaces_level BETWEEN 0 AND 3");
                         });
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.SearchWord", b =>
+                {
+                    b.Property<string>("Word")
+                        .HasColumnType("text")
+                        .HasColumnName("word");
+
+                    b.Property<string>("Letters")
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasColumnName("letters")
+                        .HasComputedColumnSql("replace(word, '-', '')", true);
+
+                    b.HasKey("Word")
+                        .HasName("pk_search_words");
+
+                    b.HasIndex("Letters")
+                        .HasDatabaseName("ix_search_words_letters");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Letters"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Letters"), new[] { "gin_trgm_ops" });
+
+                    b.ToTable("search_words", (string)null);
                 });
 
             modelBuilder.Entity("WikiNatin.Data.Space", b =>

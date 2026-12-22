@@ -51,7 +51,9 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     [InlineData("nofollow", "Cables")] // After <script>, which Postgres would skip.
     [InlineData("10.0.0.1", "Cables")]
     [InlineData("ñandú", "Cables")]
-    [InlineData("p")] // Not a part of a word.
+    [InlineData("pass wif", "Reset")] // The beginning of a word.
+    [InlineData("word")] // Not another part of it.
+    [InlineData("pa")] // And not from only two letters.
     public async Task Finds_pages_with_all_the_words(string words, params string[] titles)
     {
         await AddAsync("Reset", "<p>Change the password of the wifi.</p><ul><li>username/password</li></ul>");
@@ -324,6 +326,79 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         Assert.Equal(["Long list"], await SearchAsync(admin, "list"));
     }
 
+    // Both ways: a wrong search finds the right page, and a right search finds the page with the mistake.
+    [Theory]
+    [InlineData("paano", "pano")]
+    [InlineData("pano", "paano")]
+    [InlineData("nag-login", "naglogin")]
+    [InlineData("naglogin", "nag-login")]
+    [InlineData("Wi-Fi", "wifi")]
+    [InlineData("wifi", "wi-fi")]
+    [InlineData("password", "pasword")]
+    [InlineData("password", "passwrod")]
+    [InlineData("receive", "recieve")]
+    [InlineData("printer", "pinter")]
+    [InlineData("empleyado", "empleyedo")]
+    [InlineData("connection", "conection")]
+    [InlineData("contraseña", "contrasena")]
+    public async Task Misspelled_words_are_found(string inPage, string typed)
+    {
+        await AddAsync("In the text", $"<p>Dito: {inPage} po</p>");
+        await AddAsync($"The {inPage} title", "<p>Hi</p>");
+        await AddAsync("Other", "<p>Something else</p>");
+
+        var html = await GetAsync(admin, typed);
+
+        Assert.Equal([$"The {inPage} title", "In the text"], GetTitles(html));
+        Assert.Matches("<small class=\"row-preview row-snippet\">[^/]*<mark>", html);
+    }
+
+    [Theory]
+    [InlineData("date", "rate")] // Other words that look a bit alike.
+    [InlineData("server", "several")]
+    [InlineData("2025", "2026")]
+    [InlineData("room12", "room13")]
+    [InlineData("paano", "\"pano\"")] // Quotes: exactly this.
+    [InlineData("router", "\"rout\"")]
+    public async Task Other_words_are_not_found(string inPage, string typed)
+    {
+        await AddAsync("Page", $"<p>{inPage}</p>");
+
+        Assert.Empty(await SearchAsync(admin, typed));
+    }
+
+    [Fact]
+    public async Task Word_as_typed_comes_first_and_minus_leaves_out_only_that_word()
+    {
+        await AddAsync("A", "<p>paano paano paano paano</p>");
+        await AddAsync("B", "<p>pano</p>");
+        await AddAsync("C", "<p>panos</p>");
+
+        Assert.Equal("B", (await SearchAsync(admin, "pano"))[0]);
+        Assert.Equal("A", (await SearchAsync(admin, "paano"))[0]);
+        Assert.Equal(["A"], await SearchAsync(admin, "paano -pano"));
+        Assert.Equal(["A"], await SearchAsync(admin, "\"paano\" or nothinghere"));
+    }
+
+    // Many people saving new words at once.
+    [Fact]
+    public async Task Pages_with_the_same_new_words_can_be_saved_at_once()
+    {
+        var spaces = new List<long>();
+        for (var number = 0; number < 6; number++)
+        {
+            spaces.Add(await app.CreateSpaceAsync($"Space {number}"));
+        }
+
+        await Task.WhenAll(spaces.Select(async (space, index) =>
+        {
+            var words = Enumerable.Range(0, 300).Select(number => "salita" + (char)('a' + number / 26) + (char)('a' + number % 26));
+            await AddAsync("Words", $"<p>{string.Join(' ', index % 2 == 0 ? words : words.Reverse())}</p>", space: space);
+        }));
+
+        Assert.Equal(6, (await SearchAsync(admin, "salitaaa")).Count);
+    }
+
     // Goes back to before search, and updates again.
     [Fact]
     public async Task Update_also_finds_the_pages_that_were_there()
@@ -341,6 +416,7 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
 
         Assert.Equal(["Reset"], await SearchAsync(admin, "green"));
         Assert.Empty(await SearchAsync(admin, "red"));
+        Assert.Equal(["Reset"], await SearchAsync(admin, "grean")); // Its words are in the list too.
     }
 
     private async Task<long> AddAsync(string title, string html, long? section = null, long? space = null)

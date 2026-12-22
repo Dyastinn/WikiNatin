@@ -18,7 +18,7 @@ public static class Headline
 
     // Up to two places in the text. Without a match, as when only the title has the words, its beginning.
     public const string TextOptions =
-        "MaxFragments=2, MinWords=12, MaxWords=24, FragmentDelimiter=\" … \", StartSel=\uE004, StopSel=\uE005";
+        "MaxFragments=2, MinWords=12, MaxWords=24, ShortWord=0, FragmentDelimiter=\" … \", StartSel=\uE004, StopSel=\uE005";
 
     // Start and End take turns, so every second part is a match.
     public static IReadOnlyList<TextPart> Read(string headline) =>

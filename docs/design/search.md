@@ -7,15 +7,18 @@ Postgres full-text search, with misspelling and short-form handling for Taglish.
 - Titles rank above body matches: a word in the title counts more than any number of times in the text.
 - `page_search` has the words of the newest version of each page. A trigger (`fill_page_search`) fills it in when a version is saved, so every way to save a page counts, also a copy.
 - Slashes and `<` `>` become spaces, in pages and in searches. Postgres would read "user/password" as one word, and skip what is after a `<script>` shown as an example.
-- A page has all the words of a search, in any order. `"Words in quotes"` must follow each other, `-word` leaves pages out, and `or` finds either (`websearch_to_tsquery`). Only whole words are found, until misspellings (F-62).
+- A page has all the words of a search, in any order. `"Words in quotes"` must follow each other, `-word` leaves pages out, and `or` finds either (`websearch_to_tsquery`). A word also finds the words that begin with it, from 3 letters: "rout" finds "router".
 - Postgres takes about 1 MB of different words for one page. With more, only the title and the first 100,000 characters can be found, so saving never fails on it.
 
 ## Misspellings and short forms
 
 People misspell and shorten words in both pages and searches ("pano" for "paano"), so matching has to work both ways (D7).
 
-1. **Titles:** `pg_trgm` trigram matching.
-2. **Body text:** a `search_words` table holds every distinct word in current page text, with a trigram index. Each search word is expanded to its similar words from that table ("pano" → "paano", "panu"), and all of them go into the full-text search. This covers body text without a trigram index over whole pages.
-3. **Short forms** trigrams can't link ("d" for "hindi", "ung" for "yung") come from the Admin-editable `spelling_variants` list.
+1. **Similar words:** a `search_words` table holds every distinct word in titles and page text, with a trigram index. Each search word is expanded to its similar words from that table ("pano" → "paano", "panu"), and all of them go into the full-text search. This covers all text without a trigram index over whole pages. The trigger that fills `page_search` adds the words. Words that no page has anymore stay, because they find nothing.
+   - Similar means a trigram similarity of 0.3 or more, and at most 1 letter different, or 2 in words of 7 letters or more. Hyphens don't count, so "wifi" finds "Wi-Fi".
+   - At most 8 similar words for each of the first 10 words. Words with numbers, words in quotes and words left out with `-` are only searched as typed.
+   - Matches of the word as typed count 4 times as much, so they come first, unless another page has a similar word in its title.
+   - Not found: two swapped letters in a word shorter than 7 letters ("raer" for "rare").
+2. **Short forms** trigrams can't link ("d" for "hindi", "ung" for "yung") come from the Admin-editable `spelling_variants` list.
 
 Similarity thresholds are tuned with the misspellings in the question log (F-89). Confidence: high for the approach, medium for the thresholds until tested.

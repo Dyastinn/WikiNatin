@@ -20,7 +20,7 @@ public record SearchResult(
     IReadOnlyList<TextPart> TitleParts,
     IReadOnlyList<TextPart> Snippet);
 
-public partial class SearchPagesHandler(WikiDbContext db, ListAboveHandler listAbove)
+public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader readWords, ListAboveHandler listAbove)
 {
     public const int PageSize = 20;
     public const int MaxLength = 200;
@@ -30,14 +30,16 @@ public partial class SearchPagesHandler(WikiDbContext db, ListAboveHandler listA
     private const int SnippetLength = 100_000;
 
     // The pages with all the words, in their newest title or text. "Words in quotes" must follow each other, -word
-    // leaves pages out, and "or" finds either. A word in the title counts more than any number in the text.
+    // leaves pages out, and "or" finds either. A word in the title counts more than any number in the text, and a word as
+    // it was typed more than one that looks like it.
     public async Task<CountedList<SearchResult>> HandleAsync(SearchPagesQuery query, CancellationToken cancellationToken)
     {
         var page = Math.Clamp(query.Page, 1, LastPage);
         List<Found> found;
         try
         {
-            found = await FindAsync(query, page, cancellationToken);
+            var words = await readWords.ReadAsync(Clean(query.Text), cancellationToken);
+            found = words is null ? [] : await FindAsync(query, words, page, cancellationToken);
         }
         catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.ProgramLimitExceeded)
         {
@@ -68,15 +70,16 @@ public partial class SearchPagesHandler(WikiDbContext db, ListAboveHandler listA
 
     // Leaves out what the user can't view before counting, so not even the number says that it exists.
     // Marking the words is slow, so that is only done for the results on this page.
-    private Task<List<Found>> FindAsync(SearchPagesQuery query, int page, CancellationToken cancellationToken) =>
+    private Task<List<Found>> FindAsync(
+        SearchPagesQuery query, SearchedWords searched, int page, CancellationToken cancellationToken) =>
         db.Database.SqlQuery<Found>($"""
             WITH visible AS MATERIALIZED (
                 SELECT node_id FROM access_in_spaces({query.UserId}, {query.SpaceId})
             ),
             found AS MATERIALIZED (
                 SELECT nodes.id, nodes.title, nodes.is_private, spaces.name AS space, (count(*) OVER ())::int AS total,
-                    ts_rank(page_search.search_vector, words) AS rank, words
-                FROM websearch_to_tsquery('simple', {Clean(query.Text)}) AS words
+                    4 * ts_rank(page_search.search_vector, exact) + ts_rank(page_search.search_vector, words) AS rank, words
+                FROM (SELECT {searched.Exact}::tsquery AS exact, {searched.All}::tsquery AS words) AS searched
                 JOIN page_search ON page_search.search_vector @@ words
                 JOIN visible ON visible.node_id = page_search.node_id
                 JOIN nodes ON nodes.id = page_search.node_id
