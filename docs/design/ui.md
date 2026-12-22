@@ -19,7 +19,8 @@ Every text box uses `<wiki-field>`. Required fields get a red * by themselves, f
 ## Screen sizes
 
 - Phones first: plain blocks that stack, wrapping rows, and widths that shrink. Add a media query only when that isn't enough.
-- Phone styles start at `max-width: 600px`. Touch styles use `pointer: coarse`: 44px targets and 16px text in fields.
+- Up to 768px wide, the side menu becomes a bar on top. Above that, the side menu and the content both grow with the window. Only forms (960px) and, later, the text of wiki pages have a maximum width, to stay readable.
+- Touch styles use `pointer: coarse`: 44px targets and 16px text in fields.
 - Wide content, such as tables and code in pages, scrolls inside its own box, never the whole page.
 
 ## Look
