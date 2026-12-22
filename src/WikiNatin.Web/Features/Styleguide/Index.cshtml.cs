@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 
 namespace WikiNatin.Web.Features.Styleguide;
@@ -25,6 +26,15 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
     ], false);
 
     public IReadOnlyList<SharedItem> Shared { get; } = [new(4, NodeKind.Section, "Printers", false, ["Network", "Hardware"])];
+
+    public IReadOnlyList<RoleAccess> Access { get; } =
+    [
+        new(1, Role.Admin, 1, AccessLevel.Manage, []),
+        new(2, "IT", 4, AccessLevel.Edit, [
+            new AccessSource(AccessLevel.Edit, true, null, 1, "Wi-Fi", true),
+            new AccessSource(AccessLevel.View, false, 1, null, "Network", false),
+        ]),
+    ];
 
     public IActionResult OnGet() => environment.IsDevelopment() ? Page() : NotFound();
 }

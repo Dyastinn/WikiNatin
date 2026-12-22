@@ -12,7 +12,7 @@ namespace WikiNatin.Web.Features.Permissions;
 public class AccessModel(
     GetPlaceHandler getPlace,
     ListGrantsHandler listGrants,
-    ListGrantsAboveHandler listGrantsAbove,
+    ListAccessHandler listAccess,
     ListRoleChoicesHandler listRoles,
     SetGrantsHandler setGrants,
     GetPathHandler getPath,
@@ -28,7 +28,8 @@ public class AccessModel(
 
     public IReadOnlyList<GrantSummary> Grants { get; private set; } = [];
 
-    public IReadOnlyList<GrantAbove> GrantsAbove { get; private set; } = [];
+    // Everyone with access: added here, from above, or in all spaces.
+    public IReadOnlyList<RoleAccess> Access { get; private set; } = [];
 
     // The roles that can still be added.
     public IReadOnlyList<RoleChoice> OtherRoles { get; private set; } = [];
@@ -70,8 +71,7 @@ public class AccessModel(
         var added = Grants.Select(grant => grant.RoleId).ToHashSet();
         OtherRoles = [.. (await listRoles.HandleAsync(cancellationToken))
             .Where(role => role.Name != Role.Admin && !added.Contains(role.Id))];
-        GrantsAbove = await listGrantsAbove.HandleAsync(
-            new ListGrantsAboveQuery(UserId, details.Place), cancellationToken);
+        Access = await listAccess.HandleAsync(new ListAccessQuery(UserId, details.Place), cancellationToken);
         Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId, UserId), cancellationToken);
         Tree = await getTree.HandleAsync(
             new GetTreeQuery(details.SpaceId, UserId, [.. Path.Select(section => section.Id)], ItemId, OpenSections.Read(Request)),

@@ -7,7 +7,7 @@ public static class PermissionServices
         .AddScoped<GetPlaceHandler>()
         .AddScoped<RequireAccessHandler>()
         .AddScoped<ListGrantsHandler>()
-        .AddScoped<ListGrantsAboveHandler>()
+        .AddScoped<ListAccessHandler>()
         .AddScoped<ListRoleItemsHandler>()
         .AddScoped<ListRoleSpacesHandler>()
         .AddScoped<SetGrantsHandler>()

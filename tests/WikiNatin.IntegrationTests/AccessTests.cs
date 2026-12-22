@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.IntegrationTests;
 
@@ -106,6 +107,7 @@ public class AccessTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
 
             Assert.Equal((grants, string.Join(' ', expected.Split(' ', StringSplitOptions.RemoveEmptyEntries))), (grants, actual));
             await AssertListAgreesAsync(user);
+            await AssertWhoHasAccessAgreesAsync(user);
         }
     }
 
@@ -272,6 +274,21 @@ public class AccessTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
 
         var elsewhere = await db.AccessInSpaces(user, items["Other"]).Select(access => access.NodeId).ToListAsync();
         Assert.Equal(expected.Keys.Where(id => id == items["Elsewhere"]), elsewhere);
+    }
+
+    // "Who has access" is separate SQL too. The highest level of the user's roles in it is what the user can do.
+    private async Task AssertWhoHasAccessAgreesAsync(long user)
+    {
+        var roles = await db.UserRoles.Where(member => member.UserId == user).Select(member => member.RoleId).ToListAsync();
+        foreach (var name in items.Keys)
+        {
+            var place = IsSpace(name) ? AccessPlace.ForSpace(items[name]) : AccessPlace.ForNode(items[name]);
+            var listed = await scope.ServiceProvider.GetRequiredService<ListAccessHandler>()
+                .HandleAsync(new ListAccessQuery(app.AdminId, place), CancellationToken.None);
+            var level = listed.Where(role => roles.Contains(role.RoleId)).Select(role => role.Level).DefaultIfEmpty().Max();
+
+            Assert.Equal((name, await GetLevelAsync(user, name)), (name, level));
+        }
     }
 
     private Task SetPrivateAsync(string name, bool isPrivate)

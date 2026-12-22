@@ -86,41 +86,9 @@
         </form>
     }
 
-    <h2>@Text["Permissions.FromAbove"]</h2>
-    <ul class="rows">
-        <li class="row-form">
-            <span class="row-form-name"><wiki-icon name="Shield" />@Role.Admin</span>
-            <small>@Text["Permissions.Manage"] · @Text["Permissions.Always"]</small>
-        </li>
-        @foreach (var grant in Model.GrantsAbove)
-        {
-            <li class="row-form">
-                <span class="row-form-name"><wiki-icon name="Shield" />@grant.RoleName</span>
-                <small>
-                    @Text[$"Permissions.{grant.Level}"] · @Text["Permissions.From"]
-                    @if (grant.PlaceName is null)
-                    {
-                        @if (grant.CanManage)
-                        {
-                            <a asp-page="/Roles/View/View" asp-route-id="@grant.RoleId">@Text["Permissions.AllSpaces"]</a>
-                        }
-                        else
-                        {
-                            @Text["Permissions.AllSpaces"]
-                        }
-                    }
-                    else if (grant.CanManage)
-                    {
-                        <a asp-page="/Permissions/Access/Access" asp-route-space="@grant.SpaceId" asp-route-item="@grant.NodeId">@grant.PlaceName</a>
-                    }
-                    else
-                    {
-                        @grant.PlaceName
-                    }
-                </small>
-            </li>
-        }
-    </ul>
+    <h2>@Text["Permissions.WhoCanOpen"]</h2>
+    <p class="page-note">@Text["Permissions.WhoCanOpenNote"]</p>
+    <partial name="Permissions/Access/_AccessList" model="Model.Access" />
 </div>
 
 @section Sidebar {

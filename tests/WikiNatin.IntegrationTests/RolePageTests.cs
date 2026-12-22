@@ -83,7 +83,7 @@ public class RolePageTests(PostgresFixture postgres) : IClassFixture<PostgresFix
 
         foreach (var place in new[] { $"space={later}", $"item={await app.CreatePageAsync(later, "Page")}" })
         {
-            Assert.Matches($"(?s)IT</span>.*Edit · From\\s+<a href=\"/roles/{it}\">All spaces</a>",
+            Assert.Matches($"(?s)IT</span>.*From\\s+<a href=\"/roles/{it}\">All spaces</a>.*>Edit<",
                 await admin.GetStringAsync($"/access?{place}"));
         }
     }

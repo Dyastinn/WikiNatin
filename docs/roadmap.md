@@ -80,7 +80,7 @@ Features: [m5-permissions.md](features/m5-permissions.md)
 - [x] **34 Enforce on pages that show content** (F-53, F-54): users see only what they were granted; the rest returns 404. Only Admin and roles that can create spaces do that.
 - [x] **35 Enforce on changes** (F-54): users can change only what their level allows, drafts included.
 - [x] **36 Way in to a granted section** (F-57): someone with access to one section can reach it from the home page. Deleting something leads to a place they can open.
-- [ ] **37 "Who can see this" panel** (F-52): you can see who has access and where it comes from.
+- [x] **37 "Who can see this" panel** (F-52): you can see who has access and where it comes from.
 - [ ] **38 Moving between spaces** (F-55): a move warns who will gain access.
 
 ## Milestone 6: Keyword search

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
@@ -237,8 +238,8 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
         await SetAsync(admin, $"item={other}", await CreateRoleAsync("Next door"), "View");
 
         var html = await admin.GetStringAsync($"/access?item={page}");
-        Assert.Matches($"(?s)HR</span>.*Manage · From\\s+<a href=\"/access\\?item={section}\">Wi-Fi</a>"
-            + $".*IT</span>.*View · From\\s+<a href=\"/access\\?space={space}\">Network</a>", html);
+        Assert.Matches($"(?s)Admin</span>.*Always.*HR</span>.*From\\s+<a href=\"/access\\?item={section}\">Wi-Fi</a>.*>Manage<"
+            + $".*IT</span>.*From\\s+<a href=\"/access\\?space={space}\">Network</a>.*>View<", html);
         Assert.DoesNotContain("Next door</span>", html);
 
         // Someone who can't manage the place above only sees its name.
@@ -251,6 +252,33 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
         html = await admin.GetStringAsync($"/access?item={page}");
         Assert.Contains("HR</span>", html);
         Assert.DoesNotContain("IT</span>", html);
+    }
+
+    [Fact]
+    public async Task Role_with_access_in_several_ways_is_listed_once_with_the_highest_level()
+    {
+        await SetAsync(admin, $"space={space}", it, "Edit");
+        await SetAsync(admin, $"item={page}", it, "View");
+        await ReadAsync(db => db.Roles.Where(role => role.Id == it)
+            .ExecuteUpdateAsync(set => set.SetProperty(role => role.AllSpacesLevel, AccessLevel.View)));
+        await app.CreateUserAsync("Gone");
+        await AddMemberAsync(it, await ReadAsync(db => db.Users.Where(user => user.Name == "Gone").Select(user => user.Id).SingleAsync()));
+        await ReadAsync(db => db.Users.Where(user => user.Name == "Gone")
+            .ExecuteUpdateAsync(set => set.SetProperty(user => user.DisabledAt, DateTimeOffset.UtcNow)));
+
+        var html = await admin.GetStringAsync($"/access?item={page}");
+        var list = Regex.Replace(html[html.IndexOf("access-list", StringComparison.Ordinal)..], "<[^>]*>|&nbsp;|\\s+", " ");
+
+        // Nearest first. Only people who can sign in are counted.
+        Assert.Matches("IT +Added here +· View +From +Network +· Edit +From +All spaces +· View +Edit +People: 1", list);
+        Assert.Contains($"href=\"/roles/{it}\"", html);
+
+        // Only Admin can change what a role has in all spaces.
+        await AddMemberAsync(hr, coraId);
+        await SetAsync(admin, $"space={space}", hr, "Manage");
+        var hers = await cora.GetStringAsync($"/access?item={page}");
+        Assert.Contains("All spaces", hers);
+        Assert.DoesNotContain($"/roles/{it}\"", hers);
     }
 
     [Fact]

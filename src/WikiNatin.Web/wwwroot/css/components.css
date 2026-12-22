@@ -516,6 +516,29 @@
     margin-top: var(--space-4);
 }
 
+/* Who has access: the role and where it comes from, and its level on the right */
+.access-list > li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: 10px var(--space-2);
+}
+
+.access-list .icon {
+    margin-top: 0.2em;
+}
+
+.access-list small a {
+    display: inline;
+    padding: 0;
+    color: var(--color-accent);
+}
+
+.access-level {
+    flex: none;
+    text-align: right;
+}
+
 /* The lock behind the name of something limited */
 .private-icon {
     margin-left: 0.4em;
