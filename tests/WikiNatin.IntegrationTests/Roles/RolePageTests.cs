@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Permissions;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Roles;
 
 // The page of a role, and what someone can do who manages users but isn't Admin (D16).
 public class RolePageTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime

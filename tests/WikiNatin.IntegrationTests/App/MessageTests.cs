@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.App;
 
 // The short message after something was saved.
 public class MessageTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime

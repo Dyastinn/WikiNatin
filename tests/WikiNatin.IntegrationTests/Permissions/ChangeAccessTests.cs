@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Permissions;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Permissions;
 
 // People change only what their level allows. Cora has one role.
 //

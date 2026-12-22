@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.App;
 
 public class ConfigurationTests
 {

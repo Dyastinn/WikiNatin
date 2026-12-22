@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.App;
 
 public class PageLinkTests
 {

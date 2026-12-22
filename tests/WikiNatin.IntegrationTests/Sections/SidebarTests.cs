@@ -2,7 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using WikiNatin.Web.Features.Shared;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Sections;
 
 public class SidebarTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {

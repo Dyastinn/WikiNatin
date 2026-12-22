@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.App;
 
 public class UiTextTests
 {

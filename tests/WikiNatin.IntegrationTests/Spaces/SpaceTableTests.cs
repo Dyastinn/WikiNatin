@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Spaces;
 
 public class SpaceTableTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {

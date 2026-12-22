@@ -7,7 +7,7 @@ using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Sections;
 
 public class MoveTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {

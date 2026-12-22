@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Permissions;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Sections;
 
 //   Network                       Payroll
 //     Wi-Fi     section             Salaries   section

@@ -7,7 +7,7 @@ using WikiNatin.Data;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Permissions;
 
 // Moving to another space, and who gains or loses access by a move.
 //

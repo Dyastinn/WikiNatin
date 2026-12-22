@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Infrastructure;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.App;
 
 public class DatabaseStatusTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {

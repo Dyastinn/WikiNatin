@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Sections;
 
 public class ReorderTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {

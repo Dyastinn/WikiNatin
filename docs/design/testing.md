@@ -21,6 +21,37 @@ Pick the cheapest kind that can catch the bug. Never use EF Core's in-memory pro
 - Text a user typed is shown as text, never run as HTML.
 - A fixed bug gets a test that failed before the fix.
 
+## Running them
+
+Docker has to be running. The tests start their own database, so your own data isn't touched.
+
+| What | Command |
+| --- | --- |
+| Everything | `dotnet test` |
+| One feature | `dotnet test tests/WikiNatin.IntegrationTests --filter .Roles.` |
+| One class | `dotnet test tests/WikiNatin.IntegrationTests --filter .CopyTests.` |
+| One test | `dotnet test tests/WikiNatin.IntegrationTests --filter Page_is_copied_with_only_its_newest_version` |
+| Only show which tests would run | add `--list-tests` |
+
+Run one feature while working on it, and everything before a step is done or committed: features use each other's code, so a change in one can break another.
+
+### One folder per feature
+
+The name in the filter is the name of a folder in `tests/WikiNatin.IntegrationTests`. Keep the dot on both sides, so it matches the folder and not a part of some other name.
+
+| Folder | Tests |
+| --- | --- |
+| `Spaces`, `Sections`, `Pages`, `Permissions`, `Roles`, `Users`, `Accounts` | The feature with the same name in `src/WikiNatin.Web/Features` |
+| `App` | What isn't one feature: the home page, security headers, sign-in on every address, migrations, texts |
+| `Setup` | No tests, only what they share: starting the app and database, making users and content, sending forms |
+
+To add tests:
+
+1. Put the file in the folder of its feature. For a new feature, make a folder with the same name as in `Features`.
+2. Give it that folder's namespace, such as `namespace WikiNatin.IntegrationTests.Roles;`. The filter works by namespace, and `dotnet format` and CI fail when it doesn't match the folder.
+
+The unit tests in `WikiNatin.Tests` have no folders: all of them run in about a second, with `dotnet test tests/WikiNatin.Tests`.
+
 ## Rules
 
 - Name a test after the behavior: `Deleted_space_returns_404`.

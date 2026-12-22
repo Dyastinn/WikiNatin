@@ -6,7 +6,7 @@ using WikiNatin.Data;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Users;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Users;
 
 public class UsersTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {

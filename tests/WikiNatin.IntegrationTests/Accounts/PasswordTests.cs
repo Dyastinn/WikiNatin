@@ -6,7 +6,7 @@ using WikiNatin.Web.Features.Accounts;
 using WikiNatin.Web.Features.Users;
 using WikiNatin.Web.Infrastructure;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Accounts;
 
 public class PasswordTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {

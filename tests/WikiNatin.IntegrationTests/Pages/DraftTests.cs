@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Pages;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Pages;
 
 public class DraftTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {

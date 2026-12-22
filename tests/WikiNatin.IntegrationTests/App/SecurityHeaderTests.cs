@@ -1,4 +1,4 @@
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.App;
 
 public class SecurityHeaderTests
 {

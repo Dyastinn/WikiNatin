@@ -31,6 +31,14 @@ dotnet run --project src/WikiNatin.Web
 dotnet test
 ```
 
+To test one feature, use the name of its folder in `tests/WikiNatin.IntegrationTests`, with a dot on both sides:
+
+```bash
+dotnet test tests/WikiNatin.IntegrationTests --filter .Roles.
+```
+
+More about testing is in [docs/design/testing.md](docs/design/testing.md).
+
 The plan and design are in [docs/PLAN.md](docs/PLAN.md).
 
 ## License

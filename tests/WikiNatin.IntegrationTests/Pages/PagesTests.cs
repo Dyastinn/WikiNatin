@@ -8,7 +8,7 @@ using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Spaces;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Pages;
 
 public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {

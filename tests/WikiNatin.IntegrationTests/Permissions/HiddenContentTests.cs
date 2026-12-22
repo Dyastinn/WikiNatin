@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Permissions;
 
 // People only see what their roles allow. How the level is worked out is in AccessTests. Cora has one role.
 //

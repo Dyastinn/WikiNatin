@@ -5,7 +5,7 @@ using Npgsql;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Permissions;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Permissions;
 
 // Who can do what on a fixed tree:
 //

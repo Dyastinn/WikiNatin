@@ -19,5 +19,14 @@ csharp_style_namespace_declarations = file_scoped:warning
 csharp_prefer_braces = true:warning
 dotnet_sort_system_directives_first = true
 
+# The namespace is the folder, so tests can be run per folder: dotnet test --filter .Roles.
+[tests/WikiNatin.IntegrationTests/**/*.cs]
+dotnet_style_namespace_match_folder = true
+dotnet_diagnostic.IDE0130.severity = warning
+
+# Helpers for the tests in every folder.
+[tests/WikiNatin.IntegrationTests/Setup/*.cs]
+dotnet_diagnostic.IDE0130.severity = none
+
 [**/Migrations/*.cs]
 generated_code = true

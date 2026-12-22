@@ -6,7 +6,7 @@ using WikiNatin.Web.Features.Pages;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Sections;
 
 // Renaming and deleting sections.
 public class ChangeSectionsTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime

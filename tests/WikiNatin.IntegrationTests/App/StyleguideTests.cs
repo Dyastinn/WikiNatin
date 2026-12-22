@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.App;
 
 public class StyleguideTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {

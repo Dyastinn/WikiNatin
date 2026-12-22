@@ -7,7 +7,7 @@ using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Spaces;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Spaces;
 
 public class SpacesTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {

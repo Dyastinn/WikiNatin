@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Permissions;
 
 // The access page. What each level allows is in AccessTests.
 public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime

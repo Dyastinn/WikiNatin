@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.App;
 
 public class HomePageTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {

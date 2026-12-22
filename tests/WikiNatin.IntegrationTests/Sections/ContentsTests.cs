@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Sections;
 
 // What each row of a space or section says about its page or section.
 public class ContentsTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime

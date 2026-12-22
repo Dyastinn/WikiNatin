@@ -7,7 +7,7 @@ using WikiNatin.Data;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Permissions;
 
 // The way in for someone who can view a section or page, but not what it is in (D13). Cora has one role.
 //

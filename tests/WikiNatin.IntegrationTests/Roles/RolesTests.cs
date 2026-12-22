@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Users;
 
-namespace WikiNatin.IntegrationTests;
+namespace WikiNatin.IntegrationTests.Roles;
 
 public class RolesTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
