@@ -12,6 +12,25 @@ public class TestApp(string? database = null, string environment = "Development"
 
     public string? Database => database;
 
+    // Sent by every client, so tests are signed in as this user. Null when nobody is.
+    public string? SignInCookie { get; set; }
+
+    public HttpClient CreateSignedOutClient(bool followsRedirects = true)
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = followsRedirects });
+        client.DefaultRequestHeaders.Remove("Cookie");
+        return client;
+    }
+
+    protected override void ConfigureClient(HttpClient client)
+    {
+        base.ConfigureClient(client);
+        if (SignInCookie is not null)
+        {
+            client.DefaultRequestHeaders.Add("Cookie", SignInCookie);
+        }
+    }
+
     // Every app would watch its files for changes. Linux allows only 128 watchers for all programs of a user,
     // so many apps in one test run can reach that. Checking the files now and then has no such limit.
     static TestApp() => Environment.SetEnvironmentVariable("DOTNET_USE_POLLING_FILE_WATCHER", "true");

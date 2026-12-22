@@ -97,6 +97,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | --- | --- |
 | Sign in | `/signin`, with `?returnUrl=` for the page to go back to |
 | Sign out | `/signout` (only receives forms) |
+| Every page needs signing in, except sign-in and setup | |
 | Setup, only until the first account exists | `/setup` |
 | Home | `/` |
 | New space | `/spaces/new` |

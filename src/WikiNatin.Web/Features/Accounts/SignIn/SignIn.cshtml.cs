@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Accounts;
 
+[AllowAnonymous]
 public class SignInModel(SignInHandler signIn, DatabaseStatus database) : PageModel
 {
     [BindProperty]

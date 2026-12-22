@@ -1,6 +1,5 @@
 using System.Net;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
@@ -52,12 +51,9 @@ public class SetupTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     [InlineData("/styleguide")]
     public async Task Every_page_leads_to_setup_until_there_is_an_account(string address)
     {
-        var direct = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var response = await client.GetAsync(address);
 
-        var response = await direct.GetAsync(address);
-
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("/setup", response.Headers.Location!.OriginalString);
+        Assert.Equal("/setup", response.RequestMessage!.RequestUri!.PathAndQuery);
     }
 
     [Fact]
@@ -148,13 +144,13 @@ public class SetupTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     }
 
     [Fact]
-    public async Task Setup_without_a_database_leads_to_the_home_page()
+    public async Task Setup_without_a_database_leads_to_a_page_that_says_so()
     {
         await using var broken = new TestApp();
 
         var response = await broken.CreateClient().GetAsync("/setup");
 
-        Assert.Equal("/", response.RequestMessage!.RequestUri!.AbsolutePath);
+        Assert.Equal("/signin", response.RequestMessage!.RequestUri!.AbsolutePath);
         Assert.Contains("alert-error", await response.Content.ReadAsStringAsync());
     }
 

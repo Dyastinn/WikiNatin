@@ -179,7 +179,7 @@ public class SidebarTests(PostgresFixture postgres) : IClassFixture<PostgresFixt
     private async Task<string> GetWithOpenAsync(string address, string openSections)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, address);
-        request.Headers.Add("Cookie", $"open-sections={openSections}");
+        request.Headers.Add("Cookie", $"{app.SignInCookie}; open-sections={openSections}");
         var response = await client.SendAsync(request);
         return await response.EnsureSuccessStatusCode().Content.ReadAsStringAsync();
     }

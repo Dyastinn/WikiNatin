@@ -32,7 +32,7 @@ public class DatabaseStatusTests(PostgresFixture postgres) : IClassFixture<Postg
     }
 
     [Fact]
-    public async Task Database_is_unreachable_but_the_home_page_still_loads()
+    public async Task Database_is_unreachable_and_the_app_says_so()
     {
         await using var app = new TestApp();
         var client = app.CreateClient();

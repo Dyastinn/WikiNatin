@@ -2,13 +2,13 @@ using System.Net;
 
 namespace WikiNatin.IntegrationTests;
 
-public class HomePageTests
+public class HomePageTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {
     [Fact]
     public async Task Home_page_shows_name_and_tagline()
     {
         // Arrange
-        await using var application = new TestApp();
+        await using var application = await postgres.StartAppAsync();
         var client = application.CreateClient();
 
         // Act

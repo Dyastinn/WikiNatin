@@ -156,13 +156,14 @@ public class SignInTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         Assert.Contains("Enter a password.", empty);
         Assert.Contains("Use up to 128 characters.", tooLong);
         Assert.Contains("This text has a character", await tampered.Content.ReadAsStringAsync());
-        foreach (var address in new[] { "/signin", "/signout" })
-        {
-            Assert.Equal(HttpStatusCode.BadRequest,
-                (await client.PostAsync(address, new FormUrlEncodedContent([]))).StatusCode);
-        }
+        Assert.Equal(HttpStatusCode.BadRequest, await PostNothingAsync("/signin"));
 
+        await SignInAsync(Email, Password);
+        Assert.Equal(HttpStatusCode.BadRequest, await PostNothingAsync("/signout"));
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/signout")).StatusCode);
+
+        async Task<HttpStatusCode> PostNothingAsync(string address) =>
+            (await client.PostAsync(address, new FormUrlEncodedContent([]))).StatusCode;
     }
 
     [Fact]

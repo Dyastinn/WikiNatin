@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Features.Shared;
@@ -5,6 +6,7 @@ using WikiNatin.Web.Features.Shared;
 namespace WikiNatin.Web.Features.Accounts;
 
 // Only there until the first account exists (SetupFilter).
+[AllowAnonymous]
 public class SetupModel(CreateFirstAdminHandler createFirstAdmin, SignInHandler signIn) : PageModel
 {
     [BindProperty]

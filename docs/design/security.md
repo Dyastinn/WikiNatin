@@ -4,7 +4,7 @@ Every feature is checked against the OWASP Top 10 (2025) before it is done. This
 
 | Risk | What we do | Status |
 | --- | --- | --- |
-| A01 Broken access control | One shared permission check on every read and change ([permissions.md](permissions.md)); hidden content returns 404 | M5. Until then, anyone who can open the app can change everything, so don't put it on an open network |
+| A01 Broken access control | One shared permission check on every read and change ([permissions.md](permissions.md)); hidden content returns 404 | Every page needs signing in, also new ones (fallback policy, tested on every address). Who may see or change what: M5. Until then, every signed-in user can change everything |
 | A02 Security misconfiguration | Strict Content Security Policy and other headers on every response; `/styleguide` and error details in Development only; the app container doesn't run as root | Done. HTTPS and secure cookies: M4 and M8 |
 | A03 Software supply chain failures | Few packages, with fixed versions; the build fails on a known weakness in a NuGet package; weekly Dependabot updates; script files are committed with their version | Done |
 | A04 Cryptographic failures | Passwords hashed by ASP.NET Core Identity, never our own code; HTTPS in the install guide; no secrets in Git | M4, M8 |

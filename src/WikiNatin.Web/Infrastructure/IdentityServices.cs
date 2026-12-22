@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using WikiNatin.Data;
@@ -40,10 +42,32 @@ public static class IdentityServices
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         services.ConfigureApplicationCookie(ConfigureCookie);
 
+        // Every page needs a signed-in user, also a page that is added later. Only [AllowAnonymous] opens one.
+        services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
         // The keys that protect the sign-in cookie. In the database, so an update of the app or a second copy of
         // it doesn't sign everyone out.
         services.AddDataProtection().SetApplicationName("WikiNatin").PersistKeysToDbContext<WikiDbContext>();
         return services;
+    }
+
+    private static Task AskToSignIn(RedirectContext<CookieAuthenticationOptions> context)
+    {
+        var request = context.Request;
+        if (request.Headers.ContainsKey("HX-Request"))
+        {
+            // htmx would put the sign-in page inside this page. Reloading leads to sign-in, and back here.
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.Headers["HX-Refresh"] = "true";
+        }
+        else
+        {
+            // A form can't be sent again after signing in, so that goes to the home page.
+            context.Response.Redirect(HttpMethods.IsGet(request.Method) ? context.RedirectUri : context.Options.LoginPath);
+        }
+
+        return Task.CompletedTask;
     }
 
     // Scripts can't read the cookie (HttpOnly) and other sites can't send it with a form (SameSite=Lax);
@@ -55,5 +79,6 @@ public static class IdentityServices
         options.ReturnUrlParameter = "returnUrl";
         options.ExpireTimeSpan = TimeSpan.FromDays(14); // Starts again when someone comes back halfway.
         options.Events.OnValidatePrincipal = CookieCheck.ValidateAsync;
+        options.Events.OnRedirectToLogin = AskToSignIn;
     }
 }

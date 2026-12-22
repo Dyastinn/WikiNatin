@@ -3,12 +3,12 @@ using System.Text.RegularExpressions;
 
 namespace WikiNatin.IntegrationTests;
 
-public class StyleguideTests
+public class StyleguideTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {
     [Fact]
     public async Task Styleguide_shows_the_components_in_development()
     {
-        await using var app = new TestApp();
+        await using var app = await postgres.StartAppAsync();
 
         var html = await app.CreateClient().GetStringAsync("/styleguide");
 
@@ -20,7 +20,7 @@ public class StyleguideTests
     [Fact]
     public async Task Every_icon_in_the_css_has_a_file_and_every_icon_shown_is_in_the_css()
     {
-        await using var app = new TestApp();
+        await using var app = await postgres.StartAppAsync();
         var client = app.CreateClient();
         var css = await client.GetStringAsync("/css/components.css");
 
@@ -37,7 +37,7 @@ public class StyleguideTests
     [Fact]
     public async Task Styleguide_returns_404_in_production()
     {
-        await using var app = new TestApp(environment: "Production");
+        await using var app = await postgres.StartAppAsync(environment: "Production");
 
         var response = await app.CreateClient().GetAsync("/styleguide");
 
