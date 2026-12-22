@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Users.Admin" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="Users.Create" xml:space="preserve">
+    <value>Create user</value>
+  </data>
+  <data name="Users.Created" xml:space="preserve">
+    <value>User created</value>
+  </data>
+  <data name="Users.Disable" xml:space="preserve">
+    <value>Disable</value>
+  </data>
+  <data name="Users.Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Users.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Users.EmailRequired" xml:space="preserve">
+    <value>Enter an email.</value>
+  </data>
+  <data name="Users.EmailTaken" xml:space="preserve">
+    <value>Another user has this email.</value>
+  </data>
+  <data name="Users.EmailWrong" xml:space="preserve">
+    <value>Enter a valid email.</value>
+  </data>
+  <data name="Users.Enable" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="Users.Finish" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Users.GivePassword" xml:space="preserve">
+    <value>Give this to {0}:</value>
+  </data>
+  <data name="Users.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Users.NameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Users.New" xml:space="preserve">
+    <value>New user</value>
+  </data>
+  <data name="Users.Saved" xml:space="preserve">
+    <value>User saved</value>
+  </data>
+  <data name="Users.ShownOnce" xml:space="preserve">
+    <value>Copy it now. It is shown only once.</value>
+  </data>
+  <data name="Users.TemporaryPassword" xml:space="preserve">
+    <value>Temporary password</value>
+  </data>
+  <data name="Users.Title" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="Users.TooLong" xml:space="preserve">
+    <value>Use up to {1} characters.</value>
+  </data>
+  <data name="Users.WasDisabled" xml:space="preserve">
+    <value>User disabled</value>
+  </data>
+  <data name="Users.WasEnabled" xml:space="preserve">
+    <value>User enabled</value>
+  </data>
+</root>

@@ -12,11 +12,11 @@ public class SignInHandler(
     public async Task<bool> HandleAsync(SignInCommand command)
     {
         var user = await users.FindByEmailAsync(command.Email.Trim());
-        if (user is null || await users.IsLockedOutAsync(user))
+        if (user is null || user.DisabledAt is not null || await users.IsLockedOutAsync(user))
         {
             // Takes as long as checking a real password. Otherwise a quick answer would say that much.
             users.PasswordHasher.HashPassword(new User { Name = "" }, command.Password);
-            logger.LogWarning("Sign-in refused: {Reason}.", user is null ? "unknown email" : $"user {user.Id} is locked");
+            logger.LogWarning("Sign-in refused: {Reason}.", user is null ? "unknown email" : $"user {user.Id} is locked or disabled");
             return false;
         }
 

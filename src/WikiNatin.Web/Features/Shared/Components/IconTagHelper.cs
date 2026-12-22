@@ -38,6 +38,7 @@ public enum IconName
     Trash2,
     Underline,
     Undo2,
+    Users,
     X,
 }
 

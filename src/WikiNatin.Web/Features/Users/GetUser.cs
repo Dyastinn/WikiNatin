@@ -1,0 +1,18 @@
+using Microsoft.EntityFrameworkCore;
+using WikiNatin.Data;
+
+namespace WikiNatin.Web.Features.Users;
+
+public record GetUserQuery(long Id);
+
+public record UserDetails(long Id, string Name, string Email, bool IsDisabled);
+
+public class GetUserHandler(WikiDbContext db)
+{
+    // Null when there is no such user.
+    public Task<UserDetails?> HandleAsync(GetUserQuery query, CancellationToken cancellationToken) =>
+        db.Users
+            .Where(user => user.Id == query.Id)
+            .Select(user => new UserDetails(user.Id, user.Name, user.Email!, user.DisabledAt != null))
+            .SingleOrDefaultAsync(cancellationToken);
+}

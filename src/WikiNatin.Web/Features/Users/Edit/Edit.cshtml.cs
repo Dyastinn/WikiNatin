@@ -1,0 +1,62 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
+using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Infrastructure;
+
+namespace WikiNatin.Web.Features.Users;
+
+public class EditModel(GetUserHandler getUser, EditUserHandler editUser, IStringLocalizer text) : PageModel
+{
+    [BindProperty]
+    public UserForm Form { get; set; } = new();
+
+    public UserDetails Details { get; private set; } = null!;
+
+    public bool IsSelf => Details.Id == User.GetUserId();
+
+    public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
+    {
+        if (!await LoadAsync(id, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        Form = new UserForm { Name = Details.Name, Email = Details.Email };
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken)
+    {
+        if (!await LoadAsync(id, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return Page();
+        }
+
+        switch (await editUser.HandleAsync(new EditUserCommand(id, Form.Name!, Form.Email!)))
+        {
+            case SaveUserResult.NotFound:
+                return NotFound();
+
+            case SaveUserResult.EmailTaken:
+                ModelState.AddModelError("Form.Email", text["Users.EmailTaken"]);
+                return Page();
+
+            default:
+                this.ShowMessage("Users.Saved");
+                return RedirectToPage("/Users/List/List");
+        }
+    }
+
+    private async Task<bool> LoadAsync(long id, CancellationToken cancellationToken)
+    {
+        var details = await getUser.HandleAsync(new GetUserQuery(id), cancellationToken);
+        Details = details!;
+        return details is not null;
+    }
+}

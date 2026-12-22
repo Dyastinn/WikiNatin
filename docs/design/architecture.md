@@ -18,7 +18,8 @@ src/
       Permissions/      grants, access checks
       Search/           keyword search
       Ask/              AI search UI (optional module)
-      Accounts/         setup, sign-in, users, roles
+      Accounts/         setup, sign-in, own password
+      Users/            managed by Admin
   WikiNatin.Data/       DbContext, entities, migrations, SQL functions
   WikiNatin.Ai/         chunking, embeddings, retrieval, indexing worker (created in M9)
 tests/

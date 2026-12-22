@@ -375,6 +375,10 @@
     --icon: url("../icons/undo-2.svg");
 }
 
+.icon-users {
+    --icon: url("../icons/users.svg");
+}
+
 .icon-x {
     --icon: url("../icons/x.svg");
 }
@@ -533,6 +537,34 @@
     background: var(--color-info-bg);
     color: var(--color-accent);
     font-size: 0.86em;
+}
+
+.badge-off {
+    background: var(--color-bg-active);
+    color: var(--color-muted);
+}
+
+/* Names and values */
+
+.facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-4) 0;
+    overflow-wrap: anywhere;
+}
+
+.facts dt {
+    color: var(--color-muted);
+}
+
+.facts dd {
+    margin: 0;
+}
+
+.facts code {
+    font-size: 1.15em;
+    user-select: all;
 }
 
 /* Cards: as many next to each other as fit */

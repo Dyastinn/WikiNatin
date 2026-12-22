@@ -1,0 +1,37 @@
+@page "/users"
+@model ListModel
+@{
+    ViewData["Title"] = Text["Users.Title"].Value;
+}
+
+<div class="heading">
+    <h1 class="page-title">@Text["Users.Title"]</h1>
+    <div class="actions">
+        <a wiki-button="Primary" asp-page="/Users/Create/New"><wiki-icon name="Plus" />@Text["Users.New"]</a>
+    </div>
+</div>
+<hr>
+
+<ul class="rows">
+    @foreach (var user in Model.Users.Items)
+    {
+        <li>
+            <a class="row-link" asp-page="/Users/Edit/Edit" asp-route-id="@user.Id">
+                <wiki-icon name="CircleUser" />
+                <span class="row-text">
+                    <span class="row-title">@user.Name</span>
+                    <small>@user.Email</small>
+                </span>
+                @if (user.IsAdmin)
+                {
+                    <span class="badge">@Text["Users.Admin"]</span>
+                }
+                @if (user.IsDisabled)
+                {
+                    <span class="badge badge-off">@Text["Users.Disabled"]</span>
+                }
+            </a>
+        </li>
+    }
+</ul>
+<partial name="Components/_Pager" model="new Pager(Model.Users.Page, Model.Users.HasMore)" />

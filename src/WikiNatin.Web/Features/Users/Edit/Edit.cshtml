@@ -1,0 +1,39 @@
+@page "/users/edit/{id:long}"
+@model EditModel
+@{
+    ViewData["Title"] = Model.Details.Name;
+}
+
+<div class="page">
+    <div class="heading">
+        <h1>@Model.Details.Name</h1>
+        @if (!Model.IsSelf)
+        {
+            <div class="actions">
+                <form method="post" action="@Url.Page("/Users/Disable/Disable", new { id = Model.Details.Id })" asp-antiforgery="true">
+                    @if (Model.Details.IsDisabled)
+                    {
+                        <button wiki-button="Secondary" name="IsDisabled" value="false">@Text["Users.Enable"]</button>
+                    }
+                    else
+                    {
+                        <button wiki-button="Secondary" name="IsDisabled" value="true">@Text["Users.Disable"]</button>
+                    }
+                </form>
+            </div>
+        }
+    </div>
+    @if (Model.Details.IsDisabled)
+    {
+        <p><span class="badge badge-off">@Text["Users.Disabled"]</span></p>
+    }
+
+    <form method="post" class="form">
+        <wiki-field for="Form.Name" label="@Text["Users.Name"]" autocomplete="off" />
+        <wiki-field for="Form.Email" label="@Text["Users.Email"]" autocomplete="off" />
+        <div class="actions">
+            <button wiki-button="Primary">@Text["App.Save"]</button>
+            <a wiki-button="Link" asp-page="/Users/List/List">@Text["App.Cancel"]</a>
+        </div>
+    </form>
+</div>

@@ -16,7 +16,7 @@ public static class CookieCheck
         {
             var signInManager = services.GetRequiredService<SignInManager<User>>();
             var user = await signInManager.ValidateSecurityStampAsync(context.Principal);
-            if (user is null)
+            if (user is null || user.DisabledAt is not null)
             {
                 context.RejectPrincipal();
                 await context.HttpContext.SignOutAsync(context.Scheme.Name);

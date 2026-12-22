@@ -8,4 +8,7 @@ public class User : IdentityUser<long>
 {
     // Shown to others.
     public required string Name { get; set; }
+
+    // A disabled user can't sign in. Users are never deleted, because pages say who wrote them.
+    public DateTimeOffset? DisabledAt { get; set; }
 }
