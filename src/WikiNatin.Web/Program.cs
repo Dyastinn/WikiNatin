@@ -62,7 +62,9 @@ if (ServerCommands.IsCommand(args))
     return await ServerCommands.RunAsync(app.Services, args, Console.Out);
 }
 
+app.UseFailedPage();
 app.UseSecurityHeaders();
+app.UseStatusPages();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -42,11 +42,11 @@ public class ArchitectureTests
     [Fact]
     public void Each_page_of_a_feature_is_in_the_folder_of_its_action()
     {
-        // Such as /Features/Sections/Delete/Delete.cshtml. The styleguide is one page without actions.
+        // Such as /Features/Sections/Delete/Delete.cshtml. The home, error and styleguide pages have no actions.
         var pages = typeof(Program).Assembly.GetCustomAttributes<RazorCompiledItemAttribute>()
             .Where(item => item.Kind == "mvc.1.0.razor-page")
             .Select(item => item.Identifier)
-            .Where(path => path is not ("/Features/Index.cshtml" or "/Features/Styleguide/Index.cshtml"))
+            .Where(path => path is not ("/Features/Index.cshtml" or "/Features/Error.cshtml" or "/Features/Styleguide/Index.cshtml"))
             .ToList();
 
         Assert.NotEmpty(pages);

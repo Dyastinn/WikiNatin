@@ -30,4 +30,9 @@ public static class FormPosts
         return fields.Append(("__RequestVerificationToken", token))
             .Select(field => KeyValuePair.Create(field.Item1, field.Item2));
     }
+
+    // For comparing two answers. The form to sign out, in the menu, has another token each time.
+    public static async Task<string> ReadWithoutTokenAsync(this HttpResponseMessage response) =>
+        Regex.Replace(
+            await response.Content.ReadAsStringAsync(), "(?<=__RequestVerificationToken\"[^>]* value=\")[^\"]+", "");
 }

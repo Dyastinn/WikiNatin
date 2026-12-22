@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Pages;
@@ -38,6 +40,53 @@ public class VariantsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         Assert.Equal(["Short"], await SearchAsync("\"d\"")); // Quotes: exactly this.
         Assert.Contains("<mark>Hindi</mark>", await admin.GetStringAsync("/search?q=di"));
         Assert.StartsWith("hindi di d\nyung iyong ung\n", await GetListAsync());
+    }
+
+    [Fact]
+    public async Task Tagalog_words_and_abbreviations_find_the_english_ones()
+    {
+        await AddAsync("One", "<p>The printer is broken. Ask the administrator.</p>");
+        await AddAsync("Two", "<p>Sira ang printer, tawagan ang admin</p>");
+
+        foreach (var words in new[] { "sira", "broken", "defective printer", "admin", "administrator sira" })
+        {
+            Assert.Equal((words, "One Two"), (words, string.Join(' ', (await SearchAsync(words)).Order())));
+        }
+    }
+
+    // An Admin who changes one line sends the whole list back, so all of it must be valid. In two groups, a word would
+    // find what belongs to neither meaning.
+    [Fact]
+    public async Task List_from_the_start_can_be_saved_and_has_each_word_once()
+    {
+        var list = await GetListAsync();
+        var groups = list.Split('\n');
+
+        var saved = await SaveAsync(list);
+
+        Assert.Contains("Settings saved", await saved.Content.ReadAsStringAsync());
+        Assert.Equal(list, await GetListAsync());
+        Assert.True(groups.Length > 250);
+        Assert.All(groups, group => Assert.InRange(group.Split(' ').Length, 2, 20));
+        Assert.Empty(list.Split(' ', '\n').GroupBy(word => word).Where(same => same.Count() > 1).Select(same => same.Key));
+    }
+
+    [Fact]
+    public async Task Update_adds_groups_but_keeps_what_an_admin_changed()
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
+        var migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync("AddSpellingVariants");
+        Assert.DoesNotContain("sira", await GetListAsync());
+        await SaveAsync("sira wasak\nhindi di");
+
+        await migrator.MigrateAsync();
+
+        var groups = (await GetListAsync()).Split('\n');
+        Assert.Equal(["sira wasak", "hindi di"], groups[..2]);
+        Assert.DoesNotContain("broken sira nasira defective", groups);
+        Assert.Contains("administrator admin", groups);
     }
 
     [Fact]

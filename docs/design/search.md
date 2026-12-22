@@ -19,6 +19,6 @@ People misspell and shorten words in both pages and searches ("pano" for "paano"
    - At most 8 similar words for each of the first 10 words. Words with numbers, words in quotes and words left out with `-` are only searched as typed.
    - Matches of the word as typed count 4 times as much, so they come first, unless another page has a similar word in its title.
    - Not found: two swapped letters in a word shorter than 7 letters ("raer" for "rare").
-2. **Short forms** trigrams can't link ("d" for "hindi", "ung" for "yung") come from the Admin-editable `spelling_variants` list, in Settings, Search. A search for any word in a group searches all of them. The list starts with common Taglish short forms (in the migration `AddSpellingVariants`).
+2. **Short forms** trigrams can't link ("d" for "hindi", "ung" for "yung") come from the Admin-editable `spelling_variants` list, in Settings, Search. A search for any word in a group searches all of them. The list starts with about 350 groups: Taglish short forms, IT and office abbreviations, and Tagalog words with their English ones, such as "sira" and "broken" (in the migrations `AddSpellingVariants` and `AddMoreSpellingVariants`). To add more for every install, make a new migration like the second one, which skips groups an Admin already has words of. Keep each word in one group, and leave out short forms with two meanings, such as "jan" for "diyan".
 
 Similarity thresholds are tuned with the misspellings in the question log (F-89). Confidence: high for the approach, medium for the thresholds until tested.

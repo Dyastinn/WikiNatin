@@ -113,7 +113,7 @@ Features: [m7-keyword-search.md](features/m7-keyword-search.md)
 
 Features: [m8-v1-release.md](features/m8-v1-release.md)
 
-- [ ] **51 Error pages, logs and version** (F-85, F-87): errors are friendly, and the footer shows the version.
+- [x] **51 Error pages, logs and version** (F-85, F-87): errors are friendly, and the footer shows the version.
 - [ ] **52 Security baseline** (F-86): tests prove headers, cookies and form protection are in place.
 - [ ] **53 Backup and restore** (F-80, F-81): a backup restores onto a clean machine.
 - [ ] **54 Upgrade** (F-82): a new image updates an existing install and keeps its data.

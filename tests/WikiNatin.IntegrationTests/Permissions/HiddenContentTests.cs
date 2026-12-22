@@ -245,7 +245,7 @@ public class HiddenContentTests(PostgresFixture postgres) : IClassFixture<Postgr
     private static async Task<(HttpStatusCode Status, string Body)> ReadAsync(HttpClient browser, string address)
     {
         var response = await browser.GetAsync(address);
-        return (response.StatusCode, await response.Content.ReadAsStringAsync());
+        return (response.StatusCode, await response.ReadWithoutTokenAsync());
     }
 
     private static void AssertShowsNothingOf(string html, string address, params string[] names)

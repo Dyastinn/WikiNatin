@@ -61,8 +61,18 @@ public static class IdentityServices
         // The keys that protect the sign-in cookie. In the database, so an update of the app or a second copy of
         // it doesn't sign everyone out.
         services.AddDataProtection().SetApplicationName("WikiNatin").PersistKeysToDbContext<WikiDbContext>();
+
+        // It would read the keys while the app starts, before a new install has the table. Now the first request does.
+        foreach (var reader in services.Where(IsKeyReader).ToList())
+        {
+            services.Remove(reader);
+        }
+
         return services;
     }
+
+    private static bool IsKeyReader(ServiceDescriptor service) =>
+        service.ServiceType == typeof(IHostedService) && service.ImplementationType?.Name == "DataProtectionHostedService";
 
     private static Task AskToSignIn(RedirectContext<CookieAuthenticationOptions> context)
     {

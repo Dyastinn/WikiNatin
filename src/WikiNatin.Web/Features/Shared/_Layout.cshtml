@@ -82,6 +82,11 @@
             @await RenderSectionAsync("Actions")
         </aside>
     }
+    @if (User.Identity!.IsAuthenticated)
+    {
+        @* For bug reports. Not for strangers, who could look up what is wrong with this version. *@
+        <footer class="app-footer">@Text["App.Name"] @AppVersion.Text</footer>
+    }
     <div id="message">
         @if (TempData[Messages.Key] is string message)
         {

@@ -21,6 +21,12 @@ An Admin who forgot their password gets a temporary one with this command:
 docker compose exec app dotnet WikiNatin.Web.dll reset-password ana@example.com
 ```
 
+When something goes wrong, the page shows an error number. Look for it in the log:
+
+```sh
+docker compose logs app
+```
+
 ## Develop
 
 You need the .NET 10 SDK and Docker. The tests start their own Postgres.

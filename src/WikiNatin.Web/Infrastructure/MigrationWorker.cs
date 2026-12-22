@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using WikiNatin.Data;
 
 namespace WikiNatin.Web.Infrastructure;
@@ -18,6 +20,9 @@ public class MigrationWorker(
             {
                 await using var scope = scopes.CreateAsyncScope();
                 var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
+
+                // Without this, the log of a new install starts with an error about a missing table.
+                await db.GetService<IHistoryRepository>().CreateIfNotExistsAsync(stoppingToken);
                 await db.Database.MigrateAsync(stoppingToken);
                 state.MarkDone();
                 logger.LogInformation("The database is up to date.");

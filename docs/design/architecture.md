@@ -77,7 +77,8 @@ Readable:
 
 - One class per file, named after what it does. The small records and enums of a handler are in its file. `Program.cs` only lists what the app uses.
 - A page's code stays in the folder of its action, and moves to the main folder of the feature when a second action needs it. Move code to a shared class when a second feature needs it, not before.
-- `Infrastructure/` holds what belongs to no feature, such as security headers and migrations.
+- `Infrastructure/` holds what belongs to no feature, such as security headers and migrations. The home and error pages are directly in `Features/`.
+- The version number is in `Directory.Build.props`. The build adds the commit.
 - Comments say why, not what. Each feature keeps its UI text in its folder, such as `Features/Pages/PagesText.resx`, and names start with the feature (`Pages.New`). Text used by several features is in `Features/Shared/AppText.resx`.
 - `.editorconfig` sets the code style, and CI fails when the code doesn't follow it.
 

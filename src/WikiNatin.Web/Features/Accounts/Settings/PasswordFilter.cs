@@ -9,7 +9,8 @@ public class PasswordFilter : IAsyncResourceFilter
 {
     public Task OnResourceExecutionAsync(ResourceExecutingContext context, ResourceExecutionDelegate next)
     {
-        var isAllowed = context.RouteData.Values["page"] is "/Accounts/Settings/Settings" or "/Accounts/SignOut/SignOut";
+        var isAllowed = context.RouteData.Values["page"] is "/Accounts/Settings/Settings" or "/Accounts/SignOut/SignOut"
+            or ErrorModel.PageName;
         if (!isAllowed && context.HttpContext.User.MustChangePassword())
         {
             context.Result = new RedirectToPageResult("/Accounts/Settings/Settings");

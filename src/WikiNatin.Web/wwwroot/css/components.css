@@ -7,6 +7,14 @@
     min-height: 100vh;
 }
 
+.app-footer {
+    grid-column: 1 / -1;
+    padding: 0 var(--space-6) var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    text-align: center;
+}
+
 .topbar {
     grid-column: 1 / -1;
     display: flex;

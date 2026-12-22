@@ -109,6 +109,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Setup, only until the first account exists | `/setup` |
 | Home, with the spaces someone can view, and what is shared with them inside others | `/`, with `?s=` for more shared items |
 | Search in the pages someone can view, from the box in the top bar | `/search?q={words}`, with `&space={id}` for only one space and `&p=` for more |
+| Page not found, not allowed, or something failed. Shown at the address someone asked for | `/error` (only used by the app itself) |
 | New space, for Admin and roles that can create spaces | `/spaces/new` |
 | Space | `/spaces/{id}/{slug}` |
 | Edit space | `/spaces/edit/{id}` |

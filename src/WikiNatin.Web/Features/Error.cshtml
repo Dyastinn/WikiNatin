@@ -1,0 +1,20 @@
+@page "/error"
+@model ErrorModel
+@{
+    ViewData["Title"] = Text[$"Error.{Model.Kind}"].Value;
+}
+
+<div class="page">
+    <h1>@Text[$"Error.{Model.Kind}"]</h1>
+    <p>@Text[$"Error.{Model.Kind}Help"]</p>
+    @if (Model.Reference is not null)
+    {
+        <dl class="facts">
+            <dt>@Text["Error.Reference"]</dt>
+            <dd><code>@Model.Reference</code></dd>
+        </dl>
+    }
+    <div class="actions">
+        <a wiki-button="Primary" href="/">@Text["Error.GoHome"]</a>
+    </div>
+</div>

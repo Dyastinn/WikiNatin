@@ -12,7 +12,7 @@ Every feature is checked against the OWASP Top 10 (2025) before it is done. This
 | A06 Insecure design | Permissions, limits and bad input are planned per feature; long lists are paged | Ongoing |
 | A07 Authentication failures | Lockout after failed attempts; disabling a user ends their session; sign-in keys survive updates | Done. Many guesses at the same moment can get a few extra tries before the lock |
 | A08 Software or data integrity failures | Antiforgery token on every form; every page save is a new revision; downloaded files are checked against their official checksum | Ongoing |
-| A09 Security logging and alerting failures | Log sign-ins, failures, permission changes and deletes, without passwords or page text | Done. Alerting is up to who runs the server |
+| A09 Security logging and alerting failures | Log sign-ins, failures, permission changes and deletes, without passwords or page text | Done. See [Errors and logs](#errors-and-logs). Alerting is up to who runs the server |
 | A10 Mishandling of exceptional conditions | Errors never show technical details; a failed check refuses access; changes save completely or not at all | Ongoing |
 
 ## Uploads
@@ -31,6 +31,14 @@ From the OWASP File Upload rules. Every way to upload goes through `StoreFileHan
 | Limits | 20 MB and 100 files on a page to start with; an Admin changes both in Settings. `MAX_FILE_MEGABYTES` in `.env` is the highest size an Admin can choose, and bigger requests are cut off while they arrive |
 | Safe download | Always as an attachment, with `nosniff`, a sandbox, and never kept by the browser |
 | Virus scan | Not done yet: an idea in the [roadmap](../roadmap.md#later-after-v1). PDFs and Office files can still hold something harmful |
+
+## Errors and logs
+
+- `Features/Error.cshtml` is shown for every answer that says no without content of its own (404, 403, 400) and for every failure (500). The status code stays. A hidden page gives exactly the same page as one that doesn't exist.
+- A failure shows only an error number. The log has the same number, with the page, item and user. In Development, .NET shows the details instead.
+- The log goes to the console: `docker compose logs app`. Times are UTC. With `LOG_FORMAT=json` in `.env`, each event is one line of JSON, for programs that collect logs.
+- Log ids, never names, emails, passwords, page text or addresses. An address can hold anything someone types.
+- The version and commit are in the footer, only for who is signed in, so strangers can't look up what is wrong with that version.
 
 ## Checklist for each feature
 

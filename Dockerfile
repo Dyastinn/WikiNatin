@@ -4,7 +4,8 @@ COPY global.json Directory.Build.props ./
 COPY src/WikiNatin.Data/WikiNatin.Data.csproj src/WikiNatin.Data/
 COPY src/WikiNatin.Web/WikiNatin.Web.csproj src/WikiNatin.Web/
 RUN dotnet restore src/WikiNatin.Web
-COPY src/ src/
+# With .git, when it is there, so the footer can say which commit this is.
+COPY . .
 RUN dotnet publish src/WikiNatin.Web --no-restore -c Release -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
