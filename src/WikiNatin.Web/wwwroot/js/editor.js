@@ -1,50 +1,65 @@
-import { Editor, StarterKit } from "../lib/tiptap/tiptap.js";
+import { Editor, Node, Placeholder, StarterKit, TableKit } from "../lib/tiptap/tiptap.js";
 
-// What each toolbar button does, and when it is shown as pressed.
+// A colored box: <aside data-kind="info">.
+const Callout = Node.create({
+    name: "callout",
+    group: "block",
+    content: "block+",
+    defining: true,
+    addAttributes: () => ({
+        kind: {
+            default: "info",
+            parseHTML: (element) => element.dataset.kind,
+            renderHTML: ({ kind }) => ({ "data-kind": kind }),
+        },
+    }),
+    parseHTML: () => [{ tag: "aside" }],
+    renderHTML: ({ HTMLAttributes }) => ["aside", HTMLAttributes, 0],
+});
+
+// What each tool does. isActive shows it as pressed, and canRun turns it off when it does nothing here.
+const isInTable = (editor) => editor.isActive("table");
 const tools = {
+    undo: { run: (chain) => chain.undo(), canRun: (editor) => editor.can().undo() },
+    redo: { run: (chain) => chain.redo(), canRun: (editor) => editor.can().redo() },
     bold: { run: (chain) => chain.toggleBold(), isActive: (editor) => editor.isActive("bold") },
     italic: { run: (chain) => chain.toggleItalic(), isActive: (editor) => editor.isActive("italic") },
-    heading2: {
-        run: (chain) => chain.toggleHeading({ level: 2 }),
-        isActive: (editor) => editor.isActive("heading", { level: 2 }),
-    },
-    heading3: {
-        run: (chain) => chain.toggleHeading({ level: 3 }),
-        isActive: (editor) => editor.isActive("heading", { level: 3 }),
-    },
+    underline: { run: (chain) => chain.toggleUnderline(), isActive: (editor) => editor.isActive("underline") },
+    strike: { run: (chain) => chain.toggleStrike(), isActive: (editor) => editor.isActive("strike") },
+    code: { run: (chain) => chain.toggleCode(), isActive: (editor) => editor.isActive("code") },
     bulletList: { run: (chain) => chain.toggleBulletList(), isActive: (editor) => editor.isActive("bulletList") },
     orderedList: { run: (chain) => chain.toggleOrderedList(), isActive: (editor) => editor.isActive("orderedList") },
     blockquote: { run: (chain) => chain.toggleBlockquote(), isActive: (editor) => editor.isActive("blockquote") },
     codeBlock: { run: (chain) => chain.toggleCodeBlock(), isActive: (editor) => editor.isActive("codeBlock") },
-    link: { run: askForLink, isActive: (editor) => editor.isActive("link") },
-    undo: { run: (chain) => chain.undo() },
-    redo: { run: (chain) => chain.redo() },
+    insertTable: {
+        run: (chain) => chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
+        canRun: (editor) => !isInTable(editor),
+    },
+    addRow: { run: (chain) => chain.addRowAfter(), canRun: isInTable },
+    addColumn: { run: (chain) => chain.addColumnAfter(), canRun: isInTable },
+    deleteRow: { run: (chain) => chain.deleteRow(), canRun: isInTable },
+    deleteColumn: { run: (chain) => chain.deleteColumn(), canRun: isInTable },
+    deleteTable: { run: (chain) => chain.deleteTable(), canRun: isInTable },
+    info: callout("info"),
+    tip: callout("tip"),
+    warning: callout("warning"),
+    danger: callout("danger"),
+    removeCallout: { run: (chain) => chain.lift("callout"), canRun: (editor) => editor.isActive("callout") },
 };
 
-// An empty address removes the link. With no text selected, the address itself becomes the text.
-function askForLink(chain, editor, question) {
-    const answer = window.prompt(question, editor.getAttributes("link").href ?? "");
-    if (answer === null) {
-        return chain;
-    }
-
-    const href = toAddress(answer.trim());
-    if (href && editor.state.selection.empty && !editor.isActive("link")) {
-        return chain.insertContent({ type: "text", text: href, marks: [{ type: "link", attrs: { href } }] });
-    }
-
-    chain = chain.extendMarkRange("link");
-    return href ? chain.setLink({ href }) : chain.unsetLink();
-}
-
-// People type "example.com". Without https:// it would point to a page inside the wiki.
-function toAddress(text) {
-    return text === "" || /^(https?:|mailto:|\/|#)/i.test(text) ? text : `https://${text}`;
+function callout(kind) {
+    return {
+        run: (chain, editor) => editor.isActive("callout")
+            ? chain.updateAttributes("callout", { kind })
+            : chain.wrapIn("callout", { kind }),
+        isActive: (editor) => editor.isActive("callout", { kind }),
+    };
 }
 
 function start(field) {
     const textarea = field.querySelector("textarea");
     const buttons = field.querySelectorAll("[data-command]");
+    const textStyle = field.querySelector("[data-text-style]");
 
     const editor = new Editor({
         element: field.querySelector(".editor-content"),
@@ -55,32 +70,143 @@ function start(field) {
                 heading: { levels: [2, 3, 4] },
                 link: { openOnClick: false, HTMLAttributes: { target: null, rel: null } },
             }),
+            TableKit,
+            Callout,
+            Placeholder.configure({ placeholder: field.dataset.placeholder }),
         ],
         editorProps: {
             attributes: { role: "textbox", "aria-multiline": "true", "aria-labelledby": "editor-label" },
         },
         onUpdate: () => {
             textarea.value = editor.isEmpty ? "" : editor.getHTML();
+            textarea.dispatchEvent(new Event("input", { bubbles: true }));
         },
-        onTransaction: ({ editor }) => {
-            for (const button of buttons) {
-                const isActive = tools[button.dataset.command].isActive;
-                if (isActive) {
-                    button.setAttribute("aria-pressed", isActive(editor));
-                }
-            }
-        },
+        onTransaction: ({ editor }) => showState(editor),
     });
+
+    function showState(editor) {
+        for (const button of buttons) {
+            const { isActive, canRun } = tools[button.dataset.command];
+            if (isActive) {
+                button.setAttribute("aria-pressed", isActive(editor));
+            }
+            if (canRun) {
+                button.disabled = !canRun(editor);
+            }
+        }
+        textStyle.value = editor.getAttributes("heading").level ?? "";
+    }
 
     for (const button of buttons) {
         button.addEventListener("click", () => {
-            const chain = editor.chain().focus();
-            tools[button.dataset.command].run(chain, editor, field.dataset.linkQuestion).run();
+            button.closest("details")?.removeAttribute("open");
+            tools[button.dataset.command].run(editor.chain().focus(), editor).run();
         });
     }
 
+    textStyle.addEventListener("change", () => {
+        const level = Number(textStyle.value);
+        const chain = editor.chain().focus();
+        (level ? chain.setHeading({ level }) : chain.setParagraph()).run();
+    });
+
+    startLinks(field, editor);
+    startMenus(field);
+    startFullScreen(field);
+    startHelp(field, editor);
+    showState(editor);
+
     field.querySelector(".editor").hidden = false;
     textarea.hidden = true;
+}
+
+function startLinks(field, editor) {
+    const button = field.querySelector("[data-link]");
+    const dialog = field.querySelector("[data-link-dialog]");
+    const input = dialog.querySelector("input");
+
+    button.addEventListener("click", () => {
+        input.value = editor.getAttributes("link").href ?? "";
+        dialog.querySelector("[data-link-remove]").hidden = !editor.isActive("link");
+        dialog.showModal();
+        input.select();
+    });
+    editor.on("transaction", () => button.setAttribute("aria-pressed", editor.isActive("link")));
+
+    const save = () => {
+        dialog.close();
+        const href = toAddress(input.value.trim());
+        if (href) {
+            setLink(editor, href);
+        }
+    };
+    dialog.querySelector("[data-link-save]").addEventListener("click", save);
+    dialog.querySelector("[data-link-cancel]").addEventListener("click", () => dialog.close());
+    dialog.querySelector("[data-link-remove]").addEventListener("click", () => {
+        dialog.close();
+        editor.chain().focus().extendMarkRange("link").unsetLink().run();
+    });
+    input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault(); // Otherwise it saves the whole page.
+            save();
+        }
+    });
+}
+
+// With no text selected, the address itself becomes the text.
+function setLink(editor, href) {
+    const chain = editor.chain().focus();
+    if (editor.state.selection.empty && !editor.isActive("link")) {
+        chain.insertContent({ type: "text", text: href, marks: [{ type: "link", attrs: { href } }] }).run();
+    } else {
+        chain.extendMarkRange("link").setLink({ href }).run();
+    }
+}
+
+// People type "example.com". Without https:// it would point to a page inside the wiki.
+function toAddress(text) {
+    return text === "" || /^(https?:|mailto:|\/|#)/i.test(text) ? text : `https://${text}`;
+}
+
+// A menu closes when you press Escape or click somewhere else.
+function startMenus(field) {
+    const closeAll = (except) => {
+        for (const menu of field.querySelectorAll("details[open]")) {
+            if (menu !== except) {
+                menu.open = false;
+            }
+        }
+    };
+    document.addEventListener("click", (event) => closeAll(event.target.closest("details")));
+    field.addEventListener("keydown", (event) => {
+        const menu = event.target.closest("details[open]");
+        if (event.key === "Escape" && menu) {
+            menu.open = false;
+            menu.querySelector("summary").focus();
+        }
+    });
+}
+
+function startFullScreen(field) {
+    const button = field.querySelector("[data-full-screen]");
+    const area = field.closest("form") ?? field;
+    button.addEventListener("click", () => {
+        button.setAttribute("aria-pressed", area.classList.toggle("is-full-screen"));
+    });
+}
+
+function startHelp(field, editor) {
+    const dialog = field.querySelector("[data-help-dialog]");
+    field.querySelector("[data-help]").addEventListener("click", () => dialog.showModal());
+    dialog.querySelector("[data-help-close]").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => editor.commands.focus());
+
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+        for (const key of dialog.querySelectorAll("kbd")) {
+            key.textContent = key.textContent.replace("Ctrl", "⌘").replace("Alt", "⌥");
+        }
+    }
 }
 
 document.querySelectorAll("[data-editor]").forEach(start);

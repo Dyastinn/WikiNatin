@@ -17,6 +17,7 @@ public class PageContentReader
     private static readonly HashSet<string> BlockTags = new(StringComparer.OrdinalIgnoreCase)
     {
         "p", "h2", "h3", "h4", "ul", "ol", "li", "blockquote", "pre", "br", "hr",
+        "aside", "table", "tr", "th", "td",
     };
 
     private readonly HtmlSanitizer sanitizer = CreateSanitizer();
@@ -42,8 +43,9 @@ public class PageContentReader
         var sanitizer = new HtmlSanitizer();
         Replace(sanitizer.AllowedTags,
             "p", "h2", "h3", "h4", "ul", "ol", "li", "blockquote", "pre", "br", "hr",
+            "aside", "table", "tbody", "tr", "th", "td",
             "a", "code", "em", "s", "strong", "u");
-        Replace(sanitizer.AllowedAttributes, "href", "start");
+        Replace(sanitizer.AllowedAttributes, "href", "start", "colspan", "rowspan", "data-kind");
         Replace(sanitizer.AllowedSchemes, "http", "https", "mailto");
         sanitizer.AllowedCssProperties.Clear();
         sanitizer.AllowedAtRules.Clear();

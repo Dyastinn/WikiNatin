@@ -114,14 +114,110 @@
   <data name="App.TextNotAllowed" xml:space="preserve">
     <value>This text has a character that can't be saved.</value>
   </data>
+  <data name="Editor.Placeholder" xml:space="preserve">
+    <value>Start writing…</value>
+  </data>
+  <data name="Editor.TextStyle" xml:space="preserve">
+    <value>Text style</value>
+  </data>
+  <data name="Editor.Paragraph" xml:space="preserve">
+    <value>Paragraph</value>
+  </data>
+  <data name="Editor.SmallHeading" xml:space="preserve">
+    <value>Small heading</value>
+  </data>
+  <data name="Editor.Underline" xml:space="preserve">
+    <value>Underline</value>
+  </data>
+  <data name="Editor.Strikethrough" xml:space="preserve">
+    <value>Strikethrough</value>
+  </data>
+  <data name="Editor.InlineCode" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Editor.CodeBlock" xml:space="preserve">
+    <value>Code block</value>
+  </data>
+  <data name="Editor.Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Editor.InsertTable" xml:space="preserve">
+    <value>Insert table</value>
+  </data>
+  <data name="Editor.AddRow" xml:space="preserve">
+    <value>Add row below</value>
+  </data>
+  <data name="Editor.AddColumn" xml:space="preserve">
+    <value>Add column to the right</value>
+  </data>
+  <data name="Editor.DeleteRow" xml:space="preserve">
+    <value>Delete row</value>
+  </data>
+  <data name="Editor.DeleteColumn" xml:space="preserve">
+    <value>Delete column</value>
+  </data>
+  <data name="Editor.DeleteTable" xml:space="preserve">
+    <value>Delete table</value>
+  </data>
+  <data name="Editor.Callout" xml:space="preserve">
+    <value>Callout</value>
+  </data>
+  <data name="Editor.CalloutInfo" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Editor.CalloutTip" xml:space="preserve">
+    <value>Tip</value>
+  </data>
+  <data name="Editor.CalloutWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Editor.CalloutDanger" xml:space="preserve">
+    <value>Danger</value>
+  </data>
+  <data name="Editor.CalloutRemove" xml:space="preserve">
+    <value>Remove callout</value>
+  </data>
+  <data name="Editor.FullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="Editor.LinkAddress" xml:space="preserve">
+    <value>Link address</value>
+  </data>
+  <data name="Editor.LinkSave" xml:space="preserve">
+    <value>Save link</value>
+  </data>
+  <data name="Editor.LinkRemove" xml:space="preserve">
+    <value>Remove link</value>
+  </data>
+  <data name="Pages.Unsaved" xml:space="preserve">
+    <value>Not saved yet</value>
+  </data>
+  <data name="App.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Editor.Help" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="Editor.HelpAnywhere" xml:space="preserve">
+    <value>Anywhere in the text</value>
+  </data>
+  <data name="Editor.HelpTyping" xml:space="preserve">
+    <value>Type this and a space at the start of a line</value>
+  </data>
+  <data name="Editor.LineBreak" xml:space="preserve">
+    <value>New line in the same paragraph</value>
+  </data>
+  <data name="Editor.NextCell" xml:space="preserve">
+    <value>Next table cell</value>
+  </data>
+  <data name="Editor.SavePage" xml:space="preserve">
+    <value>Save the page</value>
+  </data>
   <data name="Editor.Bold" xml:space="preserve">
     <value>Bold</value>
   </data>
   <data name="Editor.BulletList" xml:space="preserve">
     <value>Bullet list</value>
-  </data>
-  <data name="Editor.Code" xml:space="preserve">
-    <value>Code</value>
   </data>
   <data name="Editor.Heading" xml:space="preserve">
     <value>Heading</value>
@@ -134,9 +230,6 @@
   </data>
   <data name="Editor.Link" xml:space="preserve">
     <value>Link</value>
-  </data>
-  <data name="Editor.LinkQuestion" xml:space="preserve">
-    <value>Link address (leave empty to remove the link)</value>
   </data>
   <data name="Editor.NumberedList" xml:space="preserve">
     <value>Numbered list</value>
@@ -161,9 +254,6 @@
   </data>
   <data name="Pages.ContentTooLong" xml:space="preserve">
     <value>The content is too long.</value>
-  </data>
-  <data name="Pages.Create" xml:space="preserve">
-    <value>Create page</value>
   </data>
   <data name="Pages.Conflict" xml:space="preserve">
     <value>Someone else saved this page while you were editing. Your text is below, but it isn't saved yet. Saving now replaces their version.</value>

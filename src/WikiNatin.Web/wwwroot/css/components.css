@@ -88,12 +88,24 @@
     --icon: url("../icons/bold.svg");
 }
 
-.icon-heading-2 {
-    --icon: url("../icons/heading-2.svg");
+.icon-chevron-down {
+    --icon: url("../icons/chevron-down.svg");
 }
 
-.icon-heading-3 {
-    --icon: url("../icons/heading-3.svg");
+.icon-circle-question-mark {
+    --icon: url("../icons/circle-question-mark.svg");
+}
+
+.icon-code {
+    --icon: url("../icons/code.svg");
+}
+
+.icon-file-text {
+    --icon: url("../icons/file-text.svg");
+}
+
+.icon-info {
+    --icon: url("../icons/info.svg");
 }
 
 .icon-italic {
@@ -116,6 +128,14 @@
     --icon: url("../icons/list-ordered.svg");
 }
 
+.icon-maximize-2 {
+    --icon: url("../icons/maximize-2.svg");
+}
+
+.icon-pencil {
+    --icon: url("../icons/pencil.svg");
+}
+
 .icon-plus {
     --icon: url("../icons/plus.svg");
 }
@@ -128,8 +148,24 @@
     --icon: url("../icons/square-code.svg");
 }
 
+.icon-strikethrough {
+    --icon: url("../icons/strikethrough.svg");
+}
+
+.icon-table {
+    --icon: url("../icons/table.svg");
+}
+
 .icon-text-quote {
     --icon: url("../icons/text-quote.svg");
+}
+
+.icon-trash-2 {
+    --icon: url("../icons/trash-2.svg");
+}
+
+.icon-underline {
+    --icon: url("../icons/underline.svg");
 }
 
 .icon-undo-2 {
@@ -146,28 +182,107 @@
     gap: var(--space-2);
 }
 
-/* Items separated by dotted lines */
-
-.list {
+.heading .actions {
     margin: 0;
+}
+
+/* The big title of a page or space, and the gray line under it */
+
+.page-title {
+    min-width: 0;
+    font-size: var(--text-page);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+.page-note {
+    margin-top: var(--space-1);
+    color: var(--color-muted);
+}
+
+.empty {
+    margin-top: var(--space-4);
+    padding: var(--space-6);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius);
+    color: var(--color-muted);
+    text-align: center;
+}
+
+/* Clickable rows */
+
+.rows {
+    margin: var(--space-2) calc(-1 * var(--space-2)) 0;
     padding: 0;
     list-style: none;
 }
 
-.list > li {
-    padding: var(--space-4) 0;
-}
-
-.list > li + li {
-    border-top: 2px dotted var(--color-border);
-}
-
-.list a {
+.rows a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 10px var(--space-2);
+    border-radius: var(--radius);
+    color: inherit;
     font-weight: var(--weight-medium);
+    text-decoration: none;
 }
 
-.list p {
+.rows a:hover {
+    background: var(--color-bg-active);
+}
+
+.rows .icon,
+.card .icon {
     color: var(--color-muted);
+}
+
+/* Cards: as many next to each other as fit */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    gap: var(--space-4);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-soft);
+}
+
+.card:hover {
+    border-color: var(--color-accent);
+}
+
+.card a {
+    color: inherit;
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+}
+
+/* The whole card opens the link. */
+.card a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.card p {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-muted);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
 }
 
 .panel {
@@ -302,13 +417,24 @@
 
 /* Text of wiki pages, while reading and writing */
 
-.prose {
-    max-width: 75ch;
-    font-size: 15px;
-    line-height: 1.65;
+.page {
+    max-width: var(--page-width);
+    margin: 0 auto;
 }
 
-.prose > * + * {
+.page .prose {
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+}
+
+.prose {
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.prose > * + *,
+.prose aside > * + * {
     margin-top: var(--space-4);
 }
 
@@ -320,15 +446,16 @@
 }
 
 .prose h2 {
-    font-size: 20px;
+    font-size: 22px;
+    line-height: 1.3;
 }
 
 .prose h3 {
-    font-size: 17px;
+    font-size: 18px;
 }
 
 .prose h4 {
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .prose ul,
@@ -366,30 +493,215 @@
     background: none;
 }
 
+/* Tables scroll inside their own box when they don't fit. */
+.prose table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+    min-width: 96px;
+    max-width: 420px;
+    height: 44px;
+    padding: var(--space-2) 12px;
+    border: 1px solid var(--color-border-strong);
+    text-align: left;
+    vertical-align: top;
+}
+
+.prose th {
+    background: var(--color-bg-soft);
+    font-weight: var(--weight-bold);
+}
+
+/* Callouts. The kind sets the color and icon, and info is used for any other kind. */
+.prose aside {
+    --tone: var(--color-accent);
+    --icon: url("../icons/info.svg");
+    position: relative;
+    padding: 12px var(--space-4) 12px 44px;
+    border-left: 3px solid var(--tone);
+    border-radius: 4px var(--radius) var(--radius) 4px;
+    background: var(--color-info-bg);
+}
+
+.prose aside::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    background: var(--tone);
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.prose aside[data-kind="tip"] {
+    --tone: var(--color-success-text);
+    --icon: url("../icons/lightbulb.svg");
+    background: var(--color-success-bg);
+}
+
+.prose aside[data-kind="warning"] {
+    --tone: var(--color-warning-text);
+    --icon: url("../icons/triangle-alert.svg");
+    background: var(--color-warning-bg);
+}
+
+.prose aside[data-kind="danger"] {
+    --tone: var(--color-error-text);
+    --icon: url("../icons/octagon-alert.svg");
+    background: var(--color-error-bg);
+}
+
+/* Writing a page: the form fills the content area like a sheet of paper */
+
+.content:has(> .page-form) {
+    padding: 0;
+}
+
+.page-form {
+    --side: max(var(--space-6), (100% - var(--page-width)) / 2);
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    border-radius: inherit;
+    background: var(--color-bg);
+}
+
+.page-bar {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--bar-height);
+    padding: 0 var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+    border-radius: inherit;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    background: var(--color-bg);
+}
+
+.page-bar-place {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-2);
+    min-width: 0;
+    margin-right: auto;
+    line-height: 1.35;
+}
+
+.page-bar-place > * {
+    overflow: hidden;
+    font-size: var(--text-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.page-bar-place a {
+    grid-column: 1 / -1;
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.page-bar-place a:hover {
+    color: var(--color-accent);
+}
+
+.page-bar-note {
+    color: var(--color-muted);
+}
+
+.page-bar .button {
+    flex: none;
+}
+
+.page-form-title {
+    padding: var(--space-6) var(--side) 0;
+}
+
+.page-form-title .alert {
+    margin-top: 0;
+}
+
+.page-form-title label {
+    color: var(--color-muted);
+}
+
+.page-form-title .field {
+    gap: 0;
+}
+
+.page-form-title .field-input {
+    padding: var(--space-1) 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.015em;
+}
+
+.page-form-title .field-input:focus-visible {
+    outline: 0;
+    box-shadow: 0 2px 0 var(--color-accent);
+}
+
 /* Editor */
 
 /* min-width keeps a long line of code from stretching the editor past the window. */
+.editor-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
 .editor {
     min-width: 0;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-soft);
 }
 
 .editor-tools {
+    position: sticky;
+    z-index: 2;
+    top: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
-    padding: var(--space-1);
+    justify-content: center;
+    padding: 6px;
     border-bottom: 1px solid var(--color-border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--color-bg);
+}
+
+.editor-group {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+}
+
+.editor-group + .editor-group {
+    border-left: 1px solid var(--color-border);
 }
 
 .editor-tool {
-    display: grid;
-    place-items: center;
-    width: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 32px;
     height: 32px;
-    padding: 0;
+    padding: 0 6px;
     border: 0;
     border-radius: 6px;
     background: none;
@@ -397,17 +709,43 @@
     cursor: pointer;
 }
 
+.editor-tool .icon-chevron-down {
+    width: 12px;
+    height: 12px;
+}
+
 .editor-tool:hover,
-.editor-tool[aria-pressed="true"] {
+.editor-tool[aria-pressed="true"],
+.menu[open] > .editor-tool,
+.menu-item:hover {
     background: var(--color-bg-active);
 }
 
-.editor-tool[aria-pressed="true"] {
+.editor-tool[aria-pressed="true"],
+.menu-item[aria-pressed="true"] {
     color: var(--color-accent);
 }
 
-.editor-content {
-    max-width: none;
+.editor-tool:disabled,
+.menu-item:disabled {
+    background: none;
+    opacity: 0.35;
+    cursor: default;
+}
+
+.editor-select {
+    height: 32px;
+    padding: 0 var(--space-1);
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.editor-select:hover {
+    background: var(--color-bg-active);
 }
 
 /* The first three lines are needed by Tiptap. */
@@ -417,7 +755,7 @@
     font-variant-ligatures: none;
     min-height: 240px;
     padding: var(--space-4);
-    border-radius: 0 0 var(--radius) var(--radius);
+    outline: 0;
 }
 
 .editor-content .ProseMirror > * + * {
@@ -426,6 +764,178 @@
 
 .editor-content .ProseMirror pre {
     white-space: pre;
+}
+
+.editor-content .is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--color-muted);
+    pointer-events: none;
+}
+
+.editor-content .selectedCell {
+    background: var(--color-info-bg);
+}
+
+/* In a page form the editor has no box of its own, and its text lines up with the title. */
+
+.page-form .editor-field {
+    flex: 1;
+}
+
+.page-form .editor {
+    border: 0;
+}
+
+.page-form .editor-tools {
+    top: var(--bar-height);
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+}
+
+.page-form .ProseMirror {
+    min-height: 55vh;
+    padding: var(--space-6) var(--side);
+}
+
+.page-form .editor-field > .field-error,
+.page-form .editor-field > .field-input {
+    width: auto;
+    margin: 0 var(--side) var(--space-4);
+}
+
+.is-full-screen {
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    overflow-y: auto;
+    border-radius: 0;
+    background: var(--color-bg);
+}
+
+body:has(.is-full-screen) {
+    overflow: hidden;
+}
+
+/* A button that opens a short list */
+
+.menu {
+    position: relative;
+}
+
+.menu > summary {
+    list-style: none;
+}
+
+.menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.menu-items {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 6px);
+    right: 0;
+    display: grid;
+    min-width: 200px;
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-raised);
+}
+
+.menu-item {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dialog {
+    width: min(420px, calc(100vw - 2 * var(--space-4)));
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    color: inherit;
+    box-shadow: var(--shadow-raised);
+}
+
+.dialog-wide {
+    width: min(680px, calc(100vw - 2 * var(--space-4)));
+}
+
+.dialog::backdrop {
+    background: rgb(16 24 40 / 35%);
+}
+
+.dialog label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+}
+
+.dialog .actions {
+    margin-bottom: 0;
+}
+
+/* Keyboard shortcuts */
+
+.dialog h3 {
+    margin: var(--space-4) 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+}
+
+.shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+    column-gap: var(--space-6);
+    margin: var(--space-2) 0 var(--space-4);
+}
+
+.shortcuts > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: 5px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.shortcuts dd {
+    display: flex;
+    flex: none;
+    gap: var(--space-1);
+    margin: 0;
+}
+
+kbd {
+    min-width: 24px;
+    padding: 1px 6px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px;
+    background: var(--color-bg-soft);
+    font: inherit;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Read by screen readers, not shown */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* Phones and narrow windows: the side menu becomes a bar on top */
@@ -450,6 +960,33 @@
     .content {
         margin: 0 var(--space-2) var(--space-2);
     }
+
+    /* One row that scrolls sideways, so the tools don't cover the text. */
+    .editor-tools {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    /* A scrolling row would cut off a menu, so menus open at the bottom of the screen. */
+    .menu-items {
+        position: fixed;
+        inset: auto var(--space-2) var(--space-2);
+    }
+
+    .page-bar {
+        padding: 0 var(--space-4);
+    }
+
+    /* Only room for the heading, with the note under it. */
+    .page-bar-place {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .page-bar-place a {
+        display: none;
+    }
 }
 
 /* Touch screens: easy to tap, and 16px text stops iPhones from zooming in on a field. */
@@ -460,13 +997,19 @@
         min-height: 44px;
     }
 
+    .rows a,
+    .menu-item,
+    .editor-select {
+        min-height: 44px;
+    }
+
     .editor-tool {
-        width: 44px;
+        min-width: 44px;
         height: 44px;
     }
 
     .field-input,
-    .prose {
+    .editor-select {
         font-size: 16px;
     }
 }

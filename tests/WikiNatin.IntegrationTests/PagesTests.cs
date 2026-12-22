@@ -32,11 +32,11 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
 
         var page = await response.Content.ReadAsStringAsync();
         var space = await client.GetStringAsync($"/spaces/{spaceId}");
-        Assert.Contains("<h1>Reset the router</h1>", page);
+        Assert.Contains(">Reset the router</h1>", page);
         Assert.Contains("<h2>Steps</h2><p>Unplug it.</p>", page);
         Assert.Contains("Last edited by Unknown on", page);
         Assert.Contains(">Network</a>", page);
-        Assert.Contains("/reset-the-router\">Reset the router</a>", space);
+        Assert.Matches("/reset-the-router\">.*Reset the router</a>", space);
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var id = await CreatePageAsync("Reset", "<p>Hi</p>");
 
-        Assert.Contains("<h1>Reset</h1>", await client.GetStringAsync($"/pages/{id}/something-else"));
+        Assert.Contains(">Reset</h1>", await client.GetStringAsync($"/pages/{id}/something-else"));
     }
 
     [Theory]
@@ -164,9 +164,9 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
 
         var page = await response.Content.ReadAsStringAsync();
         var space = await client.GetStringAsync($"/spaces/{spaceId}");
-        Assert.Contains("<h1>Restart</h1>", page);
+        Assert.Contains(">Restart</h1>", page);
         Assert.Contains("<h2>Three</h2><p>x</p>", page);
-        Assert.Contains("/restart\">Restart</a>", space);
+        Assert.Matches("/restart\">.*Restart</a>", space);
         Assert.DoesNotContain("Reset", space);
         Assert.Equal(
             [(1, "Reset", "One"), (2, "Reset", "Two"), (3, "Restart", "Three\nx")],

@@ -2,16 +2,15 @@
 @model NewModel
 @{
     ViewData["Title"] = Text["Pages.New"].Value;
+    var spaceUrl = Url.Page("/Spaces/View", new { id = Model.Space.Id })!;
+    var bar = new PageBar(
+        Text["Pages.New"].Value, Model.Space.Id, Model.Space.Name, spaceUrl);
 }
 
-<p class="path"><a asp-page="/Spaces/View" asp-route-id="@Model.Space.Id" asp-route-slug="@Model.Space.Slug">@Model.Space.Name</a></p>
-<h1>@Text["Pages.New"]</h1>
-
-<form method="post" class="form">
-    <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
-    <partial name="_Editor" for="Form.Html" />
-    <div class="actions">
-        <button wiki-button="Primary">@Text["Pages.Create"]</button>
-        <a wiki-button="Link" asp-page="/Spaces/View" asp-route-id="@Model.Space.Id">@Text["App.Cancel"]</a>
+<form method="post" class="page-form" data-page-form>
+    <partial name="_PageBar" model="bar" />
+    <div class="page-form-title">
+        <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
     </div>
+    <partial name="_Editor" for="Form.Html" />
 </form>

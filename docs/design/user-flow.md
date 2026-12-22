@@ -1,0 +1,89 @@
+# User flow
+
+How a person moves through WikiNatin today. Update this file when a step adds or removes a page. Dashed boxes are planned.
+
+## Finding and managing
+
+```mermaid
+flowchart TD
+    Home["Home: all spaces"]
+    NewSpace["New space"]
+    Space["Space: its pages"]
+    EditSpace["Edit space"]
+    DeleteSpace{"Delete this space and its pages?"}
+    Page["Page: read"]
+    NewPage["New page"]
+    EditPage["Edit page"]
+    History["Revision history (step 17)"]
+    DeletePage["Delete page (step 18)"]
+
+    Home -->|New space| NewSpace
+    NewSpace -->|Save| Space
+    Home -->|Open a space| Space
+    Space -->|Edit| EditSpace
+    EditSpace -->|Save| Space
+    Space -->|Delete| DeleteSpace
+    DeleteSpace -->|Yes| Home
+    DeleteSpace -->|Cancel| Space
+    Space -->|New page| NewPage
+    NewPage -->|Save| Page
+    Space -->|Open a page| Page
+    Page -->|Edit| EditPage
+    EditPage -->|Save| Page
+    Page -.-> History
+    Page -.-> DeletePage
+
+    classDef planned stroke-dasharray: 5 5
+    class History,DeletePage planned
+```
+
+## Writing and saving a page
+
+```mermaid
+flowchart TD
+    Open["Open New page or Edit page"]
+    Write["Write"]
+    Action{"Save or leave?"}
+    Unsaved{"Unsaved text?"}
+    Ask{"Browser asks: leave anyway?"}
+    Left["Leaves the form"]
+    Valid{"Title filled in and content accepted?"}
+    Conflict{"Did someone else save this page meanwhile?"}
+    Error["Shows what is wrong, text is kept"]
+    Warning["Warns and links to their version, text is kept"]
+    Saved["Saved as a new revision, opens the page"]
+
+    Open --> Write
+    Write --> Action
+    Action -->|Leave| Unsaved
+    Unsaved -->|No| Left
+    Unsaved -->|Yes| Ask
+    Ask -->|Leave| Left
+    Ask -->|Stay| Write
+    Action -->|Save| Valid
+    Valid -->|No| Error
+    Error --> Write
+    Valid -->|Yes| Conflict
+    Conflict -->|Yes| Warning
+    Warning --> Write
+    Conflict -->|No| Saved
+```
+
+A new page can't have a conflict, because nobody else has it open yet. After the warning, saving again replaces the other person's version, which stays stored as an older revision.
+
+## Addresses
+
+| Page | Address |
+| --- | --- |
+| Home | `/` |
+| New space | `/spaces/new` |
+| Space | `/spaces/{id}/{slug}` |
+| Edit space | `/spaces/edit/{id}` |
+| Delete space | `/spaces/delete/{id}` |
+| New page | `/pages/new/{space id}` |
+| Page | `/pages/{id}/{slug}` |
+| Edit page | `/pages/edit/{id}` |
+
+The slug can be left out or wrong: the id finds the page.
+
+There is no sign-in yet, so everyone can do everything. Sign-in comes in Milestone 4, and who may see or change what in Milestone 5.

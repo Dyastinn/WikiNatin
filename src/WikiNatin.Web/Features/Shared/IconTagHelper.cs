@@ -6,17 +6,26 @@ namespace WikiNatin.Web.Features.Shared;
 public enum IconName
 {
     Bold,
-    Heading2,
-    Heading3,
+    ChevronDown,
+    CircleQuestionMark,
+    Code,
+    FileText,
+    Info,
     Italic,
     Library,
     Link,
     List,
     ListOrdered,
+    Maximize2,
+    Pencil,
     Plus,
     Redo2,
     SquareCode,
+    Strikethrough,
+    Table,
     TextQuote,
+    Trash2,
+    Underline,
     Undo2,
 }
 
@@ -34,7 +43,7 @@ public partial class IconTagHelper : TagHelper
         output.Attributes.SetAttribute("aria-hidden", "true");
     }
 
-    // Heading2 becomes heading-2, like the file.
+    // Undo2 becomes undo-2, like the file.
     private string GetFileName() => WordStart().Replace(Name.ToString(), "-$0").ToLowerInvariant();
 
     [GeneratedRegex("(?<!^)([A-Z]|[0-9])")]

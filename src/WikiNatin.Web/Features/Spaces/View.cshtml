@@ -4,10 +4,16 @@
     ViewData["Title"] = Model.Space.Name;
 }
 
-<h1>@Model.Space.Name</h1>
+<div class="heading">
+    <h1 class="page-title">@Model.Space.Name</h1>
+    <div class="actions">
+        <a wiki-button="Secondary" asp-page="Edit" asp-route-id="@Model.Space.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
+        <a wiki-button="Secondary" asp-page="Delete" asp-route-id="@Model.Space.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+    </div>
+</div>
 @if (Model.Space.Description is not null)
 {
-    <p>@Model.Space.Description</p>
+    <p class="page-note">@Model.Space.Description</p>
 }
 
 <hr>
@@ -19,21 +25,14 @@
 
 @if (Model.Pages.Items.Count == 0)
 {
-    <p>@Text["Pages.None"]</p>
+    <p class="empty">@Text["Pages.None"]</p>
 }
 
-<ul class="list">
+<ul class="rows">
     @foreach (var item in Model.Pages.Items)
     {
-        <li><a asp-page="/Pages/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")">@item.Title</a></li>
+        <li><a asp-page="/Pages/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")"><wiki-icon name="FileText" />@item.Title</a></li>
     }
 </ul>
 
 <partial name="_Pager" model="new Pager(Model.Pages.Page, Model.Pages.HasMore)" />
-
-<hr>
-
-<div class="actions">
-    <a wiki-button="Secondary" asp-page="Edit" asp-route-id="@Model.Space.Id">@Text["App.Edit"]</a>
-    <a wiki-button="Link" asp-page="Delete" asp-route-id="@Model.Space.Id">@Text["App.Delete"]</a>
-</div>

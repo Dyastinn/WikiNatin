@@ -41,6 +41,7 @@ Built as working features: **Spaces** (steps 11 and 12) first, then **Pages** (s
 - [x] **14 Create and view a page** (F-14, F-15): you can write a page in Tiptap and open it at its own address. Adds the Tiptap file.
 - [x] **15 Edit a page with revisions** (F-16): each save makes a new revision.
 - [x] **16 Edit conflict warning** (F-18): a second person saving over your change is stopped and keeps their text.
+- [x] **16a Better editor** (F-22): writing a page fills the content area, with tables, callouts, a link box and full screen. You are warned before leaving unsaved text.
 - [ ] **17 Revision history and restore** (F-19): you can open an old revision and bring it back.
 - [ ] **18 Delete a page** (F-20): a deleted page returns 404 everywhere.
 
@@ -66,6 +67,7 @@ Features: [m4-accounts-and-roles.md](features/m4-accounts-and-roles.md)
 - [ ] **29 Passwords** (F-44): temporary passwords must be changed at first sign-in.
 - [ ] **30 Roles** (F-45): Admin can create roles and put users in them.
 - [ ] **31 Authorship** (F-46): pages show who last edited them.
+- [ ] **31a Drafts** (F-23): your text is saved by itself while you write.
 
 ## Milestone 5: Permissions
 

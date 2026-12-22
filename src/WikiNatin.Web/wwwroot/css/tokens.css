@@ -11,6 +11,9 @@
     --color-success-bg: #f0fdf4;
     --color-error-text: #991b1b;
     --color-error-bg: #fef2f2;
+    --color-info-bg: #eff6ff;
+    --color-warning-text: #92400e;
+    --color-warning-bg: #fffbeb;
 
     --space-1: 4px;
     --space-2: 8px;
@@ -21,21 +24,26 @@
     --text-body: 14px;
     --text-label: 13px;
     --text-title: 18px;
+    --text-page: 26px;
     --weight-medium: 500;
     --weight-bold: 600;
 
     --radius: 8px;
     --radius-large: 12px;
     --shadow-soft: 0 1px 2px rgb(16 24 40 / 6%);
+    --shadow-raised: 0 8px 24px rgb(16 24 40 / 14%);
 
     /* Grows with the window, between 200 and 300px. */
     --sidebar-width: clamp(200px, 18vw, 300px);
     --form-width: 960px;
+    --page-width: 780px;
+    --bar-height: 60px;
 }
 
 /* Phones and narrow windows */
 @media (max-width: 768px) {
     :root {
         --space-6: 16px;
+        --text-page: 22px;
     }
 }

@@ -1,0 +1,16 @@
+@model PageBar
+@{
+    // After a refused save, the text in the form is still not saved.
+    var isUnsaved = HttpMethods.IsPost(Context.Request.Method);
+}
+
+<div class="page-bar">
+    <div class="page-bar-place">
+        <a asp-page="/Spaces/View" asp-route-id="@Model.SpaceId">@Model.SpaceName</a>
+        <h1>@Model.Heading</h1>
+        <span class="page-bar-note" role="status"><span data-unsaved-note hidden="@(!isUnsaved)">@Text["Pages.Unsaved"]</span></span>
+    </div>
+    <a wiki-button="Link" href="@Model.CancelUrl">@Text["App.Cancel"]</a>
+    <button wiki-button="Primary">@Text["App.Save"]</button>
+</div>
+<script type="module" src="~/js/page-form.js" asp-append-version="true"></script>

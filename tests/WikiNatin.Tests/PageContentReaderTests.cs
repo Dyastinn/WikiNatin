@@ -18,6 +18,8 @@ public class PageContentReaderTests
     [InlineData("<iframe src=\"https://example.com\"></iframe>", "")]
     [InlineData("<form action=\"/x\"><input name=\"a\"></form>", "")]
     [InlineData("<style>body{display:none}</style><p>Hi</p>", "<p>Hi</p>")]
+    [InlineData("<aside data-kind=\"tip\" class=\"x\" data-command=\"y\"><p>Hi</p></aside>", "<aside data-kind=\"tip\"><p>Hi</p></aside>")]
+    [InlineData("<table style=\"width:9999px\" onclick=\"a()\"><colgroup><col></colgroup><tbody><tr><td background=\"x\">1</td></tr></tbody></table>", "<table><tbody><tr><td>1</td></tr></tbody></table>")]
     public void Dangerous_html_is_removed(string html, string expected) =>
         Assert.Equal(expected, reader.Read(html)!.Html);
 
@@ -26,12 +28,16 @@ public class PageContentReaderTests
     [InlineData("<ul><li><p>one</p></li></ul><ol start=\"3\"><li><p>three</p></li></ol>")]
     [InlineData("<blockquote><p>quote</p></blockquote><pre><code>a &lt; b\n  c</code></pre><hr>")]
     [InlineData("<p><a href=\"https://example.com/a?b=1\">web</a> <a href=\"/pages/1/x\">page</a> <a href=\"mailto:a@example.com\">mail</a></p>")]
+    [InlineData("<table><tbody><tr><th colspan=\"2\" rowspan=\"1\"><p>a</p></th></tr><tr><td colspan=\"1\" rowspan=\"1\"><p>b</p></td></tr></tbody></table>")]
+    [InlineData("<aside data-kind=\"warning\"><p>Careful</p><ul><li><p>one</p></li></ul></aside>")]
     public void Everything_the_editor_makes_is_kept(string html) =>
         Assert.Equal(html, reader.Read(html)!.Html);
 
     [Theory]
     [InlineData("<h2>Reset</h2><p>Click</p>", "Reset\nClick")]
     [InlineData("<ul><li><p>one</p></li><li><p>two</p></li></ul>", "one\ntwo")]
+    [InlineData("<table><tbody><tr><th>Name</th><th>IP</th></tr><tr><td>Router</td><td>10.0.0.1</td></tr></tbody></table>", "Name\nIP\nRouter\n10.0.0.1")]
+    [InlineData("<aside data-kind=\"tip\">Tip</aside>after", "Tip\nafter")]
     [InlineData("<p>a<br>b</p>", "a\nb")]
     [InlineData("<p>nag-<strong>login</strong></p>", "nag-login")]
     [InlineData("<p>1 &lt; 2 &amp; 3</p>", "1 < 2 & 3")]

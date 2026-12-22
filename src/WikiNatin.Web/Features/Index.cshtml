@@ -4,7 +4,7 @@
     ViewData["Title"] = Text["Home.Title"].Value;
 }
 
-<h1>@Text["App.Name"]</h1>
+<h1 class="page-title">@Text["App.Name"]</h1>
 <p>@Text["App.Tagline"]</p>
 
 @if (Model.List is null)
@@ -22,13 +22,14 @@
 
 @if (Model.List.Items.Count == 0)
 {
-    <p>@Text["Spaces.None"]</p>
+    <p class="empty">@Text["Spaces.None"]</p>
 }
 
-<ul class="list">
+<ul class="cards">
     @foreach (var space in Model.List.Items)
     {
-        <li>
+        <li class="card">
+            <wiki-icon name="Library" />
             <a asp-page="/Spaces/View" asp-route-id="@space.Id" asp-route-slug="@space.Slug">@space.Name</a>
             @if (space.Description is not null)
             {

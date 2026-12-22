@@ -11,6 +11,11 @@
     box-sizing: border-box;
 }
 
+/* Also hides things that have their own display, such as buttons. */
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     background: var(--color-bg-soft);

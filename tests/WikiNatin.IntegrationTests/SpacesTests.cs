@@ -45,7 +45,7 @@ public class SpacesTests(PostgresFixture postgres) : IAsyncLifetime
 
         var page = await response.Content.ReadAsStringAsync();
         var home = await client.GetStringAsync("/");
-        Assert.Contains("<h1>Network</h1>", page);
+        Assert.Contains(">Network</h1>", page);
         Assert.Contains("Routers and cables", page);
         Assert.Contains("/network\">Network</a>", home);
         Assert.Contains("Routers and cables", home);
@@ -119,7 +119,7 @@ public class SpacesTests(PostgresFixture postgres) : IAsyncLifetime
             $"/spaces/edit/{id}", ("Form.Name", "Servers"), ("Form.Description", "Racks"));
 
         var page = await client.GetStringAsync($"/spaces/{id}/network");
-        Assert.Contains("<h1>Servers</h1>", page);
+        Assert.Contains(">Servers</h1>", page);
         Assert.Contains("Racks", page);
         Assert.Equal("servers", Assert.Single(await GetSpacesAsync()).Slug);
     }

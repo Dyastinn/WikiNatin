@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace WikiNatin.IntegrationTests;
 
@@ -14,6 +15,23 @@ public class StyleguideTests
         Assert.Contains("class=\"panel\"", html);
         Assert.Contains("class=\"alert alert-success\"", html);
         Assert.Contains("class=\"alert alert-error\"", html);
+    }
+
+    [Fact]
+    public async Task Every_icon_in_the_css_has_a_file_and_every_icon_shown_is_in_the_css()
+    {
+        await using var app = new TestApp();
+        var client = app.CreateClient();
+        var css = await client.GetStringAsync("/css/components.css");
+
+        var shown = Regex.Matches(await client.GetStringAsync("/styleguide"), "class=\"icon (icon-[a-z0-9-]+)\"");
+        Assert.NotEmpty(shown);
+        Assert.All(shown, icon => Assert.Contains($".{icon.Groups[1].Value} {{", css));
+
+        foreach (var file in Regex.Matches(css, @"\.\./icons/[a-z0-9-]+\.svg").Select(match => match.Value[2..]).Distinct())
+        {
+            Assert.Equal((file, HttpStatusCode.OK), (file, (await client.GetAsync(file)).StatusCode));
+        }
     }
 
     [Fact]

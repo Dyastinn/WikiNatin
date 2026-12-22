@@ -23,10 +23,15 @@
 <hr>
 
 <h2>@Text["Styleguide.List"]</h2>
-<ul class="list">
-    <li>@Text["Styleguide.Sample"]</li>
-    <li>@Text["Styleguide.Sample"]</li>
+<ul class="rows">
+    <li><a href="#"><wiki-icon name="FileText" />@Text["Styleguide.Sample"]</a></li>
+    <li><a href="#"><wiki-icon name="FileText" />@Text["Styleguide.Sample"]</a></li>
 </ul>
+<ul class="cards">
+    <li class="card"><wiki-icon name="Library" /><a href="#">@Text["Styleguide.Sample"]</a><p>@Text["Styleguide.Sample"]</p></li>
+    <li class="card"><wiki-icon name="Library" /><a href="#">@Text["Styleguide.Sample"]</a></li>
+</ul>
+<p class="empty">@Text["Styleguide.Sample"]</p>
 <hr>
 
 <h2>@Text["Styleguide.Button"]</h2>
@@ -46,6 +51,12 @@
 
 <h2>@Text["Styleguide.Editor"]</h2>
 <partial name="_Editor" for="Sample" />
+<div class="prose">
+    @foreach (var kind in new[] { "info", "tip", "warning", "danger" })
+    {
+        <aside data-kind="@kind"><p>@Text["Styleguide.Sample"]</p></aside>
+    }
+</div>
 
 <h2>@Text["Styleguide.Panel"]</h2>
 <wiki-panel>@Text["Styleguide.Sample"]</wiki-panel>
