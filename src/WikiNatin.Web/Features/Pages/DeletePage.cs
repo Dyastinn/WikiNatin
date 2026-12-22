@@ -5,12 +5,16 @@ namespace WikiNatin.Web.Features.Pages;
 
 public record DeletePageCommand(long Id);
 
+// Where the page was.
+public record DeletedPage(long SpaceId, long? SectionId);
+
 public class DeletePageHandler(WikiDbContext db)
 {
-    // Hides the page but keeps it and its revisions. Returns its space, or null when there is no such page.
-    public async Task<long?> HandleAsync(DeletePageCommand command, CancellationToken cancellationToken)
+    // Hides the page but keeps it and its revisions. Null when there is no such page.
+    public async Task<DeletedPage?> HandleAsync(DeletePageCommand command, CancellationToken cancellationToken)
     {
-        var node = await db.Nodes.SingleOrDefaultAsync(node => node.Id == command.Id, cancellationToken);
+        var node = await db.Nodes.SingleOrDefaultAsync(
+            node => node.Id == command.Id && node.Kind == NodeKind.Page, cancellationToken);
         if (node is null)
         {
             return null;
@@ -18,6 +22,6 @@ public class DeletePageHandler(WikiDbContext db)
 
         node.DeletedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
-        return node.SpaceId;
+        return new DeletedPage(node.SpaceId, node.ParentId);
     }
 }

@@ -10,6 +10,7 @@ public enum IconName
     CircleQuestionMark,
     Code,
     FileText,
+    Folder,
     History,
     Info,
     Italic,

@@ -1,17 +1,27 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
+using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Spaces;
 
 namespace WikiNatin.Web.Features.Pages;
 
 public class NewModel(
-    GetSpaceHandler getSpace, CreatePageHandler createPage, IStringLocalizer text) : PageModel
+    GetSpaceHandler getSpace,
+    GetSectionHandler getSection,
+    CreatePageHandler createPage,
+    IStringLocalizer text) : PageModel
 {
+    // The section to create it in, as ?section=5. Without it, the top level of the space.
+    [BindProperty(SupportsGet = true, Name = "section")]
+    public long? SectionId { get; set; }
+
     [BindProperty]
     public PageForm Form { get; set; } = new();
 
     public SpaceSummary Space { get; private set; } = null!;
+
+    public SectionDetails? Section { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(long spaceId, CancellationToken cancellationToken) =>
         await ShowAsync(spaceId, cancellationToken);
@@ -24,7 +34,7 @@ public class NewModel(
         }
 
         var result = await createPage.HandleAsync(
-            new CreatePageCommand(spaceId, Form.Title!, Form.Html), cancellationToken);
+            new CreatePageCommand(spaceId, Form.Title!, Form.Html, SectionId), cancellationToken);
 
         switch (result.Status)
         {
@@ -44,6 +54,15 @@ public class NewModel(
         if (space is null)
         {
             return NotFound();
+        }
+
+        if (SectionId is not null)
+        {
+            Section = await getSection.HandleAsync(new GetSectionQuery(SectionId.Value), cancellationToken);
+            if (Section?.SpaceId != spaceId)
+            {
+                return NotFound();
+            }
         }
 
         Space = space;

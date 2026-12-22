@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Pages;
+using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Spaces;
 using WikiNatin.Web.Infrastructure;
 
@@ -16,6 +17,7 @@ builder.Services.AddLocalization();
 builder.Services.AddSingleton<IStringLocalizer, FeatureText>();
 builder.Services.AddWikiData();
 builder.Services.AddSpaces();
+builder.Services.AddSections();
 builder.Services.AddPages();
 builder.Services.AddSingleton<MigrationState>();
 builder.Services.AddScoped<DatabaseStatus>();

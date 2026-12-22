@@ -21,7 +21,8 @@ public class EditPageHandler(WikiDbContext db, PageContentReader contentReader)
 {
     public async Task<EditPageResult> HandleAsync(EditPageCommand command, CancellationToken cancellationToken)
     {
-        var node = await db.Nodes.SingleOrDefaultAsync(node => node.Id == command.Id, cancellationToken);
+        var node = await db.Nodes.SingleOrDefaultAsync(
+            node => node.Id == command.Id && node.Kind == NodeKind.Page, cancellationToken);
         if (node is null)
         {
             return EditPageResult.PageNotFound;

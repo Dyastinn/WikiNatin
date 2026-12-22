@@ -1,11 +1,12 @@
 @page "/pages/{id:long}/{slug?}"
+@using WikiNatin.Web.Features.Sections
 @model ViewModel
 @{
     ViewData["Title"] = Model.Details.Title;
 }
 
 <article class="page">
-    <p class="path"><a asp-page="/Spaces/View" asp-route-id="@Model.Details.SpaceId">@Model.Details.SpaceName</a></p>
+    <partial name="_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Path)" />
     <div class="heading">
         <h1 class="page-title">@Model.Details.Title</h1>
         <div class="actions">

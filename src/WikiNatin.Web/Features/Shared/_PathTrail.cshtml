@@ -1,0 +1,12 @@
+@using WikiNatin.Web.Features.Sections
+@model PathTrail
+
+<nav class="path" aria-label="@Text["Sections.Path"]">
+    <ol>
+        <li><a asp-page="/Spaces/View" asp-route-id="@Model.SpaceId">@Model.SpaceName</a></li>
+        @foreach (var parent in Model.Sections)
+        {
+            <li><a asp-page="/Sections/View" asp-route-id="@parent.Id" asp-route-slug="@Slug.From(parent.Title, "section")">@parent.Title</a></li>
+        }
+    </ol>
+</nav>

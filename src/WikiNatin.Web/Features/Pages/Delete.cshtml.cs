@@ -21,7 +21,14 @@ public class DeleteModel(GetPageHandler getPage, DeletePageHandler deletePage) :
 
     public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken)
     {
-        var spaceId = await deletePage.HandleAsync(new DeletePageCommand(id), cancellationToken);
-        return spaceId is null ? NotFound() : RedirectToPage("/Spaces/View", new { id = spaceId });
+        var deleted = await deletePage.HandleAsync(new DeletePageCommand(id), cancellationToken);
+        if (deleted is null)
+        {
+            return NotFound();
+        }
+
+        return deleted.SectionId is null
+            ? RedirectToPage("/Spaces/View", new { id = deleted.SpaceId })
+            : RedirectToPage("/Sections/View", new { id = deleted.SectionId });
     }
 }

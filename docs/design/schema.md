@@ -5,7 +5,8 @@ The tables that exist today. Update this file in the same step as a migration. P
 ```mermaid
 erDiagram
     spaces ||--o{ nodes : "contains"
-    nodes ||--|{ page_revisions : "has versions"
+    nodes |o--o{ nodes : "section contains"
+    nodes ||--o{ page_revisions : "has versions"
 
     spaces {
         bigint id PK
@@ -18,7 +19,9 @@ erDiagram
     nodes {
         bigint id PK
         bigint space_id FK
-        varchar title "copy of the newest title"
+        bigint parent_id FK "the section it is in, empty = top level"
+        integer kind "0 = page, 1 = section"
+        varchar title "section name, or newest page title"
         timestamptz deleted_at "empty = not deleted"
     }
 
@@ -35,10 +38,11 @@ erDiagram
 
 ## How to read it
 
-- A **space** contains any number of pages. A **page** is one row in `nodes`, plus one row in `page_revisions` for every save.
+- A **space** contains sections and pages. A **section** is one row in `nodes`, and can contain pages and more sections, to any depth.
+- A **page** is one row in `nodes`, plus one row in `page_revisions` for every save.
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
-- Nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space also marks its pages.
-- The table is called `nodes`, not `pages`, because sections will be stored in it too (Milestone 3).
+- Nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space also marks everything in it.
+- Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above.
 
 ## Rules and indexes
 
@@ -46,7 +50,9 @@ erDiagram
 | --- | --- |
 | `spaces.slug` is unique | Two spaces never get the same readable address |
 | `page_revisions.node_id` + `number` is unique | When two people save at the same moment, only one succeeds |
-| `nodes.space_id` + `title` has an index | Listing the pages of a space stays fast |
+| `nodes.space_id` + `parent_id` + `title` has an index | Listing what is in a space or section stays fast |
+
+The app, not the database, checks that a parent is a section in the same space (`CheckPlaceHandler`).
 
 ## Two people changing the same thing
 

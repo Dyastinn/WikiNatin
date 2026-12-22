@@ -95,6 +95,10 @@
     --icon: url("../icons/file-text.svg");
 }
 
+.icon-folder {
+    --icon: url("../icons/folder.svg");
+}
+
 .icon-history {
     --icon: url("../icons/history.svg");
 }
@@ -423,6 +427,20 @@
 .path {
     margin-bottom: var(--space-1);
     font-size: var(--text-label);
+}
+
+.path ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.path li + li::before {
+    content: "›";
+    margin: 0 var(--space-2);
+    color: var(--color-muted);
 }
 
 /* Text of wiki pages, while reading and writing */

@@ -35,6 +35,14 @@ namespace WikiNatin.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
 
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<long?>("ParentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("parent_id");
+
                     b.Property<long>("SpaceId")
                         .HasColumnType("bigint")
                         .HasColumnName("space_id");
@@ -48,8 +56,11 @@ namespace WikiNatin.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_nodes");
 
-                    b.HasIndex("SpaceId", "Title")
-                        .HasDatabaseName("ix_nodes_space_id_title");
+                    b.HasIndex("ParentId")
+                        .HasDatabaseName("ix_nodes_parent_id");
+
+                    b.HasIndex("SpaceId", "ParentId", "Title")
+                        .HasDatabaseName("ix_nodes_space_id_parent_id_title");
 
                     b.ToTable("nodes", (string)null);
                 });
@@ -142,12 +153,19 @@ namespace WikiNatin.Data.Migrations
 
             modelBuilder.Entity("WikiNatin.Data.Node", b =>
                 {
+                    b.HasOne("WikiNatin.Data.Node", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .HasConstraintName("fk_nodes_nodes_parent_id");
+
                     b.HasOne("WikiNatin.Data.Space", "Space")
                         .WithMany()
                         .HasForeignKey("SpaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_nodes_spaces_space_id");
+
+                    b.Navigation("Parent");
 
                     b.Navigation("Space");
                 });

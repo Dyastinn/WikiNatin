@@ -1,4 +1,5 @@
 @page "/spaces/{id:long}/{slug?}"
+@using WikiNatin.Web.Features.Sections
 @model ViewModel
 @{
     ViewData["Title"] = Model.Space.Name;
@@ -18,21 +19,4 @@
 
 <hr>
 
-<div class="heading">
-    <h2>@Text["Pages.Heading"]</h2>
-    <a wiki-button="Primary" asp-page="/Pages/New" asp-route-spaceId="@Model.Space.Id"><wiki-icon name="Plus" />@Text["Pages.New"]</a>
-</div>
-
-@if (Model.Pages.Items.Count == 0)
-{
-    <p class="empty">@Text["Pages.None"]</p>
-}
-
-<ul class="rows">
-    @foreach (var item in Model.Pages.Items)
-    {
-        <li><a asp-page="/Pages/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")"><wiki-icon name="FileText" />@item.Title</a></li>
-    }
-</ul>
-
-<partial name="_Pager" model="new Pager(Model.Pages.Page, Model.Pages.HasMore)" />
+<partial name="_ChildrenList" model="new ChildrenList(Model.Space.Id, null, Model.Children)" />

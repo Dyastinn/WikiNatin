@@ -1,16 +1,23 @@
 namespace WikiNatin.Data;
 
-// A page in a space. Sections will be nodes too, because both share one tree.
+// A section or a page. Both are in one table because they share one tree.
 public class Node
 {
     public long Id { get; set; }
     public long SpaceId { get; set; }
     public Space Space { get; set; } = null!;
 
-    // The title of the newest revision, kept here so lists don't have to read revisions.
+    // The section it is in. Null at the top level of the space.
+    public long? ParentId { get; set; }
+    public Node? Parent { get; set; }
+
+    public NodeKind Kind { get; set; }
+
+    // The name of a section. For a page, the title of its newest revision, so lists don't have to read those.
     public required string Title { get; set; }
 
     public DateTimeOffset? DeletedAt { get; set; }
 
+    // Only pages have these.
     public List<PageRevision> Revisions { get; } = [];
 }

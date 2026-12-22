@@ -1,0 +1,11 @@
+@page "/sections/{id:long}/{slug?}"
+@model ViewModel
+@{
+    ViewData["Title"] = Model.Section.Title;
+}
+
+<partial name="_PathTrail" model="new PathTrail(Model.Section.SpaceId, Model.Section.SpaceName, Model.Path)" />
+<h1 class="page-title">@Model.Section.Title</h1>
+<hr>
+
+<partial name="_ChildrenList" model="new ChildrenList(Model.Section.SpaceId, Model.Section.Id, Model.Children)" />

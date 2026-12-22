@@ -1,26 +1,28 @@
-using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Sections;
 
 namespace WikiNatin.Web.Features.Pages;
 
-public record CreatePageCommand(long SpaceId, string Title, string? Html);
+// Without a section, the page is at the top level of the space.
+public record CreatePageCommand(long SpaceId, string Title, string? Html, long? SectionId = null);
 
 public enum CreatePageStatus
 {
     Created,
-    SpaceNotFound,
+    PlaceNotFound,
     ContentRefused,
 }
 
 public record CreatePageResult(CreatePageStatus Status, long PageId = 0);
 
-public class CreatePageHandler(WikiDbContext db, PageContentReader contentReader)
+public class CreatePageHandler(
+    WikiDbContext db, CheckPlaceHandler checkPlace, PageContentReader contentReader)
 {
     public async Task<CreatePageResult> HandleAsync(CreatePageCommand command, CancellationToken cancellationToken)
     {
-        if (!await db.Spaces.AnyAsync(space => space.Id == command.SpaceId, cancellationToken))
+        if (!await checkPlace.HandleAsync(new CheckPlaceQuery(command.SpaceId, command.SectionId), cancellationToken))
         {
-            return new CreatePageResult(CreatePageStatus.SpaceNotFound);
+            return new CreatePageResult(CreatePageStatus.PlaceNotFound);
         }
 
         var content = contentReader.Read(command.Html ?? "");
@@ -30,7 +32,7 @@ public class CreatePageHandler(WikiDbContext db, PageContentReader contentReader
         }
 
         var title = command.Title.Trim();
-        var node = new Node { SpaceId = command.SpaceId, Title = title };
+        var node = new Node { SpaceId = command.SpaceId, ParentId = command.SectionId, Kind = NodeKind.Page, Title = title };
         node.Revisions.Add(new PageRevision
         {
             Number = 1,

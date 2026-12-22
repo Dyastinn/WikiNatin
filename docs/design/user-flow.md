@@ -8,9 +8,11 @@ How a person moves through WikiNatin today. Update this file when a step adds or
 flowchart TD
     Home["Home: all spaces"]
     NewSpace["New space"]
-    Space["Space: its pages"]
+    Space["Space: its sections and pages"]
+    NewSection["New section"]
+    Section["Section: its sections and pages"]
     EditSpace["Edit space"]
-    DeleteSpace{"Delete this space and its pages?"}
+    DeleteSpace{"Delete this space and everything in it?"}
     Page["Page: read"]
     NewPage["New page"]
     EditPage["Edit page"]
@@ -29,6 +31,12 @@ flowchart TD
     Space -->|New page| NewPage
     NewPage -->|Save| Page
     Space -->|Open a page| Page
+    Space -->|New section| NewSection
+    NewSection -->|Save| Section
+    Space -->|Open a section| Section
+    Section -->|New section| NewSection
+    Section -->|New page| NewPage
+    Section -->|Open a page| Page
     Page -->|Edit| EditPage
     EditPage -->|Save| Page
     Page -->|History| History
@@ -83,7 +91,9 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Space | `/spaces/{id}/{slug}` |
 | Edit space | `/spaces/edit/{id}` |
 | Delete space | `/spaces/delete/{id}` |
-| New page | `/pages/new/{space id}` |
+| New section | `/sections/new/{space id}`, or with `?section={id}` inside a section |
+| Section | `/sections/{id}/{slug}` |
+| New page | `/pages/new/{space id}`, or with `?section={id}` inside a section |
 | Page | `/pages/{id}/{slug}` |
 | Edit page | `/pages/edit/{id}` |
 | Delete page | `/pages/delete/{id}` |

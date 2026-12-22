@@ -33,9 +33,6 @@
   <data name="Pages.Edit" xml:space="preserve">
     <value>Edit page</value>
   </data>
-  <data name="Pages.Heading" xml:space="preserve">
-    <value>Pages</value>
-  </data>
   <data name="Pages.History" xml:space="preserve">
     <value>Page history</value>
   </data>
@@ -50,9 +47,6 @@
   </data>
   <data name="Pages.New" xml:space="preserve">
     <value>New page</value>
-  </data>
-  <data name="Pages.None" xml:space="preserve">
-    <value>No pages yet. Write the first one.</value>
   </data>
   <data name="Pages.OldVersion" xml:space="preserve">
     <value>This is version {0}, saved</value>
