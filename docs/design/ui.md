@@ -5,6 +5,7 @@
 No Node, npm, Tailwind, daisyUI or Bootstrap.
 
 - Third-party scripts (Tiptap, htmx) are downloaded once as ready-to-use files and committed under `wwwroot/lib/`, with their version written down.
+- Tiptap is many small packages, so a script packs the official ones into one file with esbuild, a standalone program. It needs no Node or npm, checks every download against its official checksum, and is run only to update Tiptap. The result is committed, so building WikiNatin never runs it. Tested Dec 22, 2026 with Tiptap 3.35.3: it works under our Content Security Policy with `injectCSS: false`.
 - CSS is split into three files:
   - `tokens.css`: colors, spacing, fonts, radii and shadows as CSS variables.
   - `base.css`: element defaults.

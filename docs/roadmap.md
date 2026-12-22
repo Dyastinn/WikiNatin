@@ -34,7 +34,7 @@ Features: [m2-spaces-and-pages.md](features/m2-spaces-and-pages.md)
 
 Built as working features: **Spaces** (steps 11 and 12) first, then **Pages** (steps 10, 13 and 14), then the rest one by one.
 
-- [ ] **10 Tiptap bundle check** (F-14, first part): in a throwaway folder outside the repo, Tiptap runs from one file under our Content Security Policy (checked by hand). Nothing is committed yet.
+- [x] **10 Tiptap bundle check** (F-14, first part): in a throwaway folder outside the repo, Tiptap runs from one file under our Content Security Policy (checked by hand). Nothing is committed yet.
 - [x] **11 List and create spaces** (F-10, F-11): you can create a space and see it on the home page. Creates `WikiNatin.Tests`, and the button and text field components.
 - [x] **12 Edit and delete spaces** (F-12, F-13): you can rename a space, and a deleted one disappears.
 - [ ] **13 Sanitizer and plain text** (F-17, F-21): unit tests prove dangerous HTML is removed and plain text is extracted.

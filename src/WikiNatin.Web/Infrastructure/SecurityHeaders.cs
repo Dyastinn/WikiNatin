@@ -10,7 +10,14 @@ public static class SecurityHeaders
     public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app) =>
         app.Use((context, next) =>
         {
-            context.Response.Headers.ContentSecurityPolicy = ContentSecurityPolicy;
+            var headers = context.Response.Headers;
+            headers.ContentSecurityPolicy = ContentSecurityPolicy;
+
+            // Browsers must trust the file type we send, not guess it.
+            headers.XContentTypeOptions = "nosniff";
+
+            // Other sites don't learn which page a reader came from.
+            headers["Referrer-Policy"] = "same-origin";
             return next(context);
         });
 }
