@@ -16,12 +16,17 @@ src/
       Pages/            view, edit, revisions
       Sections/         tree, move, reorder
       Permissions/      grants, access checks
+      Files/            uploads, images, downloads, limits
       Search/           keyword search
       Ask/              AI search UI (optional module)
       Accounts/         setup, sign-in, own password
-      Users/, Roles/    managed by Admin
+      Users/, Roles/    managed by Admin, or a role that can
+      Styleguide/       every component, in Development only
+      Shared/           layout, components, editor
+    Infrastructure/     what belongs to no feature
+    wwwroot/            CSS, scripts, icons, lib/
   WikiNatin.Data/       DbContext
-    Content/            spaces, sections, pages, revisions, drafts
+    Content/            spaces, sections, pages, revisions, drafts, files
     Access/             users, roles, grants, access checks
     Migrations/         tables and SQL functions
   WikiNatin.Ai/         chunking, embeddings, retrieval, indexing worker (created in M9)
@@ -52,7 +57,7 @@ Features/Sections/
   SectionsText.resx      the UI text
 ```
 
-- The folders are only for finding files. All code of a feature is in one namespace, such as `WikiNatin.Web.Features.Sections`. `WikiNatin.Data` and the tests have one namespace each.
+- The folders are only for finding files. All code of a feature is in one namespace, such as `WikiNatin.Web.Features.Sections`. `WikiNatin.Data` has one namespace. The integration tests have one for each folder, so the tests of one feature can be run ([testing.md](testing.md)).
 - In `WikiNatin.Data`, a table's class and its configuration stay together.
 - Every page writes its full address in `@page`, because the folders would otherwise end up in it.
 - `Features/Shared/` is only for what belongs to no feature: the layout, `Components/` (buttons, fields, icons and so on) and `Editor/`. Markup of a feature stays in that feature, even when other features show it.
@@ -62,7 +67,7 @@ Features/Sections/
 - **Queries** never change data, and return small records with only the needed columns, not entities.
 - **Commands** change data and return only what the page needs next, such as the new id.
 - **Pages** hold no database code. They call the handler directly.
-- **Between features:** a feature may call another feature's handlers, but never copies its logic or uses its other classes. The home page, for example, calls `ListSpacesHandler`. If a feature ever has to be separated, its handlers are the place to cut.
+- **Between features:** a feature may call another feature's handlers, but never copies its logic or uses its other classes, except the small records that go in and out of a handler or a partial. A test checks what the classes get. The home page, for example, calls `ListSpacesHandler`. If a feature ever has to be separated, its handlers are the place to cut.
 
 There is no mediator: it would add a hop without removing code. There is also no second database for reads, because one Postgres is enough at wiki scale. Add a mediator only if the same extra step, such as logging, starts repeating in every handler.
 
@@ -70,7 +75,7 @@ There is no mediator: it would add a hop without removing code. There is also no
 
 Readable:
 
-- One class per file, named after what it does. `Program.cs` only lists what the app uses.
+- One class per file, named after what it does. The small records and enums of a handler are in its file. `Program.cs` only lists what the app uses.
 - A page's code stays in the folder of its action, and moves to the main folder of the feature when a second action needs it. Move code to a shared class when a second feature needs it, not before.
 - `Infrastructure/` holds what belongs to no feature, such as security headers and migrations.
 - Comments say why, not what. Each feature keeps its UI text in its folder, such as `Features/Pages/PagesText.resx`, and names start with the feature (`Pages.New`). Text used by several features is in `Features/Shared/AppText.resx`.
@@ -86,7 +91,9 @@ Scalable:
 
 ## Background work
 
-AI indexing (and later email) runs as a hosted `BackgroundService` reading a `jobs` table in Postgres. That avoids adding Redis or a message broker, so the install stays at two containers.
+`FileCleanUpWorker` deletes images that were never saved in a page, once a day (F-75).
+
+AI indexing (and later email) will run as a hosted `BackgroundService` reading a `jobs` table in Postgres. That avoids adding Redis or a message broker, so the install stays at two containers.
 
 ## Tech stack
 
@@ -124,7 +131,7 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 
 | Table | Key columns | Purpose |
 | --- | --- | --- |
-| spaces | id, name, slug, description, created\_at, created\_by\_id (nullable until M4, D5), deleted\_at | Top-level containers |
+| spaces | id, name, slug, description, created\_at, created\_by\_id (empty for content from before accounts, D5), deleted\_at | Top-level containers |
 | nodes | id, space\_id, parent\_id (null = top level), kind (section or page), title, position, is\_private, created\_at, created\_by\_id, deleted\_at | The tree of sections and pages. `position` is the order people gave, with sections and pages mixed |
 | page\_revisions | id, node\_id, number (unique per node), title, html, plain\_text, author\_id (empty for versions from before accounts, D5), created\_at | Every saved version of a page. The highest number is the current one |
 | files | id, name, storage\_key, content\_type, size, created\_at, created\_by\_id | Uploaded files. The content is on disk, not in the database |

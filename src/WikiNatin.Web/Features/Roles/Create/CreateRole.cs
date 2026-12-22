@@ -4,7 +4,7 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Roles;
 
-public record CreateRoleCommand(string Name, string? Description);
+public record CreateRoleCommand(string Name, string? Description, long ActorId);
 
 public class CreateRoleHandler(RoleManager<Role> roles, ILogger<CreateRoleHandler> logger)
 {
@@ -18,7 +18,7 @@ public class CreateRoleHandler(RoleManager<Role> roles, ILogger<CreateRoleHandle
             return null;
         }
 
-        logger.LogInformation("Role {RoleId} was created.", role.Id);
+        logger.LogInformation("Role {RoleId} was created by user {ActorId}.", role.Id, command.ActorId);
         return role.Id;
     }
 }

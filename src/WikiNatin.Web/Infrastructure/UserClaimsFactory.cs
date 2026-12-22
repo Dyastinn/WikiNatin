@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -38,23 +37,4 @@ public class UserClaimsFactory(
 
         return identity;
     }
-}
-
-public static class CurrentUser
-{
-    // Null when nobody is signed in.
-    public static long? GetUserId(this ClaimsPrincipal user) =>
-        long.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), CultureInfo.InvariantCulture, out var id) ? id : null;
-
-    public static bool MustChangePassword(this ClaimsPrincipal user) => user.HasClaim(UserClaimsFactory.MustChangePassword, "true");
-
-    public static bool IsAdmin(this ClaimsPrincipal user) => user.IsInRole(Role.Admin);
-
-    // Admin, or in a role that can. Not every user and role: some only Admin can change (D16).
-    public static bool CanManageUsers(this ClaimsPrincipal user) => user.HasClaim(UserClaimsFactory.ManageUsers, "true");
-
-    // Admin, or in a role that can.
-    public static bool CanCreateSpaces(this ClaimsPrincipal user) => user.HasClaim(UserClaimsFactory.CreateSpaces, "true");
-
-    public static string? GetDisplayName(this ClaimsPrincipal user) => user.FindFirstValue(UserClaimsFactory.DisplayName);
 }

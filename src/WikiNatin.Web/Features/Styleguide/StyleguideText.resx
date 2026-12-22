@@ -39,6 +39,9 @@
   <data name="Styleguide.Nav" xml:space="preserve">
     <value>Main menu</value>
   </data>
+  <data name="Styleguide.Pager" xml:space="preserve">
+    <value>Previous and next</value>
+  </data>
   <data name="Styleguide.Panel" xml:space="preserve">
     <value>Panel</value>
   </data>

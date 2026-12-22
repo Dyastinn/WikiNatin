@@ -1,6 +1,6 @@
 # Decisions
 
-Confirmed Dec 16, 2026; D13 to D15 added Dec 22, 2026. Features depend on these answers; changing one means updating every file that uses it.
+Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026. Features depend on these answers; changing one means updating every file that uses it.
 
 ## Product decisions
 
@@ -36,4 +36,4 @@ Confirmed Dec 16, 2026; D13 to D15 added Dec 22, 2026. Features depend on these 
 ## Still open
 
 - [ ] Check the first install's server RAM, and whether another machine can run Ollama.
-- [ ] Create the GitHub repo and check the domains before announcing the name.
+- [ ] Check the domains before announcing the name.

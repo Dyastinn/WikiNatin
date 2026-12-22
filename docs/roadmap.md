@@ -67,7 +67,7 @@ Features: [m4-accounts-and-roles.md](features/m4-accounts-and-roles.md)
 - [x] **28 User admin** (F-43): Admin can create, edit and disable users.
 - [x] **29 Passwords** (F-44): temporary passwords must be changed at first sign-in.
 - [x] **30 Roles** (F-45): Admin can create roles and put users in them.
-- [x] **31 Authorship** (F-46): pages and space cards show who last edited them, with their initial on a color. Pictures come with uploads (Milestone 6).
+- [x] **31 Authorship** (F-46): pages and space cards show who last edited them, with their initial on a color. Pictures of people are an idea for later.
 - [x] **31a Drafts** (F-23): your text is saved by itself while you write.
 
 ## Milestone 5: Permissions
@@ -93,7 +93,6 @@ Features: [m6-uploads.md](features/m6-uploads.md)
 - [x] **40 Protected downloads and safe serving** (F-72, F-74): only people who can view the page can open its files.
 - [x] **41 Attachments** (F-71): you can attach, download and delete files on a page.
 - [x] **42 Images in the editor** (F-70): you can paste or drop an image into a page.
-- [ ] **42a Space pictures** (F-76): you can give a space a picture. Without one it keeps its color.
 - [x] **43 Keeping files** (F-75): old revisions still show their images, and images that were uploaded but never saved in a page are cleaned up.
 
 ## Milestone 7: Keyword search
@@ -147,6 +146,7 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - Tags
 - Email: password reset, notifications, watching a page
 - Page templates
+- Space pictures (F-76, in [m6-uploads.md](features/m6-uploads.md)) and pictures of people, instead of a color
 - Comments on pages
 - Recently viewed and favorites
 - Links between pages, with backlinks
