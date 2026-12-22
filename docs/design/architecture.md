@@ -20,11 +20,17 @@ src/
       Ask/              AI search UI (optional module)
       Accounts/         setup, sign-in, own password
       Users/, Roles/    managed by Admin
-  WikiNatin.Data/       DbContext, entities, migrations, SQL functions
+  WikiNatin.Data/       DbContext
+    Content/            spaces, sections, pages, revisions, drafts
+    Access/             users, roles, grants, access checks
+    Migrations/         tables and SQL functions
   WikiNatin.Ai/         chunking, embeddings, retrieval, indexing worker (created in M9)
 tests/
   WikiNatin.Tests/      unit tests
   WikiNatin.IntegrationTests/   Testcontainers + real Postgres
+    Spaces/, Pages/ …   one folder for each feature, named like it
+    App/                what is about the whole app: headers, sign-in on every address, UI text
+    Setup/              helpers: the app, the database, test users and content
 tools/
   tiptap/               script that packs Tiptap into one file, run only to update it
 ```
@@ -46,7 +52,8 @@ Features/Sections/
   SectionsText.resx      the UI text
 ```
 
-- The folders are only for finding files. All code of a feature is in one namespace, such as `WikiNatin.Web.Features.Sections`.
+- The folders are only for finding files. All code of a feature is in one namespace, such as `WikiNatin.Web.Features.Sections`. `WikiNatin.Data` and the tests have one namespace each.
+- In `WikiNatin.Data`, a table's class and its configuration stay together.
 - Every page writes its full address in `@page`, because the folders would otherwise end up in it.
 - `Features/Shared/` is only for what belongs to no feature: the layout, `Components/` (buttons, fields, icons and so on) and `Editor/`. Markup of a feature stays in that feature, even when other features show it.
 - Partials are named with their folder, looked up from `Features/` or `Features/Shared/`, such as `Sections/_PathTrail` or `Components/_Pager`.
