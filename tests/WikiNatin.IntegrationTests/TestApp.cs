@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Npgsql;
 
 namespace WikiNatin.IntegrationTests;
 
@@ -17,5 +18,14 @@ public class TestApp(string? database = null, string environment = "Development"
     {
         builder.UseEnvironment(environment);
         builder.UseSetting("ConnectionStrings:Database", database ?? Unreachable);
+    }
+
+    // Every test has its own database. Connections kept open for it would add up to the limit of Postgres.
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        await using var connection = new NpgsqlConnection(database ?? Unreachable);
+        NpgsqlConnection.ClearPool(connection);
+        GC.SuppressFinalize(this);
     }
 }

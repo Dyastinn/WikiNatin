@@ -1,0 +1,17 @@
+@page "{id:long}"
+@model RenameModel
+@{
+    ViewData["Title"] = Text["Sections.RenameTitle"].Value;
+}
+
+<div class="page">
+    <h1>@Text["Sections.RenameTitle"]</h1>
+
+    <form method="post" class="form">
+        <wiki-field for="Form.Name" label="@Text["Sections.Name"]" />
+        <div class="actions">
+            <button wiki-button="Primary">@Text["App.Save"]</button>
+            <a wiki-button="Link" asp-page="View" asp-route-id="@Model.Id">@Text["App.Cancel"]</a>
+        </div>
+    </form>
+</div>

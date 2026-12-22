@@ -45,4 +45,7 @@
   <data name="Styleguide.Tree" xml:space="preserve">
     <value>Tree</value>
   </data>
+  <data name="Styleguide.Loading" xml:space="preserve">
+    <value>Loading</value>
+  </data>
 </root>

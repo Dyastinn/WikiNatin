@@ -134,8 +134,10 @@ function start(field) {
     startHelp(field, editor);
     showState(editor);
 
-    field.querySelector(".editor").hidden = false;
-    textarea.hidden = true;
+    field.querySelector(".editor-tools").inert = false;
+    field.querySelector(".loading").hidden = true;
+    field.querySelector("[data-editor-failed]").hidden = true;
+    field.classList.add("is-ready");
 }
 
 function startLinks(field, editor) {

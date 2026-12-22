@@ -21,7 +21,7 @@ Every text box uses `<wiki-field>`. Required fields get a red * by themselves, f
 
 - Phones first: plain blocks that stack, wrapping rows, and widths that shrink. Add a media query only when that isn't enough.
 - The main menu is a bar at the top on every screen: Spaces now; search, Ask, settings and the account later. The left side is only for the tree of the open space.
-- The tree shows on the pages of a space, section and page, not on forms or while writing. On phones a button in the top bar slides it in. It shows up to 50 items per level, then a "More…" link, and always the page you are on.
+- The tree shows on the pages of a space, section and page, not on forms or while writing. On phones a button in the top bar slides it in. It shows up to 50 items per level, then a "More…" link, and always the page you are on. Sections you opened stay open on the next page: `sidebar.js` keeps up to 50 of them in a cookie, which the server reads.
 - The page column, forms and windows grow with the screen.
 - Nothing stops at a fixed width. Use the width and text tokens in `tokens.css`, or `vw`. Text also grows a little on screens wider than about 1400px, so long lines stay readable.
 - Touch styles use `pointer: coarse`: 44px targets and 16px text in fields.

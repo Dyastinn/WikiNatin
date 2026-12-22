@@ -16,19 +16,20 @@ public enum CreatePageStatus
 public record CreatePageResult(CreatePageStatus Status, long PageId = 0);
 
 public class CreatePageHandler(
-    WikiDbContext db, CheckPlaceHandler checkPlace, PageContentReader contentReader)
+    WikiDbContext db, HoldPlaceHandler holdPlace, PageContentReader contentReader)
 {
     public async Task<CreatePageResult> HandleAsync(CreatePageCommand command, CancellationToken cancellationToken)
     {
-        if (!await checkPlace.HandleAsync(new CheckPlaceQuery(command.SpaceId, command.SectionId), cancellationToken))
-        {
-            return new CreatePageResult(CreatePageStatus.PlaceNotFound);
-        }
-
         var content = contentReader.Read(command.Html ?? "");
         if (content is null)
         {
             return new CreatePageResult(CreatePageStatus.ContentRefused);
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (!await holdPlace.HandleAsync(new HoldPlaceCommand(command.SpaceId, command.SectionId), cancellationToken))
+        {
+            return new CreatePageResult(CreatePageStatus.PlaceNotFound);
         }
 
         var title = command.Title.Trim();
@@ -43,6 +44,7 @@ public class CreatePageHandler(
         });
         db.Nodes.Add(node);
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return new CreatePageResult(CreatePageStatus.Created, node.Id);
     }

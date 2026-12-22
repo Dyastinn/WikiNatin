@@ -41,7 +41,7 @@ erDiagram
 - A **space** contains sections and pages. A **section** is one row in `nodes`, and can contain pages and more sections, to any depth.
 - A **page** is one row in `nodes`, plus one row in `page_revisions` for every save.
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
-- Nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space also marks everything in it.
+- Nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
 - Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above.
 
 ## Rules and indexes
@@ -57,5 +57,7 @@ The app, not the database, checks that a parent is a section in the same space (
 ## Two people changing the same thing
 
 Pages need no `rowversion` column: the unique revision number already stops the second save, and both texts are kept. Spaces have no such check, so the last save wins. When moving sections (Milestone 3) and permissions (Milestone 5) need one, Postgres has a hidden `xmin` column that EF Core can use as a row version.
+
+Adding to a space and deleting a section lock the row of the space for a moment (`HoldPlaceHandler`, `DeleteSectionHandler`). So a page saved while its section is being deleted is either deleted with it or refused, never left behind. Moving sections needs the same lock.
 
 EF Core also keeps its own table, `__EFMigrationsHistory`, listing the migrations already applied.

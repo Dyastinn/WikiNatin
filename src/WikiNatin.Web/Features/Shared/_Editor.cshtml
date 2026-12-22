@@ -35,11 +35,13 @@
     }
 }
 
-@* editor.js shows the editor and copies its content into the textarea, which the form sends. *@
+@* editor.js copies the content into the textarea, which the form sends. The textarea holds raw HTML, so nobody
+   gets to see it. Until the editor is ready, people see that it is loading. *@
+<link rel="modulepreload" href="~/lib/tiptap/tiptap.js">
 <div class="editor-field" data-editor data-placeholder="@Text["Editor.Placeholder"]">
     <span class="visually-hidden" id="editor-label">@Text["Editor.Label"]</span>
-    <div class="editor" hidden>
-        <div class="editor-tools" role="toolbar" aria-label="@Text["Editor.Tools"]">
+    <div class="editor">
+        <div class="editor-tools" role="toolbar" inert aria-label="@Text["Editor.Tools"]">
             @{
                 await ShowGroup(
                     new("undo", IconName.Undo2, Text["Editor.Undo"].Value),
@@ -98,8 +100,12 @@
             </div>
         </div>
         <div class="editor-content prose"></div>
+        <partial name="_Loading" />
+        <div class="editor-failed" data-editor-failed hidden>
+            <wiki-alert kind="Error">@Text["Editor.Failed"] <a href="">@Text["App.Refresh"]</a></wiki-alert>
+        </div>
     </div>
-    <textarea class="field-input" name="@name" rows="12" aria-labelledby="editor-label">@Model</textarea>
+    <textarea name="@name" hidden>@Model</textarea>
     <span asp-validation-for="@Model" class="field-error"></span>
 
     <dialog class="dialog" data-link-dialog aria-labelledby="link-label">
@@ -113,4 +119,5 @@
     </dialog>
     <partial name="_EditorHelp" />
 </div>
-<script type="module" src="~/js/editor.js" asp-append-version="true"></script>
+<script src="~/js/editor-failed.js" asp-append-version="true"></script>
+<script type="module" data-editor-script src="~/js/editor.js" asp-append-version="true"></script>

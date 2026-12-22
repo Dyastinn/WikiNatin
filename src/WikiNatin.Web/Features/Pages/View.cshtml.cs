@@ -25,7 +25,8 @@ public class ViewModel(GetPageHandler getPage, GetPathHandler getPath, GetTreeHa
         Details = details;
         Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId), cancellationToken);
         Tree = await getTree.HandleAsync(
-            new GetTreeQuery(details.SpaceId, [.. Path.Select(section => section.Id)], id), cancellationToken);
+            new GetTreeQuery(
+                details.SpaceId, [.. Path.Select(section => section.Id)], id, OpenSections.Read(Request)), cancellationToken);
         return Page();
     }
 }

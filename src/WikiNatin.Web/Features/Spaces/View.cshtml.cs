@@ -28,7 +28,8 @@ public class ViewModel(
 
         Space = space;
         Children = await listChildren.HandleAsync(new ListChildrenQuery(id, null, PageNumber), cancellationToken);
-        Tree = await getTree.HandleAsync(new GetTreeQuery(id, []), cancellationToken);
+        Tree = await getTree.HandleAsync(
+            new GetTreeQuery(id, [], null, OpenSections.Read(Request)), cancellationToken);
         return Page();
     }
 }

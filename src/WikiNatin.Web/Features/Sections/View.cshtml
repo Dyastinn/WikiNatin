@@ -5,7 +5,13 @@
 }
 
 <partial name="_PathTrail" model="new PathTrail(Model.Section.SpaceId, Model.Section.SpaceName, Model.Path)" />
-<h1 class="page-title">@Model.Section.Title</h1>
+<div class="heading">
+    <h1 class="page-title">@Model.Section.Title</h1>
+    <div class="actions">
+        <a wiki-button="Secondary" asp-page="Rename" asp-route-id="@Model.Section.Id"><wiki-icon name="Pencil" />@Text["Sections.Rename"]</a>
+        <a wiki-button="Secondary" asp-page="Delete" asp-route-id="@Model.Section.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+    </div>
+</div>
 <hr>
 
 <partial name="_ChildrenList" model="new ChildrenList(Model.Section.SpaceId, Model.Section.Id, Model.Children)" />

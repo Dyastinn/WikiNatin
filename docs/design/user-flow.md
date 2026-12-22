@@ -11,6 +11,8 @@ flowchart TD
     Space["Space: its sections and pages"]
     NewSection["New section"]
     Section["Section: its sections and pages"]
+    RenameSection["Rename section"]
+    DeleteSection{"Delete this section and everything in it?"}
     EditSpace["Edit space"]
     DeleteSpace{"Delete this space and everything in it?"}
     Page["Page: read"]
@@ -35,6 +37,11 @@ flowchart TD
     NewSection -->|Save| Section
     Space -->|Open a section| Section
     Section -->|New section| NewSection
+    Section -->|Rename| RenameSection
+    RenameSection -->|Save| Section
+    Section -->|Delete| DeleteSection
+    DeleteSection -->|Yes| Space
+    DeleteSection -->|Cancel| Section
     Section -->|New page| NewPage
     Section -->|Open a page| Page
     Page -->|Edit| EditPage
@@ -47,6 +54,8 @@ flowchart TD
     DeletePage -->|Yes| Space
     DeletePage -->|Cancel| Page
 ```
+
+After deleting a page or section, you go to the section it was in, or to the space.
 
 ## Writing and saving a page
 
@@ -93,6 +102,8 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Delete space | `/spaces/delete/{id}` |
 | New section | `/sections/new/{space id}`, or with `?section={id}` inside a section |
 | Section | `/sections/{id}/{slug}` |
+| Rename section | `/sections/rename/{id}` |
+| Delete section | `/sections/delete/{id}` |
 | Sidebar, one section | `/sections/tree/{id}` (only a piece of a page, loaded by htmx) |
 | New page | `/pages/new/{space id}`, or with `?section={id}` inside a section |
 | Page | `/pages/{id}/{slug}` |

@@ -962,8 +962,15 @@
     padding: var(--space-6) var(--side);
 }
 
-.page-form .editor-field > .field-error,
-.page-form .editor-field > .field-input {
+.page-form .loading {
+    min-height: 55vh;
+}
+
+.page-form .editor-failed {
+    padding: 0 var(--side);
+}
+
+.page-form .editor-field > .field-error {
     width: auto;
     margin: 0 var(--side) var(--space-4);
 }
@@ -979,6 +986,50 @@
 
 body:has(.is-full-screen) {
     overflow: hidden;
+}
+
+.editor-tools[inert] {
+    opacity: 0.5;
+}
+
+/* Something is on its way. It waits a moment before it shows, so fast loading doesn't make it flash. */
+
+.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 240px;
+    color: var(--color-muted);
+    animation: appear 0.2s 0.2s backwards;
+}
+
+.spinner {
+    width: 1.4em;
+    height: 1.4em;
+    border: 2px solid var(--color-border-strong);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+/* For people who set their device to show less movement */
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 4s;
+    }
 }
 
 /* A button that opens a short list */

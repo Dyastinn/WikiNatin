@@ -4,8 +4,9 @@ using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Sections;
 
-// OpenSections are the sections to show opened: the current one and all above it. PageId is the current page.
-public record GetTreeQuery(long SpaceId, IReadOnlyList<long> OpenSections, long? PageId = null);
+// Path is where the reader is: the current section and all above it. PageId is the current page.
+// AlsoOpen are other sections to show opened. Those in another space, or deleted, are ignored.
+public record GetTreeQuery(long SpaceId, IReadOnlyList<long> Path, long? PageId, IReadOnlyList<long> AlsoOpen);
 
 public class GetTreeHandler(WikiDbContext db)
 {
@@ -13,8 +14,8 @@ public class GetTreeHandler(WikiDbContext db)
     // but where the reader is always stays in the tree. The space must have been checked already.
     public async Task<TreeLevel> HandleAsync(GetTreeQuery query, CancellationToken cancellationToken)
     {
-        long[] openSections = [.. query.OpenSections];
-        long[] alwaysShown = query.PageId is null ? openSections : [.. openSections, query.PageId.Value];
+        long[] openSections = [.. query.Path, .. query.AlsoOpen];
+        long[] alwaysShown = query.PageId is null ? [.. query.Path] : [.. query.Path, query.PageId.Value];
 
         // Numbers the rows of each level, which LINQ can't do. {...} becomes a SQL parameter.
         // The order is the same as in ListChildrenHandler. One extra row tells whether a level has more.

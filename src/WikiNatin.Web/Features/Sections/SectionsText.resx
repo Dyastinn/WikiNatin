@@ -18,6 +18,21 @@
   <data name="Sections.Create" xml:space="preserve">
     <value>Create section</value>
   </data>
+  <data name="Sections.Delete" xml:space="preserve">
+    <value>Delete section</value>
+  </data>
+  <data name="Sections.DeleteCount" xml:space="preserve">
+    <value>Pages: {0} · Sections: {1}</value>
+  </data>
+  <data name="Sections.DeleteEmpty" xml:space="preserve">
+    <value>Nothing is inside.</value>
+  </data>
+  <data name="Sections.DeleteInside" xml:space="preserve">
+    <value>Everything inside is deleted too.</value>
+  </data>
+  <data name="Sections.DeleteQuestion" xml:space="preserve">
+    <value>Delete “{0}”?</value>
+  </data>
   <data name="Sections.Empty" xml:space="preserve">
     <value>Nothing here yet. Add a page or a section.</value>
   </data>
@@ -38,6 +53,12 @@
   </data>
   <data name="Sections.Path" xml:space="preserve">
     <value>Path</value>
+  </data>
+  <data name="Sections.Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Sections.RenameTitle" xml:space="preserve">
+    <value>Rename section</value>
   </data>
   <data name="Sections.Tree" xml:space="preserve">
     <value>Contents</value>

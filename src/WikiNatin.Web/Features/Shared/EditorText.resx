@@ -150,4 +150,7 @@
   <data name="Editor.Undo" xml:space="preserve">
     <value>Undo</value>
   </data>
+  <data name="Editor.Failed" xml:space="preserve">
+    <value>The editor couldn't load.</value>
+  </data>
 </root>

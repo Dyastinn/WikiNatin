@@ -52,6 +52,41 @@ public class SidebarTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Sections_opened_before_are_still_open_on_another_page()
+    {
+        var wifi = await app.CreateSectionAsync(space, "Wi-Fi");
+        var zones = await app.CreateSectionAsync(space, "Zones", wifi);
+        await app.CreatePageAsync(space, "Guests", zones);
+        var cables = await app.CreateSectionAsync(space, "Cables");
+        await app.CreatePageAsync(space, "Colors", cables);
+        var page = await app.CreatePageAsync(space, "About");
+
+        // Zones is inside a closed section, so it can't be seen.
+        Assert.Equal(["Network", "Cables", "Colors", "Wi-Fi", "About"],
+            GetTree(await GetWithOpenAsync($"/pages/{page}", $"{cables}.{zones}")));
+        Assert.Equal(["Network", "Cables", "Wi-Fi", "Zones", "Guests", "About"],
+            GetTree(await GetWithOpenAsync($"/spaces/{space}", $"{wifi}.{zones}")));
+        Assert.Equal(["Network", "Cables", "Colors", "Wi-Fi", "Zones", "About"],
+            GetTree(await GetWithOpenAsync($"/sections/{wifi}", $"{cables}")));
+    }
+
+    [Fact]
+    public async Task Open_sections_of_another_space_or_nonsense_are_ignored()
+    {
+        var wifi = await app.CreateSectionAsync(space, "Wi-Fi");
+        await app.CreatePageAsync(space, "Reset", wifi);
+        var servers = await app.CreateSpaceAsync("Servers");
+        await app.CreatePageAsync(servers, "Secret", await app.CreateSectionAsync(servers, "Racks"));
+        var elsewhere = await app.CreateSectionAsync(servers, "Racks 2");
+        var tooMany = string.Join('.', Enumerable.Range(1000, 60)) + $".{wifi}";
+
+        foreach (var cookie in new[] { $"{elsewhere}", "-1.abc..99999999999999999999.%27", tooMany })
+        {
+            Assert.Equal(["Network", "Wi-Fi"], GetTree(await GetWithOpenAsync($"/spaces/{space}", cookie)));
+        }
+    }
+
+    [Fact]
     public async Task Section_page_shows_the_section_open()
     {
         var wifi = await app.CreateSectionAsync(space, "Wi-Fi");
@@ -141,6 +176,14 @@ public class SidebarTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task Pages_outside_a_space_have_no_sidebar() =>
         Assert.DoesNotContain("class=\"sidebar\"", await client.GetStringAsync("/"));
+
+    private async Task<string> GetWithOpenAsync(string address, string openSections)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, address);
+        request.Headers.Add("Cookie", $"open-sections={openSections}");
+        var response = await client.SendAsync(request);
+        return await response.EnsureSuccessStatusCode().Content.ReadAsStringAsync();
+    }
 
     private static List<string> GetTree(string html) =>
         GetLinks(Regex.Match(html, "(?s)<nav class=\"sidebar\".*?</nav>").Value);

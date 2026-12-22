@@ -16,7 +16,7 @@
             else
             {
                 <a class="tree-link" asp-page="/Sections/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "section")" aria-current="@current"><wiki-icon name="Folder" />@item.Title</a>
-                <details open="@(item.Inside is not null)">
+                <details data-section="@item.Id" open="@(item.Inside is not null)">
                     <summary><wiki-icon name="ChevronRight" /><span class="visually-hidden">@Text["Sections.Inside", item.Title]</span></summary>
                     @if (item.Inside is null)
                     {
