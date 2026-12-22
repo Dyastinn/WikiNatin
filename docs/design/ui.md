@@ -12,6 +12,16 @@ No Node, npm, Tailwind, daisyUI or Bootstrap.
 - Each component is a Razor partial or Tag Helper and appears on `/styleguide` (Development only, D11).
 - Modals and dropdowns use the browser's `<dialog>` and `<details>`, plus htmx; no UI JavaScript library.
 
+## Forms
+
+Every text box uses `<wiki-field>`. Required fields get a red * by themselves, from `[Required]` in the form class.
+
+## Screen sizes
+
+- Phones first: plain blocks that stack, wrapping rows, and widths that shrink. Add a media query only when that isn't enough.
+- Phone styles start at `max-width: 600px`. Touch styles use `pointer: coarse`: 44px targets and 16px text in fields.
+- Wide content, such as tables and code in pages, scrolls inside its own box, never the whole page.
+
 ## Look
 
 A clean, quiet settings-app style (like Untitled UI):

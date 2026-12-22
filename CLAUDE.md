@@ -22,7 +22,7 @@ Read only what the task needs, not the whole docs/ folder.
 ## Rules
 - Every feature with logic ships with tests in the same step, following docs/design/testing.md.
 - Each step creates only the files, projects, packages, tables and components it uses. Anything for later waits for the step that first uses it.
-- Vertical slices with light CQRS (D14): one query or command handler per action, called directly by the page. No mediator. Follow "Code rules" in docs/design/architecture.md.
+- Vertical slices with light CQRS (D14): one query or command handler per action, called directly by the page. No mediator. A feature may call another feature's handlers, but never copies its logic. Follow "Code rules" in docs/design/architecture.md.
 - Data access: LINQ first, then raw SQL, then a Postgres function created in a migration.
 - Every path that shows or changes content checks permissions, and each has a test.
 - .NET 10 only. No .NET preview features.

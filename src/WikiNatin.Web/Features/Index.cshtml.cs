@@ -13,14 +13,14 @@ public class IndexModel(DatabaseStatus database, ListSpacesHandler listSpaces) :
     [BindProperty(SupportsGet = true, Name = "p")]
     public int PageNumber { get; set; } = 1;
 
-    // Null when the database is not reachable.
+    // Null when the database is not ready.
     public SpaceList? List { get; private set; }
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         PageNumber = Math.Clamp(PageNumber, 1, LastPage);
 
-        if (await database.IsReachableAsync(cancellationToken))
+        if (await database.IsReadyAsync(cancellationToken))
         {
             List = await listSpaces.HandleAsync(new ListSpacesQuery(PageNumber), cancellationToken);
         }

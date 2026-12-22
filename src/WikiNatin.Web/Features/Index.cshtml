@@ -9,13 +9,15 @@
 
 @if (Model.List is null)
 {
-    <wiki-alert kind="Error">@Text["Home.DatabaseUnreachable"]</wiki-alert>
+    <wiki-alert kind="Error">@Text["Home.DatabaseNotReady"]</wiki-alert>
     return;
 }
 
-<h2>@Text["Spaces.Title"]</h2>
-<div class="actions">
-    <a wiki-button="Primary" asp-page="/Spaces/New">@Text["Spaces.New"]</a>
+<hr>
+
+<div class="heading">
+    <h2>@Text["Spaces.Title"]</h2>
+    <a wiki-button="Primary" asp-page="/Spaces/New"><wiki-icon name="Plus" />@Text["Spaces.New"]</a>
 </div>
 
 @if (Model.List.Spaces.Count == 0)
@@ -23,16 +25,18 @@
     <p>@Text["Spaces.None"]</p>
 }
 
-@foreach (var space in Model.List.Spaces)
-{
-    <wiki-panel>
-        <a asp-page="/Spaces/View" asp-route-id="@space.Id" asp-route-slug="@space.Slug">@space.Name</a>
-        @if (space.Description is not null)
-        {
-            <p>@space.Description</p>
-        }
-    </wiki-panel>
-}
+<ul class="list">
+    @foreach (var space in Model.List.Spaces)
+    {
+        <li>
+            <a asp-page="/Spaces/View" asp-route-id="@space.Id" asp-route-slug="@space.Slug">@space.Name</a>
+            @if (space.Description is not null)
+            {
+                <p>@space.Description</p>
+            }
+        </li>
+    }
+</ul>
 
 <div class="actions">
     @if (Model.PageNumber > 1)

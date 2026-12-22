@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Razor.TagHelpers;
 namespace WikiNatin.Web.Features.Shared;
 
 // <wiki-field for="Name" label="Name" /> is a label, a text box and its error message.
+// A field marked [Required] in its form gets a red * after the label.
 [HtmlTargetElement("wiki-field", TagStructure = TagStructure.NormalOrSelfClosing)]
 public class FieldTagHelper(IHtmlGenerator html) : TagHelper
 {
@@ -25,10 +26,19 @@ public class FieldTagHelper(IHtmlGenerator html) : TagHelper
         var errorId = TagBuilder.CreateSanitizedId(ViewContext.ViewData.TemplateInfo.GetFullHtmlFieldName(For.Name), "_") + "_error";
         var attributes = new Dictionary<string, object> { ["class"] = "field-input", ["aria-describedby"] = errorId };
 
+        var label = html.GenerateLabel(ViewContext, For.ModelExplorer, For.Name, Label, htmlAttributes: null);
+
+        if (For.Metadata.IsRequired)
+        {
+            // Screen readers announce aria-required, so they skip the star.
+            attributes["aria-required"] = "true";
+            label.InnerHtml.AppendHtml(" <span class=\"field-required\" aria-hidden=\"true\">*</span>");
+        }
+
         output.TagName = "div";
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("class", "field");
-        output.Content.AppendHtml(html.GenerateLabel(ViewContext, For.ModelExplorer, For.Name, Label, htmlAttributes: null));
+        output.Content.AppendHtml(label);
         output.Content.AppendHtml(Multiline
             ? html.GenerateTextArea(ViewContext, For.ModelExplorer, For.Name, MultilineRows, columns: 0, attributes)
             : html.GenerateTextBox(ViewContext, For.ModelExplorer, For.Name, For.Model, format: null, attributes));

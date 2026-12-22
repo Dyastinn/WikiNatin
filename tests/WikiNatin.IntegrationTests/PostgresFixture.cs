@@ -1,8 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Testcontainers.PostgreSql;
-using WikiNatin.Data;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.IntegrationTests;
 
@@ -21,10 +20,10 @@ public class PostgresFixture : IAsyncLifetime
     {
         var app = new TestApp(await CreateDatabaseAsync());
         await using var scope = app.Services.CreateAsyncScope();
-        var database = scope.ServiceProvider.GetRequiredService<WikiDbContext>().Database;
+        var database = scope.ServiceProvider.GetRequiredService<DatabaseStatus>();
 
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-        while ((await database.GetPendingMigrationsAsync(limit.Token)).Any())
+        while (!await database.IsReadyAsync(limit.Token))
         {
             await Task.Delay(50, limit.Token);
         }

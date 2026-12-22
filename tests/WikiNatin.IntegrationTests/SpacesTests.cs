@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
@@ -36,6 +37,20 @@ public class SpacesTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Contains("Routers and cables", page);
         Assert.Contains("/network\">Network</a>", home);
         Assert.Contains("Routers and cables", home);
+    }
+
+    [Theory]
+    [InlineData("/spaces/new")]
+    [InlineData("/spaces/edit/{id}")]
+    public async Task Only_required_fields_have_a_star(string address)
+    {
+        var id = await CreateAsync("Network");
+
+        var html = await client.GetStringAsync(address.Replace("{id}", $"{id}"));
+
+        Assert.Contains("Name <span class=\"field-required\" aria-hidden=\"true\">*</span></label>", html);
+        Assert.Contains("Description</label>", html);
+        Assert.Single(Regex.Matches(html, "aria-required=\"true\""));
     }
 
     [Theory]

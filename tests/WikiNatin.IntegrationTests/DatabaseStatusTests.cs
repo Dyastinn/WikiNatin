@@ -1,4 +1,7 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
+using WikiNatin.Data;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.IntegrationTests;
 
@@ -16,6 +19,17 @@ public class DatabaseStatusTests(PostgresFixture postgres)
 
         Assert.Equal(HttpStatusCode.OK, health.StatusCode);
         Assert.DoesNotContain("alert-error", home);
+    }
+
+    [Fact]
+    public async Task Database_without_its_tables_is_not_ready()
+    {
+        await using var app = await postgres.StartAppAsync();
+        await using var scope = app.Services.CreateAsyncScope();
+        var status = new DatabaseStatus(
+            scope.ServiceProvider.GetRequiredService<WikiDbContext>(), new MigrationState());
+
+        Assert.False(await status.IsReadyAsync(CancellationToken.None));
     }
 
     [Fact]

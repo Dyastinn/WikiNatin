@@ -12,6 +12,7 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddLocalization();
 builder.Services.AddWikiData();
 builder.Services.AddSpaces();
+builder.Services.AddSingleton<MigrationState>();
 builder.Services.AddScoped<DatabaseStatus>();
 builder.Services.AddHostedService<MigrationWorker>();
 builder.Services.AddHealthChecks().AddCheck<DatabaseStatus>("database");

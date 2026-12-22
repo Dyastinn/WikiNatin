@@ -41,6 +41,7 @@ Features/Spaces/
 - **Queries** never change data, and return small records with only the needed columns, not entities.
 - **Commands** change data and return only what the page needs next, such as the new id.
 - **Pages** hold no database code. They call the handler directly.
+- **Between features:** a feature may call another feature's handlers, but never copies its logic or uses its other classes. The home page, for example, calls `ListSpacesHandler`. If a feature ever has to be separated, its handlers are the place to cut.
 
 There is no mediator: it would add a hop without removing code. There is also no second database for reads, because one Postgres is enough at wiki scale. Add a mediator only if the same extra step, such as logging, starts repeating in every handler.
 

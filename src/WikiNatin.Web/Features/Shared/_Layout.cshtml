@@ -1,3 +1,7 @@
+@{
+    var page = ViewContext.RouteData.Values["page"] as string ?? "";
+    var isInSpaces = page == "/Index" || page.StartsWith("/Spaces/");
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,15 +12,18 @@
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
 </head>
-<body>
-    <header>
-        <a href="/">@Text["App.Name"]</a>
+<body class="shell">
+    <header class="sidebar">
+        <div class="sidebar-brand">
+            <a href="/">@Text["App.Name"]</a>
+        </div>
+        <nav class="nav" aria-label="@Text["App.Menu"]">
+            <a wiki-nav-item="@isInSpaces" asp-page="/Index"><wiki-icon name="Library" />@Text["Spaces.Title"]</a>
+        </nav>
+        <p class="sidebar-note">@Text["App.Tagline"]</p>
     </header>
-    <main>
+    <main class="content">
         @RenderBody()
     </main>
-    <footer>
-        @Text["App.Tagline"]
-    </footer>
 </body>
 </html>

@@ -1,9 +1,12 @@
 :root {
     --color-bg: #ffffff;
+    --color-bg-soft: #fafafa;
+    --color-bg-active: #f0f0f1;
     --color-text: #1f2937;
-    --color-muted: #4b5563;
+    --color-muted: #6b7280;
     --color-border: #e5e7eb;
-    --color-accent: #1d4ed8;
+    --color-border-strong: #d1d5db;
+    --color-accent: #1868db;
     --color-success-text: #166534;
     --color-success-bg: #f0fdf4;
     --color-error-text: #991b1b;
@@ -16,6 +19,22 @@
 
     --font-body: "Inter", system-ui, sans-serif;
     --text-body: 14px;
+    --text-label: 13px;
+    --text-title: 18px;
+    --weight-medium: 500;
+    --weight-bold: 600;
 
     --radius: 8px;
+    --radius-large: 12px;
+    --shadow-soft: 0 1px 2px rgb(16 24 40 / 6%);
+
+    --sidebar-width: 220px;
+    --content-width: 800px;
+}
+
+/* Phones */
+@media (max-width: 600px) {
+    :root {
+        --space-6: 16px;
+    }
 }

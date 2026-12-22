@@ -6,6 +6,29 @@
 
 <h1>@Text["Styleguide.Title"]</h1>
 
+<h2>@Text["Styleguide.Nav"]</h2>
+<nav class="nav">
+    <a wiki-nav-item="true" href="#"><wiki-icon name="Library" />@Text["Styleguide.Sample"]</a>
+    <a wiki-nav-item="false" href="#"><wiki-icon name="Library" />@Text["Styleguide.Sample"]</a>
+</nav>
+<hr>
+
+<h2>@Text["Styleguide.Icon"]</h2>
+<div class="actions">
+    @foreach (var icon in Enum.GetValues<IconName>())
+    {
+        <wiki-icon name="@icon" />
+    }
+</div>
+<hr>
+
+<h2>@Text["Styleguide.List"]</h2>
+<ul class="list">
+    <li>@Text["Styleguide.Sample"]</li>
+    <li>@Text["Styleguide.Sample"]</li>
+</ul>
+<hr>
+
 <h2>@Text["Styleguide.Button"]</h2>
 <div class="actions">
     @foreach (var kind in Enum.GetValues<ButtonKind>())
@@ -17,6 +40,7 @@
 <h2>@Text["Styleguide.Field"]</h2>
 <div class="form">
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" />
+    <wiki-field for="RequiredSample" label="@Text["Styleguide.Sample"]" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" multiline="true" />
 </div>
 

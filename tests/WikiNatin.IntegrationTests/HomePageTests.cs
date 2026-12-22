@@ -20,6 +20,7 @@ public class HomePageTests
         Assert.Contains("<h1>WikiNatin</h1>", text);
         Assert.Contains("<p>Para sa mga susunod</p>", text);
         Assert.Contains("<a href=\"/\">WikiNatin</a>", text);
+        Assert.Contains("aria-current=\"true\"", text);
     }
 
     [Theory]
@@ -27,7 +28,9 @@ public class HomePageTests
     [InlineData("/css/base.css")]
     [InlineData("/css/components.css")]
     [InlineData("/fonts/inter/InterVariable.woff2")]
-    public async Task Css_and_font_files_are_served(string path)
+    [InlineData("/icons/library.svg")]
+    [InlineData("/icons/plus.svg")]
+    public async Task Css_font_and_icon_files_are_served(string path)
     {
         // Arrange
         await using var application = new TestApp();
