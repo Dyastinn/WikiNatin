@@ -24,8 +24,8 @@ public class PasswordTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         admin = app.CreateClient();
         await using var scope = app.Services.CreateAsyncScope();
         var created = await scope.ServiceProvider.GetRequiredService<CreateUserHandler>()
-            .HandleAsync(new CreateUserCommand("Ben", Email), CancellationToken.None);
-        (id, temporary) = (created!.Id, created.TemporaryPassword);
+            .HandleAsync(new CreateUserCommand("Ben", Email, [], 0), CancellationToken.None);
+        (id, temporary) = (created.User!.Id, created.User.TemporaryPassword);
         ben = await SignInAsync(temporary);
     }
 

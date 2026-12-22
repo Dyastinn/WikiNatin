@@ -4,7 +4,7 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Users;
 
-// Also turns a user on again. ActorId is the Admin who does it.
+// Also turns a user on again. ActorId is who does it.
 public record DisableUserCommand(long Id, bool IsDisabled, long ActorId);
 
 public enum DisableUserResult
@@ -14,6 +14,9 @@ public enum DisableUserResult
 
     // Yourself, or the last Admin. Nobody could manage the wiki any more.
     NotAllowed,
+
+    // Only Admin can change this user.
+    Refused,
 }
 
 public class DisableUserHandler(WikiDbContext db, UserManager<User> users, ILogger<DisableUserHandler> logger)
@@ -31,6 +34,11 @@ public class DisableUserHandler(WikiDbContext db, UserManager<User> users, ILogg
         if (user is null)
         {
             return DisableUserResult.NotFound;
+        }
+
+        if (!await db.CanChangeUserAsync(command.ActorId, user.Id, cancellationToken))
+        {
+            return DisableUserResult.Refused;
         }
 
         if (command.IsDisabled && !await db.HasOtherAdminAsync(user.Id, cancellationToken))

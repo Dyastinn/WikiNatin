@@ -22,7 +22,7 @@ After something is saved, created or deleted, a short message says so on the nex
 ## Screen sizes
 
 - Phones first: plain blocks that stack, wrapping rows, and widths that shrink. Add a media query only when that isn't enough.
-- The main menu is a bar at the top on every screen: Spaces, Settings (only for Admin) and the account; search and Ask later. The left side shows the tree of the open space. In Settings it lists Users and Roles.
+- The main menu is a bar at the top on every screen: Spaces, Settings (for Admin and who manages users) and the account; search and Ask later. The left side shows the tree of the open space. In Settings it lists Users and Roles.
 - The tree shows on the pages of a space, section and page, not on forms or while writing. On phones a button in the top bar slides it in. It shows up to 50 items per level, then a "More…" link, and always the page you are on. Sections you opened stay open on the next page: `sidebar.js` keeps up to 50 of them in a cookie, which the server reads.
 - The page column, forms and windows grow with the screen.
 - After scrolling down one screen, or at the end of a shorter page, a round button at the bottom right goes back to the top.

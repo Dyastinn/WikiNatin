@@ -1,7 +1,7 @@
 @using WikiNatin.Data
 @model AccessLevel
 
-<select name="level" class="field-input" aria-label="@Text["Permissions.Level"]">
+<select name="Roles[0].Level" class="field-input" aria-label="@Text["Permissions.Level"]">
     @foreach (var level in new[] { AccessLevel.View, AccessLevel.Edit, AccessLevel.Manage })
     {
         <option value="@level" selected="@(level == Model)">@Text[$"Permissions.{level}Choice"]</option>

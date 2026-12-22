@@ -4,7 +4,7 @@ using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Users;
 
-// Only Admin can open the pages in this folder (Program.cs).
+// Only who can manage users can open the pages in this folder (Program.cs).
 public class ListModel(ListUsersHandler listUsers) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "p")]

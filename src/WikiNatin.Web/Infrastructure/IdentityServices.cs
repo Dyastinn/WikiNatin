@@ -9,8 +9,8 @@ namespace WikiNatin.Web.Infrastructure;
 
 public static class IdentityServices
 {
-    // The rule for pages that only an Admin can open.
-    public const string AdminOnly = "AdminOnly";
+    // The rule for the pages about users and roles.
+    public const string ManageUsers = "ManageUsers";
 
     // A long password is stronger than a short one with symbols, so length is the only rule.
     public const int PasswordMinLength = 12;
@@ -48,7 +48,7 @@ public static class IdentityServices
 
         // Every page needs a signed-in user, also a page that is added later. Only [AllowAnonymous] opens one.
         services.AddAuthorizationBuilder()
-            .AddPolicy(AdminOnly, policy => policy.RequireRole(Role.Admin))
+            .AddPolicy(ManageUsers, policy => policy.RequireAssertion(context => context.User.CanManageUsers()))
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
         // The keys that protect the sign-in cookie. In the database, so an update of the app or a second copy of

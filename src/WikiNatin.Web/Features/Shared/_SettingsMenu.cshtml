@@ -3,7 +3,7 @@
     string? Current(string folder) => page.StartsWith(folder) ? "true" : null;
 }
 
-@* The sidebar of every page in Settings. Only Admin can open those. *@
+@* The sidebar of every page in Settings. Only who can manage users can open those. *@
 <div class="tree settings-menu">
     <a class="tree-link" asp-page="/Users/List/List" aria-current="@Current("/Users/")"><wiki-icon name="Users" />@Text["Users.Title"]</a>
     <a class="tree-link" asp-page="/Roles/List/List" aria-current="@Current("/Roles/")"><wiki-icon name="Shield" />@Text["Roles.Title"]</a>

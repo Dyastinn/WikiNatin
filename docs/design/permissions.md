@@ -11,9 +11,23 @@ D2:
 | See a space, section, page, its revisions and attachments | view |
 | Create, edit and reorder pages and sections inside; upload | edit |
 | Delete, move (on item and destination, D3), change grants, make private | manage |
-| Create spaces, manage users and roles | Admin |
+| Create spaces | Admin, or a role that can |
+| Manage users and roles | Admin, or a role that can (D16) |
+| Choose what a role can open and do, on its page | Admin |
 
 Admin skips every check (D1).
+
+A role can also have a level in **all spaces**. That is like a grant on each space, also on ones made later, so it stops at private items too. With another level on the space itself, the higher one counts.
+
+## Who can manage users
+
+Someone who manages users, but isn't Admin, must not be able to become Admin (D16). So only Admin can:
+
+- change what a role can open and do. The others don't see that part, because it names every space.
+- change, delete or give Admin, or a role that manages users.
+- edit, disable or reset the password of someone in one of those roles.
+
+They can still put anyone, also themselves, in every other role, and so get its access. Give this only to people you trust with that. The rules are in `Admins.cs` and checked in each handler, inside the transaction that saves.
 
 ## How a check works
 

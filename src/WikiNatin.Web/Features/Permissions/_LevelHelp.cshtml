@@ -1,0 +1,12 @@
+@using WikiNatin.Data
+
+@* What each level means. Goes under _LevelTable. *@
+<dl class="level-help">
+    @foreach (var level in new[] { AccessLevel.View, AccessLevel.Edit, AccessLevel.Manage })
+    {
+        <div>
+            <dt>@Text[$"Permissions.{level}"]</dt>
+            <dd>@Text[$"Permissions.{level}Help"]</dd>
+        </div>
+    }
+</dl>

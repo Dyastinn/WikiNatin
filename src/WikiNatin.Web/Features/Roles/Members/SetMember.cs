@@ -4,18 +4,11 @@ using WikiNatin.Data;
 namespace WikiNatin.Web.Features.Roles;
 
 // Adds one user to a role, or takes them out. Their other roles stay.
-public record SetMemberCommand(long RoleId, long UserId, bool IsMember);
-
-public enum SetMemberResult
-{
-    Saved,
-    NotFound,
-    LastAdmin,
-}
+public record SetMemberCommand(long RoleId, long UserId, bool IsMember, long ActorId);
 
 public class SetMemberHandler(WikiDbContext db, SetUserRolesHandler setUserRoles)
 {
-    public async Task<SetMemberResult> HandleAsync(SetMemberCommand command, CancellationToken cancellationToken)
+    public async Task<SetUserRolesResult> HandleAsync(SetMemberCommand command, CancellationToken cancellationToken)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
@@ -24,7 +17,7 @@ public class SetMemberHandler(WikiDbContext db, SetUserRolesHandler setUserRoles
         if (!await db.Roles.AnyAsync(role => role.Id == command.RoleId, cancellationToken)
             || !await db.Users.AnyAsync(user => user.Id == command.UserId, cancellationToken))
         {
-            return SetMemberResult.NotFound;
+            return SetUserRolesResult.NotFound;
         }
 
         var roles = await db.UserRoles
@@ -36,12 +29,13 @@ public class SetMemberHandler(WikiDbContext db, SetUserRolesHandler setUserRoles
             roles.Add(command.RoleId);
         }
 
-        if (!await setUserRoles.HandleAsync(new SetUserRolesCommand(command.UserId, roles), cancellationToken))
+        var result = await setUserRoles.HandleAsync(
+            new SetUserRolesCommand(command.UserId, roles, command.ActorId), cancellationToken);
+        if (result == SetUserRolesResult.Saved)
         {
-            return SetMemberResult.LastAdmin;
+            await transaction.CommitAsync(cancellationToken);
         }
 
-        await transaction.CommitAsync(cancellationToken);
-        return SetMemberResult.Saved;
+        return result;
     }
 }

@@ -8,6 +8,7 @@
     <h1>@Text["Roles.New"]</h1>
     <form method="post" class="form">
         <wiki-field for="Form.Name" label="@Text["Roles.Name"]" autocomplete="off" />
+        <wiki-field for="Form.Description" label="@Text["Roles.Description"]" autocomplete="off" />
         <div class="actions">
             <button wiki-button="Primary">@Text["Roles.Create"]</button>
             <a wiki-button="Link" asp-page="/Roles/List/List">@Text["App.Cancel"]</a>

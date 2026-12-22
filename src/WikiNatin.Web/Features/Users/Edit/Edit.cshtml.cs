@@ -34,6 +34,11 @@ public class EditModel(
             return NotFound();
         }
 
+        if (!Details.CanBeChangedBy(User))
+        {
+            return Forbid();
+        }
+
         Form = new UserForm { Name = Details.Name, Email = Details.Email };
         RoleIds = [.. Details.RoleIds];
         return Page();
@@ -46,15 +51,24 @@ public class EditModel(
             return NotFound();
         }
 
+        if (!Details.CanBeChangedBy(User))
+        {
+            return Forbid();
+        }
+
         if (!ModelState.IsValid)
         {
             return Page();
         }
 
-        switch (await editUser.HandleAsync(new EditUserCommand(id, Form.Name!, Form.Email!, RoleIds), cancellationToken))
+        var command = new EditUserCommand(id, Form.Name!, Form.Email!, RoleIds, User.GetUserId()!.Value);
+        switch (await editUser.HandleAsync(command, cancellationToken))
         {
             case EditUserResult.NotFound:
                 return NotFound();
+
+            case EditUserResult.Refused:
+                return Forbid();
 
             case EditUserResult.LastAdmin:
                 IsLastAdmin = true;

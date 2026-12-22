@@ -15,6 +15,9 @@
   <data name="Permissions.Add" xml:space="preserve">
     <value>Add role</value>
   </data>
+  <data name="Permissions.AllSpaces" xml:space="preserve">
+    <value>All spaces</value>
+  </data>
   <data name="Permissions.Always" xml:space="preserve">
     <value>Always</value>
   </data>
@@ -26,6 +29,9 @@
   </data>
   <data name="Permissions.EditChoice" xml:space="preserve">
     <value>Edit: read and change</value>
+  </data>
+  <data name="Permissions.EditHelp" xml:space="preserve">
+    <value>Read and change</value>
   </data>
   <data name="Permissions.From" xml:space="preserve">
     <value>From</value>
@@ -48,14 +54,23 @@
   <data name="Permissions.ManageChoice" xml:space="preserve">
     <value>Manage: also delete and give access</value>
   </data>
+  <data name="Permissions.ManageHelp" xml:space="preserve">
+    <value>Read, change, delete and give access</value>
+  </data>
   <data name="Permissions.NoLongerPrivate" xml:space="preserve">
     <value>No longer private</value>
   </data>
   <data name="Permissions.NoRoles" xml:space="preserve">
     <value>No roles added here.</value>
   </data>
+  <data name="Permissions.None" xml:space="preserve">
+    <value>None</value>
+  </data>
   <data name="Permissions.NotYet" xml:space="preserve">
-    <value>You can prepare access here. It doesn’t hide or block anything yet.</value>
+    <value>You can prepare access here. Until it is active, everyone can open and change everything.</value>
+  </data>
+  <data name="Permissions.NotYetTitle" xml:space="preserve">
+    <value>Not active yet</value>
   </data>
   <data name="Permissions.NowPrivate" xml:space="preserve">
     <value>Now private</value>
@@ -75,12 +90,6 @@
   <data name="Permissions.Question" xml:space="preserve">
     <value>Who can open “{0}”?</value>
   </data>
-  <data name="Permissions.Remove" xml:space="preserve">
-    <value>Remove</value>
-  </data>
-  <data name="Permissions.Removed" xml:space="preserve">
-    <value>Access removed</value>
-  </data>
   <data name="Permissions.Role" xml:space="preserve">
     <value>Role</value>
   </data>
@@ -98,6 +107,9 @@
   </data>
   <data name="Permissions.ViewChoice" xml:space="preserve">
     <value>View: read</value>
+  </data>
+  <data name="Permissions.ViewHelp" xml:space="preserve">
+    <value>Read</value>
   </data>
   <data name="Permissions.WouldLoseAccess" xml:space="preserve">
     <value>Nothing was changed, because you would lose access yourself.</value>

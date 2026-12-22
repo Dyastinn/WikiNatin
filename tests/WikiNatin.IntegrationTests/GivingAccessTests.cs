@@ -49,7 +49,7 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
             Assert.Equal(HttpStatusCode.OK, (await cora.GetAsync($"/access?{place}")).StatusCode);
             Assert.Equal(1, await ReadAsync(db => db.Grants.CountAsync()));
 
-            Assert.Contains("Access removed", await ReadHtmlAsync(await PostAsync(admin, place, "Remove", ("roleId", $"{it}"))));
+            Assert.Contains("Access saved", await ReadHtmlAsync(await SetAsync(admin, place, it, "None")));
             Assert.Equal(HttpStatusCode.NotFound, (await cora.GetAsync($"/access?{place}")).StatusCode);
         }
     }
@@ -65,7 +65,7 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
         {
             Assert.Equal(HttpStatusCode.Forbidden, (await cora.GetAsync($"/access?{place}")).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await SetAsync(cora, place, it, "Manage")).StatusCode);
-            Assert.Equal(HttpStatusCode.Forbidden, (await PostAsync(cora, place, "Remove", ("roleId", $"{it}"))).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await SetAsync(cora, place, it, "None")).StatusCode);
         }
 
         Assert.Equal(HttpStatusCode.Forbidden, (await SetPrivateAsync(cora, section, true)).StatusCode);
@@ -126,7 +126,7 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
         await SetAsync(admin, $"item={section}", it, "Manage");
 
         var lowered = await SetAsync(cora, $"item={section}", it, "View");
-        var removed = await PostAsync(cora, $"item={section}", "Remove", ("roleId", $"{it}"));
+        var removed = await SetAsync(cora, $"item={section}", it, "None");
 
         Assert.Contains("you would lose access yourself", await ReadHtmlAsync(lowered));
         Assert.Contains("you would lose access yourself", await ReadHtmlAsync(removed));
@@ -134,15 +134,15 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
 
         // With the same level from above, nothing is lost.
         await SetAsync(admin, $"space={space}", it, "Manage");
-        Assert.Contains("Access removed", await ReadHtmlAsync(
-            await PostAsync(cora, $"item={section}", "Remove", ("roleId", $"{it}"))));
+        Assert.Contains("Access saved", await ReadHtmlAsync(
+            await SetAsync(cora, $"item={section}", it, "None")));
     }
 
     [Fact]
     public async Task Bad_input_is_refused()
     {
         var place = $"space={space}";
-        foreach (var level in new[] { "None", "0", "7", "Boss", "" })
+        foreach (var level in new[] { "7", "Boss", "" })
         {
             Assert.Equal((level, HttpStatusCode.BadRequest), (level, (await SetAsync(admin, place, it, level)).StatusCode));
         }
@@ -169,18 +169,24 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
     }
 
     [Fact]
-    public async Task Role_page_lists_where_the_role_has_access()
+    public async Task Several_roles_are_saved_together_or_not_at_all()
     {
-        await SetAsync(admin, $"space={space}", it, "View");
-        await SetAsync(admin, $"item={section}", it, "Edit");
-        await SetAsync(admin, $"item={page}", it, "Manage");
+        await SetAsync(admin, $"space={space}", it, "Manage");
+        await SetAsync(admin, $"space={space}", hr, "View");
+        var html = await cora.GetStringAsync($"/access?space={space}");
+        Assert.Matches("(?s)value=\"View\" checked=\"checked\" aria-label=\"HR: View\".*value=\"Manage\" checked=\"checked\" aria-label=\"IT: Manage\"", html);
 
-        var html = await admin.GetStringAsync($"/roles/{it}");
-        Assert.Matches("(?s)>Network</span>.*View</small>.*>Reset</span>.*Manage</small>.*>Wi-Fi</span>.*Edit</small>", html);
-        Assert.DoesNotContain("href=\"/access?", await admin.GetStringAsync($"/roles/{hr}"));
+        // One of them would take away the manage level of the user, so neither is saved.
+        await PostAsync(cora, $"space={space}", "Set",
+            ("Roles[0].Id", $"{hr}"), ("Roles[0].Before", "View"), ("Roles[0].Level", "Edit"),
+            ("Roles[1].Id", $"{it}"), ("Roles[1].Before", "Manage"), ("Roles[1].Level", "None"));
+        Assert.Equal([(it, AccessLevel.Manage), (hr, AccessLevel.View)], await GetGrantsAsync());
 
-        await admin.SubmitFormAsync($"/pages/delete/{page}");
-        Assert.DoesNotContain("Reset", await admin.GetStringAsync($"/roles/{it}"));
+        // A row nobody touched stays as it is now, not as it was when the page was opened.
+        await PostAsync(cora, $"space={space}", "Set",
+            ("Roles[0].Id", $"{hr}"), ("Roles[0].Before", "View"), ("Roles[0].Level", "Edit"),
+            ("Roles[1].Id", $"{it}"), ("Roles[1].Before", "View"), ("Roles[1].Level", "View"));
+        Assert.Equal([(it, AccessLevel.Manage), (hr, AccessLevel.Edit)], await GetGrantsAsync());
     }
 
     [Fact]
@@ -206,23 +212,6 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
         html = await admin.GetStringAsync($"/access?item={page}");
         Assert.Contains("HR</span>", html);
         Assert.DoesNotContain("IT</span>", html);
-    }
-
-    [Fact]
-    public async Task Access_to_a_space_can_be_given_on_the_role_page()
-    {
-        var address = $"/roles/{it}?handler=AddAccess";
-        await SendAsync(admin, address, ("spaceId", $"{space}"), ("level", "Edit"));
-
-        Assert.Equal((space, AccessLevel.Edit), await ReadAsync(async db =>
-        {
-            var grant = await db.Grants.SingleAsync();
-            return (grant.SpaceId!.Value, grant.Level);
-        }));
-        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(admin, address, ("spaceId", $"{space}"), ("level", "None"))).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await SendAsync(admin, address, ("spaceId", "999"), ("level", "View"))).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await SendAsync(cora, address, ("spaceId", $"{space}"), ("level", "Manage"))).StatusCode);
-        Assert.Equal(AccessLevel.Edit, (await ReadAsync(db => db.Grants.SingleAsync())).Level);
     }
 
     [Fact]
@@ -254,10 +243,14 @@ public class GivingAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
         Assert.Equal([role], await GetRolesAsync(self));
     }
 
+    private Task<List<(long, AccessLevel)>> GetGrantsAsync() => ReadAsync(async db =>
+        (await db.Grants.OrderBy(grant => grant.RoleId).ToListAsync()).ConvertAll(grant => (grant.RoleId, grant.Level)));
+
     private static Task<string> ReadHtmlAsync(HttpResponseMessage response) => response.Content.ReadAsStringAsync();
 
     private Task<HttpResponseMessage> SetAsync(HttpClient browser, string place, long role, string level) =>
-        PostAsync(browser, place, "Set", ("roleId", $"{role}"), ("level", level));
+        PostAsync(browser, place, "Set", ("Roles[0].Id", $"{role}"), ("Roles[0].Level", level),
+            ("Roles[0].Before", level == "None" ? "View" : "None"));
 
     private Task<HttpResponseMessage> SetPrivateAsync(HttpClient browser, long item, bool isPrivate) =>
         PostAsync(browser, $"item={item}", "Private", ("isPrivate", isPrivate ? "true" : "false"));

@@ -5,23 +5,42 @@ using WikiNatin.Data;
 namespace WikiNatin.Web.Features.Roles;
 
 // Gives a user exactly these roles. Call this inside a transaction.
-public record SetUserRolesCommand(long UserId, IReadOnlyCollection<long> RoleIds);
+public record SetUserRolesCommand(long UserId, IReadOnlyCollection<long> RoleIds, long ActorId);
+
+public enum SetUserRolesResult
+{
+    Saved,
+    NotFound,
+
+    // This would leave nobody who is Admin and can sign in.
+    LastAdmin,
+
+    // Only Admin can change this user, or give one of these roles.
+    Refused,
+}
 
 public class SetUserRolesHandler(WikiDbContext db, ILogger<SetUserRolesHandler> logger)
 {
-    // False when this would leave nobody who is Admin and can sign in. Then nothing changes.
     // Roles that were deleted in the meantime are ignored.
-    public async Task<bool> HandleAsync(SetUserRolesCommand command, CancellationToken cancellationToken)
+    public async Task<SetUserRolesResult> HandleAsync(SetUserRolesCommand command, CancellationToken cancellationToken)
     {
         await db.LockAdminsAsync(cancellationToken);
         var roles = await db.Roles
             .Where(role => command.RoleIds.Contains(role.Id))
             .Select(role => new { role.Id, role.Name })
             .ToListAsync(cancellationToken);
+        var given = roles.Select(role => role.Id).ToList();
+        if (!await db.IsAdminAsync(command.ActorId, cancellationToken)
+            && (await db.ProtectedUserIds().ContainsAsync(command.UserId, cancellationToken)
+                || await db.ProtectedRoleIds().AnyAsync(id => given.Contains(id), cancellationToken)))
+        {
+            return SetUserRolesResult.Refused;
+        }
+
         if (roles.All(role => role.Name != Role.Admin)
             && !await db.HasOtherAdminAsync(command.UserId, cancellationToken))
         {
-            return false;
+            return SetUserRolesResult.LastAdmin;
         }
 
         var before = await db.UserRoles.Where(member => member.UserId == command.UserId).ToListAsync(cancellationToken);
@@ -33,10 +52,10 @@ public class SetUserRolesHandler(WikiDbContext db, ILogger<SetUserRolesHandler> 
 
         if (added.Count + removed.Count > 0)
         {
-            logger.LogInformation("Roles of user {UserId}: added {Added}, removed {Removed}.",
-                command.UserId, added, removed.Select(member => member.RoleId));
+            logger.LogInformation("Roles of user {UserId}: added {Added}, removed {Removed}, by user {ActorId}.",
+                command.UserId, added, removed.Select(member => member.RoleId), command.ActorId);
         }
 
-        return true;
+        return SetUserRolesResult.Saved;
     }
 }

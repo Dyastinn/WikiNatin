@@ -20,7 +20,7 @@ public static class ServerCommands
 
         await using var scope = services.CreateAsyncScope();
         var password = await scope.ServiceProvider.GetRequiredService<ResetPasswordHandler>()
-            .HandleAsync(new ResetPasswordCommand(Email: email), CancellationToken.None);
+            .HandleAsync(new ResetPasswordOnServerCommand(email), CancellationToken.None);
         if (password is null)
         {
             await output.WriteLineAsync("No user has this email.");

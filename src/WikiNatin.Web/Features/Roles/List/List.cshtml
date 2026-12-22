@@ -1,4 +1,5 @@
 @page "/roles"
+@using WikiNatin.Web.Infrastructure
 @model ListModel
 @{
     ViewData["Title"] = Text["Roles.Title"].Value;
@@ -17,17 +18,24 @@
     @foreach (var role in Model.Roles.Items)
     {
         <li>
-            <a class="row-link" asp-page="/Roles/View/View" asp-route-id="@role.Id">
-                <wiki-icon name="Shield" />
-                <span class="row-text">
-                    <span class="row-title">@role.Name</span>
-                    @if (role.IsAdmin)
-                    {
-                        <small>@Text["Roles.AdminNote"]</small>
-                    }
-                </span>
-                <small>@Text["Roles.MemberCount", role.MemberCount]</small>
-            </a>
+            @if (role.CanBeChangedBy(User))
+            {
+                <a class="row-link" asp-page="/Roles/View/View" asp-route-id="@role.Id">
+                    <wiki-icon name="Shield" />
+                    <span class="row-text">
+                        <span class="row-title">@role.Name</span>
+                        <small>@(role.IsAdmin ? Text["Roles.AdminNote"].Value : role.Description)</small>
+                    </span>
+                    <small>@Text["Roles.MemberCount", role.MemberCount]</small>
+                </a>
+            }
+            else
+            {
+                <div class="row-form">
+                    <span class="row-form-name"><wiki-icon name="Shield" /><span class="row-text">@role.Name<small>@Text["Roles.OnlyAdmin"]</small></span></span>
+                    <small>@Text["Roles.MemberCount", role.MemberCount]</small>
+                </div>
+            }
         </li>
     }
 </ul>

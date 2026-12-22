@@ -11,7 +11,6 @@ public class ListRolesHandler(WikiDbContext db)
         db.Roles
             .OrderBy(role => role.Name)
             .ThenBy(role => role.Id)
-            .Select(role => new RoleDetails(
-                role.Id, role.Name!, db.UserRoles.Count(member => member.RoleId == role.Id)))
+            .Select(RoleDetails.From(db))
             .ToPagedListAsync(query.Page, cancellationToken);
 }

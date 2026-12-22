@@ -14,7 +14,7 @@ public class AccessModel(
     ListGrantsHandler listGrants,
     ListGrantsAboveHandler listGrantsAbove,
     ListRoleChoicesHandler listRoles,
-    SetGrantHandler setGrant,
+    SetGrantsHandler setGrants,
     SetPrivateHandler setPrivate,
     GetPathHandler getPath,
     GetTreeHandler getTree) : PageModel
@@ -71,12 +71,8 @@ public class AccessModel(
         var added = Grants.Select(grant => grant.RoleId).ToHashSet();
         OtherRoles = [.. (await listRoles.HandleAsync(cancellationToken))
             .Where(role => role.Name != Role.Admin && !added.Contains(role.Id))];
-        if (ItemId is not null)
-        {
-            GrantsAbove = await listGrantsAbove.HandleAsync(
-                new ListGrantsAboveQuery(UserId, ItemId.Value), cancellationToken);
-        }
-
+        GrantsAbove = await listGrantsAbove.HandleAsync(
+            new ListGrantsAboveQuery(UserId, details.Place), cancellationToken);
         Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId), cancellationToken);
         Tree = await getTree.HandleAsync(
             new GetTreeQuery(details.SpaceId, [.. Path.Select(section => section.Id)], ItemId, OpenSections.Read(Request)),
@@ -84,13 +80,21 @@ public class AccessModel(
         return Page();
     }
 
-    public Task<IActionResult> OnPostSetAsync(long roleId, AccessLevel level, CancellationToken cancellationToken) =>
-        !ModelState.IsValid || level == AccessLevel.None
-            ? Task.FromResult<IActionResult>(BadRequest())
-            : SetAsync(roleId, level, cancellationToken);
+    // Both the table and the form that adds a role send this.
+    public async Task<IActionResult> OnPostSetAsync(List<LevelChoice> roles, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid || roles.Count == 0)
+        {
+            return BadRequest();
+        }
 
-    public Task<IActionResult> OnPostRemoveAsync(long roleId, CancellationToken cancellationToken) =>
-        SetAsync(roleId, AccessLevel.None, cancellationToken);
+        return Place is null
+            ? NotFound()
+            : await ShowResultAsync(
+                await setGrants.HandleAsync(new SetGrantsCommand(UserId, Place, roles), cancellationToken),
+                "Permissions.Saved",
+                cancellationToken);
+    }
 
     public async Task<IActionResult> OnPostPrivateAsync(bool isPrivate, CancellationToken cancellationToken) =>
         ItemId is null || SpaceId is not null
@@ -98,14 +102,6 @@ public class AccessModel(
             : await ShowResultAsync(
                 await setPrivate.HandleAsync(new SetPrivateCommand(UserId, ItemId.Value, isPrivate), cancellationToken),
                 isPrivate ? "Permissions.NowPrivate" : "Permissions.NoLongerPrivate",
-                cancellationToken);
-
-    private async Task<IActionResult> SetAsync(long roleId, AccessLevel level, CancellationToken cancellationToken) =>
-        Place is null
-            ? NotFound()
-            : await ShowResultAsync(
-                await setGrant.HandleAsync(new SetGrantCommand(UserId, Place, roleId, level), cancellationToken),
-                level == AccessLevel.None ? "Permissions.Removed" : "Permissions.Saved",
                 cancellationToken);
 
     private async Task<IActionResult> ShowResultAsync(

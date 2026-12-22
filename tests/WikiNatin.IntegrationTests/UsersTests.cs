@@ -150,10 +150,10 @@ public class UsersTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         {
             await using var scope = app.Services.CreateAsyncScope();
             return await scope.ServiceProvider.GetRequiredService<CreateUserHandler>()
-                .HandleAsync(new CreateUserCommand("Ben", "ben@example.com"), CancellationToken.None);
+                .HandleAsync(new CreateUserCommand("Ben", "ben@example.com", [], 0), CancellationToken.None);
         }));
 
-        Assert.Single(results, created => created is not null);
+        Assert.Single(results, created => created.User is not null);
         Assert.Equal(2, (await ReadUsersAsync()).Count);
     }
 

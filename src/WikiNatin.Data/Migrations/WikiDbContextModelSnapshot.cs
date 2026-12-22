@@ -426,10 +426,27 @@ namespace WikiNatin.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<int>("AllSpacesLevel")
+                        .HasColumnType("integer")
+                        .HasColumnName("all_spaces_level");
+
+                    b.Property<bool>("CanCreateSpaces")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_create_spaces");
+
+                    b.Property<bool>("CanManageUsers")
+                        .HasColumnType("boolean")
+                        .HasColumnName("can_manage_users");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text")
                         .HasColumnName("concurrency_stamp");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("description");
 
                     b.Property<string>("Name")
                         .HasMaxLength(256)
@@ -448,7 +465,10 @@ namespace WikiNatin.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_roles_normalized_name");
 
-                    b.ToTable("roles", (string)null);
+                    b.ToTable("roles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_roles_all_spaces_level", "all_spaces_level BETWEEN 0 AND 3");
+                        });
                 });
 
             modelBuilder.Entity("WikiNatin.Data.Space", b =>

@@ -32,6 +32,9 @@ public class DisableModel(DisableUserHandler disableUser) : PageModel
             case DisableUserResult.NotAllowed:
                 return BadRequest();
 
+            case DisableUserResult.Refused:
+                return Forbid();
+
             default:
                 this.ShowMessage(IsDisabled ? "Users.WasDisabled" : "Users.WasEnabled");
                 return RedirectToPage("/Users/Edit/Edit", new { id });

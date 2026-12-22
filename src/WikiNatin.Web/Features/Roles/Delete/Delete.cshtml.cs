@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Roles;
 
@@ -16,18 +17,28 @@ public class DeleteModel(GetRoleHandler getRole, DeleteRoleHandler deleteRole) :
             return NotFound();
         }
 
+        if (!details.CanBeChangedBy(User))
+        {
+            return Forbid();
+        }
+
         Details = details;
         return Page();
     }
 
     public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken)
     {
-        if (!await deleteRole.HandleAsync(new DeleteRoleCommand(id), cancellationToken))
+        switch (await deleteRole.HandleAsync(new DeleteRoleCommand(id, User.GetUserId()!.Value), cancellationToken))
         {
-            return NotFound();
-        }
+            case DeleteRoleResult.NotFound:
+                return NotFound();
 
-        this.ShowMessage("Roles.Deleted");
-        return RedirectToPage("/Roles/List/List");
+            case DeleteRoleResult.Refused:
+                return Forbid();
+
+            default:
+                this.ShowMessage("Roles.Deleted");
+                return RedirectToPage("/Roles/List/List");
+        }
     }
 }

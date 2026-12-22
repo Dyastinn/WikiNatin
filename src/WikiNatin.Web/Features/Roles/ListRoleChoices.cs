@@ -3,7 +3,8 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Roles;
 
-public record RoleChoice(long Id, string Name);
+// IsProtected: only Admin can give it to someone.
+public record RoleChoice(long Id, string Name, bool IsProtected);
 
 // What _RoleChecks.cshtml shows: a checkbox for each role.
 public record RoleChecks(IReadOnlyList<RoleChoice> Roles, IReadOnlyCollection<long> Chosen);
@@ -17,6 +18,6 @@ public class ListRoleChoicesHandler(WikiDbContext db)
         await db.Roles
             .OrderBy(role => role.Name)
             .Take(Limit)
-            .Select(role => new RoleChoice(role.Id, role.Name!))
+            .Select(role => new RoleChoice(role.Id, role.Name!, role.Name == Role.Admin || role.CanManageUsers))
             .ToListAsync(cancellationToken);
 }

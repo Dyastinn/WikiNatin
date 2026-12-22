@@ -15,8 +15,11 @@
   <data name="Roles.Access" xml:space="preserve">
     <value>Can open</value>
   </data>
-  <data name="Roles.AddAccess" xml:space="preserve">
-    <value>Give access</value>
+  <data name="Roles.AccessRemoved" xml:space="preserve">
+    <value>Access removed</value>
+  </data>
+  <data name="Roles.AccessSaved" xml:space="preserve">
+    <value>Access saved</value>
   </data>
   <data name="Roles.AddMember" xml:space="preserve">
     <value>Add person</value>
@@ -24,8 +27,26 @@
   <data name="Roles.AdminNote" xml:space="preserve">
     <value>Can do everything</value>
   </data>
+  <data name="Roles.CanAlso" xml:space="preserve">
+    <value>Can also</value>
+  </data>
+  <data name="Roles.CanEdit" xml:space="preserve">
+    <value>Can edit</value>
+  </data>
+  <data name="Roles.CanManage" xml:space="preserve">
+    <value>Can manage</value>
+  </data>
+  <data name="Roles.CanView" xml:space="preserve">
+    <value>Can view</value>
+  </data>
   <data name="Roles.Create" xml:space="preserve">
     <value>Create role</value>
+  </data>
+  <data name="Roles.CreateSpaces" xml:space="preserve">
+    <value>Create spaces</value>
+  </data>
+  <data name="Roles.CreateSpacesNote" xml:space="preserve">
+    <value>Add new spaces to the wiki.</value>
   </data>
   <data name="Roles.Created" xml:space="preserve">
     <value>Role created</value>
@@ -42,11 +63,35 @@
   <data name="Roles.Deleted" xml:space="preserve">
     <value>Role deleted</value>
   </data>
+  <data name="Roles.Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Roles.DescriptionTooLong" xml:space="preserve">
+    <value>Use up to {1} characters.</value>
+  </data>
+  <data name="Roles.Edit" xml:space="preserve">
+    <value>Edit role</value>
+  </data>
+  <data name="Roles.HigherCounts" xml:space="preserve">
+    <value>If a space and “All spaces” have different levels, the higher one counts.</value>
+  </data>
   <data name="Roles.Intro" xml:space="preserve">
     <value>A role is a group of people. Give a role access to a space, and everyone in it gets that access.</value>
   </data>
+  <data name="Roles.Items" xml:space="preserve">
+    <value>Sections and pages</value>
+  </data>
+  <data name="Roles.ItemsNote" xml:space="preserve">
+    <value>To give access to only one section or page, open it and press Access.</value>
+  </data>
   <data name="Roles.LastAdmin" xml:space="preserve">
     <value>This is the last Admin. Make someone else Admin first.</value>
+  </data>
+  <data name="Roles.ManageUsers" xml:space="preserve">
+    <value>Manage users and roles</value>
+  </data>
+  <data name="Roles.ManageUsersNote" xml:space="preserve">
+    <value>Add and edit people and roles. They can also join other roles themselves, and get that access.</value>
   </data>
   <data name="Roles.MemberAdded" xml:space="preserve">
     <value>Person added</value>
@@ -75,11 +120,20 @@
   <data name="Roles.New" xml:space="preserve">
     <value>New role</value>
   </data>
-  <data name="Roles.NoAccess" xml:space="preserve">
-    <value>Nothing yet. Choose a space below, or press Access on a section or page.</value>
+  <data name="Roles.NoItems" xml:space="preserve">
+    <value>None yet.</value>
   </data>
   <data name="Roles.NoMembers" xml:space="preserve">
     <value>Nobody yet.</value>
+  </data>
+  <data name="Roles.OnlyAdmin" xml:space="preserve">
+    <value>Only Admin can change this</value>
+  </data>
+  <data name="Roles.PrivateStays" xml:space="preserve">
+    <value>Private sections and pages stay closed, unless you add the role there.</value>
+  </data>
+  <data name="Roles.RemoveItemName" xml:space="preserve">
+    <value>Remove access to {0}</value>
   </data>
   <data name="Roles.RemoveMember" xml:space="preserve">
     <value>Remove</value>
@@ -87,14 +141,8 @@
   <data name="Roles.RemoveMemberName" xml:space="preserve">
     <value>Remove {0}</value>
   </data>
-  <data name="Roles.Rename" xml:space="preserve">
-    <value>Rename role</value>
-  </data>
   <data name="Roles.Saved" xml:space="preserve">
-    <value>Role renamed</value>
-  </data>
-  <data name="Roles.Space" xml:space="preserve">
-    <value>Space</value>
+    <value>Role saved</value>
   </data>
   <data name="Roles.Title" xml:space="preserve">
     <value>Roles</value>

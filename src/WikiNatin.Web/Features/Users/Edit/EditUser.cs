@@ -6,7 +6,7 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Users;
 
-public record EditUserCommand(long Id, string Name, string Email, IReadOnlyCollection<long> RoleIds);
+public record EditUserCommand(long Id, string Name, string Email, IReadOnlyCollection<long> RoleIds, long ActorId);
 
 public enum EditUserResult
 {
@@ -16,6 +16,9 @@ public enum EditUserResult
 
     // Without the Admin role on this user, nobody could manage the wiki.
     LastAdmin,
+
+    // Only Admin can change this user, or give one of these roles.
+    Refused,
 }
 
 public class EditUserHandler(
@@ -38,13 +41,18 @@ public class EditUserHandler(
             return EditUserResult.EmailTaken;
         }
 
-        if (!await setUserRoles.HandleAsync(new SetUserRolesCommand(user.Id, command.RoleIds), cancellationToken))
+        var setRoles = new SetUserRolesCommand(user.Id, command.RoleIds, command.ActorId);
+        switch (await setUserRoles.HandleAsync(setRoles, cancellationToken))
         {
-            return EditUserResult.LastAdmin;
+            case SetUserRolesResult.LastAdmin:
+                return EditUserResult.LastAdmin;
+
+            case SetUserRolesResult.Refused:
+                return EditUserResult.Refused;
         }
 
         await transaction.CommitAsync(cancellationToken);
-        logger.LogInformation("User {UserId} was changed.", user.Id);
+        logger.LogInformation("User {UserId} was changed by user {ActorId}.", user.Id, command.ActorId);
         return EditUserResult.Saved;
     }
 }

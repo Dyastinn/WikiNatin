@@ -19,14 +19,20 @@ public class ResetPasswordModel(ResetPasswordHandler resetPassword) : PageModel
             return BadRequest();
         }
 
-        var password = await resetPassword.HandleAsync(new ResetPasswordCommand(id), cancellationToken);
-        if (password is null)
+        var result = await resetPassword.HandleAsync(
+            new ResetPasswordCommand(id, User.GetUserId()!.Value), cancellationToken);
+        if (result.IsRefused)
+        {
+            return Forbid();
+        }
+
+        if (result.Password is null)
         {
             return NotFound();
         }
 
         Response.Headers.CacheControl = "no-store";
-        Password = password;
+        Password = result.Password;
         return Page();
     }
 }

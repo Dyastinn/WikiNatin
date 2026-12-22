@@ -7,35 +7,42 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Roles;
 
-// Who is in a role, and what it can open.
+// What a role can open, and who is in it. Only Admin sees the first part, because it names every space.
 public class ViewModel(
     GetRoleHandler getRole,
+    ListRoleSpacesHandler listSpaces,
+    ListRoleItemsHandler listItems,
+    SetRoleAccessHandler setRoleAccess,
+    SetGrantsHandler setGrants,
     ListMembersHandler listMembers,
     ListOtherUsersHandler listOtherUsers,
-    ListRoleAccessHandler listAccess,
-    ListOtherSpacesHandler listOtherSpaces,
-    SetMemberHandler setMember,
-    SetGrantHandler setGrant) : PageModel
+    SetMemberHandler setMember) : PageModel
 {
+    [BindProperty(SupportsGet = true, Name = "s")]
+    public int SpacePageNumber { get; set; } = 1;
+
+    [BindProperty(SupportsGet = true, Name = "i")]
+    public int ItemPageNumber { get; set; } = 1;
+
     [BindProperty(SupportsGet = true, Name = "p")]
     public int PageNumber { get; set; } = 1;
 
-    [BindProperty(SupportsGet = true, Name = "a")]
-    public int AccessPageNumber { get; set; } = 1;
-
     public RoleDetails Details { get; private set; } = null!;
+
+    public bool ShowsAccess => User.IsAdmin() && !Details.IsAdmin;
+
+    public PagedList<RoleSpace> Spaces { get; private set; } = null!;
+
+    // The sections and pages the role was added to.
+    public PagedList<RoleItem> Items { get; private set; } = null!;
 
     public PagedList<MemberSummary> Members { get; private set; } = null!;
 
     public IReadOnlyList<MemberSummary> OtherUsers { get; private set; } = [];
 
-    // Where the role has access.
-    public PagedList<RoleAccess> Access { get; private set; } = null!;
-
-    // The spaces it can still get access to.
-    public IReadOnlyList<SpaceChoice> OtherSpaces { get; private set; } = [];
-
     public bool IsLastAdmin { get; private set; }
+
+    private long UserId => User.GetUserId()!.Value;
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
@@ -45,50 +52,82 @@ public class ViewModel(
             return NotFound();
         }
 
+        if (!details.CanBeChangedBy(User))
+        {
+            return Forbid();
+        }
+
         Details = details;
+        if (ShowsAccess)
+        {
+            Spaces = await listSpaces.HandleAsync(new ListRoleSpacesQuery(id, SpacePageNumber), cancellationToken);
+            Items = await listItems.HandleAsync(new ListRoleItemsQuery(id, ItemPageNumber), cancellationToken);
+        }
+
         Members = await listMembers.HandleAsync(new ListMembersQuery(id, PageNumber), cancellationToken);
-        OtherUsers = await listOtherUsers.HandleAsync(new ListOtherUsersQuery(id), cancellationToken);
-        Access = await listAccess.HandleAsync(new ListRoleAccessQuery(id, AccessPageNumber), cancellationToken);
-        OtherSpaces = await listOtherSpaces.HandleAsync(new ListOtherSpacesQuery(id), cancellationToken);
+        OtherUsers = await listOtherUsers.HandleAsync(new ListOtherUsersQuery(id, User.IsAdmin()), cancellationToken);
         return Page();
     }
 
-    public Task<IActionResult> OnPostAddMemberAsync(long id, long userId, CancellationToken cancellationToken) =>
-        SetMemberAsync(new SetMemberCommand(id, userId, true), "Roles.MemberAdded", cancellationToken);
-
-    public Task<IActionResult> OnPostRemoveMemberAsync(long id, long userId, CancellationToken cancellationToken) =>
-        SetMemberAsync(new SetMemberCommand(id, userId, false), "Roles.MemberRemoved", cancellationToken);
-
-    public async Task<IActionResult> OnPostAddAccessAsync(
-        long id, long spaceId, AccessLevel level, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnPostAccessAsync(long id, RoleAccessForm form, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid || level == AccessLevel.None)
+        if (!ModelState.IsValid)
         {
             return BadRequest();
         }
 
-        var result = await setGrant.HandleAsync(
-            new SetGrantCommand(User.GetUserId()!.Value, AccessPlace.ForSpace(spaceId), id, level), cancellationToken);
-        if (result != ChangeAccessResult.Saved)
+        var command = new SetRoleAccessCommand(
+            UserId, id, form.AllSpaces, form.Spaces, form.CanCreateSpaces, form.CanManageUsers);
+        switch (await setRoleAccess.HandleAsync(command, cancellationToken))
         {
-            return NotFound(); // Admin can manage every space, so nothing else can go wrong.
+            case ChangeAccessResult.Saved:
+                this.ShowMessage("Roles.AccessSaved");
+                return RedirectToPage(new { id, s = SpacePageNumber });
+            case ChangeAccessResult.Refused:
+                return Forbid();
+            default:
+                return NotFound();
+        }
+    }
+
+    // Takes the role off a section or page. Like the rest of what a role can open, only for Admin.
+    public async Task<IActionResult> OnPostRemoveItemAsync(long id, long itemId, CancellationToken cancellationToken)
+    {
+        if (!User.IsAdmin())
+        {
+            return Forbid();
         }
 
-        this.ShowMessage("Permissions.Saved");
+        var role = new LevelChoice { Id = id, Level = AccessLevel.None, Before = AccessLevel.View };
+        var command = new SetGrantsCommand(UserId, AccessPlace.ForNode(itemId), [role]);
+        if (await setGrants.HandleAsync(command, cancellationToken) != ChangeAccessResult.Saved)
+        {
+            return NotFound(); // Admin can manage everything, so nothing else can go wrong.
+        }
+
+        this.ShowMessage("Roles.AccessRemoved");
         return RedirectToPage(new { id });
     }
+
+    public Task<IActionResult> OnPostAddMemberAsync(long id, long userId, CancellationToken cancellationToken) =>
+        SetMemberAsync(new SetMemberCommand(id, userId, true, UserId), "Roles.MemberAdded", cancellationToken);
+
+    public Task<IActionResult> OnPostRemoveMemberAsync(long id, long userId, CancellationToken cancellationToken) =>
+        SetMemberAsync(new SetMemberCommand(id, userId, false, UserId), "Roles.MemberRemoved", cancellationToken);
 
     private async Task<IActionResult> SetMemberAsync(
         SetMemberCommand command, string message, CancellationToken cancellationToken)
     {
         switch (await setMember.HandleAsync(command, cancellationToken))
         {
-            case SetMemberResult.Saved:
+            case SetUserRolesResult.Saved:
                 this.ShowMessage(message);
                 return RedirectToPage(new { id = command.RoleId });
-            case SetMemberResult.LastAdmin:
+            case SetUserRolesResult.LastAdmin:
                 IsLastAdmin = true;
                 return await OnGetAsync(command.RoleId, cancellationToken);
+            case SetUserRolesResult.Refused:
+                return Forbid();
             default:
                 return NotFound();
         }

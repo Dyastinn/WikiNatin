@@ -58,13 +58,17 @@ public class SetPrivateHandler(WikiDbContext db, GetPlaceHandler getPlace, ILogg
                 WHERE NOT path.is_private
             )
             INSERT INTO grants (role_id, node_id, level)
-            SELECT g.role_id, {command.NodeId}, {(int)AccessLevel.Manage}
-            FROM grants g
-            JOIN user_roles mine ON mine.role_id = g.role_id AND mine.user_id = {command.UserId}
-            WHERE g.level = {(int)AccessLevel.Manage}
-                AND (g.node_id IN (SELECT id FROM path)
-                    OR g.space_id = (SELECT space_id FROM path WHERE parent_id IS NULL AND NOT is_private))
-            ORDER BY (SELECT count(*) FROM user_roles member WHERE member.role_id = g.role_id), g.role_id
+            SELECT r.id, {command.NodeId}, {(int)AccessLevel.Manage}
+            FROM roles r
+            JOIN user_roles mine ON mine.role_id = r.id AND mine.user_id = {command.UserId}
+            LEFT JOIN path top ON top.parent_id IS NULL AND NOT top.is_private
+            WHERE (top.id IS NOT NULL AND r.all_spaces_level = {(int)AccessLevel.Manage})
+                OR EXISTS (
+                    SELECT FROM grants g
+                    WHERE g.role_id = r.id
+                        AND g.level = {(int)AccessLevel.Manage}
+                        AND (g.node_id IN (SELECT id FROM path) OR g.space_id = top.space_id))
+            ORDER BY (SELECT count(*) FROM user_roles member WHERE member.role_id = r.id), r.id
             LIMIT 1
             ON CONFLICT (role_id, space_id, node_id) DO UPDATE SET level = excluded.level
             """,

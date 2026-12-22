@@ -21,6 +21,7 @@ Confirmed Dec 16, 2026; D13 to D15 added Dec 22, 2026. Features depend on these 
 | D13 | What does someone see above a section or page they were given, if they can't view its parents? | The names of its ancestors only, as plain labels that aren't links, in the home page list, sidebar and breadcrumbs. Opening an ancestor still returns 404, and nothing else inside it is shown. Without this, a section-only grant has no way in. | High |
 | D14 | How is feature code organized? | Vertical slices with light CQRS: each action has its own folder, and a file with a **query** (reads) or a **command** (writes) and its handler. Pages call handlers directly, without a mediator, and both sides use the same database. | High |
 | D15 | Can a section be private inside a space others can view? | Yes, a section or page can be **private**: access from above stops there, and only grants on it or inside it count. Admin still sees it. There are no "deny" rules, so who can see something stays easy to answer: look up from the item until the first private one. | High |
+| D16 | Can someone who isn't Admin manage users? | Yes, through a role with "Manage users and roles". Only Admin can change that role, who is in it, and what any role can open. | Medium-high |
 
 ## Project decisions
 

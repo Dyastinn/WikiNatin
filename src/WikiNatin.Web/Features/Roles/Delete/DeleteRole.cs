@@ -3,21 +3,40 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Roles;
 
-public record DeleteRoleCommand(long Id);
+public record DeleteRoleCommand(long Id, long ActorId);
+
+public enum DeleteRoleResult
+{
+    Deleted,
+
+    // Also for Admin, which is built in.
+    NotFound,
+
+    // Only Admin can delete this role.
+    Refused,
+}
 
 public class DeleteRoleHandler(WikiDbContext db, ILogger<DeleteRoleHandler> logger)
 {
-    // Really deletes it, and with it who had it. The users stay. False when there is no such role, or it is Admin.
-    public async Task<bool> HandleAsync(DeleteRoleCommand command, CancellationToken cancellationToken)
+    // Really deletes it, and with it who had it. The users stay.
+    public async Task<DeleteRoleResult> HandleAsync(DeleteRoleCommand command, CancellationToken cancellationToken)
     {
-        var deleted = await db.Roles
-            .Where(role => role.Id == command.Id && role.Name != Role.Admin)
-            .ExecuteDeleteAsync(cancellationToken);
-        if (deleted > 0)
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.LockAdminsAsync(cancellationToken);
+        var roles = db.Roles.Where(role => role.Id == command.Id && role.Name != Role.Admin);
+        if (!await roles.AnyAsync(cancellationToken))
         {
-            logger.LogInformation("Role {RoleId} was deleted.", command.Id);
+            return DeleteRoleResult.NotFound;
         }
 
-        return deleted > 0;
+        if (!await db.CanChangeRoleAsync(command.ActorId, command.Id, cancellationToken))
+        {
+            return DeleteRoleResult.Refused;
+        }
+
+        await roles.ExecuteDeleteAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        logger.LogInformation("Role {RoleId} was deleted by user {ActorId}.", command.Id, command.ActorId);
+        return DeleteRoleResult.Deleted;
     }
 }

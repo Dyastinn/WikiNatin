@@ -1,4 +1,5 @@
 @page "/users"
+@using WikiNatin.Web.Infrastructure
 @model ListModel
 @{
     ViewData["Title"] = Text["Users.Title"].Value;
@@ -16,6 +17,14 @@
     @foreach (var user in Model.Users.Items)
     {
         <li>
+            @if (user.IsProtected && !User.IsAdmin())
+            {
+                <div class="row-form">
+                    <span class="row-form-name"><wiki-icon name="CircleUser" /><span class="row-text">@user.Name<small>@user.Email</small></span></span>
+                    <small>@Text["Roles.OnlyAdmin"]</small>
+                </div>
+                continue;
+            }
             <a class="row-link" asp-page="/Users/Edit/Edit" asp-route-id="@user.Id">
                 <wiki-icon name="CircleUser" />
                 <span class="row-text">

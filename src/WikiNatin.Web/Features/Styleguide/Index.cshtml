@@ -1,10 +1,17 @@
 @page
 @using WikiNatin.Web.Features.Sections
 @using WikiNatin.Data
+@using WikiNatin.Web.Features.Permissions
 @using WikiNatin.Web.Features.Roles
 @model IndexModel
 @{
     ViewData["Title"] = Text["Styleguide.Title"].Value;
+    var sample = Text["Styleguide.Sample"].Value;
+    var levels = new LevelTable(sample,
+    [
+        new LevelRow("Sample", null, IconName.Shield, sample, sample, AccessLevel.View),
+        new LevelRow("Samples[0]", 1, IconName.Library, sample, null, AccessLevel.None),
+    ]);
 }
 
 <h1>@Text["Styleguide.Title"]</h1>
@@ -48,6 +55,11 @@
     <partial name="Permissions/_LevelSelect" model="AccessLevel.Edit" />
     <button type="button" wiki-button="Secondary">@Text["App.Save"]</button>
 </form>
+<partial name="Permissions/_LevelTable" model="levels" />
+<partial name="Permissions/_LevelHelp" />
+<ul class="hints">
+    <li>@Text["Styleguide.Sample"]</li>
+</ul>
 <partial name="Permissions/_PrivateBadge" model="true" />
 <ul class="cards">
     @for (var color = 1; color <= 8; color++)
@@ -90,7 +102,7 @@
     <wiki-field for="RequiredSample" label="@Text["Styleguide.Sample"]" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" hint="@Text["Styleguide.Sample"]" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" multiline="true" />
-    <partial name="Roles/_RoleChecks" model="new RoleChecks([new(1, Model.SampleName), new(2, Model.SampleName)], [1])" />
+    <partial name="Roles/_RoleChecks" model="new RoleChecks([new(1, Model.SampleName, false), new(2, Model.SampleName, false)], [1])" />
     <wiki-check for="IsChecked" label="@Text["Styleguide.Sample"]" />
 </div>
 
@@ -115,3 +127,4 @@
 <h2>@Text["Styleguide.Alert"]</h2>
 <wiki-alert kind="Success">@Text["Styleguide.Sample"]</wiki-alert>
 <wiki-alert kind="Error">@Text["Styleguide.Sample"]</wiki-alert>
+<wiki-alert kind="Warning">@Text["Styleguide.Sample"]</wiki-alert>

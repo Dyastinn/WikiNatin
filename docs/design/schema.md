@@ -107,7 +107,7 @@ ASP.NET Core Identity brings these tables. The app uses the first three; the oth
 | Table | What it holds |
 | --- | --- |
 | `users` | Name, email (also the sign-in name), hashed password, whether it must be changed, lockout, and since when the user is disabled. The email is unique, ignoring capitals |
-| `roles` | Role names. **Admin** is made at setup |
+| `roles` | Name and description, the level in all spaces, and whether the role can create spaces and manage users. **Admin** is made at setup |
 | `user_roles` | Which user has which role |
 | `data_protection_keys` | The keys that protect the sign-in cookie and the forms, so an update of the app signs nobody out. A backup of the database contains them |
 | `user_claims`, `user_logins`, `user_tokens`, `role_claims` | Nothing yet |

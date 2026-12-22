@@ -1,13 +1,14 @@
-@page "/roles/rename/{id:long}"
-@model RenameModel
+@page "/roles/edit/{id:long}"
+@model Roles.EditModel
 @{
-    ViewData["Title"] = Text["Roles.Rename"].Value;
+    ViewData["Title"] = Text["Roles.Edit"].Value;
 }
 
 <div class="page">
-    <h1>@Text["Roles.Rename"]</h1>
+    <h1>@Text["Roles.Edit"]</h1>
     <form method="post" class="form">
         <wiki-field for="Form.Name" label="@Text["Roles.Name"]" autocomplete="off" />
+        <wiki-field for="Form.Description" label="@Text["Roles.Description"]" autocomplete="off" />
         <div class="actions">
             <button wiki-button="Primary">@Text["App.Save"]</button>
             <a wiki-button="Link" asp-page="/Roles/View/View" asp-route-id="@Model.Id">@Text["App.Cancel"]</a>

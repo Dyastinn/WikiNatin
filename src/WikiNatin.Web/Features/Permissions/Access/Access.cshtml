@@ -6,7 +6,6 @@
     ViewData["Title"] = Text["Permissions.Title"].Value;
     var place = new { space = Model.SpaceId, item = Model.ItemId };
     var setUrl = Url.Page(null, "Set", place);
-    var removeUrl = Url.Page(null, "Remove", place);
     var id = Model.SpaceId ?? Model.ItemId;
     var backUrl = Model.Details.Kind switch
     {
@@ -24,9 +23,8 @@
             <a wiki-button="Secondary" href="@backUrl">@Text["Permissions.Back"]</a>
         </div>
     </div>
-    @* Until step 34. *@
-    <p class="page-note">@Text["Permissions.NotYet"]</p>
     <hr>
+    <partial name="Permissions/_NotYet" />
 
     @if (Model.WouldLoseAccess)
     {
@@ -38,32 +36,29 @@
     {
         <p class="empty">@Text["Permissions.NoRoles"]</p>
     }
-    <ul class="rows">
-        @foreach (var grant in Model.Grants)
-        {
-            <li>
-                <form method="post" action="@setUrl" asp-antiforgery="true" class="row-form">
-                    <input type="hidden" name="roleId" value="@grant.RoleId">
-                    <span class="row-form-name"><wiki-icon name="Shield" />@grant.RoleName</span>
-                    <partial name="Permissions/_LevelSelect" model="grant.Level" />
-                    <button wiki-button="Secondary">@Text["App.Save"]</button>
-                    <button wiki-button="Link" formaction="@removeUrl">@Text["Permissions.Remove"]</button>
-                </form>
-            </li>
-        }
-    </ul>
+    else
+    {
+        var rows = Model.Grants.Select((grant, index) => new LevelRow(
+            $"Roles[{index}]", grant.RoleId, IconName.Shield, grant.RoleName, grant.RoleDescription, grant.Level)).ToList();
+        var table = new LevelTable(Text["Permissions.Role"], rows);
+        <form method="post" action="@setUrl" asp-antiforgery="true" class="form">
+            <partial name="Permissions/_LevelTable" model="table" />
+            <partial name="Permissions/_LevelHelp" />
+            <div class="actions"><button wiki-button="Primary">@Text["App.Save"]</button></div>
+        </form>
+    }
 
     @if (Model.OtherRoles.Count > 0)
     {
         <form method="post" action="@setUrl" asp-antiforgery="true" class="row-form">
-            <select name="roleId" class="field-input row-form-name" aria-label="@Text["Permissions.Role"]">
+            <select name="Roles[0].Id" class="field-input row-form-name" aria-label="@Text["Permissions.Role"]">
                 @foreach (var role in Model.OtherRoles)
                 {
                     <option value="@role.Id">@role.Name</option>
                 }
             </select>
             <partial name="Permissions/_LevelSelect" model="AccessLevel.View" />
-            <button wiki-button="Primary">@Text["Permissions.Add"]</button>
+            <button wiki-button="Secondary">@Text["Permissions.Add"]</button>
         </form>
     }
 
@@ -79,7 +74,18 @@
                 <span class="row-form-name"><wiki-icon name="Shield" />@grant.RoleName</span>
                 <small>
                     @Text[$"Permissions.{grant.Level}"] · @Text["Permissions.From"]
-                    @if (grant.CanManage)
+                    @if (grant.PlaceName is null)
+                    {
+                        @if (grant.CanManage)
+                        {
+                            <a asp-page="/Roles/View/View" asp-route-id="@grant.RoleId">@Text["Permissions.AllSpaces"]</a>
+                        }
+                        else
+                        {
+                            @Text["Permissions.AllSpaces"]
+                        }
+                    }
+                    else if (grant.CanManage)
                     {
                         <a asp-page="/Permissions/Access/Access" asp-route-space="@grant.SpaceId" asp-route-item="@grant.NodeId">@grant.PlaceName</a>
                     }

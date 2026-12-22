@@ -16,8 +16,8 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddRazorPages(options =>
     {
         options.RootDirectory = "/Features";
-        options.Conventions.AuthorizeFolder("/Users", IdentityServices.AdminOnly);
-        options.Conventions.AuthorizeFolder("/Roles", IdentityServices.AdminOnly);
+        options.Conventions.AuthorizeFolder("/Users", IdentityServices.ManageUsers);
+        options.Conventions.AuthorizeFolder("/Roles", IdentityServices.ManageUsers);
     })
     .AddMvcOptions(options =>
     {

@@ -89,6 +89,14 @@ public class AccessTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
             ("Network M, Passwords V",     "M       M       M     M     M      M     M       V         V      -    -     -"),
             ("Passwords V, Keys E",        "-       -       -     -     -      -     -       V         V      E    -     -"),
             ("Other V, Zones E",           "-       -       -     E     -      -     -       -         -      -    V     V"),
+
+            // In all spaces: like on each space, so still not what is private.
+            ("Everywhere V",               "V       V       V     V     V      V     V       -         -      -    V     V"),
+            ("Everywhere M",               "M       M       M     M     M      M     M       -         -      -    M     M"),
+            ("Everywhere V, Network E",    "E       E       E     E     E      E     E       -         -      -    V     V"),
+            ("Everywhere E, Network V",    "E       E       E     E     E      E     E       -         -      -    E     E"),
+            ("Everywhere V, Passwords M",  "V       V       V     V     V      V     V       M         M      -    V     V"),
+            ("Everywhere E, Everywhere V", "E       E       E     E     E      E     E       -         -      -    E     E"),
         ];
 
         foreach (var (grants, expected) in table)
@@ -213,7 +221,15 @@ public class AccessTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
             db.Roles.Add(role);
             await db.SaveChangesAsync();
             db.UserRoles.Add(new IdentityUserRole<long> { UserId = user, RoleId = role.Id });
-            db.Grants.Add(CreateGrant(role.Id, grant[..^2], level));
+            if (grant[..^2] == "Everywhere")
+            {
+                role.AllSpacesLevel = level;
+            }
+            else
+            {
+                db.Grants.Add(CreateGrant(role.Id, grant[..^2], level));
+            }
+
             await db.SaveChangesAsync();
         }
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
 using WikiNatin.Web.Features.Roles;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Users;
 
@@ -28,9 +29,14 @@ public class NewModel(
             return await ShowAsync(cancellationToken);
         }
 
-        var created = await createUser.HandleAsync(
-            new CreateUserCommand(Form.Name!, Form.Email!, RoleIds), cancellationToken);
-        if (created is null)
+        var result = await createUser.HandleAsync(
+            new CreateUserCommand(Form.Name!, Form.Email!, RoleIds, User.GetUserId()!.Value), cancellationToken);
+        if (result.IsRefused)
+        {
+            return Forbid();
+        }
+
+        if (result.User is null)
         {
             ModelState.AddModelError("Form.Email", text["Users.EmailTaken"]);
             return await ShowAsync(cancellationToken);
@@ -38,7 +44,7 @@ public class NewModel(
 
         // Not a redirect, because the password must not be stored anywhere to show it on another page.
         Response.Headers.CacheControl = "no-store";
-        Created = created;
+        Created = result.User;
         return Page();
     }
 

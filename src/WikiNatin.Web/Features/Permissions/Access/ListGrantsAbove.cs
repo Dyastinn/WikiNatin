@@ -3,17 +3,18 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Permissions;
 
-public record ListGrantsAboveQuery(long UserId, long NodeId);
+public record ListGrantsAboveQuery(long UserId, AccessPlace Place);
 
-// Where it was given: SpaceId or NodeId, with its name. CanManage says whether the user can change it there.
+// Where it was given: SpaceId or NodeId, with its name. Without a name, the role has it in all spaces.
+// CanManage says whether the user can change it there.
 public record GrantAbove(
-    long RoleId, string RoleName, AccessLevel Level, long? SpaceId, long? NodeId, string PlaceName, bool CanManage);
+    long RoleId, string RoleName, AccessLevel Level, long? SpaceId, long? NodeId, string? PlaceName, bool CanManage);
 
 public class ListGrantsAboveHandler(WikiDbContext db)
 {
     private const int Limit = 500; // The same as in ListGrants.cs.
 
-    // Access to a section or page that was given on something above it. Nearest first. Stops at the first private one,
+    // Access that was given on something above the place, or in all spaces. Nearest first. Stops at the first private one,
     // the same way as access_to_node in the database.
     public async Task<IReadOnlyList<GrantAbove>> HandleAsync(
         ListGrantsAboveQuery query, CancellationToken cancellationToken) =>
@@ -21,7 +22,7 @@ public class ListGrantsAboveHandler(WikiDbContext db)
             WITH RECURSIVE path AS (
                 SELECT id, title, parent_id, space_id, is_private, 0 AS steps_up
                 FROM nodes
-                WHERE id = {query.NodeId} AND deleted_at IS NULL
+                WHERE id = {query.Place.NodeId} AND deleted_at IS NULL
                 UNION ALL
                 SELECT above.id, above.title, above.parent_id, above.space_id, above.is_private, path.steps_up + 1
                 FROM nodes AS above
@@ -40,11 +41,18 @@ public class ListGrantsAboveHandler(WikiDbContext db)
                 JOIN spaces s ON s.id = path.space_id
                 WHERE path.parent_id IS NULL AND NOT path.is_private
             )
-            SELECT r.id AS role_id, r.name AS role_name, g.level, p.space_id, p.node_id, p.name AS place_name, p.can_manage
+            SELECT r.id AS role_id, r.name AS role_name, g.level, p.space_id, p.node_id, p.name AS place_name, p.can_manage,
+                p.steps_up
             FROM places p
             JOIN grants g ON g.space_id = p.space_id OR g.node_id = p.node_id
             JOIN roles r ON r.id = g.role_id
-            ORDER BY p.steps_up, r.name
+            UNION ALL
+            SELECT r.id, r.name, r.all_spaces_level, NULL, NULL, NULL, is_admin({query.UserId}), NULL
+            FROM roles r
+            WHERE r.all_spaces_level > 0 AND r.name <> {Role.Admin}
+                AND ({query.Place.SpaceId}::bigint IS NOT NULL
+                    OR EXISTS (SELECT FROM path WHERE parent_id IS NULL AND NOT is_private))
+            ORDER BY steps_up NULLS LAST, role_name
             LIMIT {Limit}
             """).ToListAsync(cancellationToken);
 }
