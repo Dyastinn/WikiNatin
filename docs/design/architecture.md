@@ -30,15 +30,26 @@ tools/
 
 ## Slices and CQRS
 
-Each action in a feature has its own file, holding a query or command and its handler (D14):
+Each action has its own folder with everything it needs: the page, and a file with its query or command and the handler (D14). What several actions use stays in the main folder of the feature:
 
 ```
-Features/Spaces/
-  ListSpaces.cs       query: reads, changes nothing
-  CreateSpace.cs      command: changes data
-  New.cshtml(.cs)     the page: checks the form, then calls the handler
-  SpaceServices.cs    registers the handlers
+Features/Sections/
+  Create/  View/  Tree/
+  Rename/
+  Delete/
+    Delete.cshtml(.cs)   the page: checks the form, then calls the handler
+    CountInside.cs       query: reads, changes nothing
+    DeleteSection.cs     command: changes data
+  GetSection.cs          used by several actions
+  SectionServices.cs     registers the handlers
+  SectionsText.resx      the UI text
 ```
+
+- The folders are only for finding files. All code of a feature is in one namespace, such as `WikiNatin.Web.Features.Sections`.
+- Every page writes its full address in `@page`, because the folders would otherwise end up in it.
+- `Features/Shared/` is only for what belongs to no feature: the layout, `Components/` (buttons, fields, icons and so on) and `Editor/`. Markup of a feature stays in that feature, even when other features show it.
+- Partials are named with their folder, looked up from `Features/` or `Features/Shared/`, such as `Sections/_PathTrail` or `Components/_Pager`.
+- Links use the full page name, such as `asp-page="/Sections/Delete/Delete"`. A wrong name gives an empty link instead of an error, so a test checks them all.
 
 - **Queries** never change data, and return small records with only the needed columns, not entities.
 - **Commands** change data and return only what the page needs next, such as the new id.
@@ -52,9 +63,9 @@ There is no mediator: it would add a hop without removing code. There is also no
 Readable:
 
 - One class per file, named after what it does. `Program.cs` only lists what the app uses.
-- A page's code stays in its feature folder. Move code to a shared class when a second feature needs it, not before.
+- A page's code stays in the folder of its action, and moves to the main folder of the feature when a second action needs it. Move code to a shared class when a second feature needs it, not before.
 - `Infrastructure/` holds what belongs to no feature, such as security headers and migrations.
-- Comments say why, not what. Each feature keeps its UI text next to its pages, such as `Features/Pages/PagesText.resx`, and names start with the feature (`Pages.New`). Text used by several features is in `Features/Shared/AppText.resx`.
+- Comments say why, not what. Each feature keeps its UI text in its folder, such as `Features/Pages/PagesText.resx`, and names start with the feature (`Pages.New`). Text used by several features is in `Features/Shared/AppText.resx`.
 - `.editorconfig` sets the code style, and CI fails when the code doesn't follow it.
 
 Scalable:

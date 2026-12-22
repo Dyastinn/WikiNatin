@@ -1,0 +1,32 @@
+@page "/pages/history/{id:long}/{number:int}"
+@model RevisionModel
+@{
+    ViewData["Title"] = Text["Pages.Version", Model.Old.RevisionNumber].Value;
+}
+
+<article class="page">
+    <p class="path"><a asp-page="/Pages/History/History" asp-route-id="@Model.Old.Id">@Text["Pages.History"]</a></p>
+
+    @if (Model.HasConflict)
+    {
+        <wiki-alert kind="Error">
+            @Text["Pages.RestoreConflict"]
+            <a asp-page="/Pages/View/View" asp-route-id="@Model.Old.Id" target="_blank">@Text["Pages.OpenNewest"]</a>
+        </wiki-alert>
+    }
+
+    <wiki-panel>
+        <div class="heading">
+            <p>@Text["Pages.OldVersion", Model.Old.RevisionNumber] <wiki-time value="Model.Old.EditedAt" /></p>
+            <form method="post" class="actions">
+                <input type="hidden" asp-for="NewestNumber">
+                <a wiki-button="Link" asp-page="/Pages/View/View" asp-route-id="@Model.Old.Id">@Text["Pages.SeeCurrent"]</a>
+                <button wiki-button="Primary">@Text["Pages.Restore"]</button>
+            </form>
+        </div>
+    </wiki-panel>
+
+    <h1 class="page-title">@Model.Old.Title</h1>
+    @* Safe: PageContentReader cleaned this HTML before it was saved. *@
+    <div class="prose">@Html.Raw(Model.Old.Html)</div>
+</article>

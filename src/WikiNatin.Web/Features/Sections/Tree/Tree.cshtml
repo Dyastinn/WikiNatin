@@ -1,0 +1,6 @@
+@page "/sections/tree/{id:long}"
+@model TreeModel
+@{
+    Layout = null;
+}
+<partial name="Sections/Tree/_TreeLevel" model="new TreeBranch(Model.Level, null)" />

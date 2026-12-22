@@ -1,0 +1,7 @@
+@using WikiNatin.Web.Features.Sections
+@model Sidebar
+
+<div class="tree">
+    <a class="tree-link tree-space" asp-page="/Spaces/View/View" asp-route-id="@Model.Tree.SpaceId" aria-current="@(Model.CurrentId is null ? "page" : null)"><wiki-icon name="Library" />@Model.SpaceName</a>
+    <partial name="Sections/Tree/_TreeLevel" model="new TreeBranch(Model.Tree, Model.CurrentId)" />
+</div>

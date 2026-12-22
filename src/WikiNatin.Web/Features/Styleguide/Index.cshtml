@@ -15,7 +15,7 @@
 <hr>
 
 <h2>@Text["Styleguide.Tree"]</h2>
-<partial name="_Tree" model='new Sidebar(Text["Styleguide.Sample"].Value, Model.Tree, 2)' />
+<partial name="Sections/Tree/_Tree" model='new Sidebar(Text["Styleguide.Sample"].Value, Model.Tree, 2)' />
 <hr>
 
 <h2>@Text["Styleguide.Icon"]</h2>
@@ -56,7 +56,7 @@
 </div>
 
 <h2>@Text["Styleguide.Editor"]</h2>
-<partial name="_Editor" for="Sample" />
+<partial name="Editor/_Editor" for="Sample" />
 <div class="prose">
     @foreach (var kind in new[] { "info", "tip", "warning", "danger" })
     {
@@ -65,7 +65,7 @@
 </div>
 
 <h2>@Text["Styleguide.Loading"]</h2>
-<partial name="_Loading" />
+<partial name="Components/_Loading" />
 
 <h2>@Text["Styleguide.Panel"]</h2>
 <wiki-panel>@Text["Styleguide.Sample"]</wiki-panel>

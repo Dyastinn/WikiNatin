@@ -1,0 +1,25 @@
+@page "/pages/edit/{id:long}"
+@model EditModel
+@{
+    ViewData["Title"] = Text["Pages.Edit"].Value;
+    var pageUrl = Url.Page("/Pages/View/View", new { id = Model.Current.Id })!;
+    var spaceUrl = Url.Page("/Spaces/View/View", new { id = Model.Current.SpaceId })!;
+    var bar = new PageBar(
+        Text["Pages.Edit"].Value, Model.Current.SpaceName, spaceUrl, pageUrl);
+}
+
+<form method="post" class="page-form" data-page-form>
+    <partial name="_PageBar" model="bar" />
+    <input type="hidden" asp-for="RevisionNumber">
+    <div class="page-form-title">
+        @if (Model.HasConflict)
+        {
+            <wiki-alert kind="Error">
+                @Text["Pages.Conflict"]
+                <a href="@pageUrl" target="_blank">@Text["Pages.OpenNewest"]</a>
+            </wiki-alert>
+        }
+        <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
+    </div>
+    <partial name="Editor/_Editor" for="Form.Html" />
+</form>

@@ -2,7 +2,7 @@ using Microsoft.Extensions.Localization;
 
 namespace WikiNatin.Web.Infrastructure;
 
-// All UI text. Each feature keeps its own next to its pages, and the start of a name says which file:
+// All UI text. Each feature keeps its own in its folder, and the start of a name says which file:
 // "Pages.New" is in Features/Pages/PagesText.resx. A new file is found by itself.
 public class FeatureText(IStringLocalizerFactory factory) : IStringLocalizer
 {

@@ -1,0 +1,18 @@
+@page "/pages/new/{spaceId:long}"
+@model NewModel
+@{
+    ViewData["Title"] = Text["Pages.New"].Value;
+    var placeUrl = Model.Section is null
+        ? Url.Page("/Spaces/View/View", new { id = Model.Space.Id })!
+        : Url.Page("/Sections/View/View", new { id = Model.Section.Id })!;
+    var bar = new PageBar(
+        Text["Pages.New"].Value, Model.Section?.Title ?? Model.Space.Name, placeUrl, placeUrl);
+}
+
+<form method="post" class="page-form" data-page-form>
+    <partial name="_PageBar" model="bar" />
+    <div class="page-form-title">
+        <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
+    </div>
+    <partial name="Editor/_Editor" for="Form.Html" />
+</form>

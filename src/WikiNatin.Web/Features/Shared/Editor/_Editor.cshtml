@@ -1,0 +1,123 @@
+@model string?
+@{
+    var name = ViewData.TemplateInfo.HtmlFieldPrefix;
+}
+@functions {
+    private record Tool(string Command, IconName Icon, string Label);
+}
+@{
+    async Task ShowGroup(params Tool[] tools)
+    {
+        <div class="editor-group">
+            @foreach (var tool in tools)
+            {
+                <button type="button" class="editor-tool" data-command="@tool.Command" title="@tool.Label" aria-label="@tool.Label">
+                    <wiki-icon name="@tool.Icon" />
+                </button>
+            }
+        </div>
+    }
+
+    async Task ShowMenu(IconName icon, string label, params (string Command, string Label)[] items)
+    {
+        <details class="menu">
+            <summary class="editor-tool" title="@label" aria-label="@label">
+                <wiki-icon name="@icon" />
+                <wiki-icon name="ChevronDown" />
+            </summary>
+            <div class="menu-items">
+                @foreach (var item in items)
+                {
+                    <button type="button" class="menu-item" data-command="@item.Command">@item.Label</button>
+                }
+            </div>
+        </details>
+    }
+}
+
+@* editor.js copies the content into the textarea, which the form sends. The textarea holds raw HTML, so nobody
+   gets to see it. Until the editor is ready, people see that it is loading. *@
+<link rel="modulepreload" href="~/lib/tiptap/tiptap.js">
+<div class="editor-field" data-editor data-placeholder="@Text["Editor.Placeholder"]">
+    <span class="visually-hidden" id="editor-label">@Text["Editor.Label"]</span>
+    <div class="editor">
+        <div class="editor-tools" role="toolbar" inert aria-label="@Text["Editor.Tools"]">
+            @{
+                await ShowGroup(
+                    new("undo", IconName.Undo2, Text["Editor.Undo"].Value),
+                    new("redo", IconName.Redo2, Text["Editor.Redo"].Value));
+            }
+            <div class="editor-group">
+                <select class="editor-select" data-text-style title="@Text["Editor.TextStyle"]" aria-label="@Text["Editor.TextStyle"]">
+                    <option value="">@Text["Editor.Paragraph"]</option>
+                    <option value="2">@Text["Editor.Heading"]</option>
+                    <option value="3">@Text["Editor.Subheading"]</option>
+                    <option value="4">@Text["Editor.SmallHeading"]</option>
+                </select>
+            </div>
+            @{
+                await ShowGroup(
+                    new("bold", IconName.Bold, Text["Editor.Bold"].Value),
+                    new("italic", IconName.Italic, Text["Editor.Italic"].Value),
+                    new("underline", IconName.Underline, Text["Editor.Underline"].Value),
+                    new("strike", IconName.Strikethrough, Text["Editor.Strikethrough"].Value),
+                    new("code", IconName.Code, Text["Editor.InlineCode"].Value));
+                await ShowGroup(
+                    new("bulletList", IconName.List, Text["Editor.BulletList"].Value),
+                    new("orderedList", IconName.ListOrdered, Text["Editor.NumberedList"].Value),
+                    new("blockquote", IconName.TextQuote, Text["Editor.Quote"].Value),
+                    new("codeBlock", IconName.SquareCode, Text["Editor.CodeBlock"].Value));
+            }
+            <div class="editor-group">
+                <button type="button" class="editor-tool" data-link title="@Text["Editor.Link"]" aria-label="@Text["Editor.Link"]">
+                    <wiki-icon name="Link" />
+                </button>
+                @{
+                    await ShowMenu(IconName.Table, Text["Editor.Table"].Value,
+                        ("insertTable", Text["Editor.InsertTable"].Value),
+                        ("addRowAbove", Text["Editor.AddRowAbove"].Value),
+                        ("addRow", Text["Editor.AddRow"].Value),
+                        ("addColumnLeft", Text["Editor.AddColumnLeft"].Value),
+                        ("addColumn", Text["Editor.AddColumn"].Value),
+                        ("deleteRow", Text["Editor.DeleteRow"].Value),
+                        ("deleteColumn", Text["Editor.DeleteColumn"].Value),
+                        ("deleteTable", Text["Editor.DeleteTable"].Value));
+                    await ShowMenu(IconName.Info, Text["Editor.Callout"].Value,
+                        ("info", Text["Editor.CalloutInfo"].Value),
+                        ("tip", Text["Editor.CalloutTip"].Value),
+                        ("warning", Text["Editor.CalloutWarning"].Value),
+                        ("danger", Text["Editor.CalloutDanger"].Value),
+                        ("removeCallout", Text["Editor.CalloutRemove"].Value));
+                }
+            </div>
+            <div class="editor-group">
+                <button type="button" class="editor-tool" data-full-screen aria-pressed="false" title="@Text["Editor.FullScreen"]" aria-label="@Text["Editor.FullScreen"]">
+                    <wiki-icon name="Maximize2" />
+                </button>
+                <button type="button" class="editor-tool" data-help title="@Text["Editor.Help"]" aria-label="@Text["Editor.Help"]">
+                    <wiki-icon name="CircleQuestionMark" />
+                </button>
+            </div>
+        </div>
+        <div class="editor-content prose"></div>
+        <partial name="Components/_Loading" />
+        <div class="editor-failed" data-editor-failed hidden>
+            <wiki-alert kind="Error">@Text["Editor.Failed"] <a href="">@Text["App.Refresh"]</a></wiki-alert>
+        </div>
+    </div>
+    <textarea name="@name" hidden>@Model</textarea>
+    <span asp-validation-for="@Model" class="field-error"></span>
+
+    <dialog class="dialog" data-link-dialog aria-labelledby="link-label">
+        <label id="link-label" for="link-address">@Text["Editor.LinkAddress"]</label>
+        <input id="link-address" class="field-input" inputmode="url" autocomplete="off" placeholder="https://">
+        <div class="actions">
+            <button type="button" wiki-button="Primary" data-link-save>@Text["Editor.LinkSave"]</button>
+            <button type="button" wiki-button="Secondary" data-link-remove>@Text["Editor.LinkRemove"]</button>
+            <button type="button" wiki-button="Link" data-link-cancel>@Text["App.Cancel"]</button>
+        </div>
+    </dialog>
+    <partial name="Editor/_EditorHelp" />
+</div>
+<script src="~/js/editor-failed.js" asp-append-version="true"></script>
+<script type="module" data-editor-script src="~/js/editor.js" asp-append-version="true"></script>
