@@ -33,3 +33,83 @@ In Razor Pages, each PageModel already acts as the handler for its page. A media
 ## Background work
 
 AI indexing (and later email) runs as a hosted `BackgroundService` reading a `jobs` table in Postgres. That avoids adding Redis or a message broker, so the install stays at two containers.
+
+## Tech stack
+
+WikiNatin runs on .NET 10 with Razor Pages, PostgreSQL and EF Core.
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Runtime | .NET 10 (LTS, C# 14) | Every package we need already supports it; supported until Nov 2028. One planned upgrade to .NET 12 LTS after it ships in Nov 2027 |
+| Web | ASP.NET Core Razor Pages + htmx | Server-rendered like BookStack; htmx (one file kept in the repo) for partial updates such as the sidebar tree |
+| Database | PostgreSQL 18 with the pgvector extension (image `pgvector/pgvector:pg18`) | One database for pages, search and AI vectors |
+| Data access | EF Core (Npgsql) + raw SQL + Postgres functions where needed | See the rule below |
+| Migrations | EF Core migrations | Schema and SQL functions versioned together |
+| Editor | Tiptap (pre-bundled ES module committed to `wwwroot/lib/`), stored as sanitized HTML | Rich editing without building an editor, and without a JavaScript build |
+| Styling | Our own CSS in three files: tokens, base, components | No Node or build step; see [ui.md](ui.md) |
+| Auth | ASP.NET Core Identity (local accounts), OIDC later | Built-in accounts first; company sign-in later |
+| UI text | ASP.NET Core localization (.resx), English first | Tagalog UI later means adding one file |
+| Keyword search | Postgres full-text search + pg\_trgm | Handles Taglish, misspellings and short forms; see [search.md](search.md) |
+| AI | Microsoft.Extensions.AI, Ollama by default, cloud providers by config | Local by default keeps company docs on-prem |
+| Deployment | Docker Compose: app + Postgres, with volumes | One-server install |
+| Tests | xUnit + `WebApplicationFactory` + Testcontainers (real Postgres) | Permissions and SQL must be tested against the real database; see [testing.md](testing.md) |
+
+### Rule for complex queries
+
+EF Core is the default, with Postgres functions (stored procedures) when queries get too complicated. They keep logic out of C#, which makes them harder to debug, test and review. Use this order:
+
+1. LINQ through EF Core.
+2. Raw SQL called from C# (`FromSql`, `SqlQuery`) when LINQ can't express it, such as recursive tree queries.
+3. A Postgres function only when the same logic must run inside the database from several places. The permission check is the likely first case, since page views, search and AI retrieval all need it.
+
+Every function is created in an EF migration (`migrationBuilder.Sql`), so it is versioned with the schema and runs in the test database.
+
+## Data model
+
+Spaces get their own table, and sections and pages share one `nodes` table that forms the tree.
+
+| Table | Key columns | Purpose |
+| --- | --- | --- |
+| spaces | id, name, slug, description, deleted\_at | Top-level containers |
+| nodes | id, space\_id, parent\_id (null = top level), kind (section or page), title, slug, position, current\_revision\_id, deleted\_at | The tree of sections and pages |
+| page\_revisions | id, node\_id, number, html, plain\_text, author\_id (nullable until M4, D5), created\_at | Every saved version of a page |
+| uploads | id, node\_id, file\_path, mime\_type, size\_bytes, deleted\_at | Images and attachments, on a Docker volume |
+| roles, user\_roles | role name; user and role pairs | Groups of users, on top of Identity's tables |
+| grants | id, space\_id or node\_id, role\_id, level (view, edit, manage) | Who can access what (see [permissions.md](permissions.md)) |
+| search\_words | word | Every distinct word in current page text, for misspelling expansion (see [search.md](search.md)) |
+| spelling\_variants | group\_id, word | Short forms trigrams can't link (F-66) |
+| page\_chunks | id, node\_id, revision\_id, chunk\_index, content, embedding, model\_name | AI search index (M9) |
+| jobs | id, kind, node\_id, status, attempts, run\_after | Background work queue |
+
+### Tree storage
+
+An adjacency list, meaning each node stores its `parent_id`. Moving a section is a one-row update, and reading a subtree uses a recursive CTE in raw SQL. This handles thousands of pages easily (high confidence). The alternatives are closure tables and Postgres `ltree`. They make reads faster but moves harder, which isn't worth it at wiki scale.
+
+### Soft delete
+
+`deleted_at` instead of real deletes, so a recycle bin is possible later. Every query must filter it out, so set an EF global query filter on day one.
+
+### Page text twice
+
+Each revision stores the sanitized HTML for display and the plain text for search and AI chunking. The plain text is extracted once on save, not on every search.
+
+### Page URLs
+
+`/pages/{id}/{slug}` (D6). The id finds the page; the slug is only for reading, so renaming never breaks a link.
+
+## Saving pages and uploads
+
+Pages are written in Tiptap and saved as sanitized HTML with a plain-text copy.
+
+### Saving a page
+
+1. The browser posts Tiptap's HTML, plus the revision number the editor started from.
+2. If the page has a newer revision, the save is refused and the user keeps their text (edit conflict, F-18).
+3. The server sanitizes the HTML with an allowlist (the HtmlSanitizer library). Never trust the editor's output, since anyone can post raw HTML.
+4. The server extracts plain text, then writes a new `page_revisions` row and points the node at it.
+5. The search word list is refreshed for the page's words.
+6. If AI search is on, it adds an indexing job for the page.
+
+### Uploads
+
+Images and attachments go to a Docker volume and are served through a page handler that checks permissions first. Files are kept while any revision uses them (D8). SVG and HTML are downloaded as files, never shown inline.

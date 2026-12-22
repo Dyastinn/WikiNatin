@@ -4,8 +4,9 @@ Open-source, self-hosted team wiki. .NET 10 (LTS), Razor Pages + htmx, PostgreSQ
 ## Reading the docs
 Read only what the task needs, not the whole docs/ folder.
 - docs/PLAN.md: overview, milestones and a table of which file holds what. Start here if unsure.
-- The current step is the newest file in docs/steps/. Its "Milestone" line names the docs/features/m<N>-*.md file to read.
+- The current step is the highest-numbered file in docs/steps/. Its "Milestone" line names the docs/features/m<N>-*.md file to read.
 - Each features file starts with "Read with:", listing the docs/design/ files it needs. Read those, not the others.
+- docs/roadmap.md: every step in order, and ideas for later.
 - docs/decisions.md only when a decision (D1–D13) is referenced or questioned.
 - When a decision changes, update docs/decisions.md and every file that depends on it.
 

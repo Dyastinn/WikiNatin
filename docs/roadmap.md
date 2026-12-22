@@ -6,14 +6,20 @@ This is the only list of steps. It's an overview, so later steps may be split, m
 
 Each step creates only the files, projects, packages, tables and components it uses. Where a line says "Creates", that is the first step that needs them.
 
-The M0 RAG spike is optional learning in a folder outside this repo, so it has no number here. The question log (F-89) starts now and is finished in milestone 8.
+The question log (F-89) starts now and is finished in milestone 8.
+
+## Milestone 0: RAG learning spike (optional)
+
+Learning, not a feature, so it has no step number. A throwaway console app in a folder outside this repo that chunks, embeds and searches a few text files with Ollama and pgvector. It can wait until milestone 9.
+
+- Done when: you can explain chunking, embeddings, vector search and prompting without notes.
 
 ## Milestone 1: Skeleton
 
 Features: [m1-skeleton.md](features/m1-skeleton.md)
 
 - [x] **01 Empty web app**: one project builds, and the browser shows "Hello World!".
-- [ ] **02 First test**: `dotnet test` checks that the home page answers. Creates the solution, `WikiNatin.IntegrationTests` and `Directory.Build.props`.
+- [x] **02 First test**: `dotnet test` checks that the home page answers. Creates the solution, `WikiNatin.IntegrationTests` and `Directory.Build.props`.
 - [ ] **03 Razor Pages: layout and home page** (F-01): the home page shows the name and tagline in the shared layout. Creates `tokens.css` and `base.css`.
 - [ ] **04 Resource files and Content Security Policy** (F-08, F-09): UI text comes from `.resx`, and the browser console shows no policy errors.
 - [ ] **05 Styleguide** (F-02): `/styleguide` shows the first two components, panel and alert, in Development only. Creates `components.css`.
@@ -119,3 +125,25 @@ A draft: review it after v1 ships, before starting.
 - [ ] **63 Hybrid ranking** (F-95): vector and keyword results are merged into one list.
 - [ ] **64 Eval set in CI** (F-97): CI fails if search quality drops.
 - [ ] **65 Ask page** (F-93, F-96): you can ask a question and get an answer with sources, or "No page covers this yet".
+
+## Later (after v1)
+
+Not ordered yet; each becomes a milestone file with full features when it's chosen. New ideas go here, never into the current milestone.
+
+- OIDC sign-in (company accounts)
+- Tagalog UI
+- Revision diffs
+- Recycle bin: restore soft-deleted items, purge old files
+- Export a page or space (HTML, PDF, Markdown)
+- Tags
+- Email: password reset, notifications, watching a page
+- Page templates
+- Comments on pages
+- Recently viewed and favorites
+- Links between pages, with backlinks
+- Drag-and-drop reorder
+- Audit log (who changed grants, who deleted what)
+- Public spaces readable without sign-in
+- Dark mode (cheap thanks to `tokens.css`)
+- Import from BookStack
+- REST API with tokens
