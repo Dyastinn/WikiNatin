@@ -22,7 +22,7 @@ Features: [m1-skeleton.md](features/m1-skeleton.md)
 - [x] **02 First test**: `dotnet test` checks that the home page answers. Creates the solution, `WikiNatin.IntegrationTests` and `Directory.Build.props`.
 - [ ] **03 Razor Pages: layout and home page** (F-01): the home page shows the name and tagline in the shared layout. Creates `tokens.css` and `base.css`.
 - [ ] **04 Resource files and Content Security Policy** (F-08, F-09): UI text comes from `.resx`, and the browser console shows no policy errors.
-- [ ] **05 Styleguide** (F-02): `/styleguide` shows the first two components, panel and alert, in Development only. Creates `components.css`.
+- [ ] **05 Styleguide** (F-02): `/styleguide` shows the first two components, panel and alert, in Development only. Creates `components.css` and adds the Inter font.
 - [ ] **06 Docker Compose** (F-03, F-04): `docker compose up` starts the app and Postgres, and the data survives a restart.
 - [ ] **07 EF Core migrations** (F-05, F-06): the `spaces` table exists, and the home page and `/health` report the database status. Creates `WikiNatin.Data`.
 - [ ] **08 Testcontainers** (tests of F-05, F-06): tests start a real Postgres and apply the migrations.

@@ -6,7 +6,7 @@ The install is one app container plus Postgres. AI models are optional: without 
 
 ## Project layout
 
-This is the full layout once everything is built. Each project and folder is created in the step that first needs it (see [roadmap.md](../roadmap.md)).
+This is the full layout once everything is built. Each project and folder is created in the step that first needs it (see [roadmap.md](../roadmap.md)). Razor Pages live under `Features/` instead of the default `Pages/`, set with `RootDirectory`; the layout and shared partials are in `Features/Shared/`.
 
 ```
 src/
