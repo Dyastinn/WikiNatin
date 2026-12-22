@@ -654,6 +654,26 @@ namespace WikiNatin.Data.Migrations
                     b.ToTable("spaces", (string)null);
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.SpellingVariant", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.PrimitiveCollection<string[]>("Words")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("words");
+
+                    b.HasKey("Id")
+                        .HasName("pk_spelling_variants");
+
+                    b.ToTable("spelling_variants", (string)null);
+                });
+
             modelBuilder.Entity("WikiNatin.Data.StoredFile", b =>
                 {
                     b.Property<long>("Id")

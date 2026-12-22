@@ -67,6 +67,11 @@ erDiagram
         text letters "without hyphens, filled in by the database"
     }
 
+    spelling_variants {
+        bigint id PK
+        text_array words "one group, such as hindi, di, d"
+    }
+
     grants {
         bigint id PK
         bigint role_id FK
@@ -121,6 +126,7 @@ erDiagram
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
 - **page_search** has the words of that version, ready to search. The database fills it in by itself when a version is saved ([search.md](search.md)).
 - **search_words** lists every word of letters in pages, to find the ones that look like a misspelled word. The database adds to it when a version is saved.
+- **spelling_variants** has the groups of words that mean the same, which an Admin edits in Settings, Search.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
 - A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file. A file without a page is the picture of a space or person, or an image in a text that isn't saved yet.
 - **file_limits** has one row: what an Admin set in Settings, Files.

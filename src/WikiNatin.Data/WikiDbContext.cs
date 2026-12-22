@@ -18,6 +18,7 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public DbSet<FileLimits> FileLimits => Set<FileLimits>();
     public DbSet<PageSearch> PageSearch => Set<PageSearch>();
     public DbSet<SearchWord> SearchWords => Set<SearchWord>();
+    public DbSet<SpellingVariant> SpellingVariants => Set<SpellingVariant>();
     public DbSet<Grant> Grants => Set<Grant>();
 
     // The keys for the sign-in cookie and the forms.

@@ -11,6 +11,8 @@ public class SearchPieceTests
     [InlineData("a OR b", "Word:a", "Or:OR", "Word:b")]
     [InlineData("not \"closed or", "Word:not", "Exact:\"closed or")]
     [InlineData("nag-login", "Word:nag-login")]
+    [InlineData("(bakit?) D, ñ! nag-login.", "Word:bakit", "Word:D", "Word:ñ", "Word:nag-login")]
+    [InlineData("? & -", "Word:", "Word:", "Exact:-")]
     [InlineData(" ")]
     public void Splits_what_was_typed(string text, params string[] pieces) =>
         Assert.Equal(pieces, SearchPiece.Split(text).Select(piece => $"{piece.Kind}:{piece.Text}"));

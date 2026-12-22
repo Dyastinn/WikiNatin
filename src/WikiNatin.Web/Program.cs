@@ -22,6 +22,7 @@ builder.Services.AddRazorPages(options =>
         options.Conventions.AuthorizeFolder("/Users", IdentityServices.ManageUsers);
         options.Conventions.AuthorizeFolder("/Roles", IdentityServices.ManageUsers);
         options.Conventions.AuthorizeFolder("/Files/Limits", IdentityServices.AdminOnly);
+        options.Conventions.AuthorizeFolder("/Search/Variants", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Spaces/Create", IdentityServices.CreateSpaces);
     })
     .AddMvcOptions(options =>

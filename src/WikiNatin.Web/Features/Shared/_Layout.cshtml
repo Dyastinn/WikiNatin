@@ -1,7 +1,8 @@
 @using WikiNatin.Web.Infrastructure
 @{
     var page = ViewContext.RouteData.Values["page"] as string ?? "";
-    var isInSettings = page.StartsWith("/Users/") || page.StartsWith("/Roles/") || page.StartsWith("/Files/Limits/");
+    var isInSettings = page.StartsWith("/Users/") || page.StartsWith("/Roles/") || page.StartsWith("/Files/Limits/")
+        || page.StartsWith("/Search/Variants/");
     var isInSpaces = page == "/Index" || page.StartsWith("/Spaces/") || page.StartsWith("/Sections/") || page.StartsWith("/Pages/")
         || (page.StartsWith("/Files/") && !isInSettings) || page.StartsWith("/Permissions/");
     var hasTree = IsSectionDefined("Sidebar");

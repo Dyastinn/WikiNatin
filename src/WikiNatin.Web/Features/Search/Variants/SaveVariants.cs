@@ -1,0 +1,84 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using WikiNatin.Data;
+
+namespace WikiNatin.Web.Features.Search;
+
+public record SaveVariantsCommand(string? Text, long UserId);
+
+public enum SaveVariantsStatus
+{
+    Saved,
+    TooManyGroups,
+
+    // A line with only one word.
+    OneWord,
+    TooManyWords,
+
+    // Not only letters and numbers, or too long.
+    WordNotValid,
+}
+
+// Problem is the line or word that is wrong. Then nothing is saved.
+public record SaveVariantsResult(SaveVariantsStatus Status, string? Problem = null);
+
+public partial class SaveVariantsHandler(WikiDbContext db, ILogger<SaveVariantsHandler> logger)
+{
+    public const int MaxGroups = 500;
+    public const int MaxWords = 20;
+
+    private static readonly char[] LineEnds = ['\r', '\n'];
+    private static readonly char[] Separators = [' ', '\t', ',', ';', '='];
+
+    // Replaces the whole list. Searches use it right away.
+    public async Task<SaveVariantsResult> HandleAsync(SaveVariantsCommand command, CancellationToken cancellationToken)
+    {
+        var groups = new List<SpellingVariant>();
+        foreach (var line in (command.Text ?? "").Split(LineEnds, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] words = [.. line
+                .Normalize(NormalizationForm.FormC)
+                .ToLowerInvariant()
+                .Split(Separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct()];
+            if (words.Length == 0)
+            {
+                continue;
+            }
+
+            if (words.FirstOrDefault(word => !Word().IsMatch(word)) is { } wrong)
+            {
+                return new SaveVariantsResult(SaveVariantsStatus.WordNotValid, wrong);
+            }
+
+            if (words.Length is 1 or > MaxWords)
+            {
+                return new SaveVariantsResult(
+                    words.Length == 1 ? SaveVariantsStatus.OneWord : SaveVariantsStatus.TooManyWords, line.Trim());
+            }
+
+            groups.Add(new SpellingVariant { Words = words });
+        }
+
+        if (groups.Count > MaxGroups)
+        {
+            return new SaveVariantsResult(SaveVariantsStatus.TooManyGroups);
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        // Otherwise two Admins who save at once would both add their list.
+        await db.Database.ExecuteSqlAsync($"LOCK TABLE spelling_variants IN SHARE ROW EXCLUSIVE MODE", cancellationToken);
+        await db.SpellingVariants.ExecuteDeleteAsync(cancellationToken);
+        db.SpellingVariants.AddRange(groups);
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        logger.LogInformation("User {UserId} saved {Count} groups of spelling variants.", command.UserId, groups.Count);
+        return new SaveVariantsResult(SaveVariantsStatus.Saved);
+    }
+
+    // Letters and numbers, or letters with hyphens between them. Postgres keeps those as one word.
+    [GeneratedRegex(@"\A(?=.{1,50}\z)([\p{L}\p{Nd}]+|\p{L}+(-\p{L}+)+)\z")]
+    private static partial Regex Word();
+}

@@ -11,5 +11,6 @@
     @if (User.IsAdmin())
     {
         <a class="tree-link" asp-page="/Files/Limits/Limits" aria-current="@Current("/Files/")"><wiki-icon name="Paperclip" />@Text["Files.Title"]</a>
+        <a class="tree-link" asp-page="/Search/Variants/Variants" aria-current="@Current("/Search/")"><wiki-icon name="Search" />@Text["Search.Title"]</a>
     }
 </div>

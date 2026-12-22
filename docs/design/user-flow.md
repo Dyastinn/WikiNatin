@@ -104,6 +104,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Account settings: own name, picture and password | `/account`. With a temporary password, every other page leads here |
 | Roles, in Settings, for who manages users | `/roles`, `/roles/new`, `/roles/{id}`, `/roles/edit/{id}`, `/roles/delete/{id}` |
 | Files, in Settings, for Admin | `/settings/files` |
+| Search, in Settings, for Admin: words that mean the same | `/settings/search` |
 | Access, needs manage | `/access?space={id}`, or `/access?item={id}` for a section or page |
 | Setup, only until the first account exists | `/setup` |
 | Home, with the spaces someone can view, and what is shared with them inside others | `/`, with `?s=` for more shared items |

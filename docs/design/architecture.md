@@ -142,7 +142,7 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 | grants | id, space\_id or node\_id, role\_id, level (1 view, 2 edit, 3 manage) | Who can access what (see [permissions.md](permissions.md)) |
 | page\_search | node\_id, search\_vector (title weighted above body) | Full-text index, one row per current page (M7) |
 | search\_words | word, letters (without hyphens) | Every distinct word in page text, for misspelling expansion (see [search.md](search.md)) |
-| spelling\_variants | group\_id, word | Short forms trigrams can't link (F-66) |
+| spelling\_variants | id, words | Groups of words that mean the same, for short forms trigrams can't link (F-66) |
 | page\_chunks | id, node\_id, revision\_id, chunk\_index, content, embedding, model\_name | AI search index (M9) |
 | jobs | id, kind, node\_id, status, attempts, run\_after | Background work queue |
 

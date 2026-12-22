@@ -11,13 +11,14 @@ namespace WikiNatin.Web.Features.Shared;
 [HtmlTargetElement("wiki-field", TagStructure = TagStructure.NormalOrSelfClosing)]
 public class FieldTagHelper(IHtmlGenerator html) : TagHelper
 {
-    private const int MultilineRows = 4;
-
     public required ModelExpression For { get; set; }
 
     public required string Label { get; set; }
 
     public bool Multiline { get; set; }
+
+    // How many lines a multiline field shows.
+    public int Rows { get; set; } = 4;
 
     // A short rule under the field.
     public string? Hint { get; set; }
@@ -82,7 +83,7 @@ public class FieldTagHelper(IHtmlGenerator html) : TagHelper
     {
         if (Multiline)
         {
-            return html.GenerateTextArea(ViewContext, For.ModelExplorer, For.Name, MultilineRows, columns: 0, attributes);
+            return html.GenerateTextArea(ViewContext, For.ModelExplorer, For.Name, Rows, columns: 0, attributes);
         }
 
         // A password is never sent back to the browser.

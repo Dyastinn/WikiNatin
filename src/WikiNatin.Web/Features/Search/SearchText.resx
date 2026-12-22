@@ -36,6 +36,9 @@
   <data name="Search.OnePageIn" xml:space="preserve">
     <value>1 page in {0}</value>
   </data>
+  <data name="Search.OneWord" xml:space="preserve">
+    <value>Write two or more words on each line. Only one: “{0}”.</value>
+  </data>
   <data name="Search.Pages" xml:space="preserve">
     <value>{0} pages</value>
   </data>
@@ -51,7 +54,34 @@
   <data name="Search.Title" xml:space="preserve">
     <value>Search</value>
   </data>
+  <data name="Search.TooManyGroups" xml:space="preserve">
+    <value>Use up to {0} lines.</value>
+  </data>
+  <data name="Search.TooManyWords" xml:space="preserve">
+    <value>Use up to {1} words on a line. Too long: “{0}”.</value>
+  </data>
   <data name="Search.TypeWords" xml:space="preserve">
     <value>Type one or more words in the search box.</value>
+  </data>
+  <data name="Search.Variants" xml:space="preserve">
+    <value>Words that mean the same</value>
+  </data>
+  <data name="Search.VariantsExample" xml:space="preserve">
+    <value>Example: with the line “hindi di d”, a search for any of these words finds pages with the others too.</value>
+  </data>
+  <data name="Search.VariantsHint" xml:space="preserve">
+    <value>One group on each line, with a space between the words.</value>
+  </data>
+  <data name="Search.VariantsNotNeeded" xml:space="preserve">
+    <value>Small typing mistakes, such as “pano” for “paano”, are found without this list.</value>
+  </data>
+  <data name="Search.VariantsSaved" xml:space="preserve">
+    <value>Settings saved</value>
+  </data>
+  <data name="Search.VariantsTooLong" xml:space="preserve">
+    <value>This list is too long.</value>
+  </data>
+  <data name="Search.WordNotValid" xml:space="preserve">
+    <value>“{0}” can’t be used. Use words with only letters and numbers, or a hyphen between letters.</value>
   </data>
 </root>

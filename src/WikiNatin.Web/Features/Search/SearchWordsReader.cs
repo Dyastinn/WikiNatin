@@ -3,7 +3,7 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Search;
 
-// What to search for, as Postgres writes a tsquery. All also has the words that look like the typed ones.
+// What to search for, as Postgres writes a tsquery. All also has the words that look like the typed ones, or mean the same.
 public record SearchedWords(string Exact, string All);
 
 public class SearchWordsReader(WikiDbContext db)
@@ -22,13 +22,14 @@ public class SearchWordsReader(WikiDbContext db)
         // exact: the piece as typed. "all" adds the words that begin with it, from 3 letters, and the words that look
         // like it. Those have at least 3 of 10 pieces of three letters in common, and differ in one letter, or two in
         // words of 7 letters or more. Not with numbers: 2025 is never a misspelled 2026.
+        // The words an Admin says mean the same (spelling_variants) come with them.
         // A word such as nag-login is also searched as nag followed by login, because only those get marked in the results.
         var read = await db.Database.SqlQuery<Read>($"""
             SELECT exact::text AS exact,
                 (exact
                     || CASE WHEN is_similar AND length(typed.letters) >= 3
                         THEN to_tsquery('simple', quote_literal(typed.piece) || ':*') ELSE '' END
-                    || coalesce(similar_words.words, ''))::text AS all
+                    || coalesce(other_words.words, ''))::text AS all
             FROM (
                 SELECT piece, position, lower(replace(piece, '-', '')) AS letters,
                     is_word AND count(*) FILTER (WHERE is_word) OVER (ORDER BY position) <= {MaxSimilarFor} AS is_similar,
@@ -41,18 +42,24 @@ public class SearchWordsReader(WikiDbContext db)
                         THEN ' | (' || replace(quote_literal(word), '-', $$' <-> '$$) || ')' ELSE '' END,
                     ' | ')::tsquery AS words
                 FROM (
-                    SELECT word
-                    FROM search_words
-                    WHERE typed.is_similar
-                        AND typed.letters ~ '^[[:alpha:]]+$'
-                        AND length(typed.letters) BETWEEN 4 AND 50
-                        AND search_words.letters % typed.letters
-                        AND levenshtein_less_equal(search_words.letters, typed.letters, 2)
-                            <= CASE WHEN length(typed.letters) < 7 THEN 1 ELSE 2 END
-                    ORDER BY similarity(search_words.letters, typed.letters) DESC, word
-                    LIMIT {MaxSimilar}
-                ) AS closest
-            ) AS similar_words ON true
+                    (
+                        SELECT word
+                        FROM search_words
+                        WHERE typed.is_similar
+                            AND typed.letters ~ '^[[:alpha:]]+$'
+                            AND length(typed.letters) BETWEEN 4 AND 50
+                            AND search_words.letters % typed.letters
+                            AND levenshtein_less_equal(search_words.letters, typed.letters, 2)
+                                <= CASE WHEN length(typed.letters) < 7 THEN 1 ELSE 2 END
+                        ORDER BY similarity(search_words.letters, typed.letters) DESC, word
+                        LIMIT {MaxSimilar}
+                    )
+                    UNION
+                    SELECT unnest(words)
+                    FROM spelling_variants
+                    WHERE typed.is_similar AND lower(typed.piece) = ANY (words)
+                ) AS others
+            ) AS other_words ON true
             ORDER BY typed.position
             """).ToListAsync(cancellationToken);
 
