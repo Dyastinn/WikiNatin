@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Testcontainers.PostgreSql;
+using WikiNatin.Data;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.IntegrationTests;
@@ -15,8 +16,9 @@ public class PostgresFixture : IAsyncLifetime
 
     public Task DisposeAsync() => container.DisposeAsync().AsTask();
 
-    // The app with its own empty database, once all tables exist.
-    public async Task<TestApp> StartAppAsync()
+    // The app with its own empty database, once all tables exist. It has one user, because without one every
+    // page leads to setup. That user has no password, because hashing one for every test takes long.
+    public async Task<TestApp> StartAppAsync(bool isSetUp = true)
     {
         var app = new TestApp(await CreateDatabaseAsync());
         await using var scope = app.Services.CreateAsyncScope();
@@ -26,6 +28,13 @@ public class PostgresFixture : IAsyncLifetime
         while (!await database.IsReadyAsync(limit.Token))
         {
             await Task.Delay(50, limit.Token);
+        }
+
+        if (isSetUp)
+        {
+            var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
+            db.Users.Add(new User { Name = "Test user" });
+            await db.SaveChangesAsync(limit.Token);
         }
 
         return app;

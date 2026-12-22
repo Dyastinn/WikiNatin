@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Accounts.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Accounts.EmailRequired" xml:space="preserve">
+    <value>Enter an email.</value>
+  </data>
+  <data name="Accounts.EmailWrong" xml:space="preserve">
+    <value>Enter a valid email.</value>
+  </data>
+  <data name="Accounts.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Accounts.NameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Accounts.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Accounts.PasswordHint" xml:space="preserve">
+    <value>{0} characters or more</value>
+  </data>
+  <data name="Accounts.PasswordLength" xml:space="preserve">
+    <value>Use {2} to {1} characters.</value>
+  </data>
+  <data name="Accounts.PasswordRequired" xml:space="preserve">
+    <value>Enter a password.</value>
+  </data>
+  <data name="Accounts.PasswordsDiffer" xml:space="preserve">
+    <value>The passwords are not the same.</value>
+  </data>
+  <data name="Accounts.RepeatPassword" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="Accounts.SetupCreate" xml:space="preserve">
+    <value>Create account</value>
+  </data>
+  <data name="Accounts.SetupDone" xml:space="preserve">
+    <value>Admin account created</value>
+  </data>
+  <data name="Accounts.SetupNote" xml:space="preserve">
+    <value>Create the Admin account to start.</value>
+  </data>
+  <data name="Accounts.SetupTitle" xml:space="preserve">
+    <value>Welcome</value>
+  </data>
+  <data name="Accounts.TooLong" xml:space="preserve">
+    <value>Use up to {1} characters.</value>
+  </data>
+</root>

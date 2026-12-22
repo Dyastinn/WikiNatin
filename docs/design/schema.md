@@ -66,4 +66,15 @@ Pages need no `rowversion` column: the unique revision number already stops the 
 
 Adding, reordering, moving and deleting lock the row of the space for a moment (`LockTreeAsync`), so these happen one at a time. So a page saved while its section is being deleted is either deleted with it or refused, never left behind. The lock also stops two sections from being moved into each other.
 
+## Users and roles
+
+ASP.NET Core Identity brings these tables. The app uses the first three; the others wait for features such as company sign-in.
+
+| Table | What it holds |
+| --- | --- |
+| `users` | Name, email (also the sign-in name), hashed password and lockout. The email is unique, ignoring capitals |
+| `roles` | Role names. **Admin** is made at setup |
+| `user_roles` | Which user has which role |
+| `user_claims`, `user_logins`, `user_tokens`, `role_claims` | Nothing yet |
+
 EF Core also keeps its own table, `__EFMigrationsHistory`, listing the migrations already applied.

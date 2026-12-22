@@ -1,0 +1,42 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using WikiNatin.Web.Infrastructure;
+
+namespace WikiNatin.Web.Features.Accounts;
+
+// Runs before every page. Until the first account exists, every page leads to setup. After that, setup is gone.
+public class SetupFilter(DatabaseStatus database, SetupState state, IsSetUpHandler isSetUp) : IAsyncResourceFilter
+{
+    public async Task OnResourceExecutionAsync(ResourceExecutingContext context, ResourceExecutionDelegate next)
+    {
+        var isSetupPage = context.RouteData.Values["page"] is "/Accounts/Setup/Setup";
+        var cancellationToken = context.HttpContext.RequestAborted;
+
+        // Without a database nobody knows whether there is an account. The home page says what is wrong.
+        if (!state.IsDone && !await database.IsReadyAsync(cancellationToken))
+        {
+            if (isSetupPage)
+            {
+                context.Result = new RedirectToPageResult("/Index");
+                return;
+            }
+
+            await next();
+            return;
+        }
+
+        var isDone = await isSetUp.HandleAsync(cancellationToken);
+        if (isSetupPage && isDone)
+        {
+            context.Result = new NotFoundResult();
+        }
+        else if (!isSetupPage && !isDone)
+        {
+            context.Result = new RedirectToPageResult("/Accounts/Setup/Setup");
+        }
+        else
+        {
+            await next();
+        }
+    }
+}

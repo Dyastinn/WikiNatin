@@ -13,7 +13,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Then open <http://localhost:8090>.
+Then open <http://localhost:8090>. The first time, it asks you to create the Admin account. Do this right away: whoever opens it first becomes Admin.
 
 ## Develop
 

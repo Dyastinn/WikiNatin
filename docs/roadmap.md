@@ -61,7 +61,7 @@ Features: [m3-sections-tree.md](features/m3-sections-tree.md)
 
 Features: [m4-accounts-and-roles.md](features/m4-accounts-and-roles.md)
 
-- [ ] **25 Identity tables and first-run setup** (F-40): a new install asks you to create the Admin account.
+- [x] **25 Identity tables and first-run setup** (F-40): a new install asks you to create the Admin account.
 - [ ] **26 Sign in, sign out and lockout** (F-41): you can sign in and out, and five wrong passwords lock the account.
 - [ ] **27 Sign-in required everywhere** (F-42): signed-out visitors are sent to sign-in.
 - [ ] **28 User admin** (F-43): Admin can create, edit and disable users.
