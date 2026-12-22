@@ -6,7 +6,7 @@ WikiNatin runs on .NET 10 with Razor Pages, PostgreSQL and EF Core.
 | --- | --- | --- |
 | Runtime | .NET 10 (LTS, C# 14) | Every package we need already supports it; supported until Nov 2028. One planned upgrade to .NET 12 LTS after it ships in Nov 2027 |
 | Web | ASP.NET Core Razor Pages + htmx | Server-rendered like BookStack; htmx (one file kept in the repo) for partial updates such as the sidebar tree |
-| Database | PostgreSQL with the pgvector extension | One database for pages, search and AI vectors |
+| Database | PostgreSQL 18 with the pgvector extension (image `pgvector/pgvector:pg18`) | One database for pages, search and AI vectors |
 | Data access | EF Core (Npgsql) + raw SQL + Postgres functions where needed | See the rule below |
 | Migrations | EF Core migrations | Schema and SQL functions versioned together |
 | Editor | Tiptap (pre-bundled ES module committed to `wwwroot/lib/`), stored as sanitized HTML | Rich editing without building an editor, and without a JavaScript build |
@@ -16,7 +16,7 @@ WikiNatin runs on .NET 10 with Razor Pages, PostgreSQL and EF Core.
 | Keyword search | Postgres full-text search + pg\_trgm | Handles Taglish, misspellings and short forms; see [search.md](search.md) |
 | AI | Microsoft.Extensions.AI, Ollama by default, cloud providers by config | Local by default keeps company docs on-prem |
 | Deployment | Docker Compose: app + Postgres, with volumes | One-server install |
-| Tests | xUnit + Testcontainers (real Postgres) | Permissions and SQL must be tested against the real database |
+| Tests | xUnit + `WebApplicationFactory` + Testcontainers (real Postgres) | Permissions and SQL must be tested against the real database; see [testing.md](testing.md) |
 
 ## Rule for complex queries
 

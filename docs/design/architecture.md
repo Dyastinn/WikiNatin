@@ -18,7 +18,7 @@ src/
       Ask/              AI search UI (optional module)
       Accounts/         sign-in, users, roles
   WikiNatin.Data/       DbContext, entities, migrations, SQL functions
-  WikiNatin.Ai/         chunking, embeddings, retrieval, indexing worker
+  WikiNatin.Ai/         chunking, embeddings, retrieval, indexing worker (created in M9)
 tests/
   WikiNatin.Tests/      unit tests
   WikiNatin.IntegrationTests/   Testcontainers + real Postgres

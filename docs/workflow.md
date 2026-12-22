@@ -30,6 +30,12 @@ WikiNatin follows a light SDLC. Requirements and design are written up front; ta
 
 Each feature has an ID (F-xx), a short description, **Done when** (acceptance criteria: something you can click or a passing test) and, where it matters, **Tests**. A feature is finished only when every "Done when" line is true. IDs never change, even if a feature moves.
 
+## Step size
+
+A step is small enough to finish in one or two sittings, and ends with something that works. If it has more than one new concept or more than about eight tasks, split it. Each `features/` file lists its planned steps; the full step file is still written just before the step starts. M9 gets its list after v1 ships.
+
+A step is done only when its own tests and all earlier tests pass.
+
 ## Step file template
 
 ```markdown
@@ -44,6 +50,9 @@ What works at the end of this step.
 
 ## Tasks
 - [ ] 
+
+## Tests
+Each test to write: its kind (see design/testing.md) and what it proves.
 
 ## Done when
 A passing test or something you can click.

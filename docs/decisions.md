@@ -1,6 +1,6 @@
 # Decisions
 
-Confirmed Dec 16, 2026. Features depend on these answers; changing one means updating every file that uses it.
+Confirmed Dec 16, 2026; D13 added Dec 22, 2026. Features depend on these answers; changing one means updating every file that uses it.
 
 ## Product decisions
 
@@ -18,12 +18,14 @@ Confirmed Dec 16, 2026. Features depend on these answers; changing one means upd
 | D10 | Database migrations on upgrade? | The app applies pending migrations at startup, so an upgrade is "pull the new image, restart". | Medium |
 | D11 | Who can see `/styleguide`? | Development environment only. | High |
 | D12 | What language is our content in? | Mostly Taglish, with misspellings and short forms, so real test questions are collected from M1 on (F-89), not at M9. | High |
+| D13 | What does someone see above a section or page they were given, if they can't view its parents? | The names of its ancestors only, as plain labels that aren't links, in the home page list, sidebar and breadcrumbs. Opening an ancestor still returns 404, and nothing else inside it is shown. Without this, a section-only grant has no way in. | High |
 
 ## Project decisions
 
 - **Runtime:** .NET 10 (LTS); one planned upgrade to .NET 12 (LTS) after Nov 2027. .NET is final for WikiNatin.
 - **Front end:** no Node or JavaScript build; our own CSS, not Bootstrap, Tailwind or daisyUI. See [design/ui.md](design/ui.md).
 - **Permissions** stay allow-only; private content goes in its own restricted space.
+- **Question log:** the real questions stay outside this public repo. Only an anonymized set, with made-up sample pages, is committed under `docs/eval/` (F-89).
 - **License:** MIT, for the widest adoption. Anyone may sell a closed copy, which is accepted.
 - **Name:** no GitHub repository or user and no NuGet package uses WikiNatin as of Dec 16, 2026. Domains are not checked yet.
 

@@ -6,7 +6,7 @@ Read only what the task needs, not the whole docs/ folder.
 - docs/PLAN.md: overview, milestones and a table of which file holds what. Start here if unsure.
 - The current step is the newest file in docs/steps/. Its "Milestone" line names the docs/features/m<N>-*.md file to read.
 - Each features file starts with "Read with:", listing the docs/design/ files it needs. Read those, not the others.
-- docs/decisions.md only when a decision (D1–D12) is referenced or questioned.
+- docs/decisions.md only when a decision (D1–D13) is referenced or questioned.
 - When a decision changes, update docs/decisions.md and every file that depends on it.
 
 ## How we work
@@ -22,9 +22,10 @@ Read only what the task needs, not the whole docs/ folder.
 - For each: what it is and why we need it, small examples, then check that I understood before I build with it.
 
 ## Rules
+- Every feature with logic ships with tests in the same step, following docs/design/testing.md. When reviewing, name missing tests.
 - Vertical slices under Features/. No mediator.
 - Data access: LINQ first, then raw SQL, then a Postgres function created in a migration.
-- Every path that shows content checks permissions, and each has a test.
+- Every path that shows or changes content checks permissions, and each has a test.
 - .NET 10 only. No .NET preview features.
 - No Node, npm or JavaScript build. Tiptap and htmx are committed files under wwwroot/lib/.
 - Our own CSS (tokens.css, base.css, components.css). No Tailwind or daisyUI.
