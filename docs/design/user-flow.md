@@ -1,6 +1,6 @@
 # User flow
 
-How a person moves through WikiNatin today. Update this file when a step adds or removes a page. Dashed boxes are planned.
+How a person moves through WikiNatin today. Update this file when a step adds or removes a page.
 
 ## Finding and managing
 
@@ -16,7 +16,7 @@ flowchart TD
     EditPage["Edit page"]
     History["Page history"]
     Old["Old version: read"]
-    DeletePage["Delete page (step 18)"]
+    DeletePage{"Delete this page?"}
 
     Home -->|New space| NewSpace
     NewSpace -->|Save| Space
@@ -35,10 +35,9 @@ flowchart TD
     History -->|Open a version| Old
     Old -->|Restore| Page
     Old -->|See the current version| Page
-    Page -.-> DeletePage
-
-    classDef planned stroke-dasharray: 5 5
-    class DeletePage planned
+    Page -->|Delete| DeletePage
+    DeletePage -->|Yes| Space
+    DeletePage -->|Cancel| Page
 ```
 
 ## Writing and saving a page
@@ -87,6 +86,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | New page | `/pages/new/{space id}` |
 | Page | `/pages/{id}/{slug}` |
 | Edit page | `/pages/edit/{id}` |
+| Delete page | `/pages/delete/{id}` |
 | Page history | `/pages/history/{id}` |
 | Old version | `/pages/history/{id}/{number}` |
 

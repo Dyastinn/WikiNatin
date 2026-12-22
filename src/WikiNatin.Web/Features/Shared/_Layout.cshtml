@@ -14,14 +14,11 @@
     <script type="module" src="~/js/local-time.js" asp-append-version="true"></script>
 </head>
 <body class="shell">
-    <header class="sidebar">
-        <div class="sidebar-brand">
-            <a href="/">@Text["App.Name"]</a>
-        </div>
+    <header class="topbar">
+        <a class="brand" href="/">@Text["App.Name"]</a>
         <nav class="nav" aria-label="@Text["App.Menu"]">
             <a wiki-nav-item="@isInSpaces" asp-page="/Index"><wiki-icon name="Library" />@Text["Spaces.Title"]</a>
         </nav>
-        <p class="sidebar-note">@Text["App.Tagline"]</p>
     </header>
     <main class="content">
         @RenderBody()

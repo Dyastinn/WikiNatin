@@ -36,7 +36,6 @@
     --shadow-raised: 0 8px 24px rgb(16 24 40 / 14%);
 
     /* Widths grow with the window. */
-    --sidebar-width: clamp(200px, 14vw, 340px);
     --page-width: max(780px, 50vw);
     --bar-height: 60px;
 }

@@ -19,7 +19,7 @@ public class HomePageTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains(">WikiNatin</h1>", text);
         Assert.Contains("<p>Para sa mga susunod</p>", text);
-        Assert.Contains("<a href=\"/\">WikiNatin</a>", text);
+        Assert.Contains("href=\"/\">WikiNatin</a>", text);
         Assert.Contains("aria-current=\"true\"", text);
     }
 

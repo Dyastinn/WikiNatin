@@ -9,7 +9,7 @@ No Node, npm, Tailwind, daisyUI or Bootstrap.
 - CSS is split into three files:
   - `tokens.css`: colors, spacing, fonts, radii and shadows as CSS variables.
   - `base.css`: element defaults.
-  - `components.css`: buttons, fields, cards, the sidebar.
+  - `components.css`: buttons, fields, cards, the top bar.
 - Each component is a Razor partial or Tag Helper and appears on `/styleguide` (Development only, D11).
 - Modals and dropdowns use the browser's `<dialog>` and `<details>`, plus htmx; no UI JavaScript library.
 
@@ -20,7 +20,8 @@ Every text box uses `<wiki-field>`. Required fields get a red * by themselves, f
 ## Screen sizes
 
 - Phones first: plain blocks that stack, wrapping rows, and widths that shrink. Add a media query only when that isn't enough.
-- Up to 768px wide, the side menu becomes a bar on top. Above that, the side menu, page column, forms and windows all grow with the screen.
+- The main menu is a bar at the top on every screen: Spaces now; search, Ask, settings and the account later. The left side is only for the tree of the open space (Milestone 3).
+- The page column, forms and windows grow with the screen.
 - Nothing stops at a fixed width. Use the width and text tokens in `tokens.css`, or `vw`. Text also grows a little on screens wider than about 1400px, so long lines stay readable.
 - Touch styles use `pointer: coarse`: 44px targets and 16px text in fields.
 - While writing a page, the bar with Save and the row of tools stay on top. On phones the tools are one row that scrolls sideways, and menus open at the bottom of the screen.
@@ -34,7 +35,7 @@ A clean, quiet settings-app style (like Untitled UI):
 - White and near-white panels, gray text, one blue accent for links and the active item.
 - 1px light borders, about 8px rounded corners, very soft shadows on fields and buttons.
 - Dotted dividers between groups.
-- A left nav with a blue bar on the active item, next to a content panel; two-column form grids.
+- A top bar with a blue line under the active item, above a content panel; two-column form grids.
 - Compact text on normal screens: 14px body, 13px labels, 16px for wiki pages. All of it grows on large screens. Writing and reading use the same column.
 
 Bootstrap was considered and rejected: reaching this look means overriding most of its defaults, and its JavaScript isn't needed.

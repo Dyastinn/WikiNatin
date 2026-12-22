@@ -11,6 +11,7 @@
         <div class="actions">
             <a wiki-button="Secondary" asp-page="Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
             <a wiki-button="Secondary" asp-page="History" asp-route-id="@Model.Details.Id"><wiki-icon name="History" />@Text["Pages.HistoryShort"]</a>
+            <a wiki-button="Secondary" asp-page="Delete" asp-route-id="@Model.Details.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
         </div>
     </div>
     <p class="page-note">@Text["Pages.LastEdited", Text["Pages.UnknownAuthor"]] · <wiki-time value="Model.Details.EditedAt" /></p>

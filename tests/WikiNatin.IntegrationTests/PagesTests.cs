@@ -119,6 +119,7 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
     [InlineData("/pages/new/999")]
     [InlineData("/pages/edit/999")]
     [InlineData("/pages/history/999")]
+    [InlineData("/pages/delete/999")]
     [InlineData("/pages/history/999/1")]
     public async Task Missing_page_or_space_returns_404(string address) =>
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(address)).StatusCode);
@@ -340,6 +341,66 @@ public class PagesTests(PostgresFixture postgres) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync($"/pages/history/{id}/1", form)).StatusCode);
         Assert.Equal(2, (await GetRevisionsAsync()).Count);
+    }
+
+    [Fact]
+    public async Task Delete_asks_first_and_changes_nothing()
+    {
+        var id = await CreatePageAsync("<b>Reset</b>", "<p>Hi</p>");
+
+        var question = await client.GetStringAsync($"/pages/delete/{id}");
+
+        Assert.Contains("&lt;b&gt;Reset&lt;/b&gt;", question);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/pages/{id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Deleted_page_is_gone_everywhere_but_kept_in_the_database()
+    {
+        var id = await CreateEditedPageAsync(2);
+        var other = await CreatePageAsync("Other", "<p>Hi</p>");
+
+        var response = await client.SubmitFormAsync($"/pages/delete/{id}");
+
+        var space = await response.Content.ReadAsStringAsync();
+        Assert.Equal($"/spaces/{spaceId}", response.RequestMessage!.RequestUri!.AbsolutePath);
+        Assert.DoesNotContain("Title 2", space);
+        Assert.Contains("Other</a>", space);
+        foreach (var address in new[] { $"/pages/{id}", $"/pages/edit/{id}", $"/pages/delete/{id}", $"/pages/history/{id}", $"/pages/history/{id}/1" })
+        {
+            Assert.Equal((address, HttpStatusCode.NotFound), (address, (await client.GetAsync(address)).StatusCode));
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/pages/{other}")).StatusCode);
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
+        Assert.Equal(2, await db.PageRevisions.IgnoreQueryFilters().CountAsync(revision => revision.NodeId == id));
+    }
+
+    [Fact]
+    public async Task Deleted_page_cannot_be_changed_restored_or_deleted_again()
+    {
+        var id = await CreateEditedPageAsync(2);
+        await client.SubmitFormAsync($"/pages/delete/{id}");
+
+        await using var scope = app.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        Assert.Null(await services.GetRequiredService<DeletePageHandler>()
+            .HandleAsync(new DeletePageCommand(id), CancellationToken.None));
+        Assert.Equal(EditPageResult.PageNotFound, await services.GetRequiredService<RestoreRevisionHandler>()
+            .HandleAsync(new RestoreRevisionCommand(id, 1, 2), CancellationToken.None));
+        Assert.Equal(EditPageResult.PageNotFound, await EditPageAsync(id, 2, "Changed"));
+    }
+
+    [Fact]
+    public async Task Delete_without_antiforgery_token_is_refused()
+    {
+        var id = await CreatePageAsync("Reset", "<p>Hi</p>");
+
+        var response = await client.PostAsync($"/pages/delete/{id}", new FormUrlEncodedContent([]));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/pages/{id}")).StatusCode);
     }
 
     [Fact]

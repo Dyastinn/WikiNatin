@@ -43,7 +43,7 @@ Built as working features: **Spaces** (steps 11 and 12) first, then **Pages** (s
 - [x] **16 Edit conflict warning** (F-18): a second person saving over your change is stopped and keeps their text.
 - [x] **16a Better editor** (F-22): writing a page fills the content area, with tables, callouts, a link box and full screen. You are warned before leaving unsaved text.
 - [x] **17 Revision history and restore** (F-19): you can open an old revision and bring it back.
-- [ ] **18 Delete a page** (F-20): a deleted page returns 404 everywhere.
+- [x] **18 Delete a page** (F-20): a deleted page returns 404 everywhere.
 
 ## Milestone 3: Sections tree
 

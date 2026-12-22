@@ -8,6 +8,7 @@ public static class PageServices
         .AddScoped<GetPageHandler>()
         .AddScoped<CreatePageHandler>()
         .AddScoped<EditPageHandler>()
+        .AddScoped<DeletePageHandler>()
         .AddScoped<ListRevisionsHandler>()
         .AddScoped<RestoreRevisionHandler>();
 }
