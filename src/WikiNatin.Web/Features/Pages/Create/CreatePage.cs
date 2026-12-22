@@ -3,8 +3,8 @@ using WikiNatin.Web.Features.Sections;
 
 namespace WikiNatin.Web.Features.Pages;
 
-// Without a section, the page is at the top level of the space.
-public record CreatePageCommand(long SpaceId, string Title, string? Html, long? SectionId = null);
+// Without a section, the page is at the top level of the space. Without BelowId, it goes to the end.
+public record CreatePageCommand(long SpaceId, string Title, string? Html, long? SectionId = null, long? BelowId = null);
 
 public enum CreatePageStatus
 {
@@ -27,7 +27,9 @@ public class CreatePageHandler(
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        if (!await holdPlace.HandleAsync(new HoldPlaceCommand(command.SpaceId, command.SectionId), cancellationToken))
+        var position = await holdPlace.HandleAsync(
+            new HoldPlaceCommand(command.SpaceId, command.SectionId, command.BelowId), cancellationToken);
+        if (position is null)
         {
             return new CreatePageResult(CreatePageStatus.PlaceNotFound);
         }
@@ -40,6 +42,7 @@ public class CreatePageHandler(
             ParentId = command.SectionId,
             Kind = NodeKind.Page,
             Title = title,
+            Position = position.Value,
             CreatedAt = now,
         };
         node.Revisions.Add(new PageRevision

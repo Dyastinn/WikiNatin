@@ -117,7 +117,7 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 | Table | Key columns | Purpose |
 | --- | --- | --- |
 | spaces | id, name, slug, description, created\_at, created\_by\_id (nullable until M4, D5), deleted\_at | Top-level containers |
-| nodes | id, space\_id, parent\_id (null = top level), kind (section or page), title, position, created\_at, created\_by\_id, deleted\_at | The tree of sections and pages. `position` is added with reordering (step 23); until then, sections come first, then pages, by title |
+| nodes | id, space\_id, parent\_id (null = top level), kind (section or page), title, position, created\_at, created\_by\_id, deleted\_at | The tree of sections and pages. `position` is the order people gave, with sections and pages mixed |
 | page\_revisions | id, node\_id, number (unique per node), title, html, plain\_text, author\_id (nullable until M4, D5), created\_at | Every saved version of a page. The highest number is the current one |
 | uploads | id, node\_id, file\_name, file\_path, mime\_type, size\_bytes, created\_at, deleted\_at | Images and attachments, on a Docker volume |
 | roles, user\_roles | role name; user and role pairs | Groups of users, on top of Identity's tables |

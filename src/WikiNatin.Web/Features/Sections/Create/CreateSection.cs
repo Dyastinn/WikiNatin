@@ -2,8 +2,8 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Sections;
 
-// Without a parent, the section is at the top level of the space.
-public record CreateSectionCommand(long SpaceId, long? ParentId, string Title);
+// Without a parent, the section is at the top level of the space. Without BelowId, it goes to the end.
+public record CreateSectionCommand(long SpaceId, long? ParentId, string Title, long? BelowId = null);
 
 public class CreateSectionHandler(WikiDbContext db, HoldPlaceHandler holdPlace)
 {
@@ -11,7 +11,9 @@ public class CreateSectionHandler(WikiDbContext db, HoldPlaceHandler holdPlace)
     public async Task<long?> HandleAsync(CreateSectionCommand command, CancellationToken cancellationToken)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        if (!await holdPlace.HandleAsync(new HoldPlaceCommand(command.SpaceId, command.ParentId), cancellationToken))
+        var position = await holdPlace.HandleAsync(
+            new HoldPlaceCommand(command.SpaceId, command.ParentId, command.BelowId), cancellationToken);
+        if (position is null)
         {
             return null;
         }
@@ -22,6 +24,7 @@ public class CreateSectionHandler(WikiDbContext db, HoldPlaceHandler holdPlace)
             ParentId = command.ParentId,
             Kind = NodeKind.Section,
             Title = command.Title.Trim(),
+            Position = position.Value,
             CreatedAt = DateTimeOffset.UtcNow,
         };
         db.Nodes.Add(node);

@@ -225,12 +225,20 @@
     --icon: url("../icons/code.svg");
 }
 
+.icon-ellipsis-vertical {
+    --icon: url("../icons/ellipsis-vertical.svg");
+}
+
 .icon-file-text {
     --icon: url("../icons/file-text.svg");
 }
 
 .icon-folder {
     --icon: url("../icons/folder.svg");
+}
+
+.icon-grip-vertical {
+    --icon: url("../icons/grip-vertical.svg");
 }
 
 .icon-history {
@@ -358,7 +366,7 @@
     list-style: none;
 }
 
-.rows a {
+.rows li > a {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -369,7 +377,7 @@
     text-decoration: none;
 }
 
-.rows a:hover {
+.rows li > a:hover {
     background: var(--color-bg-active);
 }
 
@@ -383,6 +391,62 @@
     color: var(--color-muted);
     font-size: var(--text-label);
     font-weight: normal;
+}
+
+/* Rows that people can put in order: a grip in front, and a menu at the end */
+
+.rows-ordered li {
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius);
+}
+
+.rows-ordered li:hover {
+    background: var(--color-bg-active);
+}
+
+.row-link {
+    flex: 1;
+    min-width: 0;
+}
+
+.row-grip,
+.row-more {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2em;
+    height: 2.4em;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.row-more:hover {
+    background: var(--color-border);
+}
+
+/* Without touch-action, a finger would scroll the page instead of dragging. */
+.row-grip {
+    cursor: grab;
+    touch-action: none;
+}
+
+.rows-ordered li.is-dragged {
+    position: relative;
+    z-index: 1;
+    background: var(--color-info-bg);
+    box-shadow: var(--shadow-raised);
+    cursor: grabbing;
+    user-select: none;
+}
+
+.is-dragged .row-grip {
+    cursor: grabbing;
 }
 
 .badge {
@@ -1280,7 +1344,16 @@ body:has(.is-full-screen) {
     color: inherit;
     font: inherit;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
+}
+
+.menu-items form {
+    display: grid;
+}
+
+.menu-items a.menu-item {
+    font-weight: inherit;
 }
 
 .dialog {
@@ -1437,7 +1510,7 @@ kbd {
         min-height: 44px;
     }
 
-    .rows a,
+    .rows li > a,
     .menu-item,
     .editor-select {
         min-height: 44px;
@@ -1462,6 +1535,12 @@ kbd {
 
     .editor-tool {
         min-width: 44px;
+        height: 44px;
+    }
+
+    .row-grip,
+    .row-more {
+        width: 44px;
         height: 44px;
     }
 

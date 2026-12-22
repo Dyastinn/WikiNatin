@@ -22,8 +22,7 @@ public class DeleteSectionHandler(WikiDbContext db, GetSectionHandler getSection
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         // Waits for pages and sections that are being added (HoldPlaceHandler), so they are deleted too.
-        await db.Database.ExecuteSqlAsync(
-            $"SELECT id FROM spaces WHERE id = {section.SpaceId} FOR UPDATE", cancellationToken);
+        await db.LockTreeAsync(section.SpaceId, cancellationToken);
 
         var deleted = await db.Database.ExecuteSqlAsync($"""
             WITH RECURSIVE doomed AS (

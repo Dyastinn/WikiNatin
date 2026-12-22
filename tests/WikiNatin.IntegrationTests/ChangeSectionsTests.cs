@@ -165,7 +165,7 @@ public class ChangeSectionsTests(PostgresFixture postgres) : IAsyncLifetime
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
         await using var adding = await db.Database.BeginTransactionAsync();
-        Assert.True(await scope.ServiceProvider.GetRequiredService<HoldPlaceHandler>()
+        Assert.NotNull(await scope.ServiceProvider.GetRequiredService<HoldPlaceHandler>()
             .HandleAsync(new HoldPlaceCommand(space, zones), CancellationToken.None));
         var page = new Node { SpaceId = space, ParentId = zones, Title = "Late" };
         db.Nodes.Add(page);

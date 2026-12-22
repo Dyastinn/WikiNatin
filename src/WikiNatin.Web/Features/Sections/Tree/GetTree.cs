@@ -23,7 +23,7 @@ public class GetTreeHandler(WikiDbContext db)
             SELECT id, parent_id, kind, title, place
             FROM (
                 SELECT id, parent_id, kind, title,
-                    row_number() OVER (PARTITION BY parent_id ORDER BY kind DESC, title, id) AS place
+                    row_number() OVER (PARTITION BY parent_id ORDER BY position, id) AS place
                 FROM nodes
                 WHERE space_id = {query.SpaceId}
                     AND deleted_at IS NULL

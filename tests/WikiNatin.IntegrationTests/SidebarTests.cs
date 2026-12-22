@@ -21,7 +21,7 @@ public class SidebarTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     [Fact]
-    public async Task Space_shows_only_its_top_level_with_sections_first()
+    public async Task Space_shows_only_its_top_level()
     {
         var wifi = await app.CreateSectionAsync(space, "Wi-Fi");
         await app.CreatePageAsync(space, "Inside", wifi);
@@ -46,7 +46,7 @@ public class SidebarTests(PostgresFixture postgres) : IAsyncLifetime
 
         var html = await client.GetStringAsync($"/pages/{page}");
 
-        Assert.Equal(["Network", "Cables", "Wi-Fi", "Zones", "Guest zone", "Reset"], GetTree(html));
+        Assert.Equal(["Network", "Wi-Fi", "Zones", "Guest zone", "Reset", "Cables"], GetTree(html));
         Assert.Equal("Guest zone", GetCurrent(html));
         Assert.Equal([$"/sections/tree/{cables}"], GetLoadAddresses(html));
     }
@@ -62,11 +62,11 @@ public class SidebarTests(PostgresFixture postgres) : IAsyncLifetime
         var page = await app.CreatePageAsync(space, "About");
 
         // Zones is inside a closed section, so it can't be seen.
-        Assert.Equal(["Network", "Cables", "Colors", "Wi-Fi", "About"],
+        Assert.Equal(["Network", "Wi-Fi", "Cables", "Colors", "About"],
             GetTree(await GetWithOpenAsync($"/pages/{page}", $"{cables}.{zones}")));
-        Assert.Equal(["Network", "Cables", "Wi-Fi", "Zones", "Guests", "About"],
+        Assert.Equal(["Network", "Wi-Fi", "Zones", "Guests", "Cables", "About"],
             GetTree(await GetWithOpenAsync($"/spaces/{space}", $"{wifi}.{zones}")));
-        Assert.Equal(["Network", "Cables", "Colors", "Wi-Fi", "Zones", "About"],
+        Assert.Equal(["Network", "Wi-Fi", "Zones", "Cables", "Colors", "About"],
             GetTree(await GetWithOpenAsync($"/sections/{wifi}", $"{cables}")));
     }
 

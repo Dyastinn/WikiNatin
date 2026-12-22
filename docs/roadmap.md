@@ -53,7 +53,7 @@ Features: [m3-sections-tree.md](features/m3-sections-tree.md)
 - [x] **20 Section page and breadcrumbs** (F-34, F-35): you can see where a page is and what a section contains (first recursive query).
 - [x] **21 Sidebar tree with htmx** (F-33): sections expand in the sidebar without reloading the page. Adds htmx and the side nav component.
 - [x] **22 Rename and delete sections** (F-31): deleting warns how many pages go with it.
-- [ ] **23 Reorder** (F-36): you can move items up and down.
+- [x] **23 Reorder** (F-36): you can drag pages and sections into any order, and add new ones below another.
 - [ ] **24 Move within a space** (F-37): you can move a page or section to another parent.
 
 ## Milestone 4: Accounts and roles
@@ -146,7 +146,6 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - Comments on pages
 - Recently viewed and favorites
 - Links between pages, with backlinks
-- Drag-and-drop reorder
 - Audit log (who changed grants, who deleted what)
 - Public spaces readable without sign-in
 - Dark mode (cheap thanks to `tokens.css`)

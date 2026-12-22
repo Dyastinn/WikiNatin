@@ -15,6 +15,10 @@ public class NewModel(
     [BindProperty(SupportsGet = true, Name = "section")]
     public long? SectionId { get; set; }
 
+    // The item to put it below, as ?below=7. Without it, the end.
+    [BindProperty(SupportsGet = true, Name = "below")]
+    public long? BelowId { get; set; }
+
     [BindProperty]
     public SectionForm Form { get; set; } = new();
 
@@ -44,7 +48,7 @@ public class NewModel(
         }
 
         var id = await createSection.HandleAsync(
-            new CreateSectionCommand(spaceId, SectionId, Form.Name!), cancellationToken);
+            new CreateSectionCommand(spaceId, SectionId, Form.Name!, BelowId), cancellationToken);
         if (id is null)
         {
             return NotFound();

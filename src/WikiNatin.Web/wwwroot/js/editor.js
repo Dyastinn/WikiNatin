@@ -1,4 +1,5 @@
 import { Editor, Node, Placeholder, StarterKit, TableKit } from "../lib/tiptap/tiptap.js";
+import "./menu.js";
 
 // A colored box: <aside data-kind="info">.
 const Callout = Node.create({
@@ -129,7 +130,6 @@ function start(field) {
     });
 
     startLinks(field, editor);
-    startMenus(field);
     startFullScreen(field);
     startHelp(field, editor);
     showState(editor);
@@ -187,25 +187,6 @@ function setLink(editor, href) {
 // People type "example.com". Without https:// it would point to a page inside the wiki.
 function toAddress(text) {
     return text === "" || /^(https?:|mailto:|\/|#)/i.test(text) ? text : `https://${text}`;
-}
-
-// A menu closes when you press Escape or click somewhere else.
-function startMenus(field) {
-    const closeAll = (except) => {
-        for (const menu of field.querySelectorAll("details[open]")) {
-            if (menu !== except) {
-                menu.open = false;
-            }
-        }
-    };
-    document.addEventListener("click", (event) => closeAll(event.target.closest("details")));
-    field.addEventListener("keydown", (event) => {
-        const menu = event.target.closest("details[open]");
-        if (event.key === "Escape" && menu) {
-            menu.open = false;
-            menu.querySelector("summary").focus();
-        }
-    });
 }
 
 function startFullScreen(field) {

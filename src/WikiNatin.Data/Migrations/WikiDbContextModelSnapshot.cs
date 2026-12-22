@@ -51,6 +51,10 @@ namespace WikiNatin.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("parent_id");
 
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
                     b.Property<long>("SpaceId")
                         .HasColumnType("bigint")
                         .HasColumnName("space_id");
@@ -67,8 +71,8 @@ namespace WikiNatin.Data.Migrations
                     b.HasIndex("ParentId")
                         .HasDatabaseName("ix_nodes_parent_id");
 
-                    b.HasIndex("SpaceId", "ParentId", "Title")
-                        .HasDatabaseName("ix_nodes_space_id_parent_id_title");
+                    b.HasIndex("SpaceId", "ParentId", "Position")
+                        .HasDatabaseName("ix_nodes_space_id_parent_id_position");
 
                     b.ToTable("nodes", (string)null);
                 });

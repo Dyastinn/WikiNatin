@@ -1,34 +1,62 @@
 @using WikiNatin.Data
 @using WikiNatin.Web.Features.Sections
 @model ChildrenList
-
-<div class="heading">
-    <h2>@Text["Sections.Contents"]</h2>
-    <div class="actions">
-        <a wiki-button="Secondary" asp-page="/Sections/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Sections.New"]</a>
-        <a wiki-button="Primary" asp-page="/Pages/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Pages.New"]</a>
-    </div>
-</div>
-
-@if (Model.Children.Items.Count == 0)
-{
-    <p class="empty">@Text["Sections.Empty"]</p>
+@{
+    var items = Model.Children.Items;
+    var page = Model.Children.Page;
 }
 
-<ul class="rows">
-    @foreach (var child in Model.Children.Items)
-    {
-        <li>
-            @if (child.Kind == NodeKind.Section)
-            {
-                <a asp-page="/Sections/View/View" asp-route-id="@child.Id" asp-route-slug="@Slug.From(child.Title, "section")"><wiki-icon name="Folder" />@child.Title</a>
-            }
-            else
-            {
-                <a asp-page="/Pages/View/View" asp-route-id="@child.Id" asp-route-slug="@Slug.From(child.Title, "page")"><wiki-icon name="FileText" />@child.Title</a>
-            }
-        </li>
-    }
-</ul>
+@* After a change of order, htmx replaces this list, the tree and the message. Without it, the page reloads. *@
+<div id="contents" hx-target="#contents" hx-select="#contents" hx-select-oob="#tree,#message" hx-swap="outerHTML">
+    <div class="heading">
+        <h2>@Text["Sections.Contents"]</h2>
+        <div class="actions">
+            <a wiki-button="Secondary" asp-page="/Sections/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Sections.New"]</a>
+            <a wiki-button="Primary" asp-page="/Pages/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId"><wiki-icon name="Plus" />@Text["Pages.New"]</a>
+        </div>
+    </div>
 
-<partial name="Components/_Pager" model="new Pager(Model.Children.Page, Model.Children.HasMore)" />
+    @if (items.Count == 0)
+    {
+        <p class="empty">@Text["Sections.Empty"]</p>
+    }
+
+    <ul class="rows rows-ordered">
+        @for (var index = 0; index < items.Count; index++)
+        {
+            var child = items[index];
+            var isFirst = index == 0 && page == 1;
+            var isLast = index == items.Count - 1 && !Model.Children.HasMore;
+            var reorderUrl = Url.Page("/Sections/Reorder/Reorder", new { id = child.Id, p = page });
+            <li data-item="@child.Id">
+                <button type="button" class="row-grip" id="grip-@child.Id" data-grip title="@Text["Sections.Drag"]" aria-label="@Text["Sections.DragItem", child.Title]"><wiki-icon name="GripVertical" /></button>
+                @if (child.Kind == NodeKind.Section)
+                {
+                    <a class="row-link" asp-page="/Sections/View/View" asp-route-id="@child.Id" asp-route-slug="@Slug.From(child.Title, "section")"><wiki-icon name="Folder" />@child.Title</a>
+                }
+                else
+                {
+                    <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@child.Id" asp-route-slug="@Slug.From(child.Title, "page")"><wiki-icon name="FileText" />@child.Title</a>
+                }
+                <details class="menu">
+                    <summary class="row-more" title="@Text["Sections.More"]" aria-label="@Text["Sections.MoreFor", child.Title]"><wiki-icon name="EllipsisVertical" /></summary>
+                    <div class="menu-items">
+                        <a class="menu-item" asp-page="/Pages/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId" asp-route-below="@child.Id">@Text["Sections.PageBelow"]</a>
+                        <a class="menu-item" asp-page="/Sections/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId" asp-route-below="@child.Id">@Text["Sections.SectionBelow"]</a>
+                        <form method="post" action="@reorderUrl" asp-antiforgery="true" hx-post="@reorderUrl">
+                            <button class="menu-item" name="To" value="Up" disabled="@isFirst">@Text["Sections.MoveUp"]</button>
+                            <button class="menu-item" name="To" value="Down" disabled="@isLast">@Text["Sections.MoveDown"]</button>
+                            @* Pressed by reorder.js after dragging. *@
+                            <input type="hidden" name="NeighborId">
+                            <button name="To" value="Above" hidden></button>
+                            <button name="To" value="Below" hidden></button>
+                        </form>
+                    </div>
+                </details>
+            </li>
+        }
+    </ul>
+
+    <partial name="Components/_Pager" model="new Pager(page, Model.Children.HasMore)" />
+</div>
+<script type="module" src="~/js/reorder.js" asp-append-version="true"></script>

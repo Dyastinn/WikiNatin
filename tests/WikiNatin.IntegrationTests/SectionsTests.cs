@@ -61,7 +61,7 @@ public class SectionsTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Section_lists_only_its_direct_children_with_sections_first()
+    public async Task Section_lists_only_its_direct_children_with_new_ones_at_the_end()
     {
         var wifi = await CreateSectionAsync("Wi-Fi");
         await CreatePageAsync("Access points", wifi);
@@ -72,7 +72,7 @@ public class SectionsTests(PostgresFixture postgres) : IAsyncLifetime
         var section = await client.GetStringAsync($"/sections/{wifi}");
         var space = await client.GetStringAsync($"/spaces/{spaceId}");
 
-        Assert.Equal(["Zones", "Access points"], GetRows(section));
+        Assert.Equal(["Access points", "Zones"], GetRows(section));
         Assert.Equal(["Wi-Fi", "Top page"], GetRows(space));
     }
 
@@ -203,7 +203,7 @@ public class SectionsTests(PostgresFixture postgres) : IAsyncLifetime
         GetLinks(Regex.Match(html, "(?s)<nav class=\"path\".*?</nav>").Value);
 
     private static List<string> GetRows(string html) =>
-        GetLinks(Regex.Match(html, "(?s)<ul class=\"rows\">.*?</ul>").Value);
+        [.. Regex.Matches(html, "<a class=\"row-link\"[^>]*><span[^>]*></span>([^<]*)</a>").Select(match => match.Groups[1].Value)];
 
     // The text of each link, without its icon.
     private static List<string> GetLinks(string html) =>

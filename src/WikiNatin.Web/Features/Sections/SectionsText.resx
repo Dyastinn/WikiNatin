@@ -39,11 +39,29 @@
   <data name="Sections.Deleted" xml:space="preserve">
     <value>Section deleted</value>
   </data>
+  <data name="Sections.Drag" xml:space="preserve">
+    <value>Drag to change the order</value>
+  </data>
+  <data name="Sections.DragItem" xml:space="preserve">
+    <value>Move {0} with the arrow keys</value>
+  </data>
   <data name="Sections.Empty" xml:space="preserve">
     <value>Nothing here yet. Add a page or a section.</value>
   </data>
   <data name="Sections.Inside" xml:space="preserve">
     <value>Inside {0}</value>
+  </data>
+  <data name="Sections.More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Sections.MoreFor" xml:space="preserve">
+    <value>More for {0}</value>
+  </data>
+  <data name="Sections.MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Sections.MoveUp" xml:space="preserve">
+    <value>Move up</value>
   </data>
   <data name="Sections.Name" xml:space="preserve">
     <value>Name</value>
@@ -57,6 +75,9 @@
   <data name="Sections.New" xml:space="preserve">
     <value>New section</value>
   </data>
+  <data name="Sections.PageBelow" xml:space="preserve">
+    <value>New page below</value>
+  </data>
   <data name="Sections.Path" xml:space="preserve">
     <value>Path</value>
   </data>
@@ -68,6 +89,12 @@
   </data>
   <data name="Sections.Renamed" xml:space="preserve">
     <value>Section renamed</value>
+  </data>
+  <data name="Sections.Reordered" xml:space="preserve">
+    <value>Order saved</value>
+  </data>
+  <data name="Sections.SectionBelow" xml:space="preserve">
+    <value>New section below</value>
   </data>
   <data name="Sections.Tree" xml:space="preserve">
     <value>Contents</value>

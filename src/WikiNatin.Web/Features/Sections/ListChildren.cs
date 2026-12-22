@@ -10,12 +10,11 @@ public record ChildSummary(long Id, NodeKind Kind, string Title);
 
 public class ListChildrenHandler(WikiDbContext db)
 {
-    // Only direct children: sections first, then pages, each by title.
+    // Only direct children: in the order people gave them.
     public Task<PagedList<ChildSummary>> HandleAsync(ListChildrenQuery query, CancellationToken cancellationToken) =>
         db.Nodes
             .Where(node => node.SpaceId == query.SpaceId && node.ParentId == query.SectionId)
-            .OrderByDescending(node => node.Kind)
-            .ThenBy(node => node.Title)
+            .OrderBy(node => node.Position)
             .ThenBy(node => node.Id)
             .Select(node => new ChildSummary(node.Id, node.Kind, node.Title))
             .ToPagedListAsync(query.Page, cancellationToken);

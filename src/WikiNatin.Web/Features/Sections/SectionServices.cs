@@ -7,6 +7,7 @@ public static class SectionServices
         .AddScoped<HoldPlaceHandler>()
         .AddScoped<CreateSectionHandler>()
         .AddScoped<RenameSectionHandler>()
+        .AddScoped<ReorderItemHandler>()
         .AddScoped<CountInsideHandler>()
         .AddScoped<DeleteSectionHandler>()
         .AddScoped<GetSectionHandler>()

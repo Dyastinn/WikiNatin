@@ -17,6 +17,10 @@ public class NewModel(
     [BindProperty(SupportsGet = true, Name = "section")]
     public long? SectionId { get; set; }
 
+    // The item to put it below, as ?below=7. Without it, the end.
+    [BindProperty(SupportsGet = true, Name = "below")]
+    public long? BelowId { get; set; }
+
     [BindProperty]
     public PageForm Form { get; set; } = new();
 
@@ -35,7 +39,7 @@ public class NewModel(
         }
 
         var result = await createPage.HandleAsync(
-            new CreatePageCommand(spaceId, Form.Title!, Form.Html, SectionId), cancellationToken);
+            new CreatePageCommand(spaceId, Form.Title!, Form.Html, SectionId, BelowId), cancellationToken);
 
         switch (result.Status)
         {

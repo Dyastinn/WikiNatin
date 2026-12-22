@@ -16,6 +16,9 @@ public class Node
     // The name of a section. For a page, the title of its newest revision, so lists don't have to read those.
     public required string Title { get; set; }
 
+    // The order among what is in the same space or section. Lower comes first. Numbers can be missing.
+    public int Position { get; set; }
+
     // Empty for sections from before this was stored.
     public DateTimeOffset? CreatedAt { get; set; }
 

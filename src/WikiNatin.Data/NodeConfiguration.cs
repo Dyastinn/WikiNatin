@@ -12,8 +12,8 @@ public class NodeConfiguration : IEntityTypeConfiguration<Node>
 
         node.HasOne(n => n.Parent).WithMany().HasForeignKey(n => n.ParentId);
 
-        // Lists what is in a space or section in order of title.
-        node.HasIndex(n => new { n.SpaceId, n.ParentId, n.Title });
+        // Lists what is in a space or section in order.
+        node.HasIndex(n => new { n.SpaceId, n.ParentId, n.Position });
 
         // Hides what is deleted, and what is in a deleted space, from every LINQ query.
         node.HasQueryFilter(n => n.DeletedAt == null && n.Space.DeletedAt == null);

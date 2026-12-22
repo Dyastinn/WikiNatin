@@ -55,7 +55,7 @@ flowchart TD
     DeletePage -->|Cancel| Page
 ```
 
-After deleting a page or section, you go to the section it was in, or to the space.
+On a space or section page you can also drag items into another order, or add a page or section below one of them. After deleting a page or section, you go to the section it was in, or to the space.
 
 ## Writing and saving a page
 
@@ -100,10 +100,11 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Space | `/spaces/{id}/{slug}` |
 | Edit space | `/spaces/edit/{id}` |
 | Delete space | `/spaces/delete/{id}` |
-| New section | `/sections/new/{space id}`, or with `?section={id}` inside a section |
+| New section | `/sections/new/{space id}`, or with `?section={id}` inside a section and `&below={id}` under another item |
 | Section | `/sections/{id}/{slug}` |
 | Rename section | `/sections/rename/{id}` |
 | Delete section | `/sections/delete/{id}` |
+| Change the order | `/sections/reorder/{id}` (only receives forms) |
 | Sidebar, one section | `/sections/tree/{id}` (only a piece of a page, loaded by htmx) |
 | New page | `/pages/new/{space id}`, or with `?section={id}` inside a section |
 | Page | `/pages/{id}/{slug}` |

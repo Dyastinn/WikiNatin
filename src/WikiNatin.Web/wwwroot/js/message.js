@@ -1,4 +1,6 @@
 // The X on the message that something was saved. Without a click, the message goes away by itself (components.css).
-for (const message of document.querySelectorAll(".message")) {
-    message.querySelector(".message-close").addEventListener("click", () => message.remove());
-}
+document.addEventListener("click", (event) => {
+    if (event.target.closest(".message-close")) {
+        event.target.closest(".message").remove();
+    }
+});

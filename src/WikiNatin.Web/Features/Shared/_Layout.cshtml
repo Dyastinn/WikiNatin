@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
     <script type="module" src="~/js/local-time.js" asp-append-version="true"></script>
+    <script type="module" src="~/js/message.js" asp-append-version="true"></script>
     @if (hasSidebar)
     {
         @* Without these settings, htmx uses inline styles and eval, which our security policy blocks. *@
@@ -42,10 +43,12 @@
     <main class="content">
         @RenderBody()
     </main>
-    @if (TempData[Messages.Key] is string message)
-    {
-        <partial name="Components/_Message" model="Text[message].Value" />
-    }
+    <div id="message">
+        @if (TempData[Messages.Key] is string message)
+        {
+            <partial name="Components/_Message" model="Text[message].Value" />
+        }
+    </div>
     <partial name="Components/_BackToTop" />
 </body>
 </html>

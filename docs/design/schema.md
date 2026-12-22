@@ -24,6 +24,7 @@ erDiagram
         bigint parent_id FK "the section it is in, empty = top level"
         integer kind "0 = page, 1 = section"
         varchar title "section name, or newest page title"
+        integer position "order in its space or section"
         timestamptz created_at "empty for older sections"
         bigint created_by_id "empty until sign-in exists"
         timestamptz deleted_at "empty = not deleted"
@@ -55,7 +56,7 @@ erDiagram
 | --- | --- |
 | `spaces.slug` is unique | Two spaces never get the same readable address |
 | `page_revisions.node_id` + `number` is unique | When two people save at the same moment, only one succeeds |
-| `nodes.space_id` + `parent_id` + `title` has an index | Listing what is in a space or section stays fast |
+| `nodes.space_id` + `parent_id` + `position` has an index | Listing what is in a space or section stays fast |
 
 The app, not the database, checks that a parent is a section in the same space (`CheckPlaceHandler`).
 
@@ -63,6 +64,6 @@ The app, not the database, checks that a parent is a section in the same space (
 
 Pages need no `rowversion` column: the unique revision number already stops the second save, and both texts are kept. Spaces have no such check, so the last save wins. When moving sections (Milestone 3) and permissions (Milestone 5) need one, Postgres has a hidden `xmin` column that EF Core can use as a row version.
 
-Adding to a space and deleting a section lock the row of the space for a moment (`HoldPlaceHandler`, `DeleteSectionHandler`). So a page saved while its section is being deleted is either deleted with it or refused, never left behind. Moving sections needs the same lock.
+Adding, reordering and deleting sections lock the row of the space for a moment (`LockTreeAsync`), so these happen one at a time. So a page saved while its section is being deleted is either deleted with it or refused, never left behind. Moving sections needs the same lock.
 
 EF Core also keeps its own table, `__EFMigrationsHistory`, listing the migrations already applied.
