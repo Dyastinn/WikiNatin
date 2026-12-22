@@ -1,15 +1,27 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
+using WikiNatin.Web.Features.Roles;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Users;
 
-public class EditModel(GetUserHandler getUser, EditUserHandler editUser, IStringLocalizer text) : PageModel
+public class EditModel(
+    GetUserHandler getUser,
+    ListRoleChoicesHandler listRoleChoices,
+    EditUserHandler editUser,
+    IStringLocalizer text) : PageModel
 {
     [BindProperty]
     public UserForm Form { get; set; } = new();
+
+    [BindProperty]
+    public List<long> RoleIds { get; set; } = [];
+
+    public IReadOnlyList<RoleChoice> Roles { get; private set; } = [];
+
+    public bool IsLastAdmin { get; private set; }
 
     public UserDetails Details { get; private set; } = null!;
 
@@ -23,6 +35,7 @@ public class EditModel(GetUserHandler getUser, EditUserHandler editUser, IString
         }
 
         Form = new UserForm { Name = Details.Name, Email = Details.Email };
+        RoleIds = [.. Details.RoleIds];
         return Page();
     }
 
@@ -38,12 +51,16 @@ public class EditModel(GetUserHandler getUser, EditUserHandler editUser, IString
             return Page();
         }
 
-        switch (await editUser.HandleAsync(new EditUserCommand(id, Form.Name!, Form.Email!)))
+        switch (await editUser.HandleAsync(new EditUserCommand(id, Form.Name!, Form.Email!, RoleIds), cancellationToken))
         {
-            case SaveUserResult.NotFound:
+            case EditUserResult.NotFound:
                 return NotFound();
 
-            case SaveUserResult.EmailTaken:
+            case EditUserResult.LastAdmin:
+                IsLastAdmin = true;
+                return Page();
+
+            case EditUserResult.EmailTaken:
                 ModelState.AddModelError("Form.Email", text["Users.EmailTaken"]);
                 return Page();
 
@@ -57,6 +74,7 @@ public class EditModel(GetUserHandler getUser, EditUserHandler editUser, IString
     {
         var details = await getUser.HandleAsync(new GetUserQuery(id), cancellationToken);
         Details = details!;
+        Roles = await listRoleChoices.HandleAsync(cancellationToken);
         return details is not null;
     }
 }

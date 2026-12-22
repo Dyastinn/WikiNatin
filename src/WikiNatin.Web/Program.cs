@@ -2,6 +2,7 @@ using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Accounts;
 using WikiNatin.Web.Features.Pages;
+using WikiNatin.Web.Features.Roles;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Spaces;
 using WikiNatin.Web.Features.Users;
@@ -15,6 +16,7 @@ builder.Services.AddRazorPages(options =>
     {
         options.RootDirectory = "/Features";
         options.Conventions.AuthorizeFolder("/Users", IdentityServices.AdminOnly);
+        options.Conventions.AuthorizeFolder("/Roles", IdentityServices.AdminOnly);
     })
     .AddMvcOptions(options =>
     {
@@ -30,6 +32,7 @@ builder.Services.AddWikiData();
 builder.Services.AddWikiIdentity();
 builder.Services.AddAccounts();
 builder.Services.AddUsers();
+builder.Services.AddRoles();
 builder.Services.AddSpaces();
 builder.Services.AddSections();
 builder.Services.AddPages();

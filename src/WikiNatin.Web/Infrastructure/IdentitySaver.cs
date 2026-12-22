@@ -2,31 +2,31 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace WikiNatin.Web.Features.Users;
+namespace WikiNatin.Web.Infrastructure;
 
-public static class UserSaver
+public static class IdentitySaver
 {
-    // Identity looks whether the email is free, and then saves. When someone else takes it in between,
-    // the unique index in the database refuses the second one.
-    public static async Task<SaveUserResult> SaveAsync(Func<Task<IdentityResult>> save)
+    // False when the email or name is taken; duplicateCode is what Identity calls that. Identity looks first and then
+    // saves. When someone else takes it in between, the unique index in the database refuses the second one.
+    public static async Task<bool> SaveAsync(Func<Task<IdentityResult>> save, string duplicateCode)
     {
         try
         {
             var result = await save();
             if (result.Succeeded)
             {
-                return SaveUserResult.Saved;
+                return true;
             }
 
             var codes = result.Errors.Select(error => error.Code).ToList();
-            return codes.Contains(nameof(IdentityErrorDescriber.DuplicateEmail))
-                ? SaveUserResult.EmailTaken
+            return codes.Contains(duplicateCode)
+                ? false
                 : throw new InvalidOperationException(string.Join(", ", codes)); // The form has the same rules.
         }
         catch (DbUpdateException error)
             when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            return SaveUserResult.EmailTaken;
+            return false;
         }
     }
 }

@@ -11,6 +11,8 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
 {
     public string? Sample { get; }
 
+    public string SampleName { get; } = "IT";
+
     [Required]
     public string? RequiredSample { get; }
 

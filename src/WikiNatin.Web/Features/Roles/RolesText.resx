@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Roles.AdminNote" xml:space="preserve">
+    <value>Can do everything</value>
+  </data>
+  <data name="Roles.Create" xml:space="preserve">
+    <value>Create role</value>
+  </data>
+  <data name="Roles.Created" xml:space="preserve">
+    <value>Role created</value>
+  </data>
+  <data name="Roles.Delete" xml:space="preserve">
+    <value>Delete role</value>
+  </data>
+  <data name="Roles.DeleteNote" xml:space="preserve">
+    <value>Members: {0}. They keep their account.</value>
+  </data>
+  <data name="Roles.DeleteQuestion" xml:space="preserve">
+    <value>Delete “{0}”?</value>
+  </data>
+  <data name="Roles.Deleted" xml:space="preserve">
+    <value>Role deleted</value>
+  </data>
+  <data name="Roles.MemberCount" xml:space="preserve">
+    <value>Members: {0}</value>
+  </data>
+  <data name="Roles.Members" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="Roles.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Roles.NameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Roles.NameTaken" xml:space="preserve">
+    <value>Another role has this name.</value>
+  </data>
+  <data name="Roles.NameTooLong" xml:space="preserve">
+    <value>Use up to {1} characters.</value>
+  </data>
+  <data name="Roles.New" xml:space="preserve">
+    <value>New role</value>
+  </data>
+  <data name="Roles.NoMembers" xml:space="preserve">
+    <value>No members yet. Choose roles on the page of a user.</value>
+  </data>
+  <data name="Roles.Saved" xml:space="preserve">
+    <value>Role saved</value>
+  </data>
+  <data name="Roles.Title" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+</root>

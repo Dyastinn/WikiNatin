@@ -3,6 +3,7 @@
     var page = ViewContext.RouteData.Values["page"] as string ?? "";
     var isInSpaces = page == "/Index" || page.StartsWith("/Spaces/") || page.StartsWith("/Sections/") || page.StartsWith("/Pages/");
     var isInUsers = page.StartsWith("/Users/");
+    var isInRoles = page.StartsWith("/Roles/");
     var hasSidebar = IsSectionDefined("Sidebar");
 }
 <!DOCTYPE html>
@@ -42,6 +43,7 @@
                 @if (User.IsInRole(Role.Admin))
                 {
                     <a wiki-nav-item="@isInUsers" asp-page="/Users/List/List"><wiki-icon name="Users" />@Text["Users.Title"]</a>
+                    <a wiki-nav-item="@isInRoles" asp-page="/Roles/List/List"><wiki-icon name="Shield" />@Text["Roles.Title"]</a>
                 }
             </nav>
             <partial name="Accounts/_AccountMenu" />

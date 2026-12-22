@@ -48,6 +48,9 @@
   <data name="Users.GivePassword" xml:space="preserve">
     <value>Give this to {0}:</value>
   </data>
+  <data name="Users.LastAdmin" xml:space="preserve">
+    <value>This is the last Admin. Make someone else Admin first.</value>
+  </data>
   <data name="Users.Name" xml:space="preserve">
     <value>Name</value>
   </data>

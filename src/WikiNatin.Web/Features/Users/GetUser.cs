@@ -5,7 +5,7 @@ namespace WikiNatin.Web.Features.Users;
 
 public record GetUserQuery(long Id);
 
-public record UserDetails(long Id, string Name, string Email, bool IsDisabled);
+public record UserDetails(long Id, string Name, string Email, bool IsDisabled, IReadOnlyList<long> RoleIds);
 
 public class GetUserHandler(WikiDbContext db)
 {
@@ -13,6 +13,8 @@ public class GetUserHandler(WikiDbContext db)
     public Task<UserDetails?> HandleAsync(GetUserQuery query, CancellationToken cancellationToken) =>
         db.Users
             .Where(user => user.Id == query.Id)
-            .Select(user => new UserDetails(user.Id, user.Name, user.Email!, user.DisabledAt != null))
+            .Select(user => new UserDetails(
+                user.Id, user.Name, user.Email!, user.DisabledAt != null,
+                db.UserRoles.Where(member => member.UserId == user.Id).Select(member => member.RoleId).ToList()))
             .SingleOrDefaultAsync(cancellationToken);
 }

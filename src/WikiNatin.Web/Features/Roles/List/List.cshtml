@@ -1,0 +1,33 @@
+@page "/roles"
+@model ListModel
+@{
+    ViewData["Title"] = Text["Roles.Title"].Value;
+}
+
+<div class="heading">
+    <h1 class="page-title">@Text["Roles.Title"]</h1>
+    <div class="actions">
+        <a wiki-button="Primary" asp-page="/Roles/Create/New"><wiki-icon name="Plus" />@Text["Roles.New"]</a>
+    </div>
+</div>
+<hr>
+
+<ul class="rows">
+    @foreach (var role in Model.Roles.Items)
+    {
+        <li>
+            <a class="row-link" asp-page="/Roles/Edit/Edit" asp-route-id="@role.Id">
+                <wiki-icon name="Shield" />
+                <span class="row-text">
+                    <span class="row-title">@role.Name</span>
+                    @if (role.IsAdmin)
+                    {
+                        <small>@Text["Roles.AdminNote"]</small>
+                    }
+                </span>
+                <small>@Text["Roles.MemberCount", role.MemberCount]</small>
+            </a>
+        </li>
+    }
+</ul>
+<partial name="Components/_Pager" model="new Pager(Model.Roles.Page, Model.Roles.HasMore)" />

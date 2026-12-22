@@ -1,0 +1,10 @@
+@using WikiNatin.Web.Features.Roles
+@model RoleChecks
+
+<fieldset class="checks">
+    <legend>@Text["Roles.Title"]</legend>
+    @foreach (var role in Model.Roles)
+    {
+        <label class="check"><input type="checkbox" name="RoleIds" value="@role.Id" checked="@Model.Chosen.Contains(role.Id)">@role.Name</label>
+    }
+</fieldset>

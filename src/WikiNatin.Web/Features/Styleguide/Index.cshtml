@@ -1,5 +1,6 @@
 @page
 @using WikiNatin.Web.Features.Sections
+@using WikiNatin.Web.Features.Roles
 @model IndexModel
 @{
     ViewData["Title"] = Text["Styleguide.Title"].Value;
@@ -76,6 +77,7 @@
     <wiki-field for="RequiredSample" label="@Text["Styleguide.Sample"]" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" hint="@Text["Styleguide.Sample"]" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" multiline="true" />
+    <partial name="Roles/_RoleChecks" model="new RoleChecks([new(1, Model.SampleName), new(2, Model.SampleName)], [1])" />
     <wiki-check for="IsChecked" label="@Text["Styleguide.Sample"]" />
 </div>
 

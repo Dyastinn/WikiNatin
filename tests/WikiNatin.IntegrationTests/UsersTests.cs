@@ -149,12 +149,12 @@ public class UsersTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         var results = await Task.WhenAll(Enumerable.Range(1, 5).Select(async _ =>
         {
             await using var scope = app.Services.CreateAsyncScope();
-            return (await scope.ServiceProvider.GetRequiredService<CreateUserHandler>()
-                .HandleAsync(new CreateUserCommand("Ben", "ben@example.com"))).Result;
+            return await scope.ServiceProvider.GetRequiredService<CreateUserHandler>()
+                .HandleAsync(new CreateUserCommand("Ben", "ben@example.com"), CancellationToken.None);
         }));
 
-        Assert.Single(results, result => result == SaveUserResult.Saved);
-        Assert.Equal(4, results.Count(result => result == SaveUserResult.EmailTaken));
+        Assert.Single(results, created => created is not null);
+        Assert.Equal(2, (await ReadUsersAsync()).Count);
     }
 
     [Fact]

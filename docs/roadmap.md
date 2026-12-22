@@ -66,7 +66,7 @@ Features: [m4-accounts-and-roles.md](features/m4-accounts-and-roles.md)
 - [x] **27 Sign-in required everywhere** (F-42): signed-out visitors are sent to sign-in.
 - [x] **28 User admin** (F-43): Admin can create, edit and disable users.
 - [x] **29 Passwords** (F-44): temporary passwords must be changed at first sign-in.
-- [ ] **30 Roles** (F-45): Admin can create roles and put users in them.
+- [x] **30 Roles** (F-45): Admin can create roles and put users in them.
 - [ ] **31 Authorship** (F-46): pages and space cards show who last edited them, with a picture or their initial on a color.
 - [ ] **31a Drafts** (F-23): your text is saved by itself while you write.
 

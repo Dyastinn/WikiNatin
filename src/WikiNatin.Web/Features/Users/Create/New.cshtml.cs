@@ -1,34 +1,50 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
+using WikiNatin.Web.Features.Roles;
 
 namespace WikiNatin.Web.Features.Users;
 
-public class NewModel(CreateUserHandler createUser, IStringLocalizer text) : PageModel
+public class NewModel(
+    CreateUserHandler createUser, ListRoleChoicesHandler listRoleChoices, IStringLocalizer text) : PageModel
 {
     [BindProperty]
     public UserForm Form { get; set; } = new();
 
+    [BindProperty]
+    public List<long> RoleIds { get; set; } = [];
+
+    public IReadOnlyList<RoleChoice> Roles { get; private set; } = [];
+
     // Set once the user exists. Then the page shows the password instead of the form.
     public CreatedUser? Created { get; private set; }
 
-    public async Task<IActionResult> OnPostAsync()
+    public Task<IActionResult> OnGetAsync(CancellationToken cancellationToken) => ShowAsync(cancellationToken);
+
+    public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
-            return Page();
+            return await ShowAsync(cancellationToken);
         }
 
-        var created = await createUser.HandleAsync(new CreateUserCommand(Form.Name!, Form.Email!));
-        if (created.Result == SaveUserResult.EmailTaken)
+        var created = await createUser.HandleAsync(
+            new CreateUserCommand(Form.Name!, Form.Email!, RoleIds), cancellationToken);
+        if (created is null)
         {
             ModelState.AddModelError("Form.Email", text["Users.EmailTaken"]);
-            return Page();
+            return await ShowAsync(cancellationToken);
         }
 
         // Not a redirect, because the password must not be stored anywhere to show it on another page.
         Response.Headers.CacheControl = "no-store";
         Created = created;
+        return Page();
+    }
+
+    private async Task<IActionResult> ShowAsync(CancellationToken cancellationToken)
+    {
+        Roles = await listRoleChoices.HandleAsync(cancellationToken);
         return Page();
     }
 }
