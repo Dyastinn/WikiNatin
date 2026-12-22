@@ -1,0 +1,28 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = Text["Styleguide.Title"].Value;
+}
+
+<h1>@Text["Styleguide.Title"]</h1>
+
+<h2>@Text["Styleguide.Button"]</h2>
+<div class="actions">
+    @foreach (var kind in Enum.GetValues<ButtonKind>())
+    {
+        <button type="button" wiki-button="@kind">@Text["Styleguide.Sample"]</button>
+    }
+</div>
+
+<h2>@Text["Styleguide.Field"]</h2>
+<div class="form">
+    <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" />
+    <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" multiline="true" />
+</div>
+
+<h2>@Text["Styleguide.Panel"]</h2>
+<wiki-panel>@Text["Styleguide.Sample"]</wiki-panel>
+
+<h2>@Text["Styleguide.Alert"]</h2>
+<wiki-alert kind="Success">@Text["Styleguide.Sample"]</wiki-alert>
+<wiki-alert kind="Error">@Text["Styleguide.Sample"]</wiki-alert>

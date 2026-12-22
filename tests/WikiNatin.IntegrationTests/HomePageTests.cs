@@ -1,5 +1,4 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace WikiNatin.IntegrationTests;
 
@@ -9,7 +8,7 @@ public class HomePageTests
     public async Task Home_page_shows_name_and_tagline()
     {
         // Arrange
-        await using var application = new WebApplicationFactory<Program>();
+        await using var application = new TestApp();
         var client = application.CreateClient();
 
         // Act
@@ -26,10 +25,12 @@ public class HomePageTests
     [Theory]
     [InlineData("/css/tokens.css")]
     [InlineData("/css/base.css")]
-    public async Task Css_files_are_served(string path)
+    [InlineData("/css/components.css")]
+    [InlineData("/fonts/inter/InterVariable.woff2")]
+    public async Task Css_and_font_files_are_served(string path)
     {
         // Arrange
-        await using var application = new WebApplicationFactory<Program>();
+        await using var application = new TestApp();
         var client = application.CreateClient();
 
         // Act

@@ -3,19 +3,20 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@ViewData["Title"] - WikiNatin</title>
+    <title>@ViewData["Title"] - @Text["App.Name"]</title>
     <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
 </head>
 <body>
     <header>
-        <a href="/">WikiNatin</a>
+        <a href="/">@Text["App.Name"]</a>
     </header>
     <main>
         @RenderBody()
     </main>
     <footer>
-        Para sa mga susunod
+        @Text["App.Tagline"]
     </footer>
 </body>
 </html>

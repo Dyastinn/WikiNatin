@@ -26,9 +26,41 @@ tests/
   WikiNatin.IntegrationTests/   Testcontainers + real Postgres
 ```
 
-## No mediator
+## Slices and CQRS
 
-In Razor Pages, each PageModel already acts as the handler for its page. A mediator would add a second hop without removing any code. Put shared logic in plain injected classes (for example `PermissionService`), and add a mediator only if cross-cutting pipelines (validation, logging) start repeating. This is a style call; revisit it if pipelines start repeating.
+Each action in a feature has its own file, holding a query or command and its handler (D14):
+
+```
+Features/Spaces/
+  ListSpaces.cs       query: reads, changes nothing
+  CreateSpace.cs      command: changes data
+  New.cshtml(.cs)     the page: checks the form, then calls the handler
+  SpaceServices.cs    registers the handlers
+```
+
+- **Queries** never change data, and return small records with only the needed columns, not entities.
+- **Commands** change data and return only what the page needs next, such as the new id.
+- **Pages** hold no database code. They call the handler directly.
+
+There is no mediator: it would add a hop without removing code. There is also no second database for reads, because one Postgres is enough at wiki scale. Add a mediator only if the same extra step, such as logging, starts repeating in every handler.
+
+## Code rules
+
+Readable:
+
+- One class per file, named after what it does. `Program.cs` only lists what the app uses.
+- A page's code stays in its feature folder. Move code to a shared class when a second feature needs it, not before.
+- `Infrastructure/` holds what belongs to no feature, such as security headers and migrations.
+- Comments say why, not what. Text names in `UiText.resx` start with their feature (`Home.Title`).
+- `.editorconfig` sets the code style, and CI fails when the code doesn't follow it.
+
+Scalable:
+
+- Every list that can grow is paged in SQL, and only the needed columns are loaded.
+- No query inside a loop. Every column used to search, filter or sort a big table has an index.
+- Reads use `AsNoTracking` or a projection. All database calls are async and pass the cancellation token.
+- No data kept only in the app's memory, so a second copy of the app can run next to the first.
+- Slow work goes to the background, never inside a page request.
 
 ## Background work
 

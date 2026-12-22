@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/WikiNatin.Data/WikiNatin.Data.csproj" />
     <Project Path="src/WikiNatin.Web/WikiNatin.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/WikiNatin.IntegrationTests/WikiNatin.IntegrationTests.csproj" />
+    <Project Path="tests/WikiNatin.Tests/WikiNatin.Tests.csproj" />
   </Folder>
 </Solution>

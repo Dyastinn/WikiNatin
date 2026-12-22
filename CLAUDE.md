@@ -4,28 +4,25 @@ Open-source, self-hosted team wiki. .NET 10 (LTS), Razor Pages + htmx, PostgreSQ
 ## Reading the docs
 Read only what the task needs, not the whole docs/ folder.
 - docs/PLAN.md: overview, milestones and a table of which file holds what. Start here if unsure.
-- The current step is the highest-numbered file in docs/steps/. Its "Milestone" line names the docs/features/m<N>-*.md file to read.
+- The current step is the first unticked one in docs/roadmap.md. Its milestone heading links the docs/features/m<N>-*.md file to read.
 - Each features file starts with "Read with:", listing the docs/design/ files it needs. Read those, not the others.
 - docs/roadmap.md: every step in order, and ideas for later.
-- docs/decisions.md only when a decision (D1–D13) is referenced or questioned.
+- docs/decisions.md only when a decision (D1–D14) is referenced or questioned.
 - When a decision changes, update docs/decisions.md and every file that depends on it.
 
 ## How we work
-- I write the code. Explain each new concept before I build it, then review what I wrote.
-- Don't write feature code unless I ask. Short snippets that illustrate a concept are fine.
-- One step at a time. Stay inside the current step file's scope.
-- Label confidence (high / medium / low) and state tradeoffs.
+- Claude writes the code and the tests; I review.
+- Agile: build one feature at a time from docs/roadmap.md, in order. Each is finished end to end (page, data, tests) and usable before the next starts. Stop after each one so I can try it.
+- Run the full test suite and check the app itself before calling a step done, then tick it in the roadmap.
+- After each feature, say briefly what was built, what I should look at, and any decision or tradeoff worth knowing. No tutorials unless I ask.
+- Label confidence (high / medium / low) when a choice is uncertain.
 - Challenge my decisions when something looks wrong.
-
-## Teaching
-- I'm a beginner in Razor Pages, Docker Compose, EF Core migrations and Testcontainers.
-- Teach them one at a time, in that order. Each one must work before we start the next.
-- For each: what it is and why we need it, small examples, then check that I understood before I build with it.
+- Commit only when I say so, directly on main.
 
 ## Rules
-- Every feature with logic ships with tests in the same step, following docs/design/testing.md. When reviewing, name missing tests.
+- Every feature with logic ships with tests in the same step, following docs/design/testing.md.
 - Each step creates only the files, projects, packages, tables and components it uses. Anything for later waits for the step that first uses it.
-- Vertical slices under Features/. No mediator.
+- Vertical slices with light CQRS (D14): one query or command handler per action, called directly by the page. No mediator. Follow "Code rules" in docs/design/architecture.md.
 - Data access: LINQ first, then raw SQL, then a Postgres function created in a migration.
 - Every path that shows or changes content checks permissions, and each has a test.
 - .NET 10 only. No .NET preview features.

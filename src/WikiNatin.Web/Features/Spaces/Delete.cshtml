@@ -1,0 +1,15 @@
+@page "{id:long}"
+@model DeleteModel
+@{
+    ViewData["Title"] = Text["Spaces.Delete"].Value;
+}
+
+<h1>@Text["Spaces.Delete"]</h1>
+<p>@Text["Spaces.DeleteQuestion", Model.Space.Name]</p>
+
+<form method="post">
+    <div class="actions">
+        <button wiki-button="Danger">@Text["Spaces.Delete"]</button>
+        <a wiki-button="Link" asp-page="View" asp-route-id="@Model.Space.Id">@Text["App.Cancel"]</a>
+    </div>
+</form>

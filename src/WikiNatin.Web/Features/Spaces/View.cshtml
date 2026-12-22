@@ -1,0 +1,16 @@
+@page "/spaces/{id:long}/{slug?}"
+@model ViewModel
+@{
+    ViewData["Title"] = Model.Space.Name;
+}
+
+<h1>@Model.Space.Name</h1>
+@if (Model.Space.Description is not null)
+{
+    <p>@Model.Space.Description</p>
+}
+
+<div class="actions">
+    <a wiki-button="Secondary" asp-page="Edit" asp-route-id="@Model.Space.Id">@Text["App.Edit"]</a>
+    <a wiki-button="Link" asp-page="Delete" asp-route-id="@Model.Space.Id">@Text["App.Delete"]</a>
+</div>

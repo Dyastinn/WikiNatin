@@ -2,7 +2,7 @@
 
 All planned steps in build order, one line each. Tick a step when its tests and all earlier tests pass.
 
-This is the only list of steps. It's an overview, so later steps may be split, merged or reordered as we learn. The full file in `steps/` is written just before each step starts.
+This is the only list of steps. It's an overview, so later steps may be split, merged or reordered as we learn.
 
 Each step creates only the files, projects, packages, tables and components it uses. Where a line says "Creates", that is the first step that needs them.
 
@@ -20,21 +20,23 @@ Features: [m1-skeleton.md](features/m1-skeleton.md)
 
 - [x] **01 Empty web app**: one project builds, and the browser shows "Hello World!".
 - [x] **02 First test**: `dotnet test` checks that the home page answers. Creates the solution, `WikiNatin.IntegrationTests` and `Directory.Build.props`.
-- [ ] **03 Razor Pages: layout and home page** (F-01): the home page shows the name and tagline in the shared layout. Creates `tokens.css` and `base.css`.
-- [ ] **04 Resource files and Content Security Policy** (F-08, F-09): UI text comes from `.resx`, and the browser console shows no policy errors.
-- [ ] **05 Styleguide** (F-02): `/styleguide` shows the first two components, panel and alert, in Development only. Creates `components.css` and adds the Inter font.
-- [ ] **06 Docker Compose** (F-03, F-04): `docker compose up` starts the app and Postgres, and the data survives a restart.
-- [ ] **07 EF Core migrations** (F-05, F-06): the `spaces` table exists, and the home page and `/health` report the database status. Creates `WikiNatin.Data`.
-- [ ] **08 Testcontainers** (tests of F-05, F-06): tests start a real Postgres and apply the migrations.
+- [x] **03 Razor Pages: layout and home page** (F-01): the home page shows the name and tagline in the shared layout. Creates `tokens.css` and `base.css`.
+- [x] **04 Resource files and Content Security Policy** (F-08, F-09): UI text comes from `.resx`, and the browser console shows no policy errors.
+- [x] **05 Styleguide** (F-02): `/styleguide` shows the first two components, panel and alert, in Development only. Creates `components.css` and adds the Inter font.
+- [x] **06 Docker Compose** (F-03, F-04): `docker compose up` starts the app and Postgres, and the data survives a restart.
+- [x] **07 EF Core migrations** (F-05, F-06): the `spaces` table exists, and the home page and `/health` report the database status. Creates `WikiNatin.Data`.
+- [x] **08 Testcontainers** (tests of F-05, F-06): tests start a real Postgres and apply the migrations.
 - [ ] **09 CI** (F-07): every push to GitHub builds the app and runs all tests. Creates `global.json`, `LICENSE` and a short `README.md`.
 
 ## Milestone 2: Spaces and pages
 
 Features: [m2-spaces-and-pages.md](features/m2-spaces-and-pages.md)
 
+Built as working features: **Spaces** (steps 11 and 12) first, then **Pages** (steps 10, 13 and 14), then the rest one by one.
+
 - [ ] **10 Tiptap bundle check** (F-14, first part): in a throwaway folder outside the repo, Tiptap runs from one file under our Content Security Policy (checked by hand). Nothing is committed yet.
-- [ ] **11 List and create spaces** (F-10, F-11): you can create a space and see it on the home page. Creates `WikiNatin.Tests`, and the button and text field components.
-- [ ] **12 Edit and delete spaces** (F-12, F-13): you can rename a space, and a deleted one disappears.
+- [x] **11 List and create spaces** (F-10, F-11): you can create a space and see it on the home page. Creates `WikiNatin.Tests`, and the button and text field components.
+- [x] **12 Edit and delete spaces** (F-12, F-13): you can rename a space, and a deleted one disappears.
 - [ ] **13 Sanitizer and plain text** (F-17, F-21): unit tests prove dangerous HTML is removed and plain text is extracted.
 - [ ] **14 Create and view a page** (F-14, F-15): you can write a page in Tiptap and open it at its own address. Adds the Tiptap file.
 - [ ] **15 Edit a page with revisions** (F-16): each save makes a new revision.
@@ -99,7 +101,7 @@ Features: [m7-uploads.md](features/m7-uploads.md)
 - [ ] **49 Images in the editor** (F-70): you can paste or drop an image into a page.
 - [ ] **50 Keeping files** (F-75): old revisions still show their images.
 
-## Milestone 8: v1 for our team
+## Milestone 8: v1 release
 
 Features: [m8-v1-release.md](features/m8-v1-release.md)
 
@@ -109,7 +111,7 @@ Features: [m8-v1-release.md](features/m8-v1-release.md)
 - [ ] **54 Upgrade** (F-82): a new image updates an existing install and keeps its data.
 - [ ] **55 Install guide and README** (F-83, F-84): someone else can install WikiNatin by following the guide.
 - [ ] **56 Finish the question log** (F-89): at least 30 anonymized questions are committed.
-- [ ] **57 First real content** (F-88): Our team is using WikiNatin, and **v1 ships**.
+- [ ] **57 First real content** (F-88): the first team is using WikiNatin, and **v1 ships**.
 
 ## Milestone 9: AI search (v1.1)
 

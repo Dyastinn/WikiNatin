@@ -1,0 +1,23 @@
+namespace WikiNatin.IntegrationTests;
+
+public class SecurityHeaderTests
+{
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/css/base.css")]
+    [InlineData("/nothing-here")]
+    public async Task Every_response_has_a_content_security_policy(string path)
+    {
+        // Arrange
+        await using var application = new TestApp();
+        var client = application.CreateClient();
+
+        // Act
+        var response = await client.GetAsync(path);
+
+        // Assert
+        var policy = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
+        Assert.Contains("default-src 'self'", policy);
+        Assert.DoesNotContain("unsafe", policy);
+    }
+}

@@ -17,8 +17,9 @@ Confirmed Dec 16, 2026; D13 added Dec 22, 2026. Features depend on these answers
 | D9 | Anonymous (signed-out) reading? | Off in v1. Every page needs sign-in. | High |
 | D10 | Database migrations on upgrade? | The app applies pending migrations at startup, so an upgrade is "pull the new image, restart". | Medium |
 | D11 | Who can see `/styleguide`? | Development environment only. | High |
-| D12 | What language is our content in? | Mostly Taglish, with misspellings and short forms, so real test questions are collected from M1 on (F-89), not at M9. | High |
+| D12 | What language is the content in? | Mostly Taglish, with misspellings and short forms, so real test questions are collected from M1 on (F-89), not at M9. | High |
 | D13 | What does someone see above a section or page they were given, if they can't view its parents? | The names of its ancestors only, as plain labels that aren't links, in the home page list, sidebar and breadcrumbs. Opening an ancestor still returns 404, and nothing else inside it is shown. Without this, a section-only grant has no way in. | High |
+| D14 | How is feature code organized? | Vertical slices with light CQRS: each action has its own file with a **query** (reads) or a **command** (writes) and its handler. Pages call handlers directly, without a mediator, and both sides use the same database. | High |
 
 ## Project decisions
 
@@ -31,4 +32,5 @@ Confirmed Dec 16, 2026; D13 added Dec 22, 2026. Features depend on these answers
 
 ## Still open
 
+- [ ] Check the first install's server RAM, and whether another machine can run Ollama.
 - [ ] Create the GitHub repo and check the domains before announcing the name.

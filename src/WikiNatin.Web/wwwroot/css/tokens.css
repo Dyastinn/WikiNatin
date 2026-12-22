@@ -4,12 +4,18 @@
     --color-muted: #4b5563;
     --color-border: #e5e7eb;
     --color-accent: #1d4ed8;
+    --color-success-text: #166534;
+    --color-success-bg: #f0fdf4;
+    --color-error-text: #991b1b;
+    --color-error-bg: #fef2f2;
 
     --space-1: 4px;
     --space-2: 8px;
     --space-4: 16px;
     --space-6: 24px;
 
-    --font-body: system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
     --text-body: 14px;
+
+    --radius: 8px;
 }
