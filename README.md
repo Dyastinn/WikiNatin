@@ -15,6 +15,12 @@ docker compose up --build
 
 Then open <http://localhost:8090>. The first time, it asks you to create the Admin account. Do this right away: whoever opens it first becomes Admin.
 
+An Admin who forgot their password gets a temporary one with this command:
+
+```sh
+docker compose exec app dotnet WikiNatin.Web.dll reset-password ana@example.com
+```
+
 ## Develop
 
 You need the .NET 10 SDK and Docker. The tests start their own Postgres.

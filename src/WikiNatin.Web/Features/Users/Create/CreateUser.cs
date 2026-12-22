@@ -13,7 +13,7 @@ public class CreateUserHandler(UserManager<User> users, ILogger<CreateUserHandle
     public async Task<CreatedUser> HandleAsync(CreateUserCommand command)
     {
         var email = command.Email.Trim();
-        var user = new User { Name = command.Name.Trim(), Email = email, UserName = email };
+        var user = new User { Name = command.Name.Trim(), Email = email, UserName = email, MustChangePassword = true };
         var password = TemporaryPassword.Create();
         var result = await UserSaver.SaveAsync(() => users.CreateAsync(user, password));
         if (result != SaveUserResult.Saved)

@@ -307,6 +307,10 @@
     --icon: url("../icons/italic.svg");
 }
 
+.icon-key-round {
+    --icon: url("../icons/key-round.svg");
+}
+
 .icon-library {
     --icon: url("../icons/library.svg");
 }

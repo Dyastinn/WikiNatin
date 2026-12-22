@@ -9,6 +9,9 @@ public class User : IdentityUser<long>
     // Shown to others.
     public required string Name { get; set; }
 
+    // The password came from an Admin or the server, so the user has to choose their own first.
+    public bool MustChangePassword { get; set; }
+
     // A disabled user can't sign in. Users are never deleted, because pages say who wrote them.
     public DateTimeOffset? DisabledAt { get; set; }
 }

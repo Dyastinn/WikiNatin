@@ -21,6 +21,7 @@ public enum IconName
     History,
     Info,
     Italic,
+    KeyRound,
     Library,
     Link,
     List,

@@ -7,5 +7,6 @@ public static class UserServices
         .AddScoped<GetUserHandler>()
         .AddScoped<CreateUserHandler>()
         .AddScoped<EditUserHandler>()
-        .AddScoped<DisableUserHandler>();
+        .AddScoped<DisableUserHandler>()
+        .AddScoped<ResetPasswordHandler>();
 }

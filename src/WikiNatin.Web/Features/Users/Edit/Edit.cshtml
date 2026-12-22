@@ -10,6 +10,9 @@
         @if (!Model.IsSelf)
         {
             <div class="actions">
+                <form method="post" action="@Url.Page("/Users/ResetPassword/ResetPassword", new { id = Model.Details.Id })" asp-antiforgery="true">
+                    <button wiki-button="Secondary">@Text["Users.ResetPassword"]</button>
+                </form>
                 <form method="post" action="@Url.Page("/Users/Disable/Disable", new { id = Model.Details.Id })" asp-antiforgery="true">
                     @if (Model.Details.IsDisabled)
                     {

@@ -1,13 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Accounts;
 
 // Only there until the first account exists (SetupFilter).
 [AllowAnonymous]
-public class SetupModel(CreateFirstAdminHandler createFirstAdmin, SignInHandler signIn) : PageModel
+public class SetupModel(
+    CreateFirstAdminHandler createFirstAdmin, SignInHandler signIn, IStringLocalizer text) : PageModel
 {
     [BindProperty]
     public SetupForm Form { get; set; } = new();
@@ -20,9 +22,14 @@ public class SetupModel(CreateFirstAdminHandler createFirstAdmin, SignInHandler 
         }
 
         var command = new CreateFirstAdminCommand(Form.Name!, Form.Email!, Form.Password!);
-        if (!await createFirstAdmin.HandleAsync(command, cancellationToken))
+        switch (await createFirstAdmin.HandleAsync(command, cancellationToken))
         {
-            return NotFound();
+            case CreateFirstAdminResult.AlreadySetUp:
+                return NotFound();
+
+            case CreateFirstAdminResult.PasswordTooCommon:
+                ModelState.AddModelError("Form.Password", text["Accounts.PasswordCommon"]);
+                return Page();
         }
 
         await signIn.HandleAsync(new SignInCommand(Form.Email!, Form.Password!, IsRemembered: false));

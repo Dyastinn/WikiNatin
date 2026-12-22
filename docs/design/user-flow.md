@@ -99,6 +99,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Sign out | `/signout` (only receives forms) |
 | Every page needs signing in, except sign-in and setup | |
 | Users, only for Admin | `/users`, `/users/new`, `/users/edit/{id}` |
+| Change password | `/password`. With a temporary password, every other page leads here |
 | Setup, only until the first account exists | `/setup` |
 | Home | `/` |
 | New space | `/spaces/new` |

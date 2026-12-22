@@ -3,6 +3,7 @@
 <details class="menu account-menu">
     <summary wiki-button="Secondary" title="@User.GetDisplayName()"><wiki-icon name="CircleUser" /><span class="account-name">@User.GetDisplayName()</span></summary>
     <div class="menu-items">
+        <a class="menu-item" asp-page="/Accounts/Password/Password"><wiki-icon name="KeyRound" />@Text["Accounts.ChangePassword"]</a>
         <form method="post" asp-page="/Accounts/SignOut/SignOut">
             <button class="menu-item"><wiki-icon name="LogOut" />@Text["Accounts.SignOut"]</button>
         </form>

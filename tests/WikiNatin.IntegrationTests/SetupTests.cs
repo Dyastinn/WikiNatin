@@ -84,7 +84,8 @@ public class SetupTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
                 new CreateFirstAdminCommand($"Person {number}", $"{number}@example.com", Password), CancellationToken.None);
         }));
 
-        Assert.Single(results, isCreated => isCreated);
+        Assert.Single(results, result => result == CreateFirstAdminResult.Created);
+        Assert.Equal(4, results.Count(result => result == CreateFirstAdminResult.AlreadySetUp));
         Assert.Equal(1, await CountUsersAsync());
     }
 
@@ -94,10 +95,13 @@ public class SetupTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     [InlineData("Form.Email", "ana", "Enter a valid email.")]
     [InlineData("Form.Password", "", "Enter a password.")]
     [InlineData("Form.Password", "elevenchars", "Use 12 to 128 characters.")]
+    [InlineData("Form.Password", "Qwerty123456", "easy to guess")]
     [InlineData("Form.RepeatPassword", "something else", "The passwords are not the same.")]
     public async Task Bad_input_is_refused(string field, string value, string error)
     {
-        var response = await SubmitAsync((field, value));
+        var response = await SubmitAsync(error == "easy to guess"
+            ? [(field, value), ("Form.RepeatPassword", value)]
+            : [(field, value)]);
 
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains(error, html);

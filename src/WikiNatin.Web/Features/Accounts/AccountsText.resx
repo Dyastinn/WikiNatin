@@ -12,6 +12,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Accounts.ChangePassword" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="Accounts.CurrentPassword" xml:space="preserve">
+    <value>Current password</value>
+  </data>
   <data name="Accounts.Email" xml:space="preserve">
     <value>Email</value>
   </data>
@@ -27,17 +33,35 @@
   <data name="Accounts.NameRequired" xml:space="preserve">
     <value>Enter a name.</value>
   </data>
+  <data name="Accounts.NewPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
   <data name="Accounts.Password" xml:space="preserve">
     <value>Password</value>
   </data>
+  <data name="Accounts.PasswordChanged" xml:space="preserve">
+    <value>Password changed</value>
+  </data>
+  <data name="Accounts.PasswordCommon" xml:space="preserve">
+    <value>This password is easy to guess. Choose another one.</value>
+  </data>
   <data name="Accounts.PasswordHint" xml:space="preserve">
     <value>{0} characters or more</value>
+  </data>
+  <data name="Accounts.PasswordIsTemporary" xml:space="preserve">
+    <value>Your password is temporary. Choose your own to continue.</value>
   </data>
   <data name="Accounts.PasswordLength" xml:space="preserve">
     <value>Use {2} to {1} characters.</value>
   </data>
   <data name="Accounts.PasswordRequired" xml:space="preserve">
     <value>Enter a password.</value>
+  </data>
+  <data name="Accounts.PasswordSame" xml:space="preserve">
+    <value>Choose a password that is not the current one.</value>
+  </data>
+  <data name="Accounts.PasswordWrong" xml:space="preserve">
+    <value>This is not your current password.</value>
   </data>
   <data name="Accounts.PasswordsDiffer" xml:space="preserve">
     <value>The passwords are not the same.</value>

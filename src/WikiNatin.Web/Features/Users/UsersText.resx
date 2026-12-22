@@ -57,6 +57,12 @@
   <data name="Users.New" xml:space="preserve">
     <value>New user</value>
   </data>
+  <data name="Users.PasswordReset" xml:space="preserve">
+    <value>Password reset</value>
+  </data>
+  <data name="Users.ResetPassword" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
   <data name="Users.Saved" xml:space="preserve">
     <value>User saved</value>
   </data>

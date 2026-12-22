@@ -35,6 +35,7 @@ public static class IdentityServices
             })
             .AddRoles<Role>()
             .AddEntityFrameworkStores<WikiDbContext>()
+            .AddPasswordValidator<CommonPasswordCheck>()
             .AddSignInManager()
             .AddClaimsPrincipalFactory<UserClaimsFactory>();
 

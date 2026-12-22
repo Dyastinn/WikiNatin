@@ -7,5 +7,7 @@ public static class AccountServices
         .AddScoped<IsSetUpHandler>()
         .AddScoped<CreateFirstAdminHandler>()
         .AddScoped<SetupFilter>()
-        .AddScoped<SignInHandler>();
+        .AddScoped<SignInHandler>()
+        .AddScoped<PasswordFilter>()
+        .AddScoped<ChangePasswordHandler>();
 }

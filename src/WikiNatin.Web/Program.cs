@@ -16,7 +16,11 @@ builder.Services.AddRazorPages(options =>
         options.RootDirectory = "/Features";
         options.Conventions.AuthorizeFolder("/Users", IdentityServices.AdminOnly);
     })
-    .AddMvcOptions(options => options.Filters.AddService<SetupFilter>())
+    .AddMvcOptions(options =>
+    {
+        options.Filters.AddService<SetupFilter>();
+        options.Filters.AddService<PasswordFilter>();
+    })
     .AddDataAnnotationsLocalization(options =>
         options.DataAnnotationLocalizerProvider = (_, factory) => new FeatureText(factory));
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
@@ -36,6 +40,11 @@ builder.Services.AddHealthChecks().AddCheck<DatabaseStatus>("database");
 
 var app = builder.Build();
 
+if (ServerCommands.IsCommand(args))
+{
+    return await ServerCommands.RunAsync(app.Services, args, Console.Out);
+}
+
 app.UseSecurityHeaders();
 app.UseStaticFiles();
 app.UseAuthentication();
@@ -44,3 +53,4 @@ app.MapHealthChecks("/health").AllowAnonymous();
 app.MapRazorPages();
 
 app.Run();
+return 0;

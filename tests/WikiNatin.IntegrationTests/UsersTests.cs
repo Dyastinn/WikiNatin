@@ -55,7 +55,7 @@ public class UsersTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         var id = await GetIdAsync("ben@example.com");
         var ben = app.CreateSignedOutClient();
         await SignInAsync(ben, "ben@example.com", password);
-        Assert.Equal("/", await GetPathAsync(ben, "/"));
+        Assert.Equal("/password", await GetPathAsync(ben, "/"));
 
         await SetDisabledAsync(id, true);
         Assert.Equal("/signin", await GetPathAsync(ben, "/"));
