@@ -1,6 +1,6 @@
 # Decisions
 
-Confirmed Dec 16, 2026; D13 added Dec 22, 2026. Features depend on these answers; changing one means updating every file that uses it.
+Confirmed Dec 16, 2026; D13 to D15 added Dec 22, 2026. Features depend on these answers; changing one means updating every file that uses it.
 
 ## Product decisions
 
@@ -20,12 +20,13 @@ Confirmed Dec 16, 2026; D13 added Dec 22, 2026. Features depend on these answers
 | D12 | What language is the content in? | Mostly Taglish, with misspellings and short forms, so real test questions are collected from M1 on (F-89), not at M9. | High |
 | D13 | What does someone see above a section or page they were given, if they can't view its parents? | The names of its ancestors only, as plain labels that aren't links, in the home page list, sidebar and breadcrumbs. Opening an ancestor still returns 404, and nothing else inside it is shown. Without this, a section-only grant has no way in. | High |
 | D14 | How is feature code organized? | Vertical slices with light CQRS: each action has its own folder, and a file with a **query** (reads) or a **command** (writes) and its handler. Pages call handlers directly, without a mediator, and both sides use the same database. | High |
+| D15 | Can a section be private inside a space others can view? | Yes, a section or page can be **private**: access from above stops there, and only grants on it or inside it count. Admin still sees it. There are no "deny" rules, so who can see something stays easy to answer: look up from the item until the first private one. | High |
 
 ## Project decisions
 
 - **Runtime:** .NET 10 (LTS); one planned upgrade to .NET 12 (LTS) after Nov 2027. .NET is final for WikiNatin.
 - **Front end:** no Node or JavaScript build; our own CSS, not Bootstrap, Tailwind or daisyUI. See [design/ui.md](design/ui.md).
-- **Permissions** stay allow-only; private content goes in its own restricted space.
+- **Permissions** stay allow-only, with private sections and pages as the one way to stop access from above (D15).
 - **Question log:** the real questions stay outside this public repo. Only an anonymized set, with made-up sample pages, is committed under `docs/eval/` (F-89).
 - **License:** MIT, for the widest adoption. Anyone may sell a closed copy, which is accepted.
 - **Name:** no GitHub repository or user and no NuGet package uses WikiNatin as of Dec 16, 2026. Domains are not checked yet.

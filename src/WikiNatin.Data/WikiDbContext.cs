@@ -13,15 +13,31 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public DbSet<Node> Nodes => Set<Node>();
     public DbSet<PageRevision> PageRevisions => Set<PageRevision>();
     public DbSet<PageDraft> PageDrafts => Set<PageDraft>();
+    public DbSet<Grant> Grants => Set<Grant>();
 
     // The keys for the sign-in cookie and the forms.
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    // The access check (docs/design/permissions.md). These are functions in the database, for use inside a query.
+    // Admin can do everything. What is deleted or doesn't exist gives None, also for Admin.
+    public AccessLevel AccessToSpace(long userId, long spaceId) => throw new NotSupportedException();
+
+    public AccessLevel AccessToNode(long userId, long nodeId) => throw new NotSupportedException();
+
+    // Every section and page the user can at least view. Without a space, in all of them.
+    public IQueryable<NodeAccess> AccessInSpaces(long userId, long? spaceId) =>
+        FromExpression(() => AccessInSpaces(userId, spaceId));
 
     // Each table is described in its own <Entity>Configuration class.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(WikiDbContext).Assembly);
+
+        modelBuilder.HasDbFunction(typeof(WikiDbContext).GetMethod(nameof(AccessToSpace))!).HasName("access_to_space");
+        modelBuilder.HasDbFunction(typeof(WikiDbContext).GetMethod(nameof(AccessToNode))!).HasName("access_to_node");
+        modelBuilder.HasDbFunction(typeof(WikiDbContext).GetMethod(nameof(AccessInSpaces))!).HasName("access_in_spaces");
+        modelBuilder.Entity<NodeAccess>().HasNoKey().ToTable((string?)null);
 
         // Identity's own tables, with names like ours. It would call them AspNetUserRoles and so on.
         modelBuilder.Entity<IdentityUserRole<long>>().ToTable("user_roles");

@@ -7,6 +7,9 @@ erDiagram
     spaces ||--o{ nodes : "contains"
     nodes |o--o{ nodes : "section contains"
     nodes ||--o{ page_revisions : "has versions"
+    spaces |o--o{ grants : "opened by"
+    nodes |o--o{ grants : "opened by"
+    roles ||--o{ grants : "gets"
     users |o--o{ page_revisions : "saved"
     users ||--o{ page_drafts : "is writing"
     nodes |o--o{ page_drafts : "page or section"
@@ -31,6 +34,7 @@ erDiagram
         integer kind "0 = page, 1 = section"
         varchar title "section name, or newest page title"
         integer position "order in its space or section"
+        boolean is_private "access from above stops here"
         timestamptz created_at "empty for older sections"
         bigint created_by_id FK "the user, empty for older content"
         timestamptz deleted_at "empty = not deleted"
@@ -45,6 +49,14 @@ erDiagram
         text plain_text "for search"
         timestamptz created_at
         bigint author_id FK "the user, empty for older versions"
+    }
+
+    grants {
+        bigint id PK
+        bigint role_id FK
+        bigint space_id FK "either this"
+        bigint node_id FK "or this, a section or page"
+        integer level "1 = view, 2 = edit, 3 = manage"
     }
 
     page_drafts {
@@ -66,7 +78,8 @@ erDiagram
 - A **page** is one row in `nodes`, plus one row in `page_revisions` for every save.
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
-- Apart from drafts, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
+- A **grant** gives a role access to a space, section or page and what is in it ([permissions.md](permissions.md)). The functions `access_to_space`, `access_to_node` and `access_in_spaces` answer who can do what.
+- Apart from drafts, accounts and grants, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
 - Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above.
 
 ## Rules and indexes
@@ -76,6 +89,7 @@ erDiagram
 | `spaces.slug` is unique | Two spaces never get the same readable address |
 | `page_revisions.node_id` + `number` is unique | When two people save at the same moment, only one succeeds |
 | `page_drafts.user_id` + `page_id` + `space_id` + `section_id` is unique, and empty counts as equal | One draft for each person and place |
+| `grants.role_id` + `space_id` + `node_id` is unique, and exactly one place is filled in | A role has one level in a place |
 | `nodes.space_id` + `parent_id` + `position` has an index | Listing what is in a space or section stays fast |
 
 The app, not the database, checks that a parent is a section in the same space (`CheckPlaceHandler`).

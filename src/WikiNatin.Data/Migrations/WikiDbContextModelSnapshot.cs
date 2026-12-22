@@ -175,6 +175,54 @@ namespace WikiNatin.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.Grant", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer")
+                        .HasColumnName("level");
+
+                    b.Property<long?>("NodeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("node_id");
+
+                    b.Property<long>("RoleId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("role_id");
+
+                    b.Property<long?>("SpaceId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("space_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_grants");
+
+                    b.HasIndex("NodeId")
+                        .HasDatabaseName("ix_grants_node_id");
+
+                    b.HasIndex("SpaceId")
+                        .HasDatabaseName("ix_grants_space_id");
+
+                    b.HasIndex("RoleId", "SpaceId", "NodeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_grants_role_id_space_id_node_id");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("RoleId", "SpaceId", "NodeId"), false);
+
+                    b.ToTable("grants", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_grants_level", "level BETWEEN 1 AND 3");
+
+                            t.HasCheckConstraint("ck_grants_one_place", "num_nonnulls(space_id, node_id) = 1");
+                        });
+                });
+
             modelBuilder.Entity("WikiNatin.Data.Node", b =>
                 {
                     b.Property<long>("Id")
@@ -195,6 +243,10 @@ namespace WikiNatin.Data.Migrations
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
+
+                    b.Property<bool>("IsPrivate")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_private");
 
                     b.Property<int>("Kind")
                         .HasColumnType("integer")
@@ -231,6 +283,19 @@ namespace WikiNatin.Data.Migrations
                         .HasDatabaseName("ix_nodes_space_id_parent_id_position");
 
                     b.ToTable("nodes", (string)null);
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.NodeAccess", b =>
+                {
+                    b.Property<int>("Level")
+                        .HasColumnType("integer")
+                        .HasColumnName("level");
+
+                    b.Property<long>("NodeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("node_id");
+
+                    b.ToTable((string)null);
                 });
 
             modelBuilder.Entity("WikiNatin.Data.PageDraft", b =>
@@ -589,6 +654,26 @@ namespace WikiNatin.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.Grant", b =>
+                {
+                    b.HasOne("WikiNatin.Data.Node", null)
+                        .WithMany()
+                        .HasForeignKey("NodeId")
+                        .HasConstraintName("fk_grants_nodes_node_id");
+
+                    b.HasOne("WikiNatin.Data.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_grants_asp_net_roles_role_id");
+
+                    b.HasOne("WikiNatin.Data.Space", null)
+                        .WithMany()
+                        .HasForeignKey("SpaceId")
+                        .HasConstraintName("fk_grants_spaces_space_id");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.Node", b =>

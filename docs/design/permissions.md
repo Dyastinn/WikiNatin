@@ -1,6 +1,6 @@
 # Permissions
 
-Access is allow-only and inherited: a grant on a space or section reaches everything below it, and a lower grant can only add people, never remove them. Grants go to roles only (D4).
+Access is allow-only and inherited: a grant on a space or section reaches everything below it, and a lower grant can only add people, never remove them. The one exception is a **private** section or page: access from above stops there (D15). Grants go to roles only (D4).
 
 ## Who can do what
 
@@ -10,20 +10,40 @@ D2:
 | --- | --- |
 | See a space, section, page, its revisions and attachments | view |
 | Create, edit and reorder pages and sections inside; upload | edit |
-| Delete, move (on item and destination, D3), change grants | manage |
+| Delete, move (on item and destination, D3), change grants, make private | manage |
 | Create spaces, manage users and roles | Admin |
 
 Admin skips every check (D1).
 
 ## How a check works
 
-A user can act on a node if any of their roles has a grant of the required level on that node or on any ancestor up to its space. That is one recursive query, which makes it the first candidate for a Postgres function (`can_view(user_id, node_id)` and a set version for lists).
+A user can act on a node if any of their roles has a grant of the required level on that node or on any ancestor up to its space. Going up stops at the first private item: grants on it still count, grants above it don't. With several grants, the highest level counts.
+
+These are Postgres functions, used through `WikiDbContext` inside LINQ queries:
+
+| In C# | Gives |
+| --- | --- |
+| `AccessToSpace(userId, spaceId)` | The level on a space |
+| `AccessToNode(userId, nodeId)` | The level on one section or page, for one item or a short list |
+| `AccessInSpaces(userId, spaceId)` | Every section and page the user can view, with the level. Without a space, everywhere |
+
+What is deleted or doesn't exist gives no access, also for Admin.
 
 Content a user can't view returns 404, not 403, so its existence and title stay hidden. The one exception is the ancestors of something the user can view (D13, below).
 
 ## What this implies
 
-Restriction must start at the top. To let someone see Section A but not Section B, keep the space's audience small and add that person on Section A only. The consequence is that a private subsection inside a widely shared space is impossible, since the parent's audience always comes along. This is accepted for v1. The usual workaround is a separate restricted space. Adding "restrict" grants later would change every query.
+To let someone see Section A but not Section B, add them on Section A only, not on the space. To hide one section from people who can view the space, make it private and add the roles that may open it.
+
+```
+Network            IT: view
+├── Wi-Fi          IT can view
+└── Passwords      private, IT Managers: edit. IT can't view it
+```
+
+- A private section can contain another private one. Each starts again with only its own grants.
+- Someone with manage on the space can't open a private section either, unless their role has a grant on it. So whoever makes something private must keep access themselves (F-58), and deleting or moving a section must say when it contains private items they can't see.
+- There are no "deny" rules for a single role.
 
 ## Showing the way to a granted section
 
@@ -43,13 +63,14 @@ Showing content (needs view):
 Changing content (needs the level in "Who can do what"), checked on the server when the request is handled, not only by hiding the button:
 
 - Create, edit and reorder pages and sections; restore a revision; edit a space
+- Save a draft, and show it again
 - Upload and delete files
 - Delete a space, section or page
 - Move, checked on the item and on the destination (D3)
-- Add, change and remove grants
+- Add, change and remove grants; make private
 
 A change to something the user can't view returns 404. If they can view it but lack the level, it returns 403.
 
 ## Testing
 
-A fixed test tree (space, two sibling sections, a subsection, pages) and a table of user, node and expected result, run against real Postgres. Every listed entry point gets a test that a user without access sees nothing, including the page title, except ancestor names under D13. Every listed change gets a test that a user one level short is refused and nothing is saved.
+A fixed test tree (two spaces, sibling sections, a subsection, a private section with a private page in it, pages) and a table of user, node and expected result, run against real Postgres. Every listed entry point gets a test that a user without access sees nothing, including the page title, except ancestor names under D13. Every listed change gets a test that a user one level short is refused and nothing is saved.

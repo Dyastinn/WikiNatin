@@ -19,6 +19,9 @@ public class Node
     // The order among what is in the same space or section. Lower comes first. Numbers can be missing.
     public int Position { get; set; }
 
+    // Access from above stops here: only grants on this item, or on something inside it, count (D15).
+    public bool IsPrivate { get; set; }
+
     // Empty for sections from before this was stored.
     public DateTimeOffset? CreatedAt { get; set; }
 

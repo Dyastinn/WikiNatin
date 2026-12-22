@@ -118,11 +118,11 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 | Table | Key columns | Purpose |
 | --- | --- | --- |
 | spaces | id, name, slug, description, created\_at, created\_by\_id (nullable until M4, D5), deleted\_at | Top-level containers |
-| nodes | id, space\_id, parent\_id (null = top level), kind (section or page), title, position, created\_at, created\_by\_id, deleted\_at | The tree of sections and pages. `position` is the order people gave, with sections and pages mixed |
+| nodes | id, space\_id, parent\_id (null = top level), kind (section or page), title, position, is\_private, created\_at, created\_by\_id, deleted\_at | The tree of sections and pages. `position` is the order people gave, with sections and pages mixed |
 | page\_revisions | id, node\_id, number (unique per node), title, html, plain\_text, author\_id (empty for versions from before accounts, D5), created\_at | Every saved version of a page. The highest number is the current one |
 | uploads | id, node\_id, file\_name, file\_path, mime\_type, size\_bytes, created\_at, deleted\_at | Images and attachments, on a Docker volume |
 | roles, user\_roles | role name; user and role pairs | Groups of users; these are Identity's own tables |
-| grants | id, space\_id or node\_id, role\_id, level (view, edit, manage) | Who can access what (see [permissions.md](permissions.md)) |
+| grants | id, space\_id or node\_id, role\_id, level (1 view, 2 edit, 3 manage) | Who can access what (see [permissions.md](permissions.md)) |
 | page\_search | node\_id, search\_vector (title weighted above body) | Full-text index, one row per current page (M6) |
 | search\_words | word | Every distinct word in current page text, for misspelling expansion (see [search.md](search.md)) |
 | spelling\_variants | group\_id, word | Short forms trigrams can't link (F-66) |
