@@ -574,12 +574,25 @@
     overflow-wrap: anywhere;
 }
 
+/* A word that a search found */
+mark {
+    border-radius: 3px;
+    background: var(--color-mark);
+    color: var(--color-text);
+}
+
 .rows .row-preview {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 1;
     line-clamp: 1;
+}
+
+/* The text around the found words. Enough lines to see them. */
+.rows .row-snippet {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
 }
 
 /* Rows that people can put in order: a grip in front, and a menu at the end */
@@ -2324,6 +2337,11 @@ kbd {
     .rows .row-preview {
         -webkit-line-clamp: 2;
         line-clamp: 2;
+    }
+
+    .rows .row-snippet {
+        -webkit-line-clamp: 5;
+        line-clamp: 5;
     }
 
     .row-text {

@@ -20,6 +20,8 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
     [Required]
     public string? RequiredSample { get; }
 
+    public IReadOnlyList<TextPart> Highlight { get; } = [new("Reset the ", false), new("router", true)];
+
     public bool IsChecked { get; } = true;
 
     // An open section with the current page in it, and a closed section.

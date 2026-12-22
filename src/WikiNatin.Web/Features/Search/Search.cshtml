@@ -31,8 +31,9 @@
                 <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")">
                     <wiki-icon name="FileText" />
                     <span class="row-text">
-                        <span class="row-title">@item.Title@if (item.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span>
+                        <span class="row-title"><wiki-highlight parts="item.TitleParts" />@if (item.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span>
                         <small>@string.Join(" › ", item.Above)</small>
+                        <small class="row-preview row-snippet"><wiki-highlight parts="item.Snippet" /></small>
                     </span>
                 </a>
             </li>

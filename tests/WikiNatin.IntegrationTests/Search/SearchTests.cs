@@ -197,7 +197,54 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
 
         Assert.DoesNotContain("<script>alert", html);
         Assert.Contains("value=\"&lt;script&gt;alert(1)&lt;/script&gt;\"", html);
-        Assert.Contains("<span class=\"row-title\">&lt;script&gt;alert(1)&lt;/script&gt;", html);
+        Assert.Contains(
+            "<span class=\"row-title\">&lt;script&gt;alert(1)&lt;/script&gt;", WithoutMarks(html));
+    }
+
+    [Fact]
+    public async Task Found_words_are_marked_with_the_text_around_them()
+    {
+        await AddAsync("Old router", $"<p>{Filler(200)}</p><p>Turn the Router off, then on.</p><p>{Filler(200)}</p>");
+
+        var html = await GetAsync(admin, "router");
+
+        Assert.Contains("<span class=\"row-title\">Old <mark>router</mark>", html);
+        var snippet = GetSnippet(html);
+        Assert.Contains("Turn the <mark>Router</mark> off, then on.", snippet);
+        Assert.InRange(snippet.Length, 50, 500);
+
+        // Two words far apart show both places. Without a match in the text, it shows how the text begins.
+        await AddAsync("Notes", $"<p>first {Filler(100)} second</p>");
+        Assert.Matches("<mark>first</mark>.* … .*<mark>second</mark>", GetSnippet(await GetAsync(admin, "first second")));
+        Assert.StartsWith("first filler", GetSnippet(await GetAsync(admin, "notes")));
+    }
+
+    [Fact]
+    public async Task Html_shown_in_a_page_is_text_in_the_results()
+    {
+        await AddAsync("Example <b>", "<p>Write &lt;script&gt;alert(1)&lt;/script&gt; or C:\\temp\\log as username/password &amp; go</p>");
+
+        var html = await admin.GetStringAsync("/search?q=alert%20temp%20password");
+
+        Assert.DoesNotContain("<script>alert", html);
+        Assert.Contains(
+            "Write &lt;script&gt;<mark>alert</mark>(1)&lt;/script&gt; or C:\\<mark>temp</mark>\\log as username/<mark>password</mark>",
+            html);
+        Assert.Contains("Example &lt;b&gt;", html);
+    }
+
+    // The characters that say where a found word is.
+    [Fact]
+    public async Task Special_characters_in_a_page_mark_nothing()
+    {
+        await AddAsync("Odd", "<p>\uE004fake\uE005 \uE002b\uE003 router</p>");
+
+        var snippet = GetSnippet(await admin.GetStringAsync("/search?q=router"));
+
+        Assert.Contains("fake", snippet);
+        Assert.DoesNotContain("<mark>fake", snippet);
+        Assert.DoesNotContain("<b>", snippet);
+        Assert.Contains("<mark>router</mark>", snippet);
     }
 
     // Postgres takes about 1 MB of different words for one page.
@@ -246,7 +293,14 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         WebUtility.HtmlDecode(await client.GetStringAsync($"/search?q={Uri.EscapeDataString(words)}"));
 
     private static IReadOnlyList<string> GetTitles(string html) =>
-        [.. Regex.Matches(WebUtility.HtmlDecode(html), "<span class=\"row-title\">([^<]*)<").Select(match => match.Groups[1].Value.Trim())];
+        [.. Regex.Matches(WithoutMarks(WebUtility.HtmlDecode(html)), "<span class=\"row-title\">([^<]*)<").Select(match => match.Groups[1].Value.Trim())];
+
+    private static string WithoutMarks(string html) => html.Replace("<mark>", "").Replace("</mark>", "");
+
+    private static string GetSnippet(string html) =>
+        Regex.Match(html, "<small class=\"row-preview row-snippet\">(.*?)</small>", RegexOptions.Singleline).Groups[1].Value;
+
+    private static string Filler(int words) => string.Join(' ', Enumerable.Repeat("filler", words));
 
     private async Task<T> ReadAsync<T>(Func<WikiDbContext, Task<T>> read)
     {

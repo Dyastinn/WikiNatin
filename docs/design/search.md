@@ -3,7 +3,7 @@
 Postgres full-text search, with misspelling and short-form handling for Taglish. It ships before AI search, stays as the fallback when no model is configured, and is the keyword half of AI search's hybrid retrieval.
 
 - Full-text search with the `simple` configuration, not `english`. English stemming mangles Tagalog words, and `simple` treats both languages the same (medium-high confidence).
-- Results are filtered by permission in the same SQL query, before counting and paging. Snippets come from `ts_headline`, whose output is not safe HTML: plain text can contain a literal `<script>`. Have it mark matches with placeholder markers, HTML-encode the whole snippet, then turn the markers into `<mark>` tags.
+- Results are filtered by permission in the same SQL query, before counting and paging. Snippets come from `ts_headline`, only for the 20 results shown and the first 100,000 characters of a page, because it is slow. Its output is not safe HTML, and it leaves out tags such as a `<script>` shown as an example. So `Headline.cs` hides those characters from it, has it mark matches with characters no text uses, and turns the result into a list of parts. `wiki-highlight` encodes each part and puts `<mark>` around the matches.
 - Titles rank above body matches: a word in the title counts more than any number of times in the text.
 - `page_search` has the words of the newest version of each page. A trigger (`fill_page_search`) fills it in when a version is saved, so every way to save a page counts, also a copy.
 - Slashes and `<` `>` become spaces, in pages and in searches. Postgres would read "user/password" as one word, and skip what is after a `<script>` shown as an example.
