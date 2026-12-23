@@ -1,7 +1,9 @@
 name: CI
 
+# Other branches run only the tests of what changed, by hand (docs/design/testing.md).
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:

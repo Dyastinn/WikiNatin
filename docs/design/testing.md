@@ -34,7 +34,13 @@ Docker has to be running. The tests start their own database, so your own data i
 | One test | `dotnet test tests/WikiNatin.IntegrationTests --filter Page_is_copied_with_only_its_newest_version` |
 | Only show which tests would run | add `--list-tests` |
 
-Run one feature while working on it, and everything before a step is done or committed: features use each other's code, so a change in one can break another.
+While working, run only what the change affects:
+
+- the folder of each feature you changed
+- for shared code, such as permissions or `Shared/Components`, also the features that use it
+- `.App.` and the unit tests, which are quick and check every page, text and migration
+
+Run everything before it goes into main: features use each other's code, so a change in one can break another. CI does that for each pull request and each push to main, not for other branches.
 
 ### One folder per feature
 

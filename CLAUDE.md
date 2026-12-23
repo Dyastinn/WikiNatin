@@ -13,7 +13,8 @@ Read only what the task needs, not the whole docs/ folder.
 ## How we work
 - Claude writes the code and the tests; I review.
 - Agile: build one feature at a time from docs/roadmap.md, in order. Each is finished end to end (page, data, tests) and usable before the next starts. Stop after each one so I can try it.
-- Run the full test suite and check the app itself before calling a step done, then tick it in the roadmap.
+- While working, run only the tests of the features the change affects. Run the full test suite before anything goes into main ("Running them" in docs/design/testing.md).
+- Check the app itself before calling a step done, then tick it in the roadmap.
 - After each feature, say briefly what was built, what I should look at, and any decision or tradeoff worth knowing. No tutorials unless I ask.
 - Label confidence (high / medium / low) when a choice is uncertain.
 - Challenge my decisions when something looks wrong.
