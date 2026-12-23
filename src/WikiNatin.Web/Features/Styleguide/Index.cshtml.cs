@@ -7,6 +7,7 @@ using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Spaces;
+using WikiNatin.Web.Features.Templates;
 
 namespace WikiNatin.Web.Features.Styleguide;
 
@@ -35,6 +36,11 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
     public CountedList Numbers { get; } = new CountedList<string>([], 5, 25, 230);
 
     public IReadOnlyList<SharedItem> Shared { get; } = [new(4, NodeKind.Section, "Printers", false, ["Network", "Hardware"])];
+
+    public TemplateChoice Templates { get; } = new(
+        [new(1, "Guide", DateTimeOffset.UnixEpoch), new(2, "Problem", DateTimeOffset.UnixEpoch)],
+        new Dictionary<long, string> { [1] = "#", [2] = "#" },
+        1);
 
     public IReadOnlyList<RoleAccess> Access { get; } =
     [

@@ -1,0 +1,22 @@
+@page "/settings/templates"
+@model ListModel
+@{
+    ViewData["Title"] = Text["Templates.Title"].Value;
+}
+
+<div class="page">
+    <h1>@Text["Templates.Title"]</h1>
+    <p>@Text["Templates.How"]</p>
+    @if (Model.Templates.Count == 0)
+    {
+        <p class="empty">@Text["Templates.None"]</p>
+    }
+    @foreach (var template in Model.Templates)
+    {
+        <form method="post" class="row-form" asp-page="/Templates/List/List" asp-route-id="@template.Id">
+            <span class="row-form-name"><wiki-icon name="LayoutTemplate" />@template.Name</span>
+            <small><wiki-time value="template.UpdatedAt" relative="true" /></small>
+            <button wiki-button="Secondary" aria-label="@Text["Templates.DeleteNamed", template.Name]"><wiki-icon name="Trash2" />@Text["App.Delete"]</button>
+        </form>
+    }
+</div>

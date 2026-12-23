@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Features.Templates;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
@@ -14,6 +15,8 @@ public class NewModel(
     GetDraftHandler getDraft,
     SaveDraftHandler saveDraft,
     DeleteDraftHandler deleteDraft,
+    ListTemplatesHandler listTemplates,
+    GetTemplateHandler getTemplate,
     IStringLocalizer text) : PageModel
 {
     // The section to create it in, as ?section=5. Without it, the top level of the space.
@@ -24,11 +27,18 @@ public class NewModel(
     [BindProperty(SupportsGet = true, Name = "below")]
     public long? BelowId { get; set; }
 
+    // The template to start with, as ?template=3.
+    [BindProperty(SupportsGet = true, Name = "template")]
+    public long? TemplateId { get; set; }
+
     [BindProperty]
     public PageForm Form { get; set; } = new();
 
     // The section or space to create it in.
     public PlaceDetails Place { get; private set; } = null!;
+
+    // Only filled when there is no draft, because choosing one would replace that.
+    public IReadOnlyList<TemplateSummary> Templates { get; private set; } = [];
 
     // Set when the form shows a draft.
     public DateTimeOffset? DraftSavedAt { get; private set; }
@@ -44,6 +54,13 @@ public class NewModel(
         {
             Form = new PageForm { Title = draft.Title, Html = draft.Html };
             DraftSavedAt = draft.UpdatedAt;
+        }
+        else
+        {
+            Templates = await listTemplates.HandleAsync(new ListTemplatesQuery(), cancellationToken);
+            Form.Html = TemplateId is null
+                ? null
+                : await getTemplate.HandleAsync(new GetTemplateQuery(TemplateId.Value), cancellationToken);
         }
 
         return await ShowAsync(spaceId, cancellationToken);

@@ -23,6 +23,7 @@ public enum IconName
     Info,
     Italic,
     KeyRound,
+    LayoutTemplate,
     Library,
     Link,
     List,

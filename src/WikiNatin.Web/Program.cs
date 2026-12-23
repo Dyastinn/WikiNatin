@@ -10,6 +10,7 @@ using WikiNatin.Web.Features.Search;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shortcuts;
 using WikiNatin.Web.Features.Spaces;
+using WikiNatin.Web.Features.Templates;
 using WikiNatin.Web.Features.Users;
 using WikiNatin.Web.Infrastructure;
 
@@ -24,6 +25,7 @@ builder.Services.AddRazorPages(options =>
         options.Conventions.AuthorizeFolder("/Roles", IdentityServices.ManageUsers);
         options.Conventions.AuthorizeFolder("/Files/Limits", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Search/Variants", IdentityServices.AdminOnly);
+        options.Conventions.AuthorizeFolder("/Templates", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Spaces/Create", IdentityServices.CreateSpaces);
     })
     .AddMvcOptions(options =>
@@ -52,6 +54,7 @@ builder.Services.AddPages();
 builder.Services.AddFiles();
 builder.Services.AddSearch();
 builder.Services.AddShortcuts();
+builder.Services.AddTemplates();
 builder.Services.AddSingleton<MigrationState>();
 builder.Services.AddScoped<DatabaseStatus>();
 builder.Services.AddHostedService<MigrationWorker>();

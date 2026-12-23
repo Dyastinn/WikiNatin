@@ -140,7 +140,8 @@ A draft: review it after v1 ships, before starting.
 
 Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before milestone 9.
 
-- [ ] **66 Favorites and recently viewed** (F-100): the home page leads back to what you use.
+- [x] **66 Favorites and recently viewed** (F-100): the home page leads back to what you use.
+- [ ] **67 Page templates** (F-101): a new page can start from a text that an Admin saved.
 
 ## Later (after v1)
 
@@ -153,7 +154,6 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - Export a page or space (HTML, PDF, Markdown)
 - Tags
 - Email: password reset, notifications, watching a page
-- Page templates
 - Comments on pages
 - Links between pages, with backlinks
 - Audit log (who changed grants, who deleted what)

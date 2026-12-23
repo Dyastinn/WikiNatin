@@ -1,4 +1,5 @@
 @page "/pages/new/{spaceId:long}"
+@using WikiNatin.Web.Features.Templates
 @model NewModel
 @{
     ViewData["Title"] = Text["Pages.New"].Value;
@@ -18,6 +19,13 @@
         {
             var notice = new DraftNotice(Model.DraftSavedAt.Value, Url.Page(null, "DeleteDraft", place)!);
             <partial name="Pages/Draft/_DraftNotice" model="notice" />
+        }
+        else
+        {
+            var links = Model.Templates.ToDictionary(
+                template => template.Id,
+                template => Url.Page(null, new { section = Model.SectionId, below = Model.BelowId, template = template.Id })!);
+            <partial name="Templates/_TemplateChoice" model="new TemplateChoice(Model.Templates, links, Model.TemplateId)" />
         }
         <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
     </div>

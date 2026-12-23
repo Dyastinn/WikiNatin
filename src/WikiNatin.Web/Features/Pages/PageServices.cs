@@ -6,6 +6,7 @@ public static class PageServices
         .AddSingleton<PageContentReader>()
         .AddScoped<ReadContentHandler>()
         .AddScoped<GetPageHandler>()
+        .AddScoped<GetPageTextHandler>()
         .AddScoped<CreatePageHandler>()
         .AddScoped<EditPageHandler>()
         .AddScoped<DeletePageHandler>()

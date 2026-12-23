@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Templates.About" xml:space="preserve">
+    <value>Everyone who writes a new page can then start with the text of “{0}”.</value>
+  </data>
+  <data name="Templates.Deleted" xml:space="preserve">
+    <value>The template was deleted.</value>
+  </data>
+  <data name="Templates.DeleteNamed" xml:space="preserve">
+    <value>Delete {0}</value>
+  </data>
+  <data name="Templates.ForEveryone" xml:space="preserve">
+    <value>Everyone who can write a page can see it, also when they can’t open the page it is from.</value>
+  </data>
+  <data name="Templates.How" xml:space="preserve">
+    <value>People can start a new page from one of these. To add or change one, open a page and choose “Save as template”.</value>
+  </data>
+  <data name="Templates.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Templates.NameHint" xml:space="preserve">
+    <value>A template with the same name is replaced.</value>
+  </data>
+  <data name="Templates.NameRequired" xml:space="preserve">
+    <value>Give the template a name.</value>
+  </data>
+  <data name="Templates.NameTooLong" xml:space="preserve">
+    <value>Use at most 100 characters.</value>
+  </data>
+  <data name="Templates.NoImages" xml:space="preserve">
+    <value>Images and attachments are left out.</value>
+  </data>
+  <data name="Templates.None" xml:space="preserve">
+    <value>There are no templates yet.</value>
+  </data>
+  <data name="Templates.Save" xml:space="preserve">
+    <value>Save as template</value>
+  </data>
+  <data name="Templates.Saved" xml:space="preserve">
+    <value>The template was saved.</value>
+  </data>
+  <data name="Templates.StartFrom" xml:space="preserve">
+    <value>Start from</value>
+  </data>
+  <data name="Templates.Title" xml:space="preserve">
+    <value>Templates</value>
+  </data>
+  <data name="Templates.TooMany" xml:space="preserve">
+    <value>There are already {0} templates. Delete one first, or use the name of an existing one.</value>
+  </data>
+</root>

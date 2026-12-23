@@ -15,6 +15,7 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public DbSet<PageDraft> PageDrafts => Set<PageDraft>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<PageView> PageViews => Set<PageView>();
+    public DbSet<PageTemplate> PageTemplates => Set<PageTemplate>();
     public DbSet<StoredFile> Files => Set<StoredFile>();
     public DbSet<PageFile> PageFiles => Set<PageFile>();
     public DbSet<FileLimits> FileLimits => Set<FileLimits>();

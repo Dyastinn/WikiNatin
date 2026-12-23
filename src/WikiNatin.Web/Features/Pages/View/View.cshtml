@@ -3,6 +3,7 @@
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Features.Sections
 @using WikiNatin.Web.Features.Shortcuts
+@using WikiNatin.Web.Infrastructure
 @model Pages.ViewModel
 @{
     ViewData["Title"] = Model.Details.Title;
@@ -31,6 +32,10 @@
         <a wiki-button="Action" asp-page="/Files/Attach/Attach" asp-route-id="@Model.Details.Id"><wiki-icon name="Paperclip" />@Text["Files.Attach"]</a>
     }
     <partial name="Sections/_ItemActions" model="new ItemActions(Model.Details.Id, Model.CanCopy, Model.Place.CanManage)" />
+    @if (User.IsAdmin())
+    {
+        <a wiki-button="Action" asp-page="/Templates/Save/Save" asp-route-id="@Model.Details.Id"><wiki-icon name="LayoutTemplate" />@Text["Templates.Save"]</a>
+    }
     <partial name="Permissions/_AccessButton" model="Model.Place" />
     @if (Model.Place.CanManage)
     {

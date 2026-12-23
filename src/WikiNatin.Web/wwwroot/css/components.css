@@ -441,6 +441,10 @@
     --icon: url("../icons/key-round.svg");
 }
 
+.icon-layout-template {
+    --icon: url("../icons/layout-template.svg");
+}
+
 .icon-library {
     --icon: url("../icons/library.svg");
 }
@@ -703,6 +707,16 @@ mark {
 .access-level {
     flex: none;
     text-align: right;
+}
+
+/* The templates above a new page */
+.template-choice {
+    align-items: center;
+    margin: 0 0 var(--space-4);
+}
+
+.template-choice [aria-current] {
+    border-color: var(--color-accent);
 }
 
 /* Two lists on the home page, next to each other when there is room */

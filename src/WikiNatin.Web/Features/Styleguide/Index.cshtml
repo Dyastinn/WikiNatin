@@ -6,6 +6,7 @@
 @using WikiNatin.Web.Features.Roles
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Features.Shortcuts
+@using WikiNatin.Web.Features.Templates
 @model IndexModel
 @{
     ViewData["Title"] = Text["Styleguide.Title"].Value;
@@ -57,6 +58,10 @@
 <h2>@Text["Shortcuts.Favorites"]</h2>
 <partial name="Shortcuts/_FavoriteButton" model="new FavoriteButton(1, false)" />
 <partial name="Shortcuts/_FavoriteButton" model="new FavoriteButton(1, true)" />
+<hr>
+
+<h2>@Text["Templates.Title"]</h2>
+<partial name="Templates/_TemplateChoice" model="Model.Templates" />
 <hr>
 
 <h2>@Text["Styleguide.List"]</h2>

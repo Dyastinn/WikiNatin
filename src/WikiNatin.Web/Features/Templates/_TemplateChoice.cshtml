@@ -1,0 +1,14 @@
+@using WikiNatin.Web.Features.Templates
+@model TemplateChoice
+
+@* Above a new page: links that open it again, filled in. *@
+@if (Model.Templates.Count > 0)
+{
+    <nav class="actions template-choice" aria-label="@Text["Templates.StartFrom"]">
+        <span>@Text["Templates.StartFrom"]</span>
+        @foreach (var template in Model.Templates)
+        {
+            <a wiki-button="Secondary" href="@Model.Links[template.Id]" aria-current="@(template.Id == Model.ChosenId ? "true" : null)"><wiki-icon name="LayoutTemplate" />@template.Name</a>
+        }
+    </nav>
+}
