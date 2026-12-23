@@ -15,6 +15,9 @@ public class NodeConfiguration : IEntityTypeConfiguration<Node>
         // Lists what is in a space or section in order.
         node.HasIndex(n => new { n.SpaceId, n.ParentId, n.Position });
 
+        // For the recycle bin. Only what is deleted is in it, so it stays small.
+        node.HasIndex(n => n.DeletedAt).HasFilter("deleted_at IS NOT NULL");
+
         // Hides what is deleted, and what is in a deleted space, from every LINQ query.
         node.HasQueryFilter(n => n.DeletedAt == null && n.Space.DeletedAt == null);
     }

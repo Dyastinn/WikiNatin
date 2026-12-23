@@ -49,7 +49,7 @@ These are Postgres functions, used through `WikiDbContext` inside LINQ queries:
 | `AccessToNode(userId, nodeId)` | The level on one section or page, for one item or a short list |
 | `AccessInSpaces(userId, spaceId)` | Every section and page the user can view, with the level. Without a space, everywhere |
 
-What is deleted or doesn't exist gives no access, also for Admin.
+What is deleted or doesn't exist gives no access, also for Admin. Only the recycle bin shows it, and only to an Admin.
 
 Content a user can't view returns 404, not 403, so its existence and title stay hidden. The one exception is the ancestors of something the user can view (D13, below).
 

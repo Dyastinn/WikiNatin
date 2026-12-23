@@ -13,6 +13,7 @@ public static class AuditGroups
             [
                 AuditAction.SpaceDeleted, AuditAction.SectionDeleted, AuditAction.PageDeleted, AuditAction.FileDeleted,
                 AuditAction.CommentDeleted, AuditAction.TemplateDeleted, AuditAction.RoleDeleted, AuditAction.SearchesDeleted,
+                AuditAction.SpaceRestored, AuditAction.SectionRestored, AuditAction.PageRestored,
             ],
             ["people"] =
             [

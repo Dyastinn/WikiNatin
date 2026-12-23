@@ -8,6 +8,7 @@ using WikiNatin.Web.Features.Export;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Pages;
 using WikiNatin.Web.Features.Permissions;
+using WikiNatin.Web.Features.RecycleBin;
 using WikiNatin.Web.Features.Roles;
 using WikiNatin.Web.Features.Search;
 using WikiNatin.Web.Features.Sections;
@@ -33,6 +34,7 @@ builder.Services.AddRazorPages(options =>
         options.Conventions.AuthorizeFolder("/Search/Record", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Templates", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Audit", IdentityServices.AdminOnly);
+        options.Conventions.AuthorizeFolder("/RecycleBin", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Spaces/Create", IdentityServices.CreateSpaces);
     })
     .AddMvcOptions(options =>
@@ -66,6 +68,7 @@ builder.Services.AddTags();
 builder.Services.AddComments();
 builder.Services.AddExport();
 builder.Services.AddAudit();
+builder.Services.AddRecycleBin();
 builder.Services.AddSingleton<MigrationState>();
 builder.Services.AddScoped<DatabaseStatus>();
 builder.Services.AddHostedService<MigrationWorker>();

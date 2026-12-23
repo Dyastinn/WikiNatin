@@ -13,6 +13,9 @@ public enum AuditAction
     FileDeleted,
     CommentDeleted,
     TemplateDeleted,
+    SpaceRestored,
+    SectionRestored,
+    PageRestored,
 
     UserCreated,
     UserChanged,

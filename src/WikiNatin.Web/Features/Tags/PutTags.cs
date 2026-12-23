@@ -49,7 +49,7 @@ public class PutTagsHandler(WikiDbContext db)
                 AND tag_id NOT IN (SELECT id FROM tags WHERE key IN (SELECT lower(name) FROM unnest({names}) AS name))
             """, cancellationToken);
 
-        // Deleted pages still count, in case they can be brought back one day.
+        // Deleted pages still count, because they can be restored.
         await db.Database.ExecuteSqlAsync(
             $"DELETE FROM tags WHERE NOT EXISTS (SELECT FROM page_tags WHERE tag_id = tags.id)", cancellationToken);
     }

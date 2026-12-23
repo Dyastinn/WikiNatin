@@ -132,6 +132,7 @@ Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before v1, 
 - [x] **76 Attachments while editing** (F-110): files are added and removed on the edit screen.
 - [x] **77 Page contents** (F-111): a long page lists its headings.
 - [x] **78 Tags** (F-112): pages about the same thing are found together.
+- [x] **79 Recycle bin** (F-113): an Admin brings back what was deleted.
 
 ## Later (after v1)
 
@@ -140,7 +141,7 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - OIDC sign-in (company accounts)
 - Tagalog UI
 - Revision diffs
-- Recycle bin: restore soft-deleted items, purge old files
+- Emptying the recycle bin: really delete old items and their files
 - Email: password reset, notifications, watching a page
 - Links between pages, with backlinks
 - Public spaces readable without sign-in

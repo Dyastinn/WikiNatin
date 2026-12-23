@@ -1,0 +1,56 @@
+@page "/settings/recycle-bin"
+@using WikiNatin.Data
+@model BinModel
+@{
+    ViewData["Title"] = Text["RecycleBin.Title"].Value;
+}
+
+<h1 class="page-title">@Text["RecycleBin.Title"]</h1>
+<hr>
+
+@if (Model.IsPlaceDeleted)
+{
+    <wiki-alert kind="Error">@Text["RecycleBin.PlaceIsDeleted"]</wiki-alert>
+}
+<partial name="Components/_ListSearch" model='new ListSearch(Text["RecycleBin.Search"], Model.Words, Model.Items.Size)' />
+@if (Model.Items.Total > 0)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">@Text["RecycleBin.Name"]</th>
+                <th scope="col">@Text["RecycleBin.Place"]</th>
+                <th scope="col">@Text["RecycleBin.DeletedAt"]</th>
+                <th scope="col"><span class="visually-hidden">@Text["RecycleBin.Restore"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items.Items)
+            {
+                <tr>
+                    <td>
+                        <wiki-icon name="@(item.Kind switch { NodeKind.Page => IconName.FileText, NodeKind.Section => IconName.Folder, _ => IconName.Library })" />
+                        <span class="table-name">@item.Name@if (item.Inside > 0) {<small>@(item.Inside == 1 ? Text["RecycleBin.OneInside"] : Text["RecycleBin.Inside", item.Inside])</small>}</span>
+                    </td>
+                    <td>@string.Join(" › ", item.Above)</td>
+                    <td><wiki-time value="item.DeletedAt" /></td>
+                    <td>
+                        @if (item.RestoreFirst is null)
+                        {
+                            <form method="post" asp-page="/RecycleBin/Bin" asp-page-handler="Restore">
+                                <input type="hidden" name="id" value="@item.Id">
+                                <input type="hidden" name="isSpace" value="@(item.Kind is null ? "true" : "false")">
+                                <button wiki-button="Secondary" aria-label="@Text["RecycleBin.RestoreName", item.Name]">@Text["RecycleBin.Restore"]</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <small>@Text["RecycleBin.RestoreFirst", item.RestoreFirst]</small>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+<partial name="Components/_TablePager" model="new TablePager(Model.Items, Model.Words)" />

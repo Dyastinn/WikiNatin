@@ -430,6 +430,10 @@
     --icon: url("../icons/arrow-up.svg");
 }
 
+.icon-archive-restore {
+    --icon: url("../icons/archive-restore.svg");
+}
+
 .icon-bold {
     --icon: url("../icons/bold.svg");
 }
@@ -1365,6 +1369,10 @@ mark {
     /* A picture is wider than an icon. */
     .table tr:has(.avatar) td:not(:first-child) {
         padding-left: calc(1.46em + var(--space-2));
+    }
+
+    .table td .button {
+        margin-block: 6px 0;
     }
 
     .table td[data-label]::before {

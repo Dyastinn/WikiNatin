@@ -13,7 +13,7 @@ Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026; D18 and D19 added Dec 23,
 | D5 | `author_id` and `created_by_id` before accounts exist (M2–M3)? | Nullable. An author is shown as "Unknown". They are filled in, and get a foreign key to users, in M4. | High |
 | D6 | Page URLs? | `/pages/{id}/{slug}`. The slug is cosmetic, so renaming never breaks a link and no redirect table is needed. Inside pages, links show their text, not the address. | High |
 | D7 | How does search handle misspellings ("pano" for "paano")? | People misspell and shorten words both in pages and in searches. Trigram matching on titles, plus a word list built from all page text: each search word is expanded to similar words from that list, then searched with full-text search, so body text is covered too. Short forms trigrams can't link ("d" for "hindi") go in an Admin-editable spelling variants list. | High (approach), medium (thresholds, tuned with F-89) |
-| D8 | Uploads when a page changes or is deleted? | Kept while any revision uses them; soft-deleted with their page. Purging comes with the recycle bin (Later). | Medium-high |
+| D8 | Uploads when a page changes or is deleted? | Kept while any revision uses them; soft-deleted with their page. Emptying the recycle bin is for later. | Medium-high |
 | D9 | Anonymous (signed-out) reading? | Off in v1. Every page needs sign-in. | High |
 | D10 | Database migrations on upgrade? | The app applies pending migrations at startup, so an upgrade is "pull the new image, restart". | Medium |
 | D11 | Who can see `/styleguide`? | Development environment only. | High |

@@ -112,6 +112,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Templates, in Settings, for Admin | `/settings/templates` |
 | Save a page as a template, for Admin | `/templates/new/{page id}` |
 | About, in Settings, for who manages users: the version | `/settings/about` |
+| Recycle bin, in Settings, for Admin | `/settings/recycle-bin`, with `&q=` and `&p=` |
 | Audit log, in Settings, for Admin | `/settings/audit`, with `?show=access`, `deleted`, `people`, `settings` or `exports`, `&q=` and `&p=` |
 | Access, needs manage | `/access?space={id}`, or `/access?item={id}` for a section or page |
 | Setup, only until the first account exists | `/setup` |

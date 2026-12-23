@@ -462,6 +462,10 @@ namespace WikiNatin.Data.Migrations
                     b.HasIndex("CreatedById")
                         .HasDatabaseName("ix_nodes_created_by_id");
 
+                    b.HasIndex("DeletedAt")
+                        .HasDatabaseName("ix_nodes_deleted_at")
+                        .HasFilter("deleted_at IS NOT NULL");
+
                     b.HasIndex("ParentId")
                         .HasDatabaseName("ix_nodes_parent_id");
 

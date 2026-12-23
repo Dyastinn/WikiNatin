@@ -201,4 +201,13 @@
   <data name="Audit.Yes" xml:space="preserve">
     <value>yes</value>
   </data>
+  <data name="Audit.PageRestored" xml:space="preserve">
+    <value>Page restored</value>
+  </data>
+  <data name="Audit.SectionRestored" xml:space="preserve">
+    <value>Section restored</value>
+  </data>
+  <data name="Audit.SpaceRestored" xml:space="preserve">
+    <value>Space restored</value>
+  </data>
 </root>

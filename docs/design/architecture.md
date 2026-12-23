@@ -19,6 +19,7 @@ src/
       Files/            uploads, images, downloads, limits
       About/            the version
       Audit/            who changed access, who deleted what
+      RecycleBin/       deleted items, and bringing them back
       Export/           a zip of HTML or Markdown
       Comments/         on a page
       Templates/        texts to start a new page with
@@ -159,7 +160,7 @@ An adjacency list, meaning each node stores its `parent_id`. Moving a section wi
 
 ### Soft delete
 
-`deleted_at` instead of real deletes, so a recycle bin is possible later. Every query must filter it out, so set an EF global query filter on day one.
+`deleted_at` instead of real deletes, so the recycle bin can bring things back (F-113). What is deleted together gets the same time, which is how the bin knows what belongs together, so always set it in one step. Every query must filter it out, so set an EF global query filter on day one.
 
 ### Page text twice
 
