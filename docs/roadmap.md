@@ -26,7 +26,7 @@ Features: [m1-skeleton.md](features/m1-skeleton.md)
 - [x] **06 Docker Compose** (F-03, F-04): `docker compose up` starts the app and Postgres, and the data survives a restart.
 - [x] **07 EF Core migrations** (F-05, F-06): the `spaces` table exists, and the home page and `/health` report the database status. Creates `WikiNatin.Data`.
 - [x] **08 Testcontainers** (tests of F-05, F-06): tests start a real Postgres and apply the migrations.
-- [ ] **09 CI** (F-07): every pull request and every push to main builds the app and runs all tests. Creates `global.json`, `LICENSE` and a short `README.md`.
+- [x] **09 CI** (F-07): every pull request and every push to main builds the app and runs all tests. Creates `global.json`, `LICENSE` and a short `README.md`.
 
 ## Milestone 2: Spaces and pages
 
