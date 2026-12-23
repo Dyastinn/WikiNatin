@@ -6,7 +6,7 @@ using WikiNatin.Web.Infrastructure;
 namespace WikiNatin.Web.Features.RecycleBin;
 
 // Only an Admin can open this page (Program.cs), because it names things from every place, also private ones.
-public class BinModel(ListDeletedHandler listDeleted, RestoreHandler restore) : PageModel
+public class ListModel(ListDeletedHandler listDeleted, RestoreHandler restore) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "q")]
     public string? Words { get; set; }

@@ -153,8 +153,97 @@ public class CommentsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         Assert.Equal(1, Regex.Count(second, "Number \\d+\\."));
     }
 
-    private static async Task<HttpResponseMessage> AddAsync(HttpClient browser, long page, string text) =>
-        await browser.PostAsync($"/comments/new/{page}", new FormUrlEncodedContent(
+    [Fact]
+    public async Task Replies_are_under_their_comment_the_oldest_first()
+    {
+        await app.GiveAsync(role, AccessPlace.ForSpace(space), AccessLevel.View);
+        var question = await AddAndFindAsync(admin, "Question one");
+        await AddAsync(admin, reset, "Question two");
+
+        var added = await AddAsync(cora, reset, "Answer a", question);
+        await AddAsync(admin, reset, "Answer b", question);
+
+        Assert.Contains("Your reply was added", await added.Content.ReadAsStringAsync());
+        Assert.Matches("(?s)Question two</p>.*Question one</p>.*class=\"replies\".*Answer a</p>.*Answer b</p>",
+            await cora.GetStringAsync($"/pages/{reset}"));
+    }
+
+    [Fact]
+    public async Task Deleted_comment_stays_as_a_line_while_it_has_replies()
+    {
+        var question = await AddAndFindAsync(admin, "Secret question");
+        await AddAsync(admin, reset, "Answer", question);
+        await DeleteAsync(admin, question);
+
+        var html = await admin.GetStringAsync($"/pages/{reset}");
+        Assert.Contains("Comment deleted", html);
+        Assert.Contains("Answer</p>", html);
+        Assert.DoesNotContain("Secret question", html);
+
+        // Someone who had the page open can still answer.
+        await AddAsync(admin, reset, "Late", question);
+        Assert.Contains("Late</p>", await admin.GetStringAsync($"/pages/{reset}"));
+
+        foreach (var id in await ReadAsync(db => db.Comments.Select(comment => comment.Id).ToListAsync()))
+        {
+            await DeleteAsync(admin, id);
+        }
+
+        Assert.DoesNotContain("Comment deleted", await admin.GetStringAsync($"/pages/{reset}"));
+    }
+
+    [Fact]
+    public async Task Replies_go_only_to_a_comment_on_the_same_page()
+    {
+        await app.GiveAsync(role, AccessPlace.ForNode(await app.CreatePageAsync(space, "Open")), AccessLevel.View);
+        var open = await ReadAsync(db => db.Nodes.Where(node => node.Title == "Open").Select(node => node.Id).SingleAsync());
+        var question = await AddAndFindAsync(admin, "Question");
+        await AddAsync(admin, reset, "Answer", question);
+        var answer = await ReadAsync(db => db.Comments.Where(comment => comment.Text == "Answer").Select(comment => comment.Id).SingleAsync());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await AddAsync(admin, reset, "Deeper", answer)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await AddAsync(admin, reset, "Missing", 999)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await AddAsync(cora, reset, "Hidden", question)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await AddAsync(cora, open, "Other page", question)).StatusCode);
+        Assert.Equal(2, await ReadAsync(db => db.Comments.CountAsync()));
+    }
+
+    [Fact]
+    public async Task Comment_takes_a_limited_number_of_replies()
+    {
+        var question = await AddAndFindAsync(admin, "Question");
+        await ReadAsync(async db =>
+        {
+            db.Comments.AddRange(Enumerable.Range(1, 100).Select(number => new Comment
+            {
+                NodeId = reset,
+                ReplyToId = question,
+                AuthorId = app.AdminId,
+                Text = $"Number {number}.",
+                CreatedAt = DateTimeOffset.UtcNow,
+            }));
+            return await db.SaveChangesAsync();
+        });
+
+        Assert.DoesNotContain($"reply={question}", await admin.GetStringAsync($"/pages/{reset}"));
+        Assert.Equal(HttpStatusCode.NotFound, (await AddAsync(admin, reset, "One more", question)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Refused_reply_is_kept_and_is_still_a_reply()
+    {
+        var question = await AddAndFindAsync(admin, "Question");
+        var text = new string('a', 2001);
+
+        var refused = await (await AddAsync(admin, reset, text, question)).Content.ReadAsStringAsync();
+
+        Assert.Contains("Use at most 2,000 characters.", refused);
+        Assert.Contains(text, refused);
+        Assert.Contains("Add reply", refused);
+    }
+
+    private static async Task<HttpResponseMessage> AddAsync(HttpClient browser, long page, string text, long? replyTo = null) =>
+        await browser.PostAsync($"/comments/new/{page}{(replyTo is null ? "" : $"?reply={replyTo}")}", new FormUrlEncodedContent(
             await browser.AddTokenAsync("/account", [("Form.Text", text)])));
 
     private static async Task<HttpResponseMessage> DeleteAsync(HttpClient browser, long comment) =>

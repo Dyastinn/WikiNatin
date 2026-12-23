@@ -39,4 +39,19 @@
   <data name="Comments.Yours" xml:space="preserve">
     <value>Your comment</value>
   </data>
+  <data name="Comments.AddReply" xml:space="preserve">
+    <value>Add reply</value>
+  </data>
+  <data name="Comments.Reply" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="Comments.ReplyAdded" xml:space="preserve">
+    <value>Your reply was added.</value>
+  </data>
+  <data name="Comments.WasDeleted" xml:space="preserve">
+    <value>Comment deleted</value>
+  </data>
+  <data name="Comments.YourReply" xml:space="preserve">
+    <value>Your reply</value>
+  </data>
 </root>

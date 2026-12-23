@@ -1,6 +1,6 @@
 @page "/settings/recycle-bin"
 @using WikiNatin.Data
-@model BinModel
+@model RecycleBin.ListModel
 @{
     ViewData["Title"] = Text["RecycleBin.Title"].Value;
 }
@@ -37,7 +37,7 @@
                     <td>
                         @if (item.RestoreFirst is null)
                         {
-                            <form method="post" asp-page="/RecycleBin/Bin" asp-page-handler="Restore">
+                            <form method="post" asp-page="/RecycleBin/List/List" asp-page-handler="Restore">
                                 <input type="hidden" name="id" value="@item.Id">
                                 <input type="hidden" name="isSpace" value="@(item.Kind is null ? "true" : "false")">
                                 <button wiki-button="Secondary" aria-label="@Text["RecycleBin.RestoreName", item.Name]">@Text["RecycleBin.Restore"]</button>

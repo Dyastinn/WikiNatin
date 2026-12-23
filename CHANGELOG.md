@@ -12,7 +12,7 @@ The first version, on the way to 1.0:
 - A record for Admin of what people search for and don't find, without names, kept for a year.
 - Optional virus scan of uploads with ClamAV.
 - Export of a page, section or space, as PDF, HTML or Markdown.
-- Comments on pages.
+- Comments on pages, with replies.
 - A recycle bin for Admin, to bring back deleted spaces, sections and pages.
 - Tags on pages, to find the ones about the same thing in every space.
 - Templates to start a new page from.

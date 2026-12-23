@@ -28,7 +28,7 @@ public class ViewModel(
     [BindProperty(SupportsGet = true, Name = "search")]
     public Guid? SearchId { get; set; }
 
-    public PagedList<CommentSummary> Comments { get; private set; } = null!;
+    public PagedList<CommentThread> Comments { get; private set; } = null!;
 
     public PageDetails Details { get; private set; } = null!;
 

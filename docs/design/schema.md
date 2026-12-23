@@ -143,6 +143,7 @@ erDiagram
         bigint id PK
         bigint node_id FK "the page"
         bigint author_id FK
+        bigint reply_to_id FK "the comment it answers, empty = none"
         varchar text "plain, up to 2,000 characters"
         timestamptz created_at
         timestamptz deleted_at "empty = not deleted"
@@ -204,7 +205,7 @@ erDiagram
 - **search_records** has what people searched for in the last year, never who.
 - **spelling_variants** has the groups of words that mean the same, which an Admin edits in Settings, Search.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
-- **comments** are plain text under a page.
+- **comments** are plain text under a page. A reply points to the comment it answers, never to another reply.
 - **tags** has each tag once, and `page_tags` says which pages have it. A tag that no page has is really deleted.
 - **page_templates** has the texts a new page can start from. An Admin makes them from pages.
 - **favorites** and **page_views** are the lists on someone's home page. Only they see them. Only the newest 50 views of each person are kept.

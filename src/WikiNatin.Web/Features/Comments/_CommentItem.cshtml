@@ -1,0 +1,10 @@
+@using WikiNatin.Web.Features.Comments
+@model CommentItem
+
+<p class="page-note"><wiki-avatar person="Model.Comment.Author" />@Model.Comment.Author.Name · <wiki-time value="Model.Comment.CreatedAt" relative="true" />
+    @if (Model.CanDelete)
+    {
+        <a wiki-button="Link" asp-page="/Comments/Delete/Delete" asp-route-id="@Model.Comment.Id" aria-label="@Text["Comments.DeleteBy", Model.Comment.Author.Name]">@Text["App.Delete"]</a>
+    }
+</p>
+<p class="comment-text">@Model.Comment.Text</p>

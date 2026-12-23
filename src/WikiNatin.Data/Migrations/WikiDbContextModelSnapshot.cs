@@ -282,6 +282,10 @@ namespace WikiNatin.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("node_id");
 
+                    b.Property<long?>("ReplyToId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("reply_to_id");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasMaxLength(2000)
@@ -293,6 +297,9 @@ namespace WikiNatin.Data.Migrations
 
                     b.HasIndex("AuthorId")
                         .HasDatabaseName("ix_comments_author_id");
+
+                    b.HasIndex("ReplyToId")
+                        .HasDatabaseName("ix_comments_reply_to_id");
 
                     b.HasIndex("NodeId", "Id")
                         .HasDatabaseName("ix_comments_node_id_id");
@@ -1219,9 +1226,16 @@ namespace WikiNatin.Data.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_comments_nodes_node_id");
 
+                    b.HasOne("WikiNatin.Data.Comment", "ReplyTo")
+                        .WithMany("Replies")
+                        .HasForeignKey("ReplyToId")
+                        .HasConstraintName("fk_comments_comments_reply_to_id");
+
                     b.Navigation("Author");
 
                     b.Navigation("Node");
+
+                    b.Navigation("ReplyTo");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.Favorite", b =>
@@ -1459,6 +1473,11 @@ namespace WikiNatin.Data.Migrations
                         .HasConstraintName("fk_users_files_picture_id");
 
                     b.Navigation("Picture");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.Comment", b =>
+                {
+                    b.Navigation("Replies");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.Node", b =>

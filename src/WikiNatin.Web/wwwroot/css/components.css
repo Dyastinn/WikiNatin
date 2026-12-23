@@ -788,11 +788,15 @@ a.tag:hover {
 
 /* The attachments of a page: under the actions, or under the text when there is no room for that */
 
-.page-files {
-    display: none;
+.page-files,
+.page-comments {
     margin-top: var(--space-6);
     padding-top: var(--space-4);
     border-top: 1px solid var(--color-border);
+}
+
+.page-files {
+    display: none;
 }
 
 .panel-files,
@@ -1024,6 +1028,39 @@ mark {
 
 .comments .page-note {
     margin: 0;
+}
+
+/* One level, so it also fits on a phone. */
+.replies {
+    margin: var(--space-2) 0 0;
+    padding: 0 0 0 var(--space-4);
+    border-left: 2px solid var(--color-border);
+    list-style: none;
+}
+
+.comments .replies li:first-child {
+    border-top: 0;
+}
+
+.reply {
+    margin-top: var(--space-1);
+}
+
+.reply summary {
+    width: fit-content;
+    padding-inline: 0;
+    list-style: none;
+}
+
+.reply summary::-webkit-details-marker {
+    display: none;
+}
+
+.reply form {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: end;
+    margin-top: var(--space-1);
 }
 
 /* As typed, also the empty lines */

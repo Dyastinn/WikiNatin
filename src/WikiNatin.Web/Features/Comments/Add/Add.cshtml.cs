@@ -12,6 +12,14 @@ public class AddModel(RequireAccessHandler requireAccess, AddCommentHandler addC
     [BindProperty]
     public CommentForm Form { get; set; } = new();
 
+    // The comment to answer, as ?reply=5.
+    [BindProperty(SupportsGet = true, Name = "reply")]
+    public long? ReplyToId { get; set; }
+
+    // The page of the comments that was open, as ?c=2.
+    [BindProperty(SupportsGet = true, Name = "c")]
+    public int? CommentsPageNumber { get; set; }
+
     public long PageId { get; private set; }
 
     public string PageTitle { get; private set; } = "";
@@ -39,8 +47,10 @@ public class AddModel(RequireAccessHandler requireAccess, AddCommentHandler addC
             return await OnGetAsync(id, cancellationToken);
         }
 
-        await addComment.HandleAsync(new AddCommentCommand(id, UserId, Form.Text!), cancellationToken);
-        this.ShowMessage("Comments.Added");
-        return RedirectToPage("/Pages/View/View", null, new { id }, "comments");
+        await addComment.HandleAsync(new AddCommentCommand(id, UserId, Form.Text!, ReplyToId), cancellationToken);
+        this.ShowMessage(ReplyToId is null ? "Comments.Added" : "Comments.ReplyAdded");
+        return ReplyToId is null
+            ? RedirectToPage("/Pages/View/View", null, new { id }, "comments")
+            : RedirectToPage("/Pages/View/View", null, new { id, c = CommentsPageNumber > 1 ? CommentsPageNumber : null }, $"comment-{ReplyToId}");
     }
 }

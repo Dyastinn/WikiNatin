@@ -133,6 +133,7 @@ Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before v1, 
 - [x] **77 Page contents** (F-111): a long page lists its headings.
 - [x] **78 Tags** (F-112): pages about the same thing are found together.
 - [x] **79 Recycle bin** (F-113): an Admin brings back what was deleted.
+- [x] **80 Replies to comments** (F-114): a question and its answers stay together.
 
 ## Later (after v1)
 
