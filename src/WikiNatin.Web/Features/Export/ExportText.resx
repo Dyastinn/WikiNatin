@@ -13,22 +13,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Export.About" xml:space="preserve">
-    <value>Download “{0}” and everything in it, with its images.</value>
+    <value>Download “{0}” and everything in it.</value>
   </data>
   <data name="Export.Html" xml:space="preserve">
     <value>Web pages (HTML)</value>
   </data>
-  <data name="Export.HtmlHint" xml:space="preserve">
-    <value>HTML is a zip with web pages, which open in every browser, also without internet. The attachments are in it.</value>
-  </data>
   <data name="Export.Markdown" xml:space="preserve">
     <value>Markdown</value>
-  </data>
-  <data name="Export.MarkdownHint" xml:space="preserve">
-    <value>Markdown is a zip for other wikis, GitHub and text editors. Underlined text and image sizes are lost.</value>
-  </data>
-  <data name="Export.OnlyVisible" xml:space="preserve">
-    <value>It has the newest version of what you can open. Older versions and comments are left out.</value>
   </data>
   <data name="Export.Title" xml:space="preserve">
     <value>Export</value>
@@ -46,7 +37,7 @@
     <value>The PDF could not be made. Check your connection and try again, or export HTML instead.</value>
   </data>
   <data name="Export.PdfHint" xml:space="preserve">
-    <value>PDF is one file to read, print or send. Attachments are links to the wiki.</value>
+    <value>Attachments aren’t in the PDF, only links to them.</value>
   </data>
   <data name="Export.PdfTooBig" xml:space="preserve">
     <value>This is too much for one PDF: more than 500 sections and pages, or more than 100 MB of images. Export one section at a time, or export HTML instead.</value>

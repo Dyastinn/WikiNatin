@@ -21,9 +21,6 @@
   <data name="Search.Everywhere" xml:space="preserve">
     <value>Search all spaces</value>
   </data>
-  <data name="Search.FewerWords" xml:space="preserve">
-    <value>Try fewer or other words. A page must have all of them.</value>
-  </data>
   <data name="Search.Nothing" xml:space="preserve">
     <value>No page has these words.</value>
   </data>
@@ -44,9 +41,6 @@
   </data>
   <data name="Search.PagesIn" xml:space="preserve">
     <value>{0} pages in {1}</value>
-  </data>
-  <data name="Search.Quotes" xml:space="preserve">
-    <value>Put words in quotes to find them next to each other, such as "reset password".</value>
   </data>
   <data name="Search.ResultsFor" xml:space="preserve">
     <value>Results for “{0}”</value>
@@ -91,7 +85,7 @@
     <value>Searches</value>
   </data>
   <data name="Search.RecordAbout" xml:space="preserve">
-    <value>What people searched for in the last year, without their names. It shows which pages are missing and which words search doesn’t know.</value>
+    <value>What people searched for in the last year, without their names.</value>
   </data>
   <data name="Search.RecordDeleted" xml:space="preserve">
     <value>The search was deleted.</value>

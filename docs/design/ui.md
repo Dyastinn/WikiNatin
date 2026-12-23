@@ -20,6 +20,10 @@ Every text box in a form that saves something uses `<wiki-field>`; search boxes 
 
 After something is saved, created or deleted, a short message says so on the next page (`this.ShowMessage("Pages.Saved")`). It goes away after 5 seconds or with its X, so never use it for errors or anything people must read.
 
+## Notes
+
+No note for what people already know or can see, such as what a copy or a PDF is. A note stays only when leaving it out would surprise someone, harm something, or leave them stuck: access that changes, something left out, something that can’t be undone. One short sentence, without a list.
+
 ## Lists
 
 - A table to look things up in, such as Users, has `_ListSearch` above it and `_TablePager` below it. The query uses `LikePatterns.From` with `ILIKE`, and `ToCountedListAsync`, which also counts. On a phone each row becomes a block.

@@ -13,7 +13,7 @@
     }
     else
     {
-        <p class="page-note">@Text["Accounts.SignedInAs", User.Identity!.Name!] @Text["Accounts.ProfileNote"]</p>
+        <p class="page-note">@Text["Accounts.SignedInAs", User.Identity!.Name!]</p>
         <form method="post" asp-page-handler="Profile" enctype="multipart/form-data" class="form">
             <wiki-field for="Profile.Name" label="@Text["Accounts.Name"]" autocomplete="name" />
             <partial name="Files/_PictureField" model="Model.Picture" />

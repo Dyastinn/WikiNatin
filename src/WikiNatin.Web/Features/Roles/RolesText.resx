@@ -51,9 +51,6 @@
   <data name="Roles.CreateSpaces" xml:space="preserve">
     <value>Create spaces</value>
   </data>
-  <data name="Roles.CreateSpacesNote" xml:space="preserve">
-    <value>Add new spaces to the wiki. This role can then manage them.</value>
-  </data>
   <data name="Roles.Created" xml:space="preserve">
     <value>Role created</value>
   </data>
@@ -82,7 +79,7 @@
     <value>If a space and “All spaces” have different levels, the higher one counts.</value>
   </data>
   <data name="Roles.Intro" xml:space="preserve">
-    <value>A role is a group of people. Give a role access to a space, and everyone in it gets that access.</value>
+    <value>Give a role access to a space, and everyone in it gets that access.</value>
   </data>
   <data name="Roles.Items" xml:space="preserve">
     <value>Sections and pages</value>
@@ -97,7 +94,7 @@
     <value>Manage users and roles</value>
   </data>
   <data name="Roles.ManageUsersNote" xml:space="preserve">
-    <value>Add and edit people and roles. They can also join other roles themselves, and get that access.</value>
+    <value>They can also join other roles themselves, and get that access.</value>
   </data>
   <data name="Roles.MemberAdded" xml:space="preserve">
     <value>Person added</value>
@@ -140,9 +137,6 @@
   </data>
   <data name="Roles.OnlyAdmin" xml:space="preserve">
     <value>Only Admin can change this</value>
-  </data>
-  <data name="Roles.PrivateStays" xml:space="preserve">
-    <value>Limited sections and pages stay closed, unless you add the role there.</value>
   </data>
   <data name="Roles.RemoveItemName" xml:space="preserve">
     <value>Remove access to {0}</value>

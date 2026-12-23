@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Templates.About" xml:space="preserve">
-    <value>Everyone who writes a new page can then start with the text of “{0}”.</value>
-  </data>
   <data name="Templates.Deleted" xml:space="preserve">
     <value>The template was deleted.</value>
   </data>
@@ -22,10 +19,10 @@
     <value>Delete {0}</value>
   </data>
   <data name="Templates.ForEveryone" xml:space="preserve">
-    <value>Everyone who can write a page can see it, also when they can’t open the page it is from.</value>
+    <value>Everyone who can write a page can see it, also those who can’t open this page.</value>
   </data>
   <data name="Templates.How" xml:space="preserve">
-    <value>People can start a new page from one of these. To add or change one, open a page and choose “Save as template”.</value>
+    <value>To add or change one, open a page and choose “Save as template”.</value>
   </data>
   <data name="Templates.Name" xml:space="preserve">
     <value>Name</value>

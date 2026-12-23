@@ -66,9 +66,6 @@
   <data name="Accounts.PasswordsDiffer" xml:space="preserve">
     <value>The passwords are not the same.</value>
   </data>
-  <data name="Accounts.ProfileNote" xml:space="preserve">
-    <value>Everyone who signs in can see your name and picture.</value>
-  </data>
   <data name="Accounts.ProfileSaved" xml:space="preserve">
     <value>Profile saved</value>
   </data>
@@ -121,7 +118,7 @@
     <value>Light</value>
   </data>
   <data name="Accounts.ThemeNote" xml:space="preserve">
-    <value>Only for this browser. Your other devices keep their own.</value>
+    <value>Only for this browser.</value>
   </data>
   <data name="Accounts.ThemeSaved" xml:space="preserve">
     <value>Saved</value>

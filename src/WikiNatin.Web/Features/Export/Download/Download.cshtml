@@ -22,12 +22,7 @@
         <a wiki-button="Secondary" href="@Url.Page(null, For("markdown"))"><wiki-icon name="Download" />@Text["Export.Markdown"]</a>
     </div>
     <div id="export-pdf-busy" hidden><partial name="Components/_Loading" /></div>
-    <ul class="hints">
-        <li>@Text["Export.PdfHint"]</li>
-        <li>@Text["Export.HtmlHint"]</li>
-        <li>@Text["Export.MarkdownHint"]</li>
-        <li>@Text["Export.OnlyVisible"]</li>
-    </ul>
+    <p class="page-note">@Text["Export.PdfHint"]</p>
 </div>
 
 <script src="~/lib/pdfmake/pdfmake.min.js" asp-append-version="true" defer></script>

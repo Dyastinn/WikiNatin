@@ -23,10 +23,6 @@
         {
             <p><a asp-page="/Search/Results/Results" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a></p>
         }
-        <ul class="hints">
-            <li>@Text["Search.FewerWords"]</li>
-            <li>@Text["Search.Quotes"]</li>
-        </ul>
         <p class="page-note">@Text["Search.Kept"]</p>
         return;
     }

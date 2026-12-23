@@ -13,7 +13,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Audit.About" xml:space="preserve">
-    <value>Who changed access, people and settings, and who deleted or exported something. Nobody can change these entries.</value>
+    <value>Who changed access, people and settings, and who deleted or exported something.</value>
   </data>
   <data name="Audit.AccessChanged" xml:space="preserve">
     <value>Access changed</value>

@@ -1415,6 +1415,10 @@ mark {
     overflow-wrap: anywhere;
 }
 
+.page-note + .checks {
+    margin-top: var(--space-4);
+}
+
 .checks legend {
     margin-bottom: var(--space-2);
     padding: 0;

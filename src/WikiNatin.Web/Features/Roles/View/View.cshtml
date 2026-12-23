@@ -35,15 +35,11 @@
         <form method="post" action="@Url.Page(null, null, new { handler = "Access", s = Model.Spaces.Page })" asp-antiforgery="true" class="form">
             <partial name="Permissions/_LevelTable" model="table" />
             <partial name="Permissions/_LevelHelp" />
-            <ul class="hints">
-                <li>@Text["Roles.HigherCounts"]</li>
-                <li>@Text["Roles.PrivateStays"]</li>
-            </ul>
+            <p class="page-note">@Text["Roles.HigherCounts"]</p>
             <fieldset class="checks">
                 <legend>@Text["Roles.CanAlso"]</legend>
                 <div>
-                    <label class="check"><input type="checkbox" name="CanCreateSpaces" value="true" checked="@Model.Details.CanCreateSpaces" aria-describedby="create-spaces-note">@Text["Roles.CreateSpaces"]</label>
-                    <p class="check-note" id="create-spaces-note">@Text["Roles.CreateSpacesNote"]</p>
+                    <label class="check"><input type="checkbox" name="CanCreateSpaces" value="true" checked="@Model.Details.CanCreateSpaces">@Text["Roles.CreateSpaces"]</label>
                 </div>
                 <div>
                     <label class="check"><input type="checkbox" name="CanManageUsers" value="true" checked="@Model.Details.CanManageUsers" aria-describedby="manage-users-note">@Text["Roles.ManageUsers"]</label>
