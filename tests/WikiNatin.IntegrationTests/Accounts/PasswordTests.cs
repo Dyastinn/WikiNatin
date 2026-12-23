@@ -52,7 +52,7 @@ public class PasswordTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         var post = await ben.PostAsync("/spaces/new", new FormUrlEncodedContent(
             [KeyValuePair.Create("Form.Name", "Mine"), KeyValuePair.Create("__RequestVerificationToken", token)]));
         Assert.Equal("/account", post.RequestMessage!.RequestUri!.AbsolutePath);
-        Assert.DoesNotContain("Mine", await admin.GetStringAsync("/"));
+        Assert.DoesNotContain("Mine", await admin.GetStringAsync("/spaces"));
         Assert.Contains("temporary", await ben.GetStringAsync("/account"));
     }
 

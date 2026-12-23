@@ -18,6 +18,9 @@ public record PlaceDetails(
     long? SectionId,
     AccessLevel Level)
 {
+    // With the space in front, for the audit log.
+    public string FullName => Kind is null ? Name : $"{SpaceName} › {Name}";
+
     public bool CanViewSpace => SpaceLevel != AccessLevel.None;
 
     public bool CanEdit => Level >= AccessLevel.Edit;

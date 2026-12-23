@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Accounts;
+using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Comments;
 using WikiNatin.Web.Features.Export;
 using WikiNatin.Web.Features.Files;
@@ -29,6 +30,7 @@ builder.Services.AddRazorPages(options =>
         options.Conventions.AuthorizeFolder("/Search/Variants", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Search/Record", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Templates", IdentityServices.AdminOnly);
+        options.Conventions.AuthorizeFolder("/Audit", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Spaces/Create", IdentityServices.CreateSpaces);
     })
     .AddMvcOptions(options =>
@@ -60,6 +62,7 @@ builder.Services.AddShortcuts();
 builder.Services.AddTemplates();
 builder.Services.AddComments();
 builder.Services.AddExport();
+builder.Services.AddAudit();
 builder.Services.AddSingleton<MigrationState>();
 builder.Services.AddScoped<DatabaseStatus>();
 builder.Services.AddHostedService<MigrationWorker>();

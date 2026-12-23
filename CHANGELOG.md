@@ -7,12 +7,14 @@ What changed for people who use or run WikiNatin. Newest first.
 The first version, on the way to 1.0:
 
 - Spaces, sections in sections, and pages, with an editor, images, attachments, drafts and every old version.
+- Dark mode: like your device, or as you choose in Account settings.
+- An audit log for Admin: who changed access, people and settings, and who deleted or exported something.
 - A record for Admin of what people search for and don't find, without names, kept for a year.
 - Optional virus scan of uploads with ClamAV.
 - Export of a page, section or space, as HTML or Markdown.
 - Comments on pages.
 - Templates to start a new page from.
-- A home page with your favorites and the pages you opened last.
+- A home page with your favorites and the pages you opened last, next to a page with all spaces.
 - Accounts, roles, and access for each space, section and page.
 - Search that also finds misspelled words, Taglish short forms and words that mean the same.
 - Install, upgrade, backup and restore ([docs/install.md](docs/install.md)).

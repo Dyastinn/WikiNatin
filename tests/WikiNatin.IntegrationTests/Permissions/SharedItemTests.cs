@@ -98,7 +98,7 @@ public class SharedItemTests(PostgresFixture postgres) : IClassFixture<PostgresF
         await app.GiveAsync(role, AccessPlace.ForNode(paper), AccessLevel.View);
 
         var home = await cora.GetStringAsync("/");
-        Assert.Contains("About Network", home);
+        Assert.Contains("About Network", await cora.GetStringAsync("/spaces"));
         Assert.Contains("Network › Hardware › Printers", WebUtility.HtmlDecode(home));
 
         // The sidebar leads there too, from the space. That a name has a lock isn't told.

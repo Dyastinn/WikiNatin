@@ -7,7 +7,7 @@ No Node, npm, Tailwind, daisyUI or Bootstrap.
 - Third-party scripts (Tiptap, htmx) are downloaded once as ready-to-use files and committed under `wwwroot/lib/`, with their version written down.
 - Tiptap is many small packages, so a script packs the official ones into one file with esbuild, a standalone program. It needs no Node or npm, checks every download against its official checksum, and is run only to update Tiptap. The result is committed, so building WikiNatin never runs it. Tested Dec 22, 2026 with Tiptap 3.35.3: it works under our Content Security Policy with `injectCSS: false`.
 - CSS is split into three files:
-  - `tokens.css`: colors, spacing, fonts, radii and shadows as CSS variables.
+  - `tokens.css`: colors, spacing, fonts, radii and shadows as CSS variables. Each color has a light and a dark value, so nothing else needs to know which one is on. Never write a color anywhere else, and add new pairs of text and background to `ThemeTests`.
   - `base.css`: element defaults.
   - `components.css`: buttons, fields, cards, the top bar.
 - Each component is a Razor partial or Tag Helper and appears on `/styleguide` (Development only, D11).
@@ -28,7 +28,7 @@ After something is saved, created or deleted, a short message says so on the nex
 ## Screen sizes
 
 - Phones first: plain blocks that stack, wrapping rows, and widths that shrink. Add a media query only when that isn't enough.
-- The main menu is a bar at the top on every screen: Spaces, Settings (for Admin and who manages users), the search box and the account; Ask later. Below 768px the search box has its own row. The left side shows the tree of the open space. In Settings it lists Users and Roles, and for Admin also Files, Templates, Search and Searches.
+- The main menu is a bar at the top on every screen: Home, Spaces, Settings (for Admin and who manages users), the search box and the account; Ask later. Below 768px the search box has its own row. The left side shows the tree of the open space. In Settings it lists Users and Roles, and for Admin also Files, Templates, Search, Searches and Audit log.
 - The tree shows on the pages of a space, section and page, not on forms or while writing. On phones a button in the top bar slides it in. It shows up to 50 items per level, then a "More…" link, and always the page you are on. Sections you opened stay open on the next page: `sidebar.js` keeps up to 50 of them in a cookie, which the server reads.
 - What you can do on a page is in the **Actions** panel, right of the content: a page fills it with `@section Actions` and `wiki-button="Action"`. It stays in view while scrolling. Below 1080px a button in the top bar opens it. Buttons that belong to a form, such as Save, stay with the form.
 - The page column, forms and windows grow with the screen.

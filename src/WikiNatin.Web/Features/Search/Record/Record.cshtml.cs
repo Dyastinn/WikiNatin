@@ -1,6 +1,8 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
 
@@ -8,7 +10,10 @@ namespace WikiNatin.Web.Features.Search;
 
 // Only an Admin can open this page and its export (Program.cs), because people type all kinds of things in a search box.
 public class RecordModel(
-    ListSearchesHandler listSearches, ExportSearchesHandler exportSearches, DeleteSearchHandler deleteSearch) : PageModel
+    ListSearchesHandler listSearches,
+    ExportSearchesHandler exportSearches,
+    DeleteSearchHandler deleteSearch,
+    RecordAuditHandler recordAudit) : PageModel
 {
     // Which searches, as ?show=notopened. Anything else shows all.
     [BindProperty(SupportsGet = true, Name = "show")]
@@ -45,8 +50,9 @@ public class RecordModel(
     public async Task<IActionResult> OnGetExportAsync(CancellationToken cancellationToken)
     {
         var csv = await exportSearches.HandleAsync(new ExportSearchesQuery(UserId), cancellationToken);
+        await recordAudit.HandleAsync(new RecordAuditCommand(UserId, AuditAction.SearchesExported, ""), cancellationToken);
         Response.Headers.CacheControl = "private, no-store";
-        return File(csv, "text/csv", $"searches-{DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.csv");
+        return File(csv, CsvFile.ContentType, $"searches-{DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.csv");
     }
 
     // The words are from the hidden field of the row.

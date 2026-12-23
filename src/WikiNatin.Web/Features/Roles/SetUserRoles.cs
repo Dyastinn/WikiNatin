@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 
 namespace WikiNatin.Web.Features.Roles;
 
@@ -19,7 +20,7 @@ public enum SetUserRolesResult
     Refused,
 }
 
-public class SetUserRolesHandler(WikiDbContext db, ILogger<SetUserRolesHandler> logger)
+public class SetUserRolesHandler(WikiDbContext db, RecordAuditHandler recordAudit, ILogger<SetUserRolesHandler> logger)
 {
     // Roles that were deleted in the meantime are ignored.
     public async Task<SetUserRolesResult> HandleAsync(SetUserRolesCommand command, CancellationToken cancellationToken)
@@ -54,6 +55,16 @@ public class SetUserRolesHandler(WikiDbContext db, ILogger<SetUserRolesHandler> 
         {
             logger.LogInformation("Roles of user {UserId}: added {Added}, removed {Removed}, by user {ActorId}.",
                 command.UserId, added, removed.Select(member => member.RoleId), command.ActorId);
+            var lost = removed.Select(member => member.RoleId).ToList();
+            var names = await db.Roles
+                .Where(role => lost.Contains(role.Id) || added.Contains(role.Id))
+                .OrderBy(role => role.Name)
+                .Select(role => (lost.Contains(role.Id) ? "Removed: " : "Added: ") + role.Name)
+                .ToListAsync(cancellationToken);
+            var user = await db.Users.Where(user => user.Id == command.UserId).Select(user => user.Name).SingleAsync(cancellationToken);
+            await recordAudit.HandleAsync(
+                new RecordAuditCommand(command.ActorId, AuditAction.UserRolesChanged, user, string.Join(", ", names)),
+                cancellationToken);
         }
 
         return SetUserRolesResult.Saved;

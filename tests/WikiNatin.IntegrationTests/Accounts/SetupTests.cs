@@ -142,9 +142,9 @@ public class SetupTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     {
         await app.CreateSpaceAsync("Network");
 
-        var response = await SubmitAsync();
+        await SubmitAsync();
 
-        Assert.Contains(">Network</a>", await response.Content.ReadAsStringAsync());
+        Assert.Contains(">Network</a>", await client.GetStringAsync("/spaces"));
     }
 
     [Fact]

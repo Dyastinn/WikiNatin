@@ -1,0 +1,60 @@
+@page "/spaces"
+@using WikiNatin.Web.Infrastructure
+@model ListModel
+@{
+    ViewData["Title"] = Text["Spaces.Title"].Value;
+}
+
+<h1 class="page-title">@Text["Spaces.Title"]</h1>
+<hr>
+
+@if (Model.Spaces.Items.Count == 0)
+{
+    <p class="empty">@Text[User.IsAdmin() ? "Spaces.None" : "Spaces.NoneForYou"]</p>
+}
+<ul class="cards">
+    @foreach (var space in Model.Spaces.Items)
+    {
+        <li class="card">
+            @if (space.PictureId is null)
+            {
+                <div class="card-cover cover-@space.Color"><wiki-icon name="Library" /></div>
+            }
+            else
+            {
+                <img class="card-picture cover-@space.Color" src="@Url.Page("/Files/Download/Download", new { id = space.PictureId })" alt="" loading="lazy">
+            }
+            <div class="card-text">
+                <a asp-page="/Spaces/View/View" asp-route-id="@space.Id" asp-route-slug="@space.Slug">@space.Name</a>
+                @if (space.Description is not null)
+                {
+                    <p>@space.Description</p>
+                }
+                <small>
+                    @if (space.LastSave is null)
+                    {
+                        @Text["Spaces.NoPages"]
+                    }
+                    else
+                    {
+                        if (space.LastSave.By is null)
+                        {
+                            <wiki-icon name="Pencil" />
+                        }
+                        <wiki-avatar person="space.LastSave.By" />
+                        <span>@if (space.LastSave.By is not null) {<text>@space.LastSave.By.Name · </text>}@Text["App.Updated"] <wiki-time value="space.LastSave.At" relative="true" /></span>
+                    }
+                </small>
+            </div>
+        </li>
+    }
+</ul>
+
+<partial name="Components/_Pager" model="new Pager(Model.Spaces.Page, Model.Spaces.HasMore)" />
+
+@section Actions {
+    @if (User.CanCreateSpaces())
+    {
+        <a wiki-button="Action" asp-page="/Spaces/Create/New"><wiki-icon name="Plus" />@Text["Spaces.New"]</a>
+    }
+}

@@ -429,6 +429,10 @@
     --icon: url("../icons/history.svg");
 }
 
+.icon-house {
+    --icon: url("../icons/house.svg");
+}
+
 .icon-image {
     --icon: url("../icons/image.svg");
 }
@@ -499,6 +503,10 @@
 
 .icon-redo-2 {
     --icon: url("../icons/redo-2.svg");
+}
+
+.icon-scroll-text {
+    --icon: url("../icons/scroll-text.svg");
 }
 
 .icon-search {
@@ -789,6 +797,7 @@ mark {
 .cards + .actions + h2,
 .rows + h2,
 .row-form + h2,
+.page-note + h2,
 .empty + h2 {
     margin-top: var(--space-6);
 }
@@ -877,7 +886,7 @@ mark {
     overflow: hidden;
     border-radius: 50%;
     background: var(--cover);
-    color: var(--color-bg);
+    color: var(--color-on-cover);
     font-size: 0.86em;
     font-weight: var(--weight-medium);
     line-height: 1;
@@ -967,6 +976,11 @@ mark {
 .table td > .icon {
     flex: none;
     color: var(--color-muted);
+}
+
+/* Room for a name, so a short one isn't cut in two. */
+.table th.table-person {
+    min-width: 7em;
 }
 
 .table-name {
@@ -1133,7 +1147,7 @@ mark {
     aspect-ratio: 2 / 1;
     padding: 12px var(--space-4);
     background: var(--cover);
-    color: var(--color-bg);
+    color: var(--color-on-cover);
     font-size: 1.7em;
 }
 
@@ -1646,12 +1660,13 @@ mark {
     background: none;
 }
 
-/* Never wider than the text, and never stretched. */
+/* Never wider than the text, and never stretched. White behind it, for black drawings without a background in dark. */
 .prose img {
     display: block;
     max-width: 100%;
     height: auto;
     border-radius: var(--radius);
+    background: #ffffff;
 }
 
 /* A quarter of a phone is too small to see anything. */
@@ -2303,7 +2318,7 @@ body:has(.is-full-screen) {
 }
 
 .dialog::backdrop {
-    background: rgb(16 24 40 / 35%);
+    background: var(--color-behind);
 }
 
 .dialog label {
@@ -2388,7 +2403,7 @@ kbd {
     }
 
     .page-actions::backdrop {
-        background: rgb(16 24 40 / 35%);
+        background: var(--color-behind);
     }
 
     .shell:has(.page-actions .button) .topbar > [popovertarget="actions"] {
@@ -2429,7 +2444,7 @@ kbd {
     }
 
     .sidebar::backdrop {
-        background: rgb(16 24 40 / 35%);
+        background: var(--color-behind);
     }
 
     .topbar > .button[popovertarget="sidebar"] {
@@ -2501,8 +2516,26 @@ kbd {
     }
 }
 
-/* The menu goes on a second row, so the actions go next to the name. */
+/* The menu goes on a second row, so the actions and the account go next to the name. */
 @media (max-width: 480px) {
+    .nav {
+        order: 1;
+        flex-basis: 100%;
+        gap: 0;
+    }
+
+    .nav-item {
+        padding-inline: 8px;
+    }
+
+    .nav-item[aria-current]::before {
+        inset-inline: 8px;
+    }
+
+    .shell:has(.page-actions .button) .account-menu {
+        margin-left: 0;
+    }
+
     .shell:has(.page-actions .button) .topbar > [popovertarget="actions"] {
         order: 0;
         margin-left: auto;

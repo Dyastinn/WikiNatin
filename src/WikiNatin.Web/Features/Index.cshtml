@@ -1,5 +1,4 @@
 @page
-@using WikiNatin.Web.Infrastructure
 @model IndexModel
 @{
     ViewData["Title"] = Text["Home.Title"].Value;
@@ -8,7 +7,7 @@
 <h1 class="page-title">@Text["App.Name"]</h1>
 <p>@Text["App.Tagline"]</p>
 
-@if (Model.List is null)
+@if (!Model.IsReady)
 {
     <wiki-alert kind="Error">@Text["Home.DatabaseNotReady"]</wiki-alert>
     return;
@@ -16,7 +15,14 @@
 
 <hr>
 
-@if (Model.Favorites.Items.Count > 0 || Model.Recent.Count > 0)
+@if (Model.Favorites.Items.Count == 0 && Model.Recent.Count == 0)
+{
+    <p class="empty">@Text["Home.Empty"]</p>
+    <div class="actions">
+        <a wiki-button="Primary" asp-page="/Spaces/List/List"><wiki-icon name="Library" />@Text["Home.OpenSpaces"]</a>
+    </div>
+}
+else
 {
     <div class="home-lists">
         @if (Model.Favorites.Items.Count > 0)
@@ -37,66 +43,9 @@
     </div>
 }
 
-@if (Model.List.Items.Count > 0 || Model.Shared.Items.Count == 0 || User.CanCreateSpaces())
-{
-    <h2>@Text["Spaces.Title"]</h2>
-}
-
-@if (Model.List.Items.Count == 0 && Model.Shared.Items.Count == 0)
-{
-    <p class="empty">@Text[User.IsAdmin() ? "Spaces.None" : "Spaces.NoneForYou"]</p>
-}
-
-<ul class="cards">
-    @foreach (var space in Model.List.Items)
-    {
-        <li class="card">
-            @if (space.PictureId is null)
-            {
-                <div class="card-cover cover-@space.Color"><wiki-icon name="Library" /></div>
-            }
-            else
-            {
-                <img class="card-picture cover-@space.Color" src="@Url.Page("/Files/Download/Download", new { id = space.PictureId })" alt="" loading="lazy">
-            }
-            <div class="card-text">
-                <a asp-page="/Spaces/View/View" asp-route-id="@space.Id" asp-route-slug="@space.Slug">@space.Name</a>
-                @if (space.Description is not null)
-                {
-                    <p>@space.Description</p>
-                }
-                <small>
-                    @if (space.LastSave is null)
-                    {
-                        @Text["Spaces.NoPages"]
-                    }
-                    else
-                    {
-                        if (space.LastSave.By is null)
-                        {
-                            <wiki-icon name="Pencil" />
-                        }
-                        <wiki-avatar person="space.LastSave.By" />
-                        <span>@if (space.LastSave.By is not null) {<text>@space.LastSave.By.Name · </text>}@Text["App.Updated"] <wiki-time value="space.LastSave.At" relative="true" /></span>
-                    }
-                </small>
-            </div>
-        </li>
-    }
-</ul>
-
-<partial name="Components/_Pager" model="new Pager(Model.List.Page, Model.List.HasMore)" />
-
 @if (Model.Shared.Items.Count > 0)
 {
     <h2>@Text["Sections.Shared"]</h2>
     <partial name="Sections/_SharedList" model="Model.Shared.Items" />
     <partial name="Components/_Pager" model='new Pager(Model.Shared.Page, Model.Shared.HasMore, null, "s")' />
-}
-
-@section Actions {
-    @if (Model.List is not null && User.CanCreateSpaces())
-    {
-        <a wiki-button="Action" asp-page="/Spaces/Create/New"><wiki-icon name="Plus" />@Text["Spaces.New"]</a>
-    }
 }

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.Web.Features.Sections;
@@ -30,11 +31,12 @@ public class MoveItemHandler(
     HoldPlaceHandler holdPlace,
     GetPathHandler getPath,
     ListMoveChangesHandler listChanges,
+    RecordAuditHandler recordAudit,
     ILogger<MoveItemHandler> logger)
 {
     public async Task<MoveItemResult> HandleAsync(MoveItemCommand command, CancellationToken cancellationToken)
     {
-        await requireAccess.HandleAsync(
+        var origin = await requireAccess.HandleAsync(
             new RequireAccessQuery(command.UserId, AccessPlace.ForNode(command.Id), AccessLevel.Manage), cancellationToken);
         var item = await getItem.HandleAsync(new GetItemQuery(command.Id, command.UserId), cancellationToken);
         if (item is null)
@@ -105,6 +107,7 @@ public class MoveItemHandler(
             return MoveItemResult.NotConfirmed;
         }
 
+        var pathBefore = await getPath.HandleAsync(new GetPathQuery(item.SectionId, command.UserId), cancellationToken);
         await db.Nodes
             .Where(node => node.Id == command.Id)
             .ExecuteUpdateAsync(
@@ -115,11 +118,18 @@ public class MoveItemHandler(
             await ChangeSpaceAsync(command.Id, spaceId, cancellationToken);
         }
 
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(command.UserId, AuditAction.ItemMoved, origin.Name,
+                $"{GetName(origin.SpaceName, pathBefore)} → {GetName(place.SpaceName, path)}"),
+            cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("User {UserId} moved item {NodeId} from space {FromId} to space {SpaceId}, section {SectionId}.",
             command.UserId, command.Id, from, spaceId, command.SectionId);
         return MoveItemResult.Moved;
     }
+
+    private static string GetName(string space, IReadOnlyList<PathSection> sections) =>
+        string.Join(" › ", sections.Select(section => section.Title).Prepend(space));
 
     // Everything in it goes along, also what is deleted or hidden from the user, and drafts of new pages in it.
     private Task ChangeSpaceAsync(long id, long spaceId, CancellationToken cancellationToken) =>

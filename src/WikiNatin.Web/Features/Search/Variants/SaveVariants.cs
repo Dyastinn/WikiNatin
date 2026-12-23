@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 
 namespace WikiNatin.Web.Features.Search;
 
@@ -23,7 +24,7 @@ public enum SaveVariantsStatus
 // Problem is the line or word that is wrong. Then nothing is saved.
 public record SaveVariantsResult(SaveVariantsStatus Status, string? Problem = null);
 
-public partial class SaveVariantsHandler(WikiDbContext db, ILogger<SaveVariantsHandler> logger)
+public partial class SaveVariantsHandler(WikiDbContext db, RecordAuditHandler recordAudit, ILogger<SaveVariantsHandler> logger)
 {
     public const int MaxGroups = 500;
     public const int MaxWords = 20;
@@ -73,6 +74,8 @@ public partial class SaveVariantsHandler(WikiDbContext db, ILogger<SaveVariantsH
         await db.SpellingVariants.ExecuteDeleteAsync(cancellationToken);
         db.SpellingVariants.AddRange(groups);
         await db.SaveChangesAsync(cancellationToken);
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(command.UserId, AuditAction.WordListChanged, "", $"Lines: {groups.Count}"), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("User {UserId} saved {Count} groups of spelling variants.", command.UserId, groups.Count);
         return new SaveVariantsResult(SaveVariantsStatus.Saved);

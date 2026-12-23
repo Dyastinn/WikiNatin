@@ -53,7 +53,7 @@ public class SpacePictureTests(PostgresFixture postgres) : IClassFixture<Postgre
         Assert.Equal(HttpStatusCode.NotFound, (await cora.GetAsync(picture)).StatusCode);
         await app.GiveAsync(role, AccessPlace.ForSpace(space), AccessLevel.View);
         Assert.Equal(HttpStatusCode.OK, (await cora.GetAsync(picture)).StatusCode);
-        Assert.Contains(picture, await cora.GetStringAsync("/"));
+        Assert.Contains(picture, await cora.GetStringAsync("/spaces"));
 
         await admin.SubmitFormAsync($"/spaces/delete/{space}");
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync(picture)).StatusCode);
@@ -91,8 +91,8 @@ public class SpacePictureTests(PostgresFixture postgres) : IClassFixture<Postgre
         Assert.NotEqual(first, second);
 
         await admin.SubmitFormAsync($"/spaces/edit/{space}", ("Form.Name", "Network"), ("Form.RemovePicture", "true"));
-        Assert.Contains("card-cover", await admin.GetStringAsync("/"));
-        Assert.DoesNotContain("card-picture", await admin.GetStringAsync("/"));
+        Assert.Contains("card-cover", await admin.GetStringAsync("/spaces"));
+        Assert.DoesNotContain("card-picture", await admin.GetStringAsync("/spaces"));
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public class SpacePictureTests(PostgresFixture postgres) : IClassFixture<Postgre
         client.UploadAsync($"/spaces/edit/{space}", name, content, "Form.Picture", ("Form.Name", "Network"));
 
     private async Task<string> GetPictureAsync() => Regex.Match(
-        await admin.GetStringAsync("/"), "<img class=\"card-picture [^>]* src=\"(/files/[0-9]+)\"").Groups[1].Value;
+        await admin.GetStringAsync("/spaces"), "<img class=\"card-picture [^>]* src=\"(/files/[0-9]+)\"").Groups[1].Value;
 
     private async Task<T> ReadAsync<T>(Func<WikiDbContext, Task<T>> read)
     {

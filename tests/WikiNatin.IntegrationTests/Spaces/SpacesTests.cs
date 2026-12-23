@@ -35,7 +35,7 @@ public class SpacesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
 
     [Fact]
     public async Task Home_page_says_when_there_are_no_spaces() =>
-        Assert.Contains("No spaces yet", await client.GetStringAsync("/"));
+        Assert.Contains("No spaces yet", await client.GetStringAsync("/spaces"));
 
     [Fact]
     public async Task Created_space_opens_and_is_listed()
@@ -44,7 +44,7 @@ public class SpacesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
             "/spaces/new", ("Form.Name", " Network "), ("Form.Description", "Routers and cables"));
 
         var page = await response.Content.ReadAsStringAsync();
-        var home = await client.GetStringAsync("/");
+        var home = await client.GetStringAsync("/spaces");
         Assert.Contains(">Network</h1>", page);
         Assert.Contains("Routers and cables", page);
         Assert.Contains("/network\">Network</a>", home);
@@ -142,7 +142,7 @@ public class SpacesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
 
         await client.SubmitFormAsync($"/spaces/delete/{id}");
 
-        Assert.DoesNotContain(">Network</a>", await client.GetStringAsync("/"));
+        Assert.DoesNotContain(">Network</a>", await client.GetStringAsync("/spaces"));
         await AssertNotFoundAsync(id);
     }
 
@@ -183,8 +183,8 @@ public class SpacesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
             await db.SaveChangesAsync();
         }
 
-        var first = await client.GetStringAsync("/");
-        var second = await client.GetStringAsync("/?p=2");
+        var first = await client.GetStringAsync("/spaces");
+        var second = await client.GetStringAsync("/spaces?p=2");
 
         Assert.Contains(">Space 050</a>", first);
         Assert.DoesNotContain(">Space 051</a>", first);
@@ -195,9 +195,9 @@ public class SpacesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     }
 
     [Theory]
-    [InlineData("/?p=-1")]
-    [InlineData("/?p=2147483647")]
-    [InlineData("/?p=abc")]
+    [InlineData("/spaces?p=-1")]
+    [InlineData("/spaces?p=2147483647")]
+    [InlineData("/spaces?p=abc")]
     public async Task Odd_page_number_gives_no_error(string address) =>
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(address)).StatusCode);
 
@@ -211,13 +211,13 @@ public class SpacesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         await SetSavedAtAsync(old, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         await SetSavedAtAsync(newest, new DateTime(2021, 1, 1, 0, 0, 0, DateTimeKind.Utc));
 
-        var home = await client.GetStringAsync("/");
+        var home = await client.GetStringAsync("/spaces");
         Assert.Contains("datetime=\"2021-01-01", home);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(home, "<time"));
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(home, "No pages yet"));
 
         await client.SubmitFormAsync($"/pages/delete/{newest}");
-        Assert.Contains("datetime=\"2020-01-01", await client.GetStringAsync("/"));
+        Assert.Contains("datetime=\"2020-01-01", await client.GetStringAsync("/spaces"));
     }
 
     private async Task SetSavedAtAsync(long page, DateTime time)

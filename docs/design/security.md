@@ -12,7 +12,7 @@ Every feature is checked against the OWASP Top 10 (2025) before it is done. This
 | A06 Insecure design | Permissions, limits and bad input are planned per feature; long lists are paged | Ongoing |
 | A07 Authentication failures | Lockout after failed attempts; disabling a user ends their session; sign-in keys survive updates | Done. Many guesses at the same moment can get a few extra tries before the lock |
 | A08 Software or data integrity failures | Antiforgery token on every form; every page save is a new revision; downloaded files are checked against their official checksum | Ongoing |
-| A09 Security logging and alerting failures | Log sign-ins, failures, permission changes and deletes, without passwords or page text | Done. See [Errors and logs](#errors-and-logs). Alerting is up to who runs the server |
+| A09 Security logging and alerting failures | Log sign-ins, failures, permission changes and deletes, without passwords or page text; Admin also has an audit log in the app that nobody can change there | Done. See [Errors and logs](#errors-and-logs). Alerting is up to who runs the server |
 | A10 Mishandling of exceptional conditions | Errors never show technical details; a failed check refuses access; changes save completely or not at all | Ongoing |
 
 ## Uploads
@@ -50,3 +50,4 @@ From the OWASP File Upload rules. Every way to upload goes through `StoreFileHan
 - [ ] Uploads follow every rule under Uploads.
 - [ ] New packages and files come from the official source, with a fixed version.
 - [ ] Errors and logs show no secrets.
+- [ ] A change in access, people or settings, a delete and an export are in the audit log (`RecordAuditHandler`).

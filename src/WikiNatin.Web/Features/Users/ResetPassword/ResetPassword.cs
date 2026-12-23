@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 
 namespace WikiNatin.Web.Features.Users;
 
@@ -14,7 +15,7 @@ public record ResetPasswordOnServerCommand(string Email);
 public record ResetPasswordResult(NewPassword? Password, bool IsRefused = false);
 
 public class ResetPasswordHandler(
-    WikiDbContext db, UserManager<User> users, ILogger<ResetPasswordHandler> logger)
+    WikiDbContext db, UserManager<User> users, RecordAuditHandler recordAudit, ILogger<ResetPasswordHandler> logger)
 {
     public async Task<ResetPasswordResult> HandleAsync(ResetPasswordCommand command, CancellationToken cancellationToken)
     {
@@ -32,6 +33,8 @@ public class ResetPasswordHandler(
         }
 
         var password = await ResetAsync(user);
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(command.ActorId, AuditAction.PasswordReset, user.Name), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("The password of user {UserId} was reset by user {ActorId}.", user.Id, command.ActorId);
         return new ResetPasswordResult(password);
@@ -48,6 +51,8 @@ public class ResetPasswordHandler(
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var password = await ResetAsync(user);
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(null, AuditAction.PasswordReset, user.Name), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("The password of user {UserId} was reset on the server.", user.Id);
         return password;

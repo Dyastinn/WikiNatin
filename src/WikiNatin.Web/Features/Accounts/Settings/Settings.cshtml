@@ -21,6 +21,18 @@
                 <button wiki-button="Primary">@Text["App.Save"]</button>
             </div>
         </form>
+
+        var theme = Theme.Read(Request);
+        <h2>@Text["Accounts.Theme"]</h2>
+        <form method="post" asp-page-handler="Theme" class="row-form">
+            <select name="theme" class="field-input" aria-label="@Text["Accounts.Theme"]">
+                <option value="">@Text["Accounts.ThemeDevice"]</option>
+                <option value="light" selected="@(theme == "light")">@Text["Accounts.ThemeLight"]</option>
+                <option value="dark" selected="@(theme == "dark")">@Text["Accounts.ThemeDark"]</option>
+            </select>
+            <button wiki-button="Secondary">@Text["App.Save"]</button>
+        </form>
+        <p class="page-note">@Text["Accounts.ThemeNote"]</p>
     }
 
     <h2>@Text["Accounts.ChangePassword"]</h2>

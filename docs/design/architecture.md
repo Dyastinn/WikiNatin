@@ -17,6 +17,7 @@ src/
       Sections/         tree, move, reorder
       Permissions/      grants, access checks
       Files/            uploads, images, downloads, limits
+      Audit/            who changed access, who deleted what
       Export/           a zip of HTML or Markdown
       Comments/         on a page
       Templates/        texts to start a new page with
@@ -73,7 +74,7 @@ Features/Sections/
 - **Queries** never change data, and return small records with only the needed columns, not entities.
 - **Commands** change data and return only what the page needs next, such as the new id.
 - **Pages** hold no database code. They call the handler directly.
-- **Between features:** a feature may call another feature's handlers, but never copies its logic or uses its other classes, except the small records that go in and out of a handler or a partial. A test checks what the classes get. Three small helpers without a database are also used by others: `NoAccessException`, `OpenSections` (reads the cookie of the sidebar) and `UploadErrors` (the text for a refused file). The home page, for example, calls `ListSpacesHandler`. If a feature ever has to be separated, its handlers are the place to cut.
+- **Between features:** a feature may call another feature's handlers, but never copies its logic or uses its other classes, except the small records that go in and out of a handler or a partial. A test checks what the classes get. Three small helpers without a database are also used by others: `NoAccessException`, `OpenSections` (reads the cookie of the sidebar) and `UploadErrors` (the text for a refused file). The home page, for example, calls `ListFavoritesHandler`. If a feature ever has to be separated, its handlers are the place to cut.
 
 There is no mediator: it would add a hop without removing code. There is also no second database for reads, because one Postgres is enough at wiki scale. Add a mediator only if the same extra step, such as logging, starts repeating in every handler.
 

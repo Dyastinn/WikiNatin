@@ -1,10 +1,12 @@
+@using WikiNatin.Web.Features.Accounts
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Infrastructure
 @{
     var page = ViewContext.RouteData.Values["page"] as string ?? "";
     var isInSettings = page.StartsWith("/Users/") || page.StartsWith("/Roles/") || page.StartsWith("/Files/Limits/")
-        || page.StartsWith("/Search/Variants/") || page.StartsWith("/Search/Record/") || page.StartsWith("/Templates/");
-    var isInSpaces = page == "/Index" || page.StartsWith("/Spaces/") || page.StartsWith("/Sections/") || page.StartsWith("/Pages/")
+        || page.StartsWith("/Search/Variants/") || page.StartsWith("/Search/Record/") || page.StartsWith("/Templates/")
+        || page.StartsWith("/Audit/");
+    var isInSpaces = page.StartsWith("/Spaces/") || page.StartsWith("/Sections/") || page.StartsWith("/Pages/")
         || (page.StartsWith("/Files/") && !isInSettings) || page.StartsWith("/Permissions/")
         || page.StartsWith("/Comments/") || page.StartsWith("/Export/");
     var hasTree = IsSectionDefined("Sidebar");
@@ -15,7 +17,7 @@
     var sidebarName = isInSettings ? Text["App.Settings"] : Text["Sections.Tree"];
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="@(Theme.Read(Context.Request) ?? "device")">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,7 +53,8 @@
         @if (User.Identity!.IsAuthenticated)
         {
             <nav class="nav" aria-label="@Text["App.Menu"]">
-                <a wiki-nav-item="@isInSpaces" asp-page="/Index"><wiki-icon name="Library" />@Text["Spaces.Title"]</a>
+                <a wiki-nav-item="@(page == "/Index")" asp-page="/Index"><wiki-icon name="House" />@Text["Home.Title"]</a>
+                <a wiki-nav-item="@isInSpaces" asp-page="/Spaces/List/List"><wiki-icon name="Library" />@Text["Spaces.Title"]</a>
                 @if (User.CanManageUsers())
                 {
                     <a wiki-nav-item="@isInSettings" asp-page="/Users/List/List"><wiki-icon name="Settings" />@Text["App.Settings"]</a>

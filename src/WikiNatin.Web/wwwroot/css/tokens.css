@@ -1,22 +1,27 @@
+/* Each color is for light and then for dark. Which one counts comes from color-scheme: what the person chose
+   (Theme.cs), or what their device uses. */
 :root {
-    --color-bg: #ffffff;
-    --color-bg-soft: #fafafa;
-    --color-bg-active: #f0f0f1;
-    --color-text: #1f2937;
-    --color-muted: #6b7280;
-    --color-border: #e5e7eb;
-    --color-border-strong: #d1d5db;
-    --color-accent: #1868db;
-    --color-success-text: #166534;
-    --color-success-bg: #f0fdf4;
-    --color-error-text: #991b1b;
-    --color-error-bg: #fef2f2;
-    --color-info-bg: #eff6ff;
-    --color-warning-text: #92400e;
-    --color-warning-bg: #fffbeb;
-    --color-mark: #fef08a;
+    color-scheme: light dark;
 
-    /* Covers of spaces, behind a white icon */
+    --color-bg: light-dark(#ffffff, #17191e);
+    --color-bg-soft: light-dark(#fafafa, #0f1115);
+    --color-bg-active: light-dark(#f0f0f1, #282c34);
+    --color-text: light-dark(#1f2937, #e5e7eb);
+    --color-muted: light-dark(#6b7280, #a0a7b4);
+    --color-border: light-dark(#e5e7eb, #2c313a);
+    --color-border-strong: light-dark(#d1d5db, #474e5a);
+    --color-accent: light-dark(#1868db, #7fb0ff);
+    --color-success-text: light-dark(#166534, #86efac);
+    --color-success-bg: light-dark(#f0fdf4, #12291b);
+    --color-error-text: light-dark(#991b1b, #fca5a5);
+    --color-error-bg: light-dark(#fef2f2, #3a1a1c);
+    --color-info-bg: light-dark(#eff6ff, #172a45);
+    --color-warning-text: light-dark(#92400e, #fcd34d);
+    --color-warning-bg: light-dark(#fffbeb, #33260c);
+    --color-mark: light-dark(#fef08a, #6b5a0e);
+
+    /* Covers of spaces, the same in dark, with a white icon on them */
+    --color-on-cover: #ffffff;
     --color-cover-1: #a94747;
     --color-cover-2: #a85a26;
     --color-cover-3: #84701a;
@@ -43,13 +48,29 @@
 
     --radius: 8px;
     --radius-large: 12px;
-    --shadow-soft: 0 1px 2px rgb(16 24 40 / 6%);
-    --shadow-raised: 0 8px 24px rgb(16 24 40 / 14%);
+    --shadow-soft: 0 1px 2px light-dark(rgb(16 24 40 / 6%), rgb(0 0 0 / 30%));
+    --shadow-raised: 0 8px 24px light-dark(rgb(16 24 40 / 14%), rgb(0 0 0 / 55%));
+    --color-behind: light-dark(rgb(16 24 40 / 35%), rgb(0 0 0 / 60%));
 
     /* Widths grow with the window. */
     --page-width: max(780px, 50vw);
     --bar-height: 60px;
     --topbar-height: 52px;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+/* Paper is white. */
+@media print {
+    :root:root {
+        color-scheme: light;
+    }
 }
 
 /* Phones and narrow windows */

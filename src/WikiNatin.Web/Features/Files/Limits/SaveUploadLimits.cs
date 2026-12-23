@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 
 namespace WikiNatin.Web.Features.Files;
 
@@ -17,7 +18,7 @@ public enum SaveUploadLimitsResult
 
 // They count from the next upload. Files that are already there stay.
 public class SaveUploadLimitsHandler(
-    WikiDbContext db, IOptions<FileSettings> settings, ILogger<SaveUploadLimitsHandler> logger)
+    WikiDbContext db, IOptions<FileSettings> settings, RecordAuditHandler recordAudit, ILogger<SaveUploadLimitsHandler> logger)
 {
     public async Task<SaveUploadLimitsResult> HandleAsync(SaveUploadLimitsCommand command, CancellationToken cancellationToken)
     {
@@ -33,10 +34,14 @@ public class SaveUploadLimitsHandler(
         }
 
         var types = string.Join(' ', list);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.FileLimits.ExecuteUpdateAsync(set => set
             .SetProperty(limits => limits.MaxMegabytes, command.MaxMegabytes)
             .SetProperty(limits => limits.MaxFiles, command.MaxFiles)
             .SetProperty(limits => limits.Types, types), cancellationToken);
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(command.UserId, AuditAction.UploadLimitsChanged, "", $"{command.MaxMegabytes} MB, {command.MaxFiles} files on a page, {types}"), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("User {UserId} set the upload limits to {Megabytes} MB, {Files} files on a page, and {Types}.",
             command.UserId, command.MaxMegabytes, command.MaxFiles, types);
         return SaveUploadLimitsResult.Saved;

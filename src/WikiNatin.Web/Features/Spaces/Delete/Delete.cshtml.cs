@@ -44,6 +44,6 @@ public class DeleteModel(
         }
 
         this.ShowMessage("Spaces.Deleted");
-        return RedirectToPage("/Index");
+        return RedirectToPage("/Spaces/List/List");
     }
 }

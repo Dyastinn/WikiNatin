@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Accounts;
@@ -15,7 +16,11 @@ public enum CreateFirstAdminResult
 }
 
 public class CreateFirstAdminHandler(
-    WikiDbContext db, UserManager<User> users, RoleManager<Role> roles, ILogger<CreateFirstAdminHandler> logger)
+    WikiDbContext db,
+    UserManager<User> users,
+    RoleManager<Role> roles,
+    RecordAuditHandler recordAudit,
+    ILogger<CreateFirstAdminHandler> logger)
 {
     public async Task<CreateFirstAdminResult> HandleAsync(CreateFirstAdminCommand command, CancellationToken cancellationToken)
     {
@@ -43,6 +48,8 @@ public class CreateFirstAdminHandler(
 
         Check(created);
         Check(await users.AddToRoleAsync(user, Role.Admin));
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(user.Id, AuditAction.UserCreated, user.Name, $"Added: {Role.Admin}"), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         logger.LogInformation("The first Admin account was created: user {UserId}.", user.Id);

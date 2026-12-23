@@ -57,6 +57,22 @@ public class ShortcutsTests(PostgresFixture postgres) : IClassFixture<PostgresFi
 
         Assert.DoesNotContain("Favorites", home);
         Assert.DoesNotContain("Recently viewed", home);
+        Assert.Contains("the pages you open will be here", home);
+    }
+
+    [Fact]
+    public async Task Lists_are_only_on_home_and_spaces_only_on_their_own_page()
+    {
+        await SetAsync(admin, reset, true); // Also opens the page.
+
+        var home = await admin.GetStringAsync("/");
+        var spaces = await admin.GetStringAsync("/spaces");
+
+        Assert.Contains("Reset", home);
+        Assert.DoesNotContain("class=\"card\"", home);
+        Assert.Contains(">Network</a>", spaces);
+        Assert.DoesNotContain("Reset", spaces);
+        Assert.DoesNotContain("Recently viewed", spaces);
     }
 
     [Fact]
