@@ -47,13 +47,19 @@ async function sendDraft() {
 }
 
 // Only fields that are saved have a name.
-form.addEventListener("input", (event) => {
-    if (event.target.name) {
-        hasChanges = true;
-        unsavedNote.hidden = !draftNote.hidden;
-        planDraft();
+// The attachments are beside the form, so this listens to the whole page.
+document.addEventListener("input", (event) => {
+    if (event.target.form === form && event.target.name) {
+        noteChange();
     }
 });
+form.addEventListener("change-attachments", noteChange); // From attachments.js.
+
+function noteChange() {
+    hasChanges = true;
+    unsavedNote.hidden = !draftNote.hidden;
+    planDraft();
+}
 
 form.addEventListener("submit", (event) => {
     const button = event.submitter;

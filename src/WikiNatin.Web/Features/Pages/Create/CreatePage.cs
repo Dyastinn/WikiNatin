@@ -6,15 +6,17 @@ using WikiNatin.Web.Features.Sections;
 namespace WikiNatin.Web.Features.Pages;
 
 // Without a section, the page is at the top level of the space. Without BelowId, it goes to the end.
-// UserId is who writes it.
+// UserId is who writes it. NewFileIds are the attachments.
 public record CreatePageCommand(
-    long SpaceId, string Title, string? Html, long UserId, long? SectionId = null, long? BelowId = null);
+    long SpaceId, string Title, string? Html, long UserId, long? SectionId = null, long? BelowId = null,
+    IReadOnlyCollection<long>? NewFileIds = null);
 
 public enum CreatePageStatus
 {
     Created,
     PlaceNotFound,
     ContentRefused,
+    TooManyFiles,
 }
 
 public record CreatePageResult(CreatePageStatus Status, long PageId = 0);
@@ -24,7 +26,7 @@ public class CreatePageHandler(
     RequireAccessHandler requireAccess,
     HoldPlaceHandler holdPlace,
     ReadContentHandler readContent,
-    PutImagesHandler putImages)
+    PutFilesHandler putFiles)
 {
     public async Task<CreatePageResult> HandleAsync(CreatePageCommand command, CancellationToken cancellationToken)
     {
@@ -67,7 +69,12 @@ public class CreatePageHandler(
             AuthorId = command.UserId,
         });
         db.Nodes.Add(node);
-        await putImages.HandleAsync(new PutImagesCommand(node, content.ImageIds, command.UserId), cancellationToken);
+        if (!await putFiles.HandleAsync(
+            new PutFilesCommand(node, content.ImageIds, command.NewFileIds ?? [], command.UserId), cancellationToken))
+        {
+            return new CreatePageResult(CreatePageStatus.TooManyFiles);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 

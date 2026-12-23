@@ -22,7 +22,9 @@ From the OWASP File Upload rules. Every way to upload goes through `StoreFileHan
 | Rule | How |
 | --- | --- |
 | Only who may | Edit on the page to add or delete, view to download, checked on every request |
-| Images in a text | Only our own files. Saving leaves out an image the person can't open. Until it is saved, only its uploader can open it, and after 7 days it is deleted |
+| Images in a text | Only our own files. Saving leaves out an image the person can't open |
+| Files not saved in a page yet | Only their uploader can open them, and after 7 days they are deleted |
+| New attachments | Only a file the person who saves uploaded, and that is on no page yet. So sending the number of a hidden file never opens it |
 | Only needed types | A list of allowed endings that only an Admin changes, in Settings; the last ending counts, so `plan.pdf.exe` is an exe |
 | Don't believe the browser | We choose the content type, and check how the content starts |
 | Images are saved again | Removes hidden details, such as where a photo was taken, and anything behind the image. GIFs are copied block by block, so they keep moving. Images above 60 million pixels are refused before they are opened |

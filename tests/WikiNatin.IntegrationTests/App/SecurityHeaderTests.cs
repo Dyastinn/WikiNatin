@@ -29,7 +29,7 @@ public class SecurityHeaderTests(PostgresFixture postgres) : IClassFixture<Postg
         await using var app = await postgres.StartAppAsync();
         var client = app.CreateClient();
         var page = await app.CreatePageAsync(await app.CreateSpaceAsync("Network"), "Reset");
-        await client.UploadAsync($"/pages/attach/{page}", "notes.txt", "Hello"u8.ToArray());
+        await client.AttachAsync(page, "notes.txt", "Hello"u8.ToArray());
 
         var refused = await client.PostAsync("/spaces/new", null);
         var download = await client.GetAsync($"/files/1");
@@ -37,6 +37,21 @@ public class SecurityHeaderTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Equal((HttpStatusCode.BadRequest, HttpStatusCode.OK), (refused.StatusCode, download.StatusCode));
         AssertHasHeaders(refused);
         AssertHasHeaders(download);
+    }
+
+    // Otherwise, after an update a browser could use a new page with an old script.
+    [Fact]
+    public async Task Browser_asks_each_time_whether_a_script_changed()
+    {
+        await using var app = await postgres.StartAppAsync();
+        var client = app.CreateClient();
+
+        var first = await client.GetAsync("/js/editor-images.js");
+        var request = new HttpRequestMessage(HttpMethod.Get, "/js/editor-images.js");
+        request.Headers.IfNoneMatch.Add(first.Headers.ETag!);
+
+        Assert.True(first.Headers.CacheControl!.NoCache);
+        Assert.Equal(HttpStatusCode.NotModified, (await client.SendAsync(request)).StatusCode);
     }
 
     private static void AssertHasHeaders(HttpResponseMessage response)

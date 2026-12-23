@@ -106,9 +106,9 @@ public class AuditTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         await PostAsync(admin, $"/comments/new/{reset}", ("Form.Text", "Secret words"));
         var comment = await ReadAsync(db => db.Comments.Select(comment => comment.Id).SingleAsync());
         await admin.SubmitFormAsync($"/comments/delete/{comment}");
-        await admin.UploadAsync($"/pages/attach/{reset}", "plan.txt", "The plan"u8.ToArray());
+        await admin.AttachAsync(reset, "plan.txt", "The plan"u8.ToArray());
         var file = await ReadAsync(db => db.Files.Select(file => file.Id).SingleAsync());
-        await admin.SubmitFormAsync($"/pages/files/delete/{reset}/{file}");
+        await admin.RemoveFileAsync(reset, file);
         await admin.SubmitFormAsync($"/pages/delete/{reset}");
         await admin.SubmitFormAsync($"/sections/delete/{wifi}");
         await admin.SubmitFormAsync($"/spaces/delete/{space}");

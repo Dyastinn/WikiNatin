@@ -4,7 +4,7 @@ using WikiNatin.Data;
 namespace WikiNatin.Web.Features.Files;
 
 // Who can open a file: who can view a page that has it, or the space it is the picture of. Everyone signed in can open
-// the picture of a person. An image someone put in a text they haven't saved yet is on no page, so only they can.
+// the picture of a person. A file someone added to a page they haven't saved yet is on no page, so only they can.
 public static class ViewableFiles
 {
     public static IQueryable<StoredFile> OnViewablePage(this WikiDbContext db, long userId) =>

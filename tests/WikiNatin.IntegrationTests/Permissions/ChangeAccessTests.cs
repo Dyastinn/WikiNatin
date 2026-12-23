@@ -124,9 +124,7 @@ public class ChangeAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
             "Spaces.NewModel.OnPost", // Needs no place, see HiddenContentTests.
             "Pages.NewModel.OnPostDeleteDraft", // Only someone's own draft.
             "Pages.EditModel.OnPostDeleteDraft",
-            "Files.AttachModel.OnPost", // Needs a real file, see AttachTests.
-            "Files.DeleteModel.OnPost",
-            "Files.AddImageModel.OnPost", // See ImageTests.
+            "Files.AddModel.OnPost", // Needs a real file, see AttachTests and ImageTests.
             "Files.LimitsModel.OnPost", // Only an Admin, see AttachTests.
         ];
         var handlers = typeof(AccessModel).Assembly.GetTypes()
@@ -160,7 +158,6 @@ public class ChangeAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
             (AccessLevel.Edit, "href=\"/sections/new/"),
             (AccessLevel.Edit, "href=\"/pages/new/"),
             (AccessLevel.Edit, "href=\"/pages/edit/"),
-            (AccessLevel.Edit, "href=\"/pages/attach/"),
             (AccessLevel.Edit, "arrange=true\""),
             (AccessLevel.Edit, "action=\"/sections/reorder/"),
             (AccessLevel.Edit, "Restore"),
@@ -186,7 +183,6 @@ public class ChangeAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
     [InlineData("/sections/delete/{1}", AccessLevel.Manage)]
     [InlineData("/sections/move/{1}", AccessLevel.Manage)]
     [InlineData("/pages/edit/{2}", AccessLevel.Edit)]
-    [InlineData("/pages/attach/{2}", AccessLevel.Edit)]
     [InlineData("/pages/delete/{2}", AccessLevel.Manage)]
     public async Task Form_does_not_open_one_level_short(string address, AccessLevel needed)
     {

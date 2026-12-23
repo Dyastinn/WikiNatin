@@ -80,7 +80,12 @@ app.UseFailedPage();
 app.UseSecurityHeaders();
 app.UsePublicAddress();
 app.UseStatusPages();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    // The browser keeps them, but asks each time whether they changed. Otherwise, after an update it could use a new page
+    // with an old script.
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache",
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapHealthChecks("/health").AllowAnonymous();

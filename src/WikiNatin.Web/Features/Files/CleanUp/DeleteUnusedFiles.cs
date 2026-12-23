@@ -5,9 +5,9 @@ namespace WikiNatin.Web.Features.Files;
 
 public record DeleteUnusedFilesCommand(DateTimeOffset UploadedBefore);
 
-// Really deletes images that someone put in a text and never saved, and pictures a space or person no longer has. A file
+// Really deletes files that someone added to a page and never saved, and pictures a space or person no longer has. A file
 // that was ever on a page stays, also when the page or the file on it is deleted, because older versions can still show
-// it (D8). So does an image in a draft.
+// it (D8). So does a file in a draft.
 public class DeleteUnusedFilesHandler(WikiDbContext db, FileStore store, ILogger<DeleteUnusedFilesHandler> logger)
 {
     private const int BatchSize = 100;
@@ -39,7 +39,7 @@ public class DeleteUnusedFilesHandler(WikiDbContext db, FileStore store, ILogger
                 AND NOT EXISTS (SELECT FROM page_files WHERE file_id = file.id)
                 AND NOT EXISTS (SELECT FROM spaces WHERE picture_id = file.id)
                 AND NOT EXISTS (SELECT FROM users WHERE picture_id = file.id)
-                AND NOT EXISTS (SELECT FROM page_drafts WHERE html LIKE '%"/files/' || file.id || '"%')
+                AND NOT EXISTS (SELECT FROM page_drafts WHERE html LIKE '%"/files/' || file.id || '"%' OR file.id = ANY (file_ids))
             ORDER BY file.id
             LIMIT {BatchSize}
             FOR UPDATE SKIP LOCKED

@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -51,7 +53,7 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         var response = await AttachAsync(admin, "Año 2026 – plan.pdf", Pdf);
 
         var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
-        Assert.Contains("File attached", html);
+        Assert.Contains("Page saved", html);
         Assert.Contains("Año 2026 – plan.pdf", html);
         var file = await admin.GetAsync($"/files/{await GetFileIdAsync()}");
         Assert.Equal(Pdf, await file.Content.ReadAsByteArrayAsync());
@@ -85,10 +87,10 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         })
         {
             var response = await AttachAsync(admin, name, content);
-            Assert.Contains(message, WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Contains(message, await ReadErrorAsync(response));
         }
 
-        Assert.Contains("Choose a file.", await (await admin.SubmitMultipartFormAsync($"/pages/attach/{reset}")).Content.ReadAsStringAsync());
         Assert.Equal(0, await ReadAsync(db => db.Files.CountAsync()));
         Assert.Empty(GetFilesOnDisk());
     }
@@ -142,30 +144,34 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     {
         await AttachAsync(admin, "plan.pdf", Pdf);
         var id = await GetFileIdAsync();
-        var delete = $"/pages/files/delete/{reset}/{id}";
 
         // Hidden: the same answer as for a file that doesn't exist.
-        foreach (var address in new[] { $"/files/{id}", "/files/999", $"/pages/attach/{reset}", delete })
+        foreach (var address in new[] { $"/files/{id}", "/files/999", $"/pages/edit/{reset}" })
         {
             Assert.Equal((address, HttpStatusCode.NotFound), (address, (await cora.GetAsync(address)).StatusCode));
         }
 
         Assert.Equal(HttpStatusCode.NotFound, (await AttachAsync(cora, "mine.pdf", Pdf)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await PostAsync(cora, delete)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await cora.RemoveFileAsync(reset, id)).StatusCode);
 
         await app.GiveAsync(role, AccessPlace.ForSpace(space), AccessLevel.View);
         Assert.Equal(Pdf, await cora.GetByteArrayAsync($"/files/{id}"));
-        Assert.DoesNotContain("/pages/files/delete/", await cora.GetStringAsync($"/pages/{reset}"));
-        Assert.Equal(HttpStatusCode.Forbidden, (await cora.GetAsync(delete)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await PostAsync(cora, delete)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await cora.RemoveFileAsync(reset, id)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await AttachAsync(cora, "mine.pdf", Pdf)).StatusCode);
         Assert.Single(GetFilesOnDisk());
 
         await app.GiveAsync(role, AccessPlace.ForSpace(space), AccessLevel.Edit);
         Assert.Equal(HttpStatusCode.OK, (await AttachAsync(cora, "mine.pdf", Pdf)).StatusCode);
-        Assert.Contains("File deleted", await (await PostAsync(cora, delete)).Content.ReadAsStringAsync());
+        var form = await cora.GetStringAsync($"/pages/edit/{reset}");
+        Assert.Contains($"form=\"page-form\" name=\"RemovedFileIds\" value=\"{id}\"", form); // Beside the form, but sent with it.
+        Assert.Contains("id=\"page-form\"", form);
+        Assert.Contains("data-attach ", form);
+        Assert.Contains("data-attach ", await cora.GetStringAsync($"/pages/new/{space}"));
+        Assert.DoesNotContain("data-attach ", await cora.GetStringAsync($"/pages/{reset}"));
+        var html = await (await cora.RemoveFileAsync(reset, id)).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("plan.pdf", html);
+        Assert.Contains("mine.pdf</a>", html);
         Assert.Equal(HttpStatusCode.NotFound, (await cora.GetAsync($"/files/{id}")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await PostAsync(cora, delete)).StatusCode);
 
         // Limited: closed again on the next request.
         await ReadAsync(db => db.Nodes.Where(node => node.Id == reset).ExecuteUpdateAsync(set => set.SetProperty(node => node.IsPrivate, true)));
@@ -179,7 +185,7 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         await AttachAsync(admin, "plan.pdf", Pdf);
         await AttachAsync(admin, "old.pdf", Pdf);
         var ids = await ReadAsync(db => db.Files.OrderBy(file => file.Id).Select(file => file.Id).ToListAsync());
-        await PostAsync(admin, $"/pages/files/delete/{reset}/{ids[1]}");
+        await admin.RemoveFileAsync(reset, ids[1]);
         var other = await app.CreateSpaceAsync("Office");
         await app.GiveAsync(role, AccessPlace.ForSpace(other), AccessLevel.View);
 
@@ -202,7 +208,6 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     [Fact]
     public async Task Sections_have_no_files_and_a_page_has_a_limited_number()
     {
-        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"/pages/attach/{wifi}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await AttachAsync(admin, "plan.pdf", Pdf, wifi)).StatusCode);
 
         await ReadAsync(async db =>
@@ -225,10 +230,77 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
             return await db.SaveChangesAsync();
         });
 
-        Assert.Contains("up to 100 attachments", await (await AttachAsync(admin, "plan.pdf", Pdf)).Content.ReadAsStringAsync());
+        Assert.Contains("up to 100 attachments", await ReadTextAsync(await AttachAsync(admin, "plan.pdf", Pdf)));
 
         // In the database but not on disk.
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"/files/{await ReadAsync(db => db.Files.MinAsync(file => file.Id))}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task New_page_is_saved_with_its_attachments()
+    {
+        var file = await UploadAsync(admin, $"space={space}", "form.pdf");
+
+        var saved = await admin.SubmitFormAsync($"/pages/new/{space}", ("Form.Title", "Forms"), ("NewFileIds", $"{file}"));
+
+        Assert.Contains("form.pdf</a>", await saved.Content.ReadAsStringAsync());
+        await app.GiveAsync(role, AccessPlace.ForSpace(space), AccessLevel.View);
+        Assert.Equal(Pdf, await cora.GetByteArrayAsync($"/files/{file}"));
+    }
+
+    [Fact]
+    public async Task Only_own_new_files_can_be_attached()
+    {
+        var secret = await app.CreatePageAsync(await app.CreateSpaceAsync("Payroll"), "Salaries");
+        await AttachAsync(admin, "salaries.pdf", Pdf, secret);
+        var saved = await GetFileIdAsync();
+        var unsaved = await UploadAsync(admin, $"item={secret}", "bonus.pdf");
+        await app.GiveAsync(role, AccessPlace.ForSpace(space), AccessLevel.Edit);
+
+        foreach (var file in new[] { saved, unsaved, 999 })
+        {
+            // Not with a page, and not with a draft.
+            var html = await (await cora.SubmitFormAsync(
+                $"/pages/new/{space}", ("Form.Title", "Mine"), ("NewFileIds", $"{file}"))).Content.ReadAsStringAsync();
+            Assert.Contains("Page created", html);
+            Assert.DoesNotContain(".pdf", html);
+            await SaveDraftAsync(cora, $"/pages/new/{space}", file);
+            Assert.DoesNotContain(".pdf", await cora.GetStringAsync($"/pages/new/{space}"));
+            Assert.Equal(HttpStatusCode.NotFound, (await cora.GetAsync($"/files/{file}")).StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task Draft_keeps_new_attachments()
+    {
+        foreach (var (address, place) in new[] { ($"/pages/new/{space}", $"space={space}"), ($"/pages/edit/{reset}", $"item={reset}") })
+        {
+            var file = await UploadAsync(admin, place, "form.pdf");
+            await SaveDraftAsync(admin, address, file);
+            Assert.Matches($"name=\"NewFileIds\" value=\"{file}\"", await admin.GetStringAsync(address));
+
+            // Taken off again.
+            await SaveDraftAsync(admin, address);
+            Assert.DoesNotContain("form.pdf", await admin.GetStringAsync(address));
+        }
+    }
+
+    [Fact]
+    public async Task Refused_save_removes_nothing_and_attaches_nothing()
+    {
+        await AttachAsync(admin, "plan.pdf", Pdf);
+        var id = await GetFileIdAsync();
+        var file = await UploadAsync(admin, $"item={reset}", "new.pdf");
+
+        // Someone else saved in the meantime: the newest revision is 2.
+        var refused = await admin.SubmitFormAsync($"/pages/edit/{reset}",
+            ("Form.Title", "Reset"), ("RevisionNumber", "1"), ("NewFileIds", $"{file}"), ("RemovedFileIds", $"{id}"));
+
+        var form = await refused.Content.ReadAsStringAsync();
+        Assert.Contains("Someone else saved this page", form);
+        Assert.Matches($"value=\"{id}\"[^>]* checked", form);
+        Assert.Contains($"name=\"NewFileIds\" value=\"{file}\"", form);
+        Assert.Equal([id], await ReadAsync(db => db.PageFiles.Select(file => file.FileId).ToListAsync()));
     }
 
     [Fact]
@@ -238,18 +310,21 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         var response = await SaveLimitsAsync("1", "2", " TXT, .log svg ");
         Assert.Contains("Settings saved", await response.Content.ReadAsStringAsync());
 
-        var form = await admin.GetStringAsync($"/pages/attach/{reset}");
-        Assert.Contains("Up to 1 MB. Allowed: txt, log, svg.", form);
-        Assert.Contains("accept=\".txt,.log,.svg\"", form);
-        Assert.Contains("data-max-bytes=\"1048576\"", form);
-        Assert.Contains("isn’t allowed", await ReadTextAsync(await AttachAsync(admin, "new.pdf", Pdf)));
-        Assert.Contains("bigger than 1 MB", await ReadTextAsync(await AttachAsync(admin, "big.txt", [.. Enumerable.Repeat((byte)'a', 1024 * 1024 + 1)])));
-        Assert.Contains("File attached", await ReadTextAsync(await AttachAsync(admin, "image.svg", "<svg/>"u8.ToArray())));
+        foreach (var address in new[] { $"/pages/edit/{reset}", $"/pages/new/{space}" })
+        {
+            var form = await ReadTextAsync(await admin.GetAsync(address));
+            Assert.Contains("data-max-bytes=\"1048576\"", form);
+            Assert.Contains("data-too-big=\"This file is bigger than 1 MB.\"", form);
+        }
+
+        Assert.Contains("isn’t allowed", await ReadErrorAsync(await AttachAsync(admin, "new.pdf", Pdf)));
+        Assert.Contains("bigger than 1 MB", await ReadErrorAsync(await AttachAsync(admin, "big.txt", [.. Enumerable.Repeat((byte)'a', 1024 * 1024 + 1)])));
+        Assert.Contains("Page saved", await ReadTextAsync(await AttachAsync(admin, "image.svg", "<svg/>"u8.ToArray())));
         Assert.Contains("up to 2 attachments", await ReadTextAsync(await AttachAsync(admin, "notes.txt", "Hi"u8.ToArray())));
 
         // What was there stays. An svg can hold scripts, so it is sent as an unknown type.
         Assert.Equal(Pdf, await admin.GetByteArrayAsync($"/files/{await ReadAsync(db => db.Files.MinAsync(file => file.Id))}"));
-        var svg = await admin.GetAsync($"/files/{await ReadAsync(db => db.Files.MaxAsync(file => file.Id))}");
+        var svg = await admin.GetAsync($"/files/{await ReadAsync(db => db.Files.Where(file => file.Name == "image.svg").Select(file => file.Id).SingleAsync())}");
         Assert.Equal("application/octet-stream", svg.Content.Headers.ContentType!.MediaType);
     }
 
@@ -326,11 +401,25 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     private static async Task<string> ReadTextAsync(HttpResponseMessage response) =>
         WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
 
+    // What the editor shows.
+    private static async Task<string> ReadErrorAsync(HttpResponseMessage response) =>
+        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("error").GetString()!;
+
     private string[] GetFilesOnDisk() =>
         Directory.Exists(app.FilesFolder) ? Directory.GetFiles(app.FilesFolder, "*", SearchOption.AllDirectories) : [];
 
+    private static async Task<long> UploadAsync(HttpClient browser, string place, string name)
+    {
+        var response = await browser.UploadAsync($"/files/add?{place}", name, Pdf);
+        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("id").GetInt64();
+    }
+
+    private static async Task SaveDraftAsync(HttpClient browser, string address, params long[] files) =>
+        Assert.Equal(HttpStatusCode.NoContent, (await PostAsync(browser, address + "?handler=Draft",
+            [("Form.Title", "x"), ("RevisionNumber", "1"), .. files.Select(file => ("NewFileIds", $"{file}"))])).StatusCode);
+
     private Task<HttpResponseMessage> AttachAsync(HttpClient browser, string name, byte[] content, long? page = null) =>
-        browser.UploadAsync($"/pages/attach/{page ?? reset}", name, content);
+        browser.AttachAsync(page ?? reset, name, content);
 
     private static async Task<HttpResponseMessage> PostAsync(
         HttpClient browser, string address, params (string Name, string Value)[] fields) =>

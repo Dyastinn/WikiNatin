@@ -1,4 +1,5 @@
 @page "/pages/edit/{id:long}"
+@using WikiNatin.Web.Features.Files
 @model EditModel
 @{
     ViewData["Title"] = Text["Pages.Edit"].Value;
@@ -8,8 +9,9 @@
         Text["Pages.Edit"].Value, Model.Current.SpaceName, spaceUrl, pageUrl);
 }
 
-<form method="post" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft")"
-      data-image-url="@Url.Page("/Files/Images/AddImage", new { item = Model.Current.Id })">
+<form method="post" id="page-form" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft")"
+      data-file-url="@Url.Page("/Files/Add/Add", new { item = Model.Current.Id })"
+      data-max-bytes="@Model.Limits.MaxBytes" data-too-big="@Text["Files.TooBig", Model.Limits.MaxMegabytes]">
     <partial name="_PageBar" model="bar" />
     <input type="hidden" asp-for="RevisionNumber">
     <div class="page-form-title">
@@ -29,3 +31,8 @@
     </div>
     <partial name="Editor/_Editor" for="Form.Html" />
 </form>
+
+@section Actions {
+    <partial name="Files/_FileChoices" model="new FileChoices(Model.Files, Model.RemovedFileIds, Model.NewFiles)" />
+    <script type="module" src="~/js/attachments.js" asp-append-version="true"></script>
+}

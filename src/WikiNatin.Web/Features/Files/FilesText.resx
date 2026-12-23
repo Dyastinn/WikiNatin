@@ -18,35 +18,14 @@
   <data name="Files.Attach" xml:space="preserve">
     <value>Attach file</value>
   </data>
-  <data name="Files.AttachTo" xml:space="preserve">
-    <value>Attach a file to “{0}”</value>
-  </data>
-  <data name="Files.Attached" xml:space="preserve">
-    <value>File attached</value>
-  </data>
   <data name="Files.Attachments" xml:space="preserve">
     <value>Attachments</value>
-  </data>
-  <data name="Files.Choose" xml:space="preserve">
-    <value>Choose a file.</value>
-  </data>
-  <data name="Files.Delete" xml:space="preserve">
-    <value>Delete file</value>
-  </data>
-  <data name="Files.DeleteName" xml:space="preserve">
-    <value>Delete {0}</value>
-  </data>
-  <data name="Files.DeleteQuestion" xml:space="preserve">
-    <value>Delete “{0}”?</value>
-  </data>
-  <data name="Files.Deleted" xml:space="preserve">
-    <value>File deleted</value>
   </data>
   <data name="Files.Empty" xml:space="preserve">
     <value>This file is empty.</value>
   </data>
-  <data name="Files.File" xml:space="preserve">
-    <value>File</value>
+  <data name="Files.Failed" xml:space="preserve">
+    <value>This couldn’t be uploaded. The connection may be gone.</value>
   </data>
   <data name="Files.FolderNotWritable" xml:space="preserve">
     <value>Files can’t be saved now. The app may not write in the folder {0}.</value>
@@ -80,6 +59,12 @@
   </data>
   <data name="Files.PictureNow" xml:space="preserve">
     <value>Picture now</value>
+  </data>
+  <data name="Files.NotSaved" xml:space="preserve">
+    <value>Not saved yet</value>
+  </data>
+  <data name="Files.RemoveName" xml:space="preserve">
+    <value>Remove {0}</value>
   </data>
   <data name="Files.RemovePicture" xml:space="preserve">
     <value>Remove picture</value>
@@ -120,8 +105,8 @@
   <data name="Files.TypesTooLong" xml:space="preserve">
     <value>This list is too long. Use up to 500 characters.</value>
   </data>
-  <data name="Files.Upload" xml:space="preserve">
-    <value>Upload</value>
+  <data name="Files.Uploading" xml:space="preserve">
+    <value>Uploading…</value>
   </data>
   <data name="Files.WrongContent" xml:space="preserve">
     <value>The content of this file isn’t what its name says, or it is damaged.</value>

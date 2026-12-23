@@ -181,7 +181,7 @@
     <value>Medium (50%)</value>
   </data>
   <data name="Editor.PictureOnly" xml:space="preserve">
-    <value>Only pictures can go in the text. For other files, save the page and use Attach file.</value>
+    <value>Only pictures can go in the text. For other files, use Attach file.</value>
   </data>
   <data name="Editor.PictureOwnSize" xml:space="preserve">
     <value>Its own size</value>

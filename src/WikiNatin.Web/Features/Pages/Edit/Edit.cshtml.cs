@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
@@ -15,6 +16,9 @@ public class EditModel(
     GetDraftHandler getDraft,
     SaveDraftHandler saveDraft,
     DeleteDraftHandler deleteDraft,
+    ListFilesHandler listFiles,
+    FindNewFilesHandler findNewFiles,
+    GetUploadLimitsHandler getLimits,
     IStringLocalizer text) : PageModel
 {
     [BindProperty]
@@ -24,9 +28,23 @@ public class EditModel(
     [BindProperty]
     public int RevisionNumber { get; set; }
 
+    // Attachments to add: uploaded, and not saved with a page yet.
+    [BindProperty]
+    public List<long> NewFileIds { get; set; } = [];
+
+    public IReadOnlyList<NewFile> NewFiles { get; private set; } = [];
+
+    // Attachments to take off the page.
+    [BindProperty]
+    public List<long> RemovedFileIds { get; set; } = [];
+
+    public IReadOnlyList<FileSummary> Files { get; private set; } = [];
+
     public PageDetails Current { get; private set; } = null!;
 
     public bool HasConflict { get; private set; }
+
+    public UploadLimits Limits { get; private set; } = null!;
 
     // Set when the form shows a draft.
     public DateTimeOffset? DraftSavedAt { get; private set; }
@@ -55,7 +73,7 @@ public class EditModel(
         }
 
         var result = await editPage.HandleAsync(
-            new EditPageCommand(id, RevisionNumber, Form.Title!, Form.Html, UserId), cancellationToken);
+            new EditPageCommand(id, RevisionNumber, Form.Title!, Form.Html, UserId, NewFileIds, RemovedFileIds), cancellationToken);
 
         switch (result)
         {
@@ -63,6 +81,10 @@ public class EditModel(
                 await deleteDraft.HandleAsync(new DeleteDraftCommand(UserId, DraftPlace.ForPage(id)));
                 this.ShowMessage("Pages.Saved");
                 return RedirectToPage("/Pages/View/View", new { id });
+            case EditPageResult.TooManyFiles:
+                await ShowAsync(id, cancellationToken);
+                ModelState.AddModelError("Form.Html", text["Files.TooMany", Limits.MaxFiles]);
+                return Page();
             case EditPageResult.ContentRefused:
                 ModelState.AddModelError("Form.Html", text["Pages.ContentRefused"]);
                 return await ShowAsync(id, cancellationToken);
@@ -82,7 +104,7 @@ public class EditModel(
         }
 
         var result = await saveDraft.HandleAsync(
-            new SaveDraftCommand(UserId, DraftPlace.ForPage(id), RevisionNumber, Form.Title, Form.Html), cancellationToken);
+            new SaveDraftCommand(UserId, DraftPlace.ForPage(id), RevisionNumber, Form.Title, Form.Html, NewFileIds), cancellationToken);
         return result switch
         {
             SaveDraftResult.Saved => new NoContentResult(),
@@ -106,6 +128,7 @@ public class EditModel(
             Form = new PageForm { Title = draft.Title, Html = draft.Html };
             DraftSavedAt = draft.UpdatedAt;
             HasConflict = draft.RevisionNumber < Current.RevisionNumber;
+            NewFiles = await findNewFiles.HandleAsync(new FindNewFilesQuery(UserId, draft.FileIds), cancellationToken);
         }
     }
 
@@ -134,6 +157,9 @@ public class EditModel(
         }
 
         Current = current;
+        Files = await listFiles.HandleAsync(new ListFilesQuery(id, UserId), cancellationToken);
+        NewFiles = await findNewFiles.HandleAsync(new FindNewFilesQuery(UserId, NewFileIds), cancellationToken);
+        Limits = await getLimits.HandleAsync(cancellationToken);
         return Page();
     }
 }

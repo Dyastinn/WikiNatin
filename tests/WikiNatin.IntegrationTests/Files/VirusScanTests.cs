@@ -20,7 +20,7 @@ public class VirusScanTests(PostgresFixture postgres) : IClassFixture<PostgresFi
         var page = await app.CreatePageAsync(await app.CreateSpaceAsync("Network"), "Reset");
         var content = Encoding.ASCII.GetBytes(new string('a', 150_000));
 
-        var added = await app.CreateClient().UploadAsync($"/pages/attach/{page}", "plan.txt", content);
+        var added = await app.CreateClient().AttachAsync(page, "plan.txt", content);
 
         Assert.Contains("plan.txt", await added.Content.ReadAsStringAsync());
         Assert.Equal(content, Assert.Single(scanner.Seen));
@@ -38,7 +38,7 @@ public class VirusScanTests(PostgresFixture postgres) : IClassFixture<PostgresFi
         await using var app = await postgres.StartAppAsync(scanner: scanner.Address);
         var page = await app.CreatePageAsync(await app.CreateSpaceAsync("Network"), "Reset");
 
-        var refused = await app.CreateClient().UploadAsync($"/pages/attach/{page}", "plan.txt", "The plan"u8.ToArray());
+        var refused = await app.CreateClient().AttachAsync(page, "plan.txt", "The plan"u8.ToArray());
 
         Assert.Contains(error, await refused.Content.ReadAsStringAsync());
         Assert.Equal(0, await ReadAsync(app, db => db.Files.CountAsync()));
@@ -54,7 +54,7 @@ public class VirusScanTests(PostgresFixture postgres) : IClassFixture<PostgresFi
         var page = await app.CreatePageAsync(await app.CreateSpaceAsync("Network"), "Reset");
 
         var refused = await app.CreateClient().UploadAsync(
-            $"/files/images?item={page}", "map.png", TestFiles.CreateImage(SKEncodedImageFormat.Png));
+            $"/files/add?item={page}", "map.png", TestFiles.CreateImage(SKEncodedImageFormat.Png));
 
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
         Assert.Contains("be checked for viruses right now", await refused.Content.ReadAsStringAsync());

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Templates;
@@ -17,6 +18,8 @@ public class NewModel(
     DeleteDraftHandler deleteDraft,
     ListTemplatesHandler listTemplates,
     GetTemplateHandler getTemplate,
+    FindNewFilesHandler findNewFiles,
+    GetUploadLimitsHandler getLimits,
     IStringLocalizer text) : PageModel
 {
     // The section to create it in, as ?section=5. Without it, the top level of the space.
@@ -34,11 +37,19 @@ public class NewModel(
     [BindProperty]
     public PageForm Form { get; set; } = new();
 
+    // Attachments to add: uploaded, and not saved with a page yet.
+    [BindProperty]
+    public List<long> NewFileIds { get; set; } = [];
+
+    public IReadOnlyList<NewFile> NewFiles { get; private set; } = [];
+
     // The section or space to create it in.
     public PlaceDetails Place { get; private set; } = null!;
 
     // Only filled when there is no draft, because choosing one would replace that.
     public IReadOnlyList<TemplateSummary> Templates { get; private set; } = [];
+
+    public UploadLimits Limits { get; private set; } = null!;
 
     // Set when the form shows a draft.
     public DateTimeOffset? DraftSavedAt { get; private set; }
@@ -54,6 +65,7 @@ public class NewModel(
         {
             Form = new PageForm { Title = draft.Title, Html = draft.Html };
             DraftSavedAt = draft.UpdatedAt;
+            NewFileIds = [.. draft.FileIds];
         }
         else
         {
@@ -74,7 +86,7 @@ public class NewModel(
         }
 
         var result = await createPage.HandleAsync(
-            new CreatePageCommand(spaceId, Form.Title!, Form.Html, UserId, SectionId, BelowId), cancellationToken);
+            new CreatePageCommand(spaceId, Form.Title!, Form.Html, UserId, SectionId, BelowId, NewFileIds), cancellationToken);
 
         switch (result.Status)
         {
@@ -83,6 +95,10 @@ public class NewModel(
                     new DeleteDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId)));
                 this.ShowMessage("Pages.Created");
                 return RedirectToPage("/Pages/View/View", new { id = result.PageId });
+            case CreatePageStatus.TooManyFiles:
+                await ShowAsync(spaceId, cancellationToken);
+                ModelState.AddModelError("Form.Html", text["Files.TooMany", Limits.MaxFiles]);
+                return Page();
             case CreatePageStatus.ContentRefused:
                 ModelState.AddModelError("Form.Html", text["Pages.ContentRefused"]);
                 return await ShowAsync(spaceId, cancellationToken);
@@ -100,7 +116,8 @@ public class NewModel(
         }
 
         var result = await saveDraft.HandleAsync(
-            new SaveDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId), 0, Form.Title, Form.Html), cancellationToken);
+            new SaveDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId), 0, Form.Title, Form.Html, NewFileIds),
+            cancellationToken);
         return result switch
         {
             SaveDraftResult.Saved => new NoContentResult(),
@@ -126,6 +143,8 @@ public class NewModel(
         }
 
         Place = place;
+        NewFiles = await findNewFiles.HandleAsync(new FindNewFilesQuery(UserId, NewFileIds), cancellationToken);
+        Limits = await getLimits.HandleAsync(cancellationToken);
         return Page();
     }
 }

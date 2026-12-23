@@ -1,0 +1,46 @@
+@using WikiNatin.Web.Features.Files
+@model FileChoices
+@{
+    async Task ShowNew(NewFile? file)
+    {
+        <li>
+            <wiki-icon name="Paperclip" />
+            <a href="@(file is null ? null : Url.Page("/Files/Download/Download", new { id = file.Id }))" title="@file?.Name" download>@file?.Name</a>
+            <small>@Text["Files.NotSaved"]</small>
+            <input type="hidden" form="page-form" name="NewFileIds" value="@file?.Id">
+            @{
+                var label = Text["Files.RemoveName", file?.Name ?? "{0}"].Value;
+            }
+            <button type="button" class="file-remove" data-remove-new title="@label" aria-label="@label"><wiki-icon name="X" /></button>
+        </li>
+    }
+}
+
+@* Beside the form of a page, and part of it. Saving attaches the new files and removes what is ticked. *@
+<button type="button" wiki-button="Action" data-attach><wiki-icon name="Paperclip" />@Text["Files.Attach"]</button>
+<input type="file" multiple data-attach-files hidden>
+<p class="file-note" role="status" data-attach-note data-uploading="@Text["Files.Uploading"]" data-failed="@Text["Files.Failed"]" hidden></p>
+<section class="file-choices" data-attachments hidden="@(Model.Files.Count + Model.NewFiles.Count == 0)">
+    <h2>@Text["Files.Attachments"]</h2>
+    <ul class="file-list">
+        @foreach (var file in Model.Files)
+        {
+            <li>
+                <wiki-icon name="Paperclip" />
+                <a asp-page="/Files/Download/Download" asp-route-id="@file.Id" title="@file.Name" download>@file.Name</a>
+                <small>@FileSize.Format(file.Size)</small>
+                @* Ticked, the file is crossed out until the page is saved, and a click brings it back. *@
+                <label class="file-remove" title="@Text["Files.RemoveName", file.Name]"><input type="checkbox" form="page-form" name="RemovedFileIds" value="@file.Id" checked="@Model.RemovedIds.Contains(file.Id)" aria-label="@Text["Files.RemoveName", file.Name]"><wiki-icon name="X" /><wiki-icon name="Undo2" /></label>
+            </li>
+        }
+        @foreach (var file in Model.NewFiles)
+        {
+            await ShowNew(file);
+        }
+    </ul>
+    <template>
+        @{
+            await ShowNew(null);
+        }
+    </template>
+</section>

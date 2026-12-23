@@ -69,7 +69,7 @@ public class ImageTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         foreach (var (place, address) in new[] { ($"space={space}", $"/pages/new/{space}"), ($"space={space}&section={wifi}", $"/pages/new/{space}?section={wifi}") })
         {
             var image = await AddImageAsync(admin, place);
-            Assert.Contains($"/files/images?{place}\"", WebUtility.HtmlDecode(await admin.GetStringAsync(address)));
+            Assert.Contains($"/files/add?{place}\"", WebUtility.HtmlDecode(await admin.GetStringAsync(address)));
 
             var response = await admin.SubmitFormAsync(address, ("Form.Title", "New"), ("Form.Html", $"<img src=\"{image}\" alt=\"\">"));
 
@@ -145,9 +145,7 @@ public class ImageTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         var image = await AddImageAsync(admin, $"item={reset}");
         await SavePageAsync(admin, reset, 1, $"<img src=\"{image}\">");
 
-        var address = $"/pages/files/delete/{reset}/{image.Split('/')[^1]}";
-        Assert.Equal(HttpStatusCode.NotFound,
-            (await admin.PostAsync(address, new FormUrlEncodedContent(await admin.AddTokenAsync("/account", [])))).StatusCode);
+        await admin.RemoveFileAsync(reset, long.Parse(image.Split('/')[^1]));
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync(image)).StatusCode);
     }
 
@@ -159,29 +157,31 @@ public class ImageTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         var inOldVersion = await AddImageAsync(admin, $"item={reset}");
         var onDeletedPage = await AddImageAsync(admin, $"space={space}");
         var inDraft = await AddImageAsync(admin, $"item={reset}");
+        var attachedToDraft = await AddImageAsync(admin, $"item={reset}");
         await SavePageAsync(admin, reset, 1, $"<img src=\"{inOldVersion}\">");
         await SavePageAsync(admin, reset, 2, $"<img src=\"{inText}\">");
         var other = await app.CreatePageAsync(space, "Other");
         await SavePageAsync(admin, other, 1, $"<img src=\"{onDeletedPage}\">");
         await admin.SubmitFormAsync($"/pages/delete/{other}");
-        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/pages/edit/{reset}?handler=Draft", new FormUrlEncodedContent(
-            await admin.AddTokenAsync("/account", [("Form.Html", $"<img src=\"{inDraft}\">"), ("RevisionNumber", "3")])))).StatusCode);
-        await admin.UploadAsync($"/pages/attach/{reset}", "attached.png", Png);
+        await admin.AttachAsync(reset, "attached.png", Png);
         var attached = await ReadAsync(db => db.Files.MaxAsync(file => file.Id));
-        await admin.SubmitFormAsync($"/pages/files/delete/{reset}/{attached}");
+        await admin.RemoveFileAsync(reset, attached);
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/pages/edit/{reset}?handler=Draft", new FormUrlEncodedContent(
+            await admin.AddTokenAsync("/account", [("Form.Html", $"<img src=\"{inDraft}\">"),
+                ("NewFileIds", attachedToDraft.Split('/')[^1]), ("RevisionNumber", "3")])))).StatusCode);
         await ReadAsync(db => db.Files.ExecuteUpdateAsync(set => set.SetProperty(file => file.CreatedAt, DateTimeOffset.UtcNow.AddDays(-8))));
         var recent = await AddImageAsync(admin, $"item={reset}");
 
         Assert.Equal(1, await CleanUpAsync());
 
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync(unused)).StatusCode);
-        foreach (var image in new[] { inText, inOldVersion, inDraft, recent })
+        foreach (var image in new[] { inText, inOldVersion, inDraft, attachedToDraft, recent })
         {
             Assert.Equal((image, HttpStatusCode.OK), (image, (await admin.GetAsync(image)).StatusCode));
         }
 
         var kept = await ReadAsync(db => db.Files.Select(file => file.StorageKey).ToListAsync());
-        Assert.Equal(6, kept.Count);
+        Assert.Equal(7, kept.Count);
         Assert.Equal(kept.Order(), Directory.GetFiles(app.FilesFolder, "*", SearchOption.AllDirectories).Select(Path.GetFileName).Order());
         Assert.Equal(0, await CleanUpAsync());
     }
@@ -232,18 +232,17 @@ public class ImageTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     }
 
     [Fact]
-    public async Task Only_real_images_are_taken()
+    public async Task Only_real_files_are_taken()
     {
         foreach (var (name, content, message) in new[]
         {
-            ("plan.pdf", "%PDF-1.7"u8.ToArray(), "Only pictures"),
-            ("x.svg", "<svg/>"u8.ToArray(), "Only pictures"),
+            ("x.svg", "<svg/>"u8.ToArray(), "This kind of file isn’t allowed."),
             ("x.png", "<script>alert(1)</script>"u8.ToArray(), "isn’t what its name says"),
             ("x.png", [], "empty"),
             ("x.png", new byte[2 * 1024 * 1024 + 1], "bigger than 2 MB"),
         })
         {
-            var response = await admin.UploadAsync($"/files/images?item={reset}", name, content);
+            var response = await admin.UploadAsync($"/files/add?item={reset}", name, content);
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
             Assert.Contains(message, await ReadJsonAsync(response, "error"));
         }
@@ -269,14 +268,14 @@ public class ImageTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
             ($"space={space}&section={reset}", HttpStatusCode.NotFound),
         })
         {
-            Assert.Equal((place, status), (place, (await admin.UploadAsync($"/files/images?{place}", "x.png", Png)).StatusCode));
+            Assert.Equal((place, status), (place, (await admin.UploadAsync($"/files/add?{place}", "x.png", Png)).StatusCode));
         }
 
         async Task ExpectAsync(HttpStatusCode status)
         {
             foreach (var place in places)
             {
-                Assert.Equal((place, status), (place, (await cora.UploadAsync($"/files/images?{place}", "x.png", Png)).StatusCode));
+                Assert.Equal((place, status), (place, (await cora.UploadAsync($"/files/add?{place}", "x.png", Png)).StatusCode));
             }
         }
     }
@@ -291,7 +290,7 @@ public class ImageTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
 
     private static async Task<string> AddImageAsync(HttpClient client, string place)
     {
-        var address = await ReadJsonAsync(await client.UploadAsync($"/files/images?{place}", "image.png", Png), "url");
+        var address = await ReadJsonAsync(await client.UploadAsync($"/files/add?{place}", "image.png", Png), "url");
         Assert.Matches("^/files/[0-9]+$", address);
         return address;
     }

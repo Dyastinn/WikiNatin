@@ -31,10 +31,11 @@ create_env() { # folder, port, port of the database
 # Reads everything. "grep -q" stops at the first match, and then curl fails because nobody listens.
 shows() { grep "$1" > /dev/null; }
 browser() { curl -sS --fail -L -b "$work/cookies" -c "$work/cookies" "$@"; }
+find_token() { grep -o '__RequestVerificationToken"[^>]* value="[^"]*' | head -n 1 | sed 's/.*value="//'; }
 send() { # address, then the fields
     local address=$1 token
     shift
-    token=$(browser "$address" | grep -o '__RequestVerificationToken"[^>]* value="[^"]*' | head -n 1 | sed 's/.*value="//')
+    token=$(browser "$address" | find_token)
     browser "$address" --form-string "__RequestVerificationToken=$token" "$@" > "$work/answer.html"
 }
 
@@ -65,10 +66,13 @@ fi
 send "$one/setup" --form-string "Form.Name=Ana" --form-string "Form.Email=ana@example.com" \
     --form-string "Form.Password=correct horse battery" --form-string "Form.RepeatPassword=correct horse battery"
 send "$one/spaces/new" --form-string "Form.Name=Network"
-send "$one/pages/new/1" --form-string "Form.Title=Router" --form-string "Form.Html=<p>Restart it with care</p>"
 echo "The plan" > "$work/plan.txt"
-send "$one/pages/attach/1" -F "Upload=@$work/plan.txt"
+token=$(browser "$one/pages/new/1" | find_token)
+browser "$one/files/add?space=1" --form-string "__RequestVerificationToken=$token" -F "Upload=@$work/plan.txt" > /dev/null
+send "$one/pages/new/1" --form-string "Form.Title=Router" \
+    --form-string "Form.Html=<p>Restart it with care</p>" --form-string "NewFileIds=1"
 browser "$one/pages/1" | shows "Restart it with care" || fail "the page was not saved"
+browser "$one/pages/1" | shows "plan.txt" || fail "the file is not an attachment"
 [ "$(browser "$one/files/1")" = "The plan" ] || fail "the file was not saved"
 
 if [ -n "$from" ]; then
@@ -122,7 +126,7 @@ printf 'COMPOSE_PROFILES=https\nPUBLIC_ADDRESS=https://wiki.example.com:18443\nH
 secure=https://wiki.example.com:18443
 https_browser() { browser --noproxy '*' --cacert "$work/root.crt" --resolve wiki.example.com:18443:127.0.0.1 --resolve wiki.example.com:18080:127.0.0.1 "$@"; }
 rm "$work/cookies"
-token=$(https_browser "$secure/signin" | grep -o '__RequestVerificationToken"[^>]* value="[^"]*' | head -n 1 | sed 's/.*value="//')
+token=$(https_browser "$secure/signin" | find_token)
 https_browser "$secure/signin" --form-string "__RequestVerificationToken=$token" \
     --form-string "Form.Email=ana@example.com" --form-string "Form.Password=correct horse battery" > /dev/null
 https_browser "$secure/pages/1" | shows "Restart it with care" || fail "signing in with HTTPS"
@@ -135,15 +139,16 @@ echo 'CLAMAV_ADDRESS=scan:3310' >> "$work/two/.env"
 (cd "$work/two" && docker compose up -d --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; (cd "$work/two" && docker compose logs scan | tail -n 30); fail "it does not start with the virus scanner"; }
 https_upload() { # file
     local token
-    token=$(https_browser "$secure/pages/attach/1" | grep -o '__RequestVerificationToken"[^>]* value="[^"]*' | head -n 1 | sed 's/.*value="//')
-    https_browser "$secure/pages/attach/1" --form-string "__RequestVerificationToken=$token" -F "Upload=@$1"
+    token=$(https_browser "$secure/pages/edit/1" | find_token)
+    # A refused file is answered with 400 and the reason.
+    https_browser "$secure/files/add?item=1" --no-fail --form-string "__RequestVerificationToken=$token" -F "Upload=@$1"
 }
 # The harmless test file that every virus scanner reports. In two parts, so this script isn't reported itself.
 printf '%s%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-' 'ANTIVIRUS-TEST-FILE!$H+H*' > "$work/virus.txt"
 https_upload "$work/virus.txt" | shows "found something harmful" || fail "a virus was not reported"
 echo "Clean" > "$work/clean.txt"
 https_upload "$work/clean.txt" | shows "clean.txt" || fail "a clean file was refused"
-if https_browser "$secure/pages/1" | shows "virus.txt"; then fail "a virus was added"; fi
+[ "$(cd "$work/two" && docker compose exec -T db psql -U wikinatin -qAt -c "SELECT count(*) FROM files WHERE name = 'virus.txt'")" = 0 ] || fail "a virus was added"
 (cd "$work/two" && docker compose exec -T scan grep -Eq '^StreamMaxLength 100M' /etc/clamav/clamd.conf) || fail "the scanner has another size limit"
 
 step "Refuse a wrong certificate setting"

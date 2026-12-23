@@ -7,9 +7,9 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Files;
 
-// Receives an image from the editor (editor-images.js) and answers with its address. ?item=5 is the page being edited.
+// Receives a picture from the editor (editor-images.js) or an attachment (attachments.js), and answers with its address. ?item=5 is the page being edited.
 // For a new page, ?space=1 is where it goes, or &section=2 in it.
-public class AddImageModel(
+public class AddModel(
     RequireAccessHandler requireAccess,
     GetUploadLimitsHandler getLimits,
     StoreFileHandler storeFile,
@@ -40,11 +40,15 @@ public class AddImageModel(
 
         var limits = await getLimits.HandleAsync(cancellationToken);
         await using var content = Upload.OpenReadStream();
-        var result = FileType.IsImage(FileName.GetExtension(FileName.Clean(Upload.FileName)))
-            ? await storeFile.HandleAsync(new StoreFileCommand(userId, Upload.FileName, content, limits), cancellationToken)
-            : new StoreFileResult(StoreFileStatus.NotAnImage);
+        var result = await storeFile.HandleAsync(
+            new StoreFileCommand(userId, Upload.FileName, content, limits), cancellationToken);
         return result.Status == StoreFileStatus.Stored
-            ? new JsonResult(new { url = Url.Page("/Files/Download/Download", new { id = result.FileId }) })
+            ? new JsonResult(new
+            {
+                id = result.FileId,
+                url = Url.Page("/Files/Download/Download", new { id = result.FileId }),
+                name = FileName.Clean(Upload.FileName),
+            })
             : new JsonResult(new { error = UploadErrors.Get(text, result.Status, limits) }) { StatusCode = StatusCodes.Status400BadRequest };
     }
 }

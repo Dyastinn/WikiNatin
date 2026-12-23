@@ -98,7 +98,7 @@ Scalable:
 
 ## Background work
 
-`FileCleanUpWorker` deletes images that were never saved in a page and pictures no space or person has, once a day (F-75).
+`FileCleanUpWorker` deletes files that were never saved in a page and pictures no space or person has, once a day (F-75).
 
 Email, if it comes, will run as a hosted `BackgroundService` reading a table in Postgres. That avoids adding Redis or a message broker, so the install needs no more containers.
 

@@ -1,13 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 
 namespace WikiNatin.Web.Features.Pages;
 
 // RevisionNumber is the revision the person started from. 0 for a new page.
-public record SaveDraftCommand(long UserId, DraftPlace Place, int RevisionNumber, string? Title, string? Html);
+public record SaveDraftCommand(
+    long UserId, DraftPlace Place, int RevisionNumber, string? Title, string? Html, IReadOnlyCollection<long> NewFileIds);
 
 public enum SaveDraftResult
 {
@@ -20,6 +22,7 @@ public class SaveDraftHandler(
     WikiDbContext db,
     RequireAccessHandler requireAccess,
     CheckPlaceHandler checkPlace,
+    FindNewFilesHandler findNewFiles,
     PageContentReader contentReader)
 {
     public async Task<SaveDraftResult> HandleAsync(SaveDraftCommand command, CancellationToken cancellationToken)
@@ -38,6 +41,7 @@ public class SaveDraftHandler(
             return SaveDraftResult.ContentRefused;
         }
 
+        var files = await findNewFiles.HandleAsync(new FindNewFilesQuery(command.UserId, command.NewFileIds), cancellationToken);
         var draft = new PageDraft
         {
             UserId = command.UserId,
@@ -47,6 +51,7 @@ public class SaveDraftHandler(
             RevisionNumber = command.RevisionNumber,
             Title = command.Title?.Trim() ?? "",
             Html = content.Html,
+            FileIds = [.. files.Select(file => file.Id)],
             UpdatedAt = DateTimeOffset.UtcNow,
         };
         if (await UpdateAsync(draft, command, cancellationToken))
@@ -79,6 +84,7 @@ public class SaveDraftHandler(
                 set => set
                     .SetProperty(old => old.Title, draft.Title)
                     .SetProperty(old => old.Html, draft.Html)
+                    .SetProperty(old => old.FileIds, draft.FileIds)
                     .SetProperty(old => old.UpdatedAt, draft.UpdatedAt),
                 cancellationToken) > 0;
 

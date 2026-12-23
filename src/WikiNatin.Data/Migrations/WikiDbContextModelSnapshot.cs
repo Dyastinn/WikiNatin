@@ -493,6 +493,11 @@ namespace WikiNatin.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.PrimitiveCollection<long[]>("FileIds")
+                        .IsRequired()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("file_ids");
+
                     b.Property<string>("Html")
                         .IsRequired()
                         .HasColumnType("text")

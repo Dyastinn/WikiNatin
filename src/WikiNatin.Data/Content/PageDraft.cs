@@ -22,5 +22,8 @@ public class PageDraft
     // Always cleaned by PageContentReader before it is saved.
     public required string Html { get; set; }
 
+    // Attachments that were uploaded and not saved with the page yet.
+    public required long[] FileIds { get; set; }
+
     public required DateTimeOffset UpdatedAt { get; set; }
 }

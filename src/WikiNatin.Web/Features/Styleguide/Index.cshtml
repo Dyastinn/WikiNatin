@@ -45,7 +45,11 @@
 <partial name="Permissions/Access/_AccessList" model="Model.Access" />
 <hr>
 
-<partial name="Files/_FileList" model="new FileList(1, [new(1, sample, 1_500_000, Model.SampleName, DateTimeOffset.UnixEpoch)], true)" />
+@{
+    FileSummary[] files = [new(1, sample, 1_500_000, Model.SampleName, DateTimeOffset.UnixEpoch)];
+}
+<partial name="Files/_FileList" model="files" />
+<partial name="Files/_FileChoices" model="new FileChoices(files, [1], [new(2, sample)])" />
 <hr>
 
 <h2>@Text["Sections.Move"]</h2>

@@ -56,10 +56,10 @@ public class ExportTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         router = await app.CreatePageAsync(space, "Router");
         await ReadAsync(db => db.Nodes.Where(node => node.Id == vault)
             .ExecuteUpdateAsync(set => set.SetProperty(node => node.IsPrivate, true)));
-        await admin.UploadAsync($"/files/images?item={reset}", "map.png", TestFiles.CreateImage(SKEncodedImageFormat.Png));
+        await admin.UploadAsync($"/files/add?item={reset}", "map.png", TestFiles.CreateImage(SKEncodedImageFormat.Png));
         image = await ReadAsync(db => db.Files.Select(file => file.Id).SingleAsync());
-        await admin.UploadAsync($"/pages/attach/{reset}", "my plan.txt", "The plan"u8.ToArray());
-        await admin.SubmitFormAsync($"/pages/edit/{reset}", ("Form.Title", "Reset"), ("RevisionNumber", "1"), ("Form.Html",
+        await admin.AttachAsync(reset, "my plan.txt", "The plan"u8.ToArray());
+        await admin.SubmitFormAsync($"/pages/edit/{reset}", ("Form.Title", "Reset"), ("RevisionNumber", "2"), ("Form.Html",
             $"<p>See <a href=\"/pages/{router}/router\">Router</a> and <a href=\"/pages/{codes}\">this</a></p><img src=\"/files/{image}\" alt=\"Map\">"));
     }
 

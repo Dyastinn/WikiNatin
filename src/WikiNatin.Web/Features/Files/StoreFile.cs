@@ -2,11 +2,11 @@ using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Files;
 
-// Every upload goes through here: checks a file, puts it on disk and in the database. With a page, as its attachment.
-// Without one, only who uploaded it can open it, until a page is saved with it. With a MaxSide, only an
-// image is accepted, and made that small, because it is loaded with many others. Whoever calls this checks the access.
+// Every upload goes through here: checks a file, puts it on disk and in the database. Only who uploaded it can
+// open it, until a page is saved with it. With a MaxSide, only an image is accepted, and made that small, because it is
+// loaded with many others. Whoever calls this checks the access.
 public record StoreFileCommand(
-    long UserId, string Name, Stream Content, UploadLimits Limits, long? PageId = null, int? MaxSide = null);
+    long UserId, string Name, Stream Content, UploadLimits Limits, int? MaxSide = null);
 
 public enum StoreFileStatus
 {
@@ -19,7 +19,6 @@ public enum StoreFileStatus
     WrongContent,
     TooManyPixels,
     AnimatedNotAllowed,
-    TooManyFiles,
     NotAnImage,
     Infected,
 
@@ -79,25 +78,18 @@ public class StoreFileHandler(
         var key = await store.SaveAsync(content, cancellationToken);
         try
         {
-            var now = DateTimeOffset.UtcNow;
             var file = new StoredFile
             {
                 Name = name,
                 StorageKey = key,
                 ContentType = FileType.GetContentType(extension),
                 Size = size,
-                CreatedAt = now,
+                CreatedAt = DateTimeOffset.UtcNow,
                 CreatedById = command.UserId,
             };
             db.Files.Add(file);
-            if (command.PageId is not null)
-            {
-                db.PageFiles.Add(new PageFile { NodeId = command.PageId.Value, File = file, AddedAt = now, AddedById = command.UserId });
-            }
-
             await db.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("User {UserId} added file {FileId} of {Size} bytes, to page {PageId}.",
-                command.UserId, file.Id, size, command.PageId);
+            logger.LogInformation("User {UserId} added file {FileId} of {Size} bytes.", command.UserId, file.Id, size);
             return new StoreFileResult(StoreFileStatus.Stored, file.Id);
         }
         catch

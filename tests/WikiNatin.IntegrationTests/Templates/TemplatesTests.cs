@@ -51,7 +51,7 @@ public class TemplatesTests(PostgresFixture postgres) : IClassFixture<PostgresFi
         await using var app = await postgres.StartAppAsync();
         var client = app.CreateClient();
         var page = await app.CreatePageAsync(await app.CreateSpaceAsync("Network"), "Guide");
-        await client.UploadAsync($"/files/images?item={page}", "map.png", TestFiles.CreateImage(SkiaSharp.SKEncodedImageFormat.Png));
+        await client.UploadAsync($"/files/add?item={page}", "map.png", TestFiles.CreateImage(SkiaSharp.SKEncodedImageFormat.Png));
         var image = await ReadAsync(app, db => db.Files.Select(file => file.Id).SingleOrDefaultAsync());
         await client.SubmitFormAsync($"/pages/edit/{page}",
             ("Form.Title", "Guide"), ("Form.Html", $"<p>Map</p><img src=\"/files/{image}\">"), ("RevisionNumber", "1"));

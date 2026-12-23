@@ -1,4 +1,5 @@
 @page "/pages/new/{spaceId:long}"
+@using WikiNatin.Web.Features.Files
 @using WikiNatin.Web.Features.Templates
 @model NewModel
 @{
@@ -11,8 +12,9 @@
         Text["Pages.New"].Value, Model.Place.Name, placeUrl, placeUrl);
 }
 
-<form method="post" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft", place)"
-      data-image-url="@Url.Page("/Files/Images/AddImage", new { space = Model.Place.SpaceId, section = Model.SectionId })">
+<form method="post" id="page-form" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft", place)"
+      data-file-url="@Url.Page("/Files/Add/Add", new { space = Model.Place.SpaceId, section = Model.SectionId })"
+      data-max-bytes="@Model.Limits.MaxBytes" data-too-big="@Text["Files.TooBig", Model.Limits.MaxMegabytes]">
     <partial name="_PageBar" model="bar" />
     <div class="page-form-title">
         @if (Model.DraftSavedAt is not null)
@@ -31,3 +33,8 @@
     </div>
     <partial name="Editor/_Editor" for="Form.Html" />
 </form>
+
+@section Actions {
+    <partial name="Files/_FileChoices" model="new FileChoices([], [], Model.NewFiles)" />
+    <script type="module" src="~/js/attachments.js" asp-append-version="true"></script>
+}

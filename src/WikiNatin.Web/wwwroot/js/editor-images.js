@@ -196,7 +196,7 @@ async function send(form, picture) {
     data.append("Upload", picture, picture.name);
     data.append("__RequestVerificationToken", form.elements.__RequestVerificationToken.value);
     try {
-        const response = await fetch(form.dataset.imageUrl, { method: "POST", body: data, redirect: "error" });
+        const response = await fetch(form.dataset.fileUrl, { method: "POST", body: data, redirect: "error" });
         return await response.json();
     } catch {
         return null;
@@ -217,7 +217,7 @@ export function startPictures(field, editor) {
     const size = dialog.querySelector("select");
     const customSize = size.querySelector("[data-custom]");
     const form = field.closest("form");
-    if (!form?.dataset.imageUrl) {
+    if (!form?.dataset.fileUrl) {
         button.disabled = true; // On the styleguide there is no page to add one to.
         return;
     }

@@ -174,6 +174,7 @@ erDiagram
         integer revision_number "started from this version, 0 = new page"
         varchar title "can be empty"
         text html "cleaned before saving"
+        bigint[] file_ids "attachments not saved with the page yet"
         timestamptz updated_at
     }
 ```

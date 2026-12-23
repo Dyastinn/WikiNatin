@@ -7,20 +7,28 @@ using WikiNatin.Web.Features.Permissions;
 namespace WikiNatin.Web.Features.Pages;
 
 // RevisionNumber is the revision the person started editing from. UserId is that person.
-public record EditPageCommand(long Id, int RevisionNumber, string Title, string? Html, long UserId);
+// NewFileIds are attachments to add, and RemovedFileIds the ones to take off the page.
+public record EditPageCommand(
+    long Id, int RevisionNumber, string Title, string? Html, long UserId,
+    IReadOnlyCollection<long>? NewFileIds = null, IReadOnlyCollection<long>? RemovedFileIds = null);
 
 public enum EditPageResult
 {
     Saved,
     PageNotFound,
     ContentRefused,
+    TooManyFiles,
 
     // Someone else saved the page in the meantime. Nothing was changed.
     Conflict,
 }
 
 public class EditPageHandler(
-    WikiDbContext db, RequireAccessHandler requireAccess, ReadContentHandler readContent, PutImagesHandler putImages)
+    WikiDbContext db,
+    RequireAccessHandler requireAccess,
+    ReadContentHandler readContent,
+    PutFilesHandler putFiles,
+    RemoveFilesHandler removeFiles)
 {
     public async Task<EditPageResult> HandleAsync(EditPageCommand command, CancellationToken cancellationToken)
     {
@@ -47,7 +55,19 @@ public class EditPageHandler(
             return EditPageResult.ContentRefused;
         }
 
-        await putImages.HandleAsync(new PutImagesCommand(node, content.ImageIds, command.UserId), cancellationToken);
+        // Everything is saved, or nothing.
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (command.RemovedFileIds is { Count: > 0 } removed)
+        {
+            await removeFiles.HandleAsync(new RemoveFilesCommand(command.Id, removed, command.UserId), cancellationToken);
+        }
+
+        if (!await putFiles.HandleAsync(
+            new PutFilesCommand(node, content.ImageIds, command.NewFileIds ?? [], command.UserId), cancellationToken))
+        {
+            return EditPageResult.TooManyFiles;
+        }
+
         node.Title = command.Title.Trim();
         node.Revisions.Add(new PageRevision
         {
@@ -62,6 +82,7 @@ public class EditPageHandler(
         try
         {
             await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return EditPageResult.Saved;
         }
         catch (DbUpdateException error) when (

@@ -1,4 +1,4 @@
-// Says at once that a file is too big, instead of after sending all of it (Attach.cshtml, _PictureField.cshtml).
+// Says at once that a file is too big, instead of after sending all of it (_PictureField.cshtml).
 // The server checks it again.
 for (const input of document.querySelectorAll("[data-max-bytes]")) {
     const error = input.closest(".field").querySelector(".field-error");
