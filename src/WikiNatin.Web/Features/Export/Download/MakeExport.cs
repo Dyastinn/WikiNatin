@@ -1,6 +1,5 @@
 using System.IO.Compression;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
@@ -15,7 +14,7 @@ public record MakeExportQuery(long UserId, AccessPlace Place, ExportFormat Forma
 public record ExportResult(string Name, Stream? Content);
 
 public class MakeExportHandler(
-    WikiDbContext db,
+    ExportReader reader,
     RequireAccessHandler requireAccess,
     ListStoredFilesHandler listFiles,
     OpenStoredFileHandler openFile,
@@ -34,15 +33,8 @@ public class MakeExportHandler(
     {
         var place = await requireAccess.HandleAsync(
             new RequireAccessQuery(query.UserId, query.Place, AccessLevel.View), cancellationToken);
-        var visible = db.AccessInSpaces(query.UserId, place.SpaceId).Select(access => access.NodeId);
-        var items = await db.Nodes
-            .Where(node => node.SpaceId == place.SpaceId && visible.Contains(node.Id))
-            .OrderBy(node => node.Position)
-            .ThenBy(node => node.Id)
-            .Select(node => new ExportItem(node.Id, node.ParentId, node.Kind, node.Title))
-            .ToListAsync(cancellationToken);
         var ending = query.Format == ExportFormat.Markdown ? ".md" : ".html";
-        var entries = ExportTree.Create(items, query.Place.NodeId, ending);
+        var entries = await reader.ListAsync(query.UserId, place.SpaceId, query.Place.NodeId, ending, cancellationToken);
         if (entries.Count > MaxItems)
         {
             return new ExportResult(place.Name, null);
@@ -100,12 +92,7 @@ public class MakeExportHandler(
         var used = attachments.SelectMany(page => page).ToHashSet();
         foreach (var chunk in pages.Chunk(PagesAtOnce))
         {
-            var ids = chunk.Select(page => page.Item.Id).ToArray();
-            var texts = await db.PageRevisions
-                .Where(revision => ids.Contains(revision.NodeId)
-                    && !db.PageRevisions.Any(newer => newer.NodeId == revision.NodeId && newer.Number > revision.Number))
-                .Select(revision => new { revision.NodeId, revision.Html })
-                .ToDictionaryAsync(revision => revision.NodeId, revision => revision.Html, cancellationToken);
+            var texts = await reader.ReadTextsAsync(chunk, cancellationToken);
             foreach (var page in chunk)
             {
                 await AddAsync(zip, page.Path, PageWriter.WritePage(
