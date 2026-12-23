@@ -66,6 +66,9 @@
   <data name="Search.Variants" xml:space="preserve">
     <value>Words that mean the same</value>
   </data>
+  <data name="Search.VariantsConflict" xml:space="preserve">
+    <value>Someone else changed this list while you were editing. Your list is below, but it isn't saved yet. Saving now replaces theirs.</value>
+  </data>
   <data name="Search.VariantsExample" xml:space="preserve">
     <value>Example: with the line “hindi di d”, a search for any of these words finds pages with the others too.</value>
   </data>
@@ -74,6 +77,9 @@
   </data>
   <data name="Search.VariantsNotNeeded" xml:space="preserve">
     <value>Small typing mistakes, such as “pano” for “paano”, are found without this list.</value>
+  </data>
+  <data name="Search.VariantsOpenNewest" xml:space="preserve">
+    <value>See their list</value>
   </data>
   <data name="Search.VariantsSaved" xml:space="preserve">
     <value>Settings saved</value>

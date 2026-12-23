@@ -90,6 +90,9 @@
   <data name="Audit.PeopleCount" xml:space="preserve">
     <value>People: {0}</value>
   </data>
+  <data name="Audit.PictureRemoved" xml:space="preserve">
+    <value>Picture removed</value>
+  </data>
   <data name="Audit.RoleAccessChanged" xml:space="preserve">
     <value>Role access changed</value>
   </data>

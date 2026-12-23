@@ -8,7 +8,8 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Users;
 
-public record EditUserCommand(long Id, string Name, string Email, IReadOnlyCollection<long> RoleIds, long ActorId);
+public record EditUserCommand(
+    long Id, string Name, string Email, IReadOnlyCollection<long> RoleIds, long ActorId, bool RemovePicture = false);
 
 public enum EditUserResult
 {
@@ -43,6 +44,12 @@ public class EditUserHandler(
         var (nameBefore, emailBefore) = (user.Name, user.Email);
         user.Name = command.Name.Trim();
         user.Email = user.UserName = command.Email.Trim();
+        var losesPicture = command.RemovePicture && user.PictureId is not null;
+        if (losesPicture)
+        {
+            user.PictureId = null;
+        }
+
         if (!await IdentitySaver.SaveAsync(
             () => users.UpdateAsync(user), nameof(IdentityErrorDescriber.DuplicateEmail)))
         {
@@ -53,6 +60,7 @@ public class EditUserHandler(
         [
             .. nameBefore == user.Name ? Array.Empty<string>() : [text["Audit.Change", text["Audit.Name"], nameBefore, user.Name]],
             .. emailBefore == user.Email ? Array.Empty<string>() : [text["Audit.EmailChanged"]],
+            .. losesPicture ? [text["Audit.PictureRemoved"]] : Array.Empty<string>(),
         ];
         if (changes.Length > 0)
         {

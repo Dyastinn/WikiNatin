@@ -132,6 +132,36 @@ public class VariantsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     }
 
     [Fact]
+    public async Task Someone_else_who_saved_first_is_not_overwritten_without_asking()
+    {
+        var before = await GetVersionAsync();
+        await SaveAsync("lift elevator");
+
+        var refused = await SaveAsync("pc computer", before);
+
+        var html = WebUtility.HtmlDecode(await refused.Content.ReadAsStringAsync());
+        Assert.Contains("Someone else changed this list", html);
+        Assert.Contains("pc computer</textarea>", html);
+        Assert.Equal("lift elevator", await GetListAsync());
+
+        // Now they know, so the form they got back replaces it.
+        await SaveAsync("pc computer", GetVersion(html));
+        Assert.Equal("pc computer", await GetListAsync());
+    }
+
+    [Fact]
+    public async Task Of_two_saves_at_the_same_moment_only_one_counts()
+    {
+        var version = await GetVersionAsync();
+
+        var answers = await Task.WhenAll(SaveAsync("lift elevator", version), SaveAsync("pc computer", version));
+
+        var texts = await Task.WhenAll(answers.Select(answer => answer.Content.ReadAsStringAsync()));
+        Assert.Single(texts, text => text.Contains("Settings saved"));
+        Assert.Single(texts, text => text.Contains("Someone else changed this list"));
+    }
+
+    [Fact]
     public async Task Too_much_is_refused()
     {
         foreach (var (text, error) in new[]
@@ -163,7 +193,12 @@ public class VariantsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         Assert.Contains($"href=\"{Address}\"", await admin.GetStringAsync("/users"));
     }
 
-    private Task<HttpResponseMessage> SaveAsync(string text) => admin.SubmitFormAsync(Address, ("Form.Groups", text));
+    private async Task<HttpResponseMessage> SaveAsync(string text, string? version = null) =>
+        await admin.SubmitFormAsync(Address, ("Form.Groups", text), ("Version", version ?? await GetVersionAsync()));
+
+    private async Task<string> GetVersionAsync() => GetVersion(await admin.GetStringAsync(Address));
+
+    private static string GetVersion(string html) => Regex.Match(html, "name=\"Version\" value=\"([0-9A-F]+)\"").Groups[1].Value;
 
     // What is in the text box.
     private async Task<string> GetListAsync() => WebUtility.HtmlDecode(Regex.Match(

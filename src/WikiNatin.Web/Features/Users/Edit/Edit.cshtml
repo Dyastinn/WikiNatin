@@ -1,4 +1,5 @@
 @page "/users/edit/{id:long}"
+@using WikiNatin.Web.Features.Files
 @using WikiNatin.Web.Features.Roles
 @model Users.EditModel
 @{
@@ -20,6 +21,10 @@
     <form method="post" class="form">
         <wiki-field for="Form.Name" label="@Text["Users.Name"]" autocomplete="off" />
         <wiki-field for="Form.Email" label="@Text["Users.Email"]" autocomplete="off" />
+        @if (Model.Details.PictureId is { } pictureId)
+        {
+            <partial name="Files/_PictureNow" model="new PictureNow(pictureId, nameof(Model.RemovePicture), IsPerson: true)" />
+        }
         <partial name="Roles/_RoleChecks" model="new RoleChecks(Model.Roles, Model.RoleIds)" />
         <div class="actions">
             <button wiki-button="Primary">@Text["App.Save"]</button>

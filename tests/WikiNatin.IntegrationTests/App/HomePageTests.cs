@@ -21,6 +21,7 @@ public class HomePageTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         Assert.Contains("<p>Para sa mga susunod</p>", text);
         Assert.Contains("href=\"/\">WikiNatin</a>", text);
         Assert.Contains("aria-current=\"true\"", text);
+        Assert.Contains("rel=\"icon\" href=\"/favicon.svg\"", text);
     }
 
     [Theory]
@@ -28,6 +29,7 @@ public class HomePageTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     [InlineData("/css/base.css")]
     [InlineData("/css/components.css")]
     [InlineData("/fonts/inter/InterVariable.woff2")]
+    [InlineData("/favicon.svg")]
     [InlineData("/icons/library.svg")]
     [InlineData("/icons/plus.svg")]
     public async Task Css_font_and_icon_files_are_served(string path)

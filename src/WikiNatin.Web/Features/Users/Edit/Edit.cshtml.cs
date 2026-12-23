@@ -19,6 +19,10 @@ public class EditModel(
     [BindProperty]
     public List<long> RoleIds { get; set; } = [];
 
+    // People choose their own picture. Others can only take it away.
+    [BindProperty]
+    public bool RemovePicture { get; set; }
+
     public IReadOnlyList<RoleChoice> Roles { get; private set; } = [];
 
     public bool IsLastAdmin { get; private set; }
@@ -61,7 +65,7 @@ public class EditModel(
             return Page();
         }
 
-        var command = new EditUserCommand(id, Form.Name!, Form.Email!, RoleIds, User.GetUserId()!.Value);
+        var command = new EditUserCommand(id, Form.Name!, Form.Email!, RoleIds, User.GetUserId()!.Value, RemovePicture);
         switch (await editUser.HandleAsync(command, cancellationToken))
         {
             case EditUserResult.NotFound:

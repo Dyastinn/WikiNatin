@@ -166,7 +166,9 @@ public class AuditTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     {
         await admin.SubmitFormAsync(
             "/settings/files", ("Form.MaxMegabytes", "2"), ("Form.MaxFiles", "5"), ("Form.Types", "pdf txt"));
-        await admin.SubmitFormAsync("/settings/search", ("Form.Groups", "hindi di"));
+        var version = Regex.Match(
+            await admin.GetStringAsync("/settings/search"), "name=\"Version\" value=\"([0-9A-F]+)\"").Groups[1].Value;
+        await admin.SubmitFormAsync("/settings/search", ("Form.Groups", "hindi di"), ("Version", version));
         await admin.SubmitFormAsync($"/templates/new/{reset}", ("Form.Name", "How-to"));
         var template = await ReadAsync(db => db.PageTemplates.Select(template => template.Id).SingleAsync());
         await PostAsync(admin, $"/settings/templates?id={template}");

@@ -7,7 +7,8 @@ using WikiNatin.Web.Features.Audit;
 
 namespace WikiNatin.Web.Features.Search;
 
-public record SaveVariantsCommand(string? Text, long UserId);
+// Version is the one of the list that the Admin started from.
+public record SaveVariantsCommand(string? Text, string? Version, long UserId);
 
 public enum SaveVariantsStatus
 {
@@ -20,6 +21,9 @@ public enum SaveVariantsStatus
 
     // Not only letters and numbers, or too long.
     WordNotValid,
+
+    // Someone else changed the list in the meantime.
+    Conflict,
 }
 
 // Problem is the line or word that is wrong. Then nothing is saved.
@@ -27,6 +31,7 @@ public record SaveVariantsResult(SaveVariantsStatus Status, string? Problem = nu
 
 public partial class SaveVariantsHandler(
     WikiDbContext db,
+    GetVariantsHandler getVariants,
     RecordAuditHandler recordAudit,
     IStringLocalizer text,
     ILogger<SaveVariantsHandler> logger)
@@ -74,8 +79,13 @@ public partial class SaveVariantsHandler(
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        // Otherwise two Admins who save at once would both add their list.
+        // Two Admins who save at once wait for each other here, so the second one sees what the first one saved.
         await db.Database.ExecuteSqlAsync($"LOCK TABLE spelling_variants IN SHARE ROW EXCLUSIVE MODE", cancellationToken);
+        if ((await getVariants.HandleAsync(new GetVariantsQuery(), cancellationToken)).Version != command.Version)
+        {
+            return new SaveVariantsResult(SaveVariantsStatus.Conflict);
+        }
+
         await db.SpellingVariants.ExecuteDeleteAsync(cancellationToken);
         db.SpellingVariants.AddRange(groups);
         await db.SaveChangesAsync(cancellationToken);

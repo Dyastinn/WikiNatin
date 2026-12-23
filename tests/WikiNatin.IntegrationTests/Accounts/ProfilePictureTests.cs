@@ -90,6 +90,29 @@ public class ProfilePictureTests(PostgresFixture postgres) : IClassFixture<Postg
     }
 
     [Fact]
+    public async Task Who_manages_users_can_remove_it_but_not_choose_another()
+    {
+        await SaveAsync(cora, "me.png", Png);
+        var id = await ReadAsync(db => db.Users.Where(user => user.Name == "Cora").Select(user => user.Id).SingleAsync());
+        var email = await ReadAsync(db => db.Users.Where(user => user.Id == id).Select(user => user.Email!).SingleAsync());
+        var address = $"/users/edit/{id}";
+        var html = await admin.GetStringAsync(address);
+        Assert.Contains("name=\"RemovePicture\"", html);
+        Assert.DoesNotContain("type=\"file\"", html);
+
+        await admin.SubmitFormAsync(address, ("Form.Name", "Cora"), ("Form.Email", email));
+        Assert.Equal(1, await ReadAsync(db => db.Users.CountAsync(user => user.PictureId != null)));
+
+        // Someone who doesn't manage users can't.
+        Assert.Equal(HttpStatusCode.Forbidden, (await cora.GetAsync(address)).StatusCode);
+
+        await admin.SubmitFormAsync(address, ("Form.Name", "Cora"), ("Form.Email", email), ("RemovePicture", "true"));
+        Assert.Equal(0, await ReadAsync(db => db.Users.CountAsync(user => user.PictureId != null)));
+        Assert.DoesNotContain("name=\"RemovePicture\"", await admin.GetStringAsync(address));
+        Assert.Contains("Picture removed", await admin.GetStringAsync("/settings/audit"));
+    }
+
+    [Fact]
     public async Task Only_real_pictures_are_taken_and_nothing_else_is_saved_then()
     {
         foreach (var (name, content, message) in new[]

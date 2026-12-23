@@ -8,11 +8,7 @@
 
 @if (Model.PictureId is not null)
 {
-    <div class="field">
-        <span class="field-label">@Text["Files.PictureNow"]</span>
-        <img class="picture-now @(Model.IsPerson ? "picture-round" : null)" src="@Url.Page("/Files/Download/Download", new { id = Model.PictureId })" alt="">
-        <label class="check"><input type="checkbox" name="@(Model.Form).RemovePicture" value="true">@Text["Files.RemovePicture"]</label>
-    </div>
+    <partial name="Files/_PictureNow" model='new PictureNow(Model.PictureId.Value, $"{Model.Form}.RemovePicture", Model.IsPerson)' />
 }
 @if (types.Count > 0)
 {

@@ -6,7 +6,15 @@
 
 <div class="page">
     <h1>@Text["Search.Title"]</h1>
+    @if (Model.HasConflict)
+    {
+        <wiki-alert kind="Error">
+            @Text["Search.VariantsConflict"]
+            <a asp-page="/Search/Variants/Variants" target="_blank">@Text["Search.VariantsOpenNewest"]</a>
+        </wiki-alert>
+    }
     <form method="post" class="form">
+        <input type="hidden" asp-for="Version">
         <wiki-field for="Form.Groups" label="@Text["Search.Variants"]" hint="@Text["Search.VariantsHint"]" multiline="true" rows="16" autocomplete="off" />
         <ul class="hints">
             <li>@Text["Search.VariantsExample"]</li>

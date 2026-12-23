@@ -1,0 +1,8 @@
+@using WikiNatin.Web.Features.Files
+@model PictureNow
+
+<div class="field">
+    <span class="field-label">@Text["Files.PictureNow"]</span>
+    <img class="picture-now @(Model.IsPerson ? "picture-round" : null)" src="@Url.Page("/Files/Download/Download", new { id = Model.Id })" alt="">
+    <label class="check"><input type="checkbox" name="@Model.Field" value="true">@Text["Files.RemovePicture"]</label>
+</div>
