@@ -108,6 +108,10 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Roles, in Settings, for who manages users | `/roles`, `/roles/new`, `/roles/{id}`, `/roles/edit/{id}`, `/roles/delete/{id}` |
 | Files, in Settings, for Admin | `/settings/files` |
 | Search, in Settings, for Admin: words that mean the same | `/settings/search` |
+| Searches, in Settings, for Admin: what people searched for | `/settings/searches`, with `?show=nothing`, `notopened` or `opened`, `&q=` and `&p=` |
+| Templates, in Settings, for Admin | `/settings/templates` |
+| Save a page as a template, for Admin | `/templates/new/{page id}` |
+| Audit log, in Settings, for Admin | `/settings/audit`, with `?show=access`, `deleted`, `people`, `settings` or `exports`, `&q=` and `&p=` |
 | Access, needs manage | `/access?space={id}`, or `/access?item={id}` for a section or page |
 | Setup, only until the first account exists | `/setup` |
 | Home, with someone's favorites, what they opened last, and what is shared with them inside places they can't view | `/`, with `?f=` for more favorites and `?s=` for more shared items |
@@ -132,7 +136,11 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Change the order | `/sections/reorder/{id}` (only receives forms) |
 | Sidebar, one section | `/sections/tree/{id}` (only a piece of a page, loaded by htmx) |
 | New page | `/pages/new/{space id}`, or with `?section={id}` inside a section |
-| Page | `/pages/{id}/{slug}` |
+| Page | `/pages/{id}/{slug}`, with `?c=` for more comments |
+| Add a comment | `/comments/new/{page id}` (receives the form under a page, and shows it again when the comment is refused) |
+| Delete a comment | `/comments/delete/{id}` |
+| Add a section or page to the favorites, or remove it | `/favorites/{id}` (only receives forms) |
+| Export | `/export?space={id}`, or `/export?item={id}` for a section or page, with `&format=html` or `markdown` to download it |
 | Edit page | `/pages/edit/{id}` |
 | Delete page | `/pages/delete/{id}` |
 | Page history | `/pages/history/{id}` |

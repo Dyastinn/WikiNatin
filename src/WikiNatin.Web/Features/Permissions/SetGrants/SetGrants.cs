@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Audit;
 
@@ -10,7 +11,11 @@ public record SetGrantsCommand(
     long UserId, AccessPlace Place, IReadOnlyList<LevelChoice> Roles, bool? IsPrivate = null);
 
 public class SetGrantsHandler(
-    WikiDbContext db, GetPlaceHandler getPlace, RecordAuditHandler recordAudit, ILogger<SetGrantsHandler> logger)
+    WikiDbContext db,
+    GetPlaceHandler getPlace,
+    RecordAuditHandler recordAudit,
+    IStringLocalizer text,
+    ILogger<SetGrantsHandler> logger)
 {
     public async Task<ChangeAccessResult> HandleAsync(SetGrantsCommand command, CancellationToken cancellationToken)
     {
@@ -87,10 +92,10 @@ public class SetGrantsHandler(
         var names = await db.Roles
             .Where(role => ids.Contains(role.Id))
             .ToDictionaryAsync(role => role.Id, role => role.Name!, cancellationToken);
-        var changes = LevelDifference.Describe(levelsBefore, levels, names).ToList();
+        var changes = LevelDifference.Describe(levelsBefore, levels, names, text).ToList();
         if (before.IsPrivate != after.IsPrivate)
         {
-            changes.Add(after.IsPrivate ? "Limited: no → yes" : "Limited: yes → no");
+            changes.Add(LevelDifference.Describe(text["Permissions.Limited"], before.IsPrivate, after.IsPrivate, text));
         }
 
         if (changes.Count > 0)

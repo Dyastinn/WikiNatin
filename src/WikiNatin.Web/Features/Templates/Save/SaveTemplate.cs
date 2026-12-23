@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Pages;
@@ -16,15 +17,19 @@ public enum SaveTemplateResult
 }
 
 public class SaveTemplateHandler(
-    WikiDbContext db, GetPageTextHandler getText, RecordAuditHandler recordAudit, ILogger<SaveTemplateHandler> logger)
+    WikiDbContext db,
+    GetPageTextHandler getText,
+    RecordAuditHandler recordAudit,
+    IStringLocalizer text,
+    ILogger<SaveTemplateHandler> logger)
 {
     // They are all shown together on a new page.
     public const int MaxTemplates = 50;
 
     public async Task<SaveTemplateResult> HandleAsync(SaveTemplateCommand command, CancellationToken cancellationToken)
     {
-        var text = await getText.HandleAsync(new GetPageTextQuery(command.PageId, command.UserId), cancellationToken);
-        if (text is null)
+        var page = await getText.HandleAsync(new GetPageTextQuery(command.PageId, command.UserId), cancellationToken);
+        if (page is null)
         {
             return SaveTemplateResult.PageNotFound;
         }
@@ -46,11 +51,12 @@ public class SaveTemplateHandler(
             db.PageTemplates.Add(template);
         }
 
-        template.Html = text.Html;
+        template.Html = page.Html;
         template.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         await recordAudit.HandleAsync(
-            new RecordAuditCommand(command.UserId, AuditAction.TemplateSaved, name, $"From {text.Title}"), cancellationToken);
+            new RecordAuditCommand(command.UserId, AuditAction.TemplateSaved, name, text["Audit.TemplateFrom", page.Title]),
+            cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation(
             "User {UserId} saved page {PageId} as template {TemplateId}.", command.UserId, command.PageId, template.Id);

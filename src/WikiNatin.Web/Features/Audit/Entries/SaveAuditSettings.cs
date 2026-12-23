@@ -1,11 +1,16 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Audit;
 
 public record SaveAuditSettingsCommand(int KeepYears, long UserId);
 
-public class SaveAuditSettingsHandler(WikiDbContext db, RecordAuditHandler recordAudit, ILogger<SaveAuditSettingsHandler> logger)
+public class SaveAuditSettingsHandler(
+    WikiDbContext db,
+    RecordAuditHandler recordAudit,
+    IStringLocalizer text,
+    ILogger<SaveAuditSettingsHandler> logger)
 {
     // At least a year, so nobody can empty the log to hide something they just did.
     public static readonly IReadOnlyList<int> Choices = [1, 2, 3, 5, 10];
@@ -27,7 +32,7 @@ public class SaveAuditSettingsHandler(WikiDbContext db, RecordAuditHandler recor
             await db.SaveChangesAsync(cancellationToken);
             await recordAudit.HandleAsync(
                 new RecordAuditCommand(
-                    command.UserId, AuditAction.AuditSettingsChanged, "", $"Years: {before} → {command.KeepYears}"),
+                    command.UserId, AuditAction.AuditSettingsChanged, "", text["Audit.Change", text["Audit.KeepYears"], before, command.KeepYears]),
                 cancellationToken);
         }
 

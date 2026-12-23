@@ -916,7 +916,7 @@ mark {
 
 .badge-off {
     background: var(--color-bg-active);
-    color: var(--color-muted);
+    color: var(--color-text);
 }
 
 /* A table to look things up in, with a search box above it and page numbers below it */

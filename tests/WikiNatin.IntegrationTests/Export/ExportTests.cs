@@ -88,7 +88,8 @@ public class ExportTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         var files = await ExportAsync(admin, $"item={reset}&format=markdown");
 
         Assert.DoesNotContain("index.md", files.Keys);
-        Assert.StartsWith("# Reset\n\nSee [Router](/pages/", files["reset.md"]);
+        // The other page isn't in the zip, so the link leads to the wiki.
+        Assert.StartsWith($"# Reset\n\nSee [Router](http://localhost/pages/{router}/router)", files["reset.md"]);
         Assert.Contains($"![Map](files/{image}-map.png)", files["reset.md"]);
     }
 

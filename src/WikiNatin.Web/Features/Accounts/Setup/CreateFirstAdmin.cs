@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Infrastructure;
@@ -20,6 +21,7 @@ public class CreateFirstAdminHandler(
     UserManager<User> users,
     RoleManager<Role> roles,
     RecordAuditHandler recordAudit,
+    IStringLocalizer text,
     ILogger<CreateFirstAdminHandler> logger)
 {
     public async Task<CreateFirstAdminResult> HandleAsync(CreateFirstAdminCommand command, CancellationToken cancellationToken)
@@ -49,7 +51,7 @@ public class CreateFirstAdminHandler(
         Check(created);
         Check(await users.AddToRoleAsync(user, Role.Admin));
         await recordAudit.HandleAsync(
-            new RecordAuditCommand(user.Id, AuditAction.UserCreated, user.Name, $"Added: {Role.Admin}"), cancellationToken);
+            new RecordAuditCommand(user.Id, AuditAction.UserCreated, user.Name, text["Audit.RoleAdded", Role.Admin]), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         logger.LogInformation("The first Admin account was created: user {UserId}.", user.Id);

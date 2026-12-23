@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Audit;
 
@@ -13,7 +14,11 @@ public record SetRoleAccessCommand(
     bool CanCreateSpaces,
     bool CanManageUsers);
 
-public class SetRoleAccessHandler(WikiDbContext db, RecordAuditHandler recordAudit, ILogger<SetRoleAccessHandler> logger)
+public class SetRoleAccessHandler(
+    WikiDbContext db,
+    RecordAuditHandler recordAudit,
+    IStringLocalizer text,
+    ILogger<SetRoleAccessHandler> logger)
 {
     // Only for Admin, who can manage every space, and never loses that here.
     public async Task<ChangeAccessResult> HandleAsync(SetRoleAccessCommand command, CancellationToken cancellationToken)
@@ -55,10 +60,22 @@ public class SetRoleAccessHandler(WikiDbContext db, RecordAuditHandler recordAud
         await db.SaveGrantsAsync(changes, cancellationToken);
         var levels = await GetLevelsAsync(command.RoleId, cancellationToken);
         var details = new List<string>();
-        AddChange("All spaces", before.AllSpacesLevel, command.AllSpaces);
-        AddChange("Create spaces", before.CanCreateSpaces ? "yes" : "no", command.CanCreateSpaces ? "yes" : "no");
-        AddChange("Manage users", before.CanManageUsers ? "yes" : "no", command.CanManageUsers ? "yes" : "no");
-        details.AddRange(LevelDifference.Describe(levelsBefore, levels, existing));
+        if (before.AllSpacesLevel != command.AllSpaces)
+        {
+            details.Add(LevelDifference.Describe(text["Permissions.AllSpaces"], before.AllSpacesLevel, command.AllSpaces, text));
+        }
+
+        if (before.CanCreateSpaces != command.CanCreateSpaces)
+        {
+            details.Add(LevelDifference.Describe(text["Roles.CreateSpaces"], before.CanCreateSpaces, command.CanCreateSpaces, text));
+        }
+
+        if (before.CanManageUsers != command.CanManageUsers)
+        {
+            details.Add(LevelDifference.Describe(text["Roles.ManageUsers"], before.CanManageUsers, command.CanManageUsers, text));
+        }
+
+        details.AddRange(LevelDifference.Describe(levelsBefore, levels, existing, text));
         if (details.Count > 0)
         {
             await recordAudit.HandleAsync(
@@ -74,14 +91,6 @@ public class SetRoleAccessHandler(WikiDbContext db, RecordAuditHandler recordAud
             command.UserId, command.RoleId, command.AllSpaces, command.CanCreateSpaces, command.CanManageUsers,
             changes.Select(change => $"{change.Place.SpaceId}: {change.Level}"));
         return ChangeAccessResult.Saved;
-
-        void AddChange<T>(string name, T old, T now)
-        {
-            if (!Equals(old, now))
-            {
-                details.Add($"{name}: {old} → {now}");
-            }
-        }
     }
 
     // By space.

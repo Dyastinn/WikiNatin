@@ -52,6 +52,11 @@ public static partial class PageWriter
             {
                 link.SetAttribute("href", ExportTree.GetLink(path, page));
             }
+            else if (address.StartsWith('/') && !address.StartsWith("//", StringComparison.Ordinal))
+            {
+                // It isn't in the zip, so it leads to the wiki.
+                link.SetAttribute("href", links.Site + address);
+            }
         }
 
         var list = attachments.Select(id => (names[id], (string?)ExportTree.GetLink(path, links.Files[id]), 0)).ToList();

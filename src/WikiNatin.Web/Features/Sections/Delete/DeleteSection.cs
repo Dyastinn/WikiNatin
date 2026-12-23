@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Permissions;
@@ -15,6 +16,7 @@ public class DeleteSectionHandler(
     RequireAccessHandler requireAccess,
     GetSectionHandler getSection,
     RecordAuditHandler recordAudit,
+    IStringLocalizer text,
     ILogger<DeleteSectionHandler> logger)
 {
     // Hides the section and everything in it, at every level, but keeps the rows. Null when there is no such section.
@@ -50,7 +52,8 @@ public class DeleteSectionHandler(
         if (deleted > 0)
         {
             await recordAudit.HandleAsync(
-                new RecordAuditCommand(command.UserId, AuditAction.SectionDeleted, place.FullName, $"Sections and pages: {deleted}"), cancellationToken);
+                new RecordAuditCommand(command.UserId, AuditAction.SectionDeleted, place.FullName, text["Audit.ItemCount", deleted]),
+                cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);

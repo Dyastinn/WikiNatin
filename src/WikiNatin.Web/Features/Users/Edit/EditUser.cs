@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Roles;
@@ -27,6 +28,7 @@ public class EditUserHandler(
     UserManager<User> users,
     SetUserRolesHandler setUserRoles,
     RecordAuditHandler recordAudit,
+    IStringLocalizer text,
     ILogger<EditUserHandler> logger)
 {
     public async Task<EditUserResult> HandleAsync(EditUserCommand command, CancellationToken cancellationToken)
@@ -49,8 +51,8 @@ public class EditUserHandler(
 
         string[] changes =
         [
-            .. nameBefore == user.Name ? Array.Empty<string>() : [$"Name: {nameBefore} → {user.Name}"],
-            .. emailBefore == user.Email ? Array.Empty<string>() : ["Email changed"],
+            .. nameBefore == user.Name ? Array.Empty<string>() : [text["Audit.Change", text["Audit.Name"], nameBefore, user.Name]],
+            .. emailBefore == user.Email ? Array.Empty<string>() : [text["Audit.EmailChanged"]],
         ];
         if (changes.Length > 0)
         {

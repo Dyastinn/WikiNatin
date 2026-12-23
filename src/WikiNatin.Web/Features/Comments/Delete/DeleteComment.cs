@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Audit;
 
@@ -7,7 +8,11 @@ namespace WikiNatin.Web.Features.Comments;
 public record DeleteCommentCommand(long Id, long UserId);
 
 public class DeleteCommentHandler(
-    WikiDbContext db, GetCommentHandler getComment, RecordAuditHandler recordAudit, ILogger<DeleteCommentHandler> logger)
+    WikiDbContext db,
+    GetCommentHandler getComment,
+    RecordAuditHandler recordAudit,
+    IStringLocalizer text,
+    ILogger<DeleteCommentHandler> logger)
 {
     // Returns the page it was on.
     public async Task<long> HandleAsync(DeleteCommentCommand command, CancellationToken cancellationToken)
@@ -22,7 +27,9 @@ public class DeleteCommentHandler(
             .Where(item => item.Id == command.Id)
             .ExecuteUpdateAsync(set => set.SetProperty(item => item.DeletedAt, DateTimeOffset.UtcNow), cancellationToken);
         await recordAudit.HandleAsync(
-            new RecordAuditCommand(command.UserId, AuditAction.CommentDeleted, $"{names.Space} › {names.Page}", $"By {names.Author}"), cancellationToken);
+            new RecordAuditCommand(
+                command.UserId, AuditAction.CommentDeleted, $"{names.Space} › {names.Page}", text["Audit.CommentBy", names.Author]),
+            cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation(
             "User {UserId} deleted comment {CommentId} on page {PageId}.", command.UserId, comment.Id, comment.PageId);

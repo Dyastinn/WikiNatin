@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Infrastructure;
@@ -21,7 +22,11 @@ public enum EditRoleResult
 }
 
 public class EditRoleHandler(
-    WikiDbContext db, RoleManager<Role> roles, RecordAuditHandler recordAudit, ILogger<EditRoleHandler> logger)
+    WikiDbContext db,
+    RoleManager<Role> roles,
+    RecordAuditHandler recordAudit,
+    IStringLocalizer text,
+    ILogger<EditRoleHandler> logger)
 {
     public async Task<EditRoleResult> HandleAsync(EditRoleCommand command, CancellationToken cancellationToken)
     {
@@ -48,7 +53,10 @@ public class EditRoleHandler(
         }
 
         await recordAudit.HandleAsync(
-            new RecordAuditCommand(command.ActorId, AuditAction.RoleChanged, role.Name, before == role.Name ? "" : $"Name: {before} → {role.Name}"), cancellationToken);
+            new RecordAuditCommand(
+                command.ActorId, AuditAction.RoleChanged, role.Name,
+                before == role.Name ? "" : text["Audit.Change", text["Audit.Name"], before!, role.Name]),
+            cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("Role {RoleId} was changed by user {ActorId}.", role.Id, command.ActorId);
         return EditRoleResult.Saved;
