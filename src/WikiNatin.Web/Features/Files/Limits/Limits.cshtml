@@ -5,7 +5,8 @@
 }
 
 <div class="page">
-    <h1>@Text["Files.Title"]</h1>
+    <h1 class="page-title">@Text["Files.Title"]</h1>
+    <hr>
     @if (!Model.CanSaveFiles)
     {
         <wiki-alert kind="Error">@Text["Files.FolderNotWritable", Model.Folder]</wiki-alert>

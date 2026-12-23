@@ -13,7 +13,7 @@
     }
     <div id="export-pdf-too-big" hidden><wiki-alert kind="Error">@Text["Export.PdfTooBig"]</wiki-alert></div>
     <div id="export-pdf-failed" hidden><wiki-alert kind="Error">@Text["Export.PdfFailed"]</wiki-alert></div>
-    <p>@Text["Export.About", Model.Place.Name]</p>
+    <p class="page-note">@Text["Export.About", Model.Place.Name]</p>
     <div class="actions">
         <button type="button" wiki-button="Primary" id="export-pdf"
                 data-content="@Url.Page(null, "Pdf", new { space = Model.SpaceId, item = Model.ItemId })"

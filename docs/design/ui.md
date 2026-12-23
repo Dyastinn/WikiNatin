@@ -33,7 +33,7 @@ No note for what people already know or can see, such as what a copy or a PDF is
 ## Screen sizes
 
 - Phones first: plain blocks that stack, wrapping rows, and widths that shrink. Add a media query only when that isn't enough.
-- The main menu is a bar at the top on every screen: Home, Spaces, Settings (for Admin and who manages users), the search box and the account; Ask later. Below 768px the search box has its own row. The left side shows the tree of the open space. In Settings it lists Users and Roles, and for Admin also Files, Templates, Search, Searches, Audit log and Recycle bin.
+- The main menu is a bar at the top on every screen: Home, Spaces, Settings (for Admin and who manages users), the search box and the account; Ask later. Below 768px the search box has its own row. The left side shows the tree of the open space. In Settings it lists Users and Roles, and for Admin also Files, Templates, Search, Search log, Audit log and Recycle bin.
 - The tree shows on the pages of a space, section and page, not on forms or while writing. On phones a button in the top bar slides it in. It shows up to 50 items per level, then a "More…" link, and always the page you are on. Sections you opened stay open on the next page: `sidebar.js` keeps up to 50 of them in a cookie, which the server reads.
 - What you can do on a page is in the **Actions** panel, right of the content: a page fills it with `@section Actions` and `wiki-button="Action"`. It stays in view while scrolling. Below 1080px a button in the top bar opens it. Buttons that belong to a form, such as Save, stay with the form.
 - The page column, forms and windows grow with the screen.
@@ -52,6 +52,11 @@ A clean, quiet settings-app style (like Untitled UI):
 - White and near-white panels, gray text, one blue accent for links and the active item.
 - 1px light borders, about 8px rounded corners, very soft shadows on fields and buttons.
 - Dotted dividers between groups.
+- **Titles.** A page that a menu or a link goes to has a large title (`page-title`), and in Settings a divider under it. A form that you open and leave again, such as New space, has a small one. No icons in titles.
+- **Buttons.** First the main one (`Primary`, or `Danger` for deleting), then Cancel as a `Link`, also in the bar while writing. One main button in a form.
+- **Buttons in a list.** Adding or bringing back is `Secondary` with an icon. Removing or deleting is a `Link` without one. What can't be undone asks first: on its own page, or with `data-confirm` and `confirm.js`.
+- An icon means one thing: Plus is new or add, Pencil is edit or rename, Trash2 is delete, Download is export, X is close or take off.
+- The box above a table says what it searches: "Search users".
 - A top bar with a blue line under the active item, above a content panel; two-column form grids.
 - Compact text on normal screens: 14px body, 13px labels, 16px for wiki pages. All of it grows on large screens. Writing and reading use the same column.
 

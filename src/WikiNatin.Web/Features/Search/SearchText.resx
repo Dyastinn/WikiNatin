@@ -94,7 +94,7 @@
     <value>Searches are kept for a year, without your name, to see which pages are missing.</value>
   </data>
   <data name="Search.Record" xml:space="preserve">
-    <value>Searches</value>
+    <value>Search log</value>
   </data>
   <data name="Search.RecordAbout" xml:space="preserve">
     <value>What people searched for in the last year, without their names.</value>
@@ -121,7 +121,7 @@
     <value>Export to CSV</value>
   </data>
   <data name="Search.RecordFilter" xml:space="preserve">
-    <value>Find a search</value>
+    <value>Search words</value>
   </data>
   <data name="Search.RecordLast" xml:space="preserve">
     <value>Last searched</value>

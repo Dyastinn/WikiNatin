@@ -40,7 +40,7 @@
                             <form method="post" asp-page="/RecycleBin/List/List" asp-page-handler="Restore">
                                 <input type="hidden" name="id" value="@item.Id">
                                 <input type="hidden" name="isSpace" value="@(item.Kind is null ? "true" : "false")">
-                                <button wiki-button="Secondary" aria-label="@Text["RecycleBin.RestoreName", item.Name]">@Text["RecycleBin.Restore"]</button>
+                                <button wiki-button="Secondary" aria-label="@Text["RecycleBin.RestoreName", item.Name]"><wiki-icon name="ArchiveRestore" />@Text["RecycleBin.Restore"]</button>
                             </form>
                         }
                         else

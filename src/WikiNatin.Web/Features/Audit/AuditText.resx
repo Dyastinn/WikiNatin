@@ -112,7 +112,7 @@
     <value>Removed: {0}</value>
   </data>
   <data name="Audit.Search" xml:space="preserve">
-    <value>Search names and details</value>
+    <value>Search entries</value>
   </data>
   <data name="Audit.SearchCount" xml:space="preserve">
     <value>Times searched: {0}</value>

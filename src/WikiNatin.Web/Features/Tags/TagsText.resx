@@ -18,6 +18,9 @@
   <data name="Tags.Full" xml:space="preserve">
     <value>Up to {0} tags</value>
   </data>
+  <data name="Tags.One" xml:space="preserve">
+    <value>Tag</value>
+  </data>
   <data name="Tags.OnePage" xml:space="preserve">
     <value>1 page</value>
   </data>

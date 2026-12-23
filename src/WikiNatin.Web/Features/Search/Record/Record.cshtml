@@ -32,7 +32,7 @@
                 <th scope="col">@Text["Search.RecordCount"]</th>
                 <th scope="col">@Text["Search.RecordLast"]</th>
                 <th scope="col">@Text["Search.RecordResult"]</th>
-                <th scope="col">@Text["App.Delete"]</th>
+                <th scope="col"><span class="visually-hidden">@Text["App.Delete"]</span></th>
             </tr>
         </thead>
         <tbody>
@@ -41,7 +41,7 @@
                 <tr>
                     <td><span class="table-name">@search.Words</span></td>
                     <td>@search.Times</td>
-                    <td>@search.LastOn.ToString("d MMMM yyyy", CultureInfo.CurrentCulture)</td>
+                    <td><time datetime="@search.LastOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@search.LastOn.ToString("d MMMM yyyy", CultureInfo.CurrentCulture)</time></td>
                     <td>
                         @if (search.PageId is not null)
                         {

@@ -17,7 +17,7 @@
         <h1>@Model.Heading</h1>
         <span class="page-bar-note" role="status"><span data-unsaved-note hidden="@(!isUnsaved)">@Text["Pages.Unsaved"]</span><span data-draft-note hidden>@Text["Pages.DraftSaved"]</span></span>
     </div>
-    <a wiki-button="Link" href="@Model.CancelUrl">@Text["App.Cancel"]</a>
     <button wiki-button="Primary">@Text["App.Save"]</button>
+    <a wiki-button="Link" href="@Model.CancelUrl">@Text["App.Cancel"]</a>
 </div>
 <script type="module" src="~/js/page-form.js" asp-append-version="true"></script>

@@ -70,7 +70,7 @@
     <value>User saved</value>
   </data>
   <data name="Users.Search" xml:space="preserve">
-    <value>Search name or email</value>
+    <value>Search users</value>
   </data>
   <data name="Users.ShownOnce" xml:space="preserve">
     <value>Copy it now. It is shown only once.</value>

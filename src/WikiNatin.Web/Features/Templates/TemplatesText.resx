@@ -18,6 +18,9 @@
   <data name="Templates.DeleteNamed" xml:space="preserve">
     <value>Delete {0}</value>
   </data>
+  <data name="Templates.DeleteQuestion" xml:space="preserve">
+    <value>Delete “{0}”? This can’t be undone.</value>
+  </data>
   <data name="Templates.ForEveryone" xml:space="preserve">
     <value>Everyone who can write a page can see it, also those who can’t open this page.</value>
   </data>

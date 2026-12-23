@@ -43,7 +43,7 @@
     <value>Restored, with the same access as before.</value>
   </data>
   <data name="RecycleBin.Search" xml:space="preserve">
-    <value>Search deleted items</value>
+    <value>Search items</value>
   </data>
   <data name="RecycleBin.Title" xml:space="preserve">
     <value>Recycle bin</value>

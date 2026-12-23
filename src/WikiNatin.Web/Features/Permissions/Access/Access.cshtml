@@ -35,6 +35,19 @@
     }
 
     <h2>@Text["Permissions.Here"]</h2>
+    @if (Model.OtherRoles.Count > 0)
+    {
+        <form method="post" action="@setUrl" asp-antiforgery="true" class="row-form">
+            <select name="Roles[0].Id" class="field-input row-form-name" aria-label="@Text["Permissions.Role"]">
+                @foreach (var role in Model.OtherRoles)
+                {
+                    <option value="@role.Id">@role.Name</option>
+                }
+            </select>
+            <partial name="Permissions/_LevelSelect" model="AccessLevel.View" />
+            <button wiki-button="Secondary"><wiki-icon name="Plus" />@Text["Permissions.Add"]</button>
+        </form>
+    }
     @if (Model.Grants.Count == 0)
     {
         <p class="empty">@Text["Permissions.NoRoles"]</p>
@@ -66,20 +79,6 @@
                 </fieldset>
             }
             <div class="actions"><button wiki-button="Primary">@Text["App.Save"]</button></div>
-        </form>
-    }
-
-    @if (Model.OtherRoles.Count > 0)
-    {
-        <form method="post" action="@setUrl" asp-antiforgery="true" class="row-form">
-            <select name="Roles[0].Id" class="field-input row-form-name" aria-label="@Text["Permissions.Role"]">
-                @foreach (var role in Model.OtherRoles)
-                {
-                    <option value="@role.Id">@role.Name</option>
-                }
-            </select>
-            <partial name="Permissions/_LevelSelect" model="AccessLevel.View" />
-            <button wiki-button="Secondary">@Text["Permissions.Add"]</button>
         </form>
     }
 

@@ -1,6 +1,8 @@
 // Shows every <time> in the time zone of the person looking at it.
 const language = document.documentElement.lang;
 const format = new Intl.DateTimeFormat(language, { dateStyle: "long", timeStyle: "short" });
+// A day without a time is the same day everywhere.
+const dayFormat = new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" });
 const relativeFormat = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
 const units = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
 
@@ -14,7 +16,9 @@ function toRelative(date) {
 function show(root) {
     for (const time of root.querySelectorAll("time[datetime]")) {
         const date = new Date(time.dateTime);
-        if ("relative" in time.dataset) {
+        if (!time.dateTime.includes("T")) {
+            time.textContent = dayFormat.format(date);
+        } else if ("relative" in time.dataset) {
             time.textContent = toRelative(date);
             time.title = format.format(date);
         } else {

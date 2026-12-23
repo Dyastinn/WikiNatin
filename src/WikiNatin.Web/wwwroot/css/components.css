@@ -1412,6 +1412,11 @@ mark {
         margin-block: 6px 0;
     }
 
+    /* The word lines up with the text above it. */
+    .table td .button-link {
+        margin-left: -13px;
+    }
+
     .table td[data-label]::before {
         content: attr(data-label) ": ";
     }
@@ -1720,6 +1725,19 @@ mark {
     box-shadow: var(--shadow-soft);
     color: inherit;
     font: inherit;
+}
+
+/* "Choose file" looks like our other buttons. */
+.field-input::file-selector-button {
+    margin-right: var(--space-2);
+    padding: 2px 10px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 6px;
+    background: var(--color-bg-soft);
+    color: inherit;
+    font: inherit;
+    font-weight: var(--weight-medium);
+    cursor: pointer;
 }
 
 .check {
@@ -2990,6 +3008,13 @@ kbd {
     }
 }
 
+/* No room for the word "Actions" next to the picture of the account. */
+@media (max-width: 360px) {
+    .topbar > [popovertarget="actions"] span:not(.icon) {
+        display: none;
+    }
+}
+
 /* The menu goes on a second row, so the actions and the account go next to the name. */
 @media (max-width: 480px) {
     .nav {
@@ -3061,6 +3086,14 @@ kbd {
     .contents-box summary,
     .editor-select {
         min-height: 44px;
+    }
+
+    .contents-box summary {
+        padding-block: 11px;
+    }
+
+    .contents-box {
+        padding-block: 0;
     }
 
     .tree {

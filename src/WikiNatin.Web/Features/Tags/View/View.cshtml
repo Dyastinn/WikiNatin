@@ -5,7 +5,8 @@
 }
 
 <div class="page">
-    <h1 class="page-title"><wiki-icon name="Tag" /> @Model.Details.Name</h1>
+    <p class="path page-note">@Text["Tags.One"]</p>
+    <h1 class="page-title">@Model.Details.Name</h1>
     <p class="page-note">@(Model.Pages.Total == 1 ? Text["Tags.OnePage"] : Text["Tags.Pages", Model.Pages.Total])</p>
     @foreach (var space in Model.Pages.Items.GroupBy(page => (page.SpaceId, page.SpaceName)))
     {

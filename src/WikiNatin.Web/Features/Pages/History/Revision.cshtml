@@ -20,11 +20,11 @@
             <p>@Text["Pages.OldVersion", Model.Old.RevisionNumber] <wiki-time value="Model.Old.EditedAt" /></p>
             <form method="post" class="actions">
                 <input type="hidden" asp-for="NewestNumber">
-                <a wiki-button="Link" asp-page="/Pages/View/View" asp-route-id="@Model.Old.Id">@Text["Pages.SeeCurrent"]</a>
                 @if (Model.CanRestore)
                 {
                     <button wiki-button="Primary">@Text["Pages.Restore"]</button>
                 }
+                <a wiki-button="Link" asp-page="/Pages/View/View" asp-route-id="@Model.Old.Id">@Text["Pages.SeeCurrent"]</a>
             </form>
         </div>
     </wiki-panel>

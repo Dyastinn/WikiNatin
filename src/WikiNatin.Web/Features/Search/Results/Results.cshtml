@@ -9,13 +9,13 @@
 <div class="page">
     @if (Model.Results is null)
     {
-        <h1>@Text["Search.Title"]</h1>
+        <h1 class="page-title">@Text["Search.Title"]</h1>
         <p class="empty">@Text["Search.TypeWords"]</p>
         <p class="page-note">@Text["Search.Kept"]</p>
         return;
     }
 
-    <h1>@Text["Search.ResultsFor", Model.Words!.Trim()]</h1>
+    <h1 class="page-title">@Text["Search.ResultsFor", Model.Words!.Trim()]</h1>
     @if (Model.Results.Items.Count == 0)
     {
         <p class="empty">@(space is null ? Text["Search.Nothing"] : Text["Search.NothingIn", space])</p>

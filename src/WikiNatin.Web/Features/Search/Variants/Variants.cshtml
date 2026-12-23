@@ -5,7 +5,8 @@
 }
 
 <div class="page">
-    <h1>@Text["Search.Title"]</h1>
+    <h1 class="page-title">@Text["Search.Title"]</h1>
+    <hr>
     @if (Model.HasConflict)
     {
         <wiki-alert kind="Error">

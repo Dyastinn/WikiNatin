@@ -19,7 +19,7 @@
     <value>Try again in a moment. If it keeps happening, give the number below to whoever runs this wiki.</value>
   </data>
   <data name="Error.GoHome" xml:space="preserve">
-    <value>Go to spaces</value>
+    <value>Go to home</value>
   </data>
   <data name="Error.NotAccepted" xml:space="preserve">
     <value>That didn’t work</value>
