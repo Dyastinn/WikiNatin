@@ -5,6 +5,7 @@ using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Features.Tags;
 using WikiNatin.Web.Features.Templates;
 using WikiNatin.Web.Infrastructure;
 
@@ -41,6 +42,10 @@ public class NewModel(
     [BindProperty]
     public List<long> NewFileIds { get; set; } = [];
 
+    // All tags the page will have.
+    [BindProperty]
+    public List<string?> TagNames { get; set; } = [];
+
     public IReadOnlyList<NewFile> NewFiles { get; private set; } = [];
 
     // The section or space to create it in.
@@ -66,6 +71,7 @@ public class NewModel(
             Form = new PageForm { Title = draft.Title, Html = draft.Html };
             DraftSavedAt = draft.UpdatedAt;
             NewFileIds = [.. draft.FileIds];
+            TagNames = [.. draft.TagNames];
         }
         else
         {
@@ -86,7 +92,7 @@ public class NewModel(
         }
 
         var result = await createPage.HandleAsync(
-            new CreatePageCommand(spaceId, Form.Title!, Form.Html, UserId, SectionId, BelowId, NewFileIds), cancellationToken);
+            new CreatePageCommand(spaceId, Form.Title!, Form.Html, UserId, SectionId, BelowId, NewFileIds, TagNames), cancellationToken);
 
         switch (result.Status)
         {
@@ -99,6 +105,10 @@ public class NewModel(
                 await ShowAsync(spaceId, cancellationToken);
                 ModelState.AddModelError("Form.Html", text["Files.TooMany", Limits.MaxFiles]);
                 return Page();
+            case CreatePageStatus.TagsRefused:
+                ModelState.AddModelError(
+                    "Form.Html", text["Tags.Refused", ReadTagNamesHandler.MaxOnPage, ReadTagNamesHandler.MaxLength]);
+                return await ShowAsync(spaceId, cancellationToken);
             case CreatePageStatus.ContentRefused:
                 ModelState.AddModelError("Form.Html", text["Pages.ContentRefused"]);
                 return await ShowAsync(spaceId, cancellationToken);
@@ -116,7 +126,7 @@ public class NewModel(
         }
 
         var result = await saveDraft.HandleAsync(
-            new SaveDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId), 0, Form.Title, Form.Html, NewFileIds),
+            new SaveDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId), 0, Form.Title, Form.Html, NewFileIds, TagNames),
             cancellationToken);
         return result switch
         {

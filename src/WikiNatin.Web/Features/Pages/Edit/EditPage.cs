@@ -3,14 +3,17 @@ using Npgsql;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
+using WikiNatin.Web.Features.Tags;
 
 namespace WikiNatin.Web.Features.Pages;
 
 // RevisionNumber is the revision the person started editing from. UserId is that person.
 // NewFileIds are attachments to add, and RemovedFileIds the ones to take off the page.
+// TagNames are all the tags it will have. Null leaves them as they are, as when an old version is restored.
 public record EditPageCommand(
     long Id, int RevisionNumber, string Title, string? Html, long UserId,
-    IReadOnlyCollection<long>? NewFileIds = null, IReadOnlyCollection<long>? RemovedFileIds = null);
+    IReadOnlyCollection<long>? NewFileIds = null, IReadOnlyCollection<long>? RemovedFileIds = null,
+    IReadOnlyCollection<string?>? TagNames = null);
 
 public enum EditPageResult
 {
@@ -18,6 +21,7 @@ public enum EditPageResult
     PageNotFound,
     ContentRefused,
     TooManyFiles,
+    TagsRefused,
 
     // Someone else saved the page in the meantime. Nothing was changed.
     Conflict,
@@ -28,7 +32,9 @@ public class EditPageHandler(
     RequireAccessHandler requireAccess,
     ReadContentHandler readContent,
     PutFilesHandler putFiles,
-    RemoveFilesHandler removeFiles)
+    RemoveFilesHandler removeFiles,
+    ReadTagNamesHandler readTagNames,
+    PutTagsHandler putTags)
 {
     public async Task<EditPageResult> HandleAsync(EditPageCommand command, CancellationToken cancellationToken)
     {
@@ -53,6 +59,12 @@ public class EditPageHandler(
         if (content is null)
         {
             return EditPageResult.ContentRefused;
+        }
+
+        var tags = command.TagNames is null ? null : readTagNames.Handle(new ReadTagNamesQuery(command.TagNames));
+        if (tags is null && command.TagNames is not null)
+        {
+            return EditPageResult.TagsRefused;
         }
 
         // Everything is saved, or nothing.
@@ -82,6 +94,11 @@ public class EditPageHandler(
         try
         {
             await db.SaveChangesAsync(cancellationToken);
+            if (tags is not null)
+            {
+                await putTags.HandleAsync(new PutTagsCommand(command.Id, tags, command.UserId), cancellationToken);
+            }
+
             await transaction.CommitAsync(cancellationToken);
             return EditPageResult.Saved;
         }

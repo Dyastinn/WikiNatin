@@ -42,4 +42,7 @@
   <data name="Export.PdfTooBig" xml:space="preserve">
     <value>This is too much for one PDF: more than 500 sections and pages, or more than 100 MB of images. Export one section at a time, or export HTML instead.</value>
   </data>
+  <data name="Export.Tags" xml:space="preserve">
+    <value>Tags: {0}</value>
+  </data>
 </root>

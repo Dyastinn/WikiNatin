@@ -117,6 +117,8 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Setup, only until the first account exists | `/setup` |
 | Home, with someone's favorites, what they opened last, and what is shared with them inside places they can't view | `/`, with `?f=` for more favorites and `?s=` for more shared items |
 | Spaces someone can view | `/spaces`, with `?p=` for more |
+| All pages with a tag that someone can view, by space | `/tags/{id}/{slug}`, with `?p=` for more |
+| Tags that exist, while someone types one | `/tags/suggestions?q={text}` (only for `tags.js`) |
 | Search in the pages someone can view, from the box in the top bar | `/search?q={words}`, with `&space={id}` for only one space and `&p=` for more |
 | Page not found, not allowed, or something failed. Shown at the address someone asked for | `/error` (only used by the app itself) |
 | New space, for Admin and roles that can create spaces | `/spaces/new` |

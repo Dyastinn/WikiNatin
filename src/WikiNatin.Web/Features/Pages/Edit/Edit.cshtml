@@ -1,5 +1,6 @@
 @page "/pages/edit/{id:long}"
 @using WikiNatin.Web.Features.Files
+@using WikiNatin.Web.Features.Tags
 @model EditModel
 @{
     ViewData["Title"] = Text["Pages.Edit"].Value;
@@ -35,4 +36,6 @@
 @section Actions {
     <partial name="Files/_FileChoices" model="new FileChoices(Model.Files, Model.RemovedFileIds, Model.NewFiles)" />
     <script type="module" src="~/js/attachments.js" asp-append-version="true"></script>
+    <partial name="Tags/_TagChoices" model="new TagChoices(Model.TagNames)" />
+    <script type="module" src="~/js/tags.js" asp-append-version="true"></script>
 }

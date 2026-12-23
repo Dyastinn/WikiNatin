@@ -23,6 +23,8 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public DbSet<StoredFile> Files => Set<StoredFile>();
     public DbSet<PageFile> PageFiles => Set<PageFile>();
     public DbSet<FileLimits> FileLimits => Set<FileLimits>();
+    public DbSet<Tag> Tags => Set<Tag>();
+    public DbSet<PageTag> PageTags => Set<PageTag>();
     public DbSet<PageSearch> PageSearch => Set<PageSearch>();
     public DbSet<SearchWord> SearchWords => Set<SearchWord>();
     public DbSet<SpellingVariant> SpellingVariants => Set<SpellingVariant>();

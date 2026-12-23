@@ -57,6 +57,10 @@
                     <span class="row-text">
                         <span class="row-title"><wiki-highlight parts="item.TitleParts" />@if (item.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span>
                         <small>@string.Join(" › ", item.Above)</small>
+                        @if (item.TagParts.Count > 0)
+                        {
+                            <small><wiki-icon name="Tag" /> <wiki-highlight parts="item.TagParts" /></small>
+                        }
                         <small class="row-preview row-snippet"><wiki-highlight parts="item.Snippet" /></small>
                     </span>
                 </a>

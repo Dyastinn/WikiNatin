@@ -15,6 +15,10 @@
     <partial name="Sections/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
     <h1 class="page-title">@Model.Details.Title</h1>
     <partial name="Permissions/_PrivateBadge" model="Model.Place.IsPrivate" />
+    @if (Model.Tags.Count > 0)
+    {
+        <partial name="Tags/_TagList" model="Model.Tags" />
+    }
     <p class="page-note"><wiki-avatar person="Model.Details.EditedBy" />@Text["Pages.LastEdited", Model.Details.EditedBy?.Name ?? Text["Pages.UnknownAuthor"].Value] · <wiki-time value="Model.Details.EditedAt" /></p>
     @if (hasContents)
     {

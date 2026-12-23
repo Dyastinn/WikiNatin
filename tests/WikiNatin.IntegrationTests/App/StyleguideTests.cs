@@ -44,7 +44,7 @@ public class StyleguideTests(PostgresFixture postgres) : IClassFixture<PostgresF
         var css = await client.GetStringAsync("/css/components.css");
         var tokens = await client.GetStringAsync("/css/tokens.css");
         var export = PageWriter.WritePage(
-            "", "", "", [], "", new Dictionary<long, string>(),
+            "", "", null, "", [], "", new Dictionary<long, string>(),
             new(new Dictionary<long, string>(), new Dictionary<long, string>(), ""), ExportFormat.Html, new HashSet<long>());
 
         Assert.All(TextColors.Names, color =>

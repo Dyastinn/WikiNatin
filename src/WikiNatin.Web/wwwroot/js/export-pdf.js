@@ -119,9 +119,14 @@ async function writeDocument(content) {
             fontSize: 20,
             bold: true,
             lineHeight: 1.15,
-            margin: [0, 0, 0, 10],
+            margin: [0, 0, 0, item.tags.length > 0 ? 3 : 10],
             ...(above.length === 0 && parts.length > 0 ? { pageBreak: "before" } : {}),
         });
+        if (item.tags.length > 0) {
+            const line = button.dataset.tags.replace("{0}", () => item.tags.join(", "));
+            parts.push({ text: write(line), fontSize: 9, color: gray, margin: [0, 0, 0, 10] });
+        }
+
         const body = new DOMParser().parseFromString(item.html, "text/html").body;
         await loadImages(body);
         parts.push(...await writeBlocks(body, {}, pageWidth, pages));

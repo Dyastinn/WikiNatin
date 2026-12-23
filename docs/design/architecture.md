@@ -22,6 +22,7 @@ src/
       Export/           a zip of HTML or Markdown
       Comments/         on a page
       Templates/        texts to start a new page with
+      Tags/             on a page, and all pages with one
       Shortcuts/        favorites, recently viewed
       Search/           search box, results, words that mean the same, what people searched for
       Accounts/         setup, sign-in, own name, picture and password
@@ -146,7 +147,9 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 | users | name, email, picture\_id, must\_change\_password, disabled\_at | People who can sign in; this is Identity's own table with our columns |
 | roles, user\_roles | role name; user and role pairs | Groups of users; these are Identity's own tables |
 | grants | id, space\_id or node\_id, role\_id, level (1 view, 2 edit, 3 manage) | Who can access what (see [permissions.md](permissions.md)) |
-| page\_search | node\_id, search\_vector (title weighted above body) | Full-text index, one row per current page (M7) |
+| tags | id, name, key (the name in lowercase, unique) | Each tag once (F-112) |
+| page\_tags | node\_id, tag\_id | Which pages have a tag |
+| page\_search | node\_id, search\_vector (title weighted above tags, and tags above body) | Full-text index, one row per current page (M7) |
 | search\_words | word, letters (without hyphens) | Every distinct word in page text, for misspelling expansion (see [search.md](search.md)) |
 | spelling\_variants | id, words | Groups of words that mean the same, for short forms trigrams can't link (F-66) |
 

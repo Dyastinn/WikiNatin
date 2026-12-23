@@ -182,7 +182,7 @@ public class DraftTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         {
             await using var scope = app.Services.CreateAsyncScope();
             Assert.Equal(SaveDraftResult.Saved, await scope.ServiceProvider.GetRequiredService<SaveDraftHandler>().HandleAsync(
-                new SaveDraftCommand(user, DraftPlace.ForNewPage(space, null), 0, $"Tab {tab}", "", []), CancellationToken.None));
+                new SaveDraftCommand(user, DraftPlace.ForNewPage(space, null), 0, $"Tab {tab}", "", [], []), CancellationToken.None));
         }));
 
         Assert.Equal(1, await ReadAsync(db => db.PageDrafts.CountAsync()));

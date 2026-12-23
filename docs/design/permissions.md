@@ -81,6 +81,7 @@ Showing content (needs view):
 - Image and attachment downloads (served through the app, never as static files)
 - Revision history and old revisions
 - Comments
+- Tags: suggestions, the list of pages with a tag, and how many there are
 - Exports, also their index and file names
 
 Changing content (needs the level in "Who can do what"), checked on the server when the request is handled, not only by hiding the button:

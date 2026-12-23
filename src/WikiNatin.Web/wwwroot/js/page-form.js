@@ -47,13 +47,13 @@ async function sendDraft() {
 }
 
 // Only fields that are saved have a name.
-// The attachments are beside the form, so this listens to the whole page.
+// The tags and attachments are beside the form, so this listens to the whole page.
 document.addEventListener("input", (event) => {
     if (event.target.form === form && event.target.name) {
         noteChange();
     }
 });
-form.addEventListener("change-attachments", noteChange); // From attachments.js.
+form.addEventListener("change-beside", noteChange); // From attachments.js and tags.js.
 
 function noteChange() {
     hasChanges = true;

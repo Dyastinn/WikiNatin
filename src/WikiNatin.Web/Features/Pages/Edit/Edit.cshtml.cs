@@ -5,6 +5,7 @@ using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Features.Tags;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
@@ -19,6 +20,7 @@ public class EditModel(
     ListFilesHandler listFiles,
     FindNewFilesHandler findNewFiles,
     GetUploadLimitsHandler getLimits,
+    ListPageTagsHandler listTags,
     IStringLocalizer text) : PageModel
 {
     [BindProperty]
@@ -31,6 +33,10 @@ public class EditModel(
     // Attachments to add: uploaded, and not saved with a page yet.
     [BindProperty]
     public List<long> NewFileIds { get; set; } = [];
+
+    // All tags the page will have.
+    [BindProperty]
+    public List<string?> TagNames { get; set; } = [];
 
     public IReadOnlyList<NewFile> NewFiles { get; private set; } = [];
 
@@ -59,6 +65,7 @@ public class EditModel(
         {
             Form = new PageForm { Title = Current.Title, Html = Current.Html };
             RevisionNumber = Current.RevisionNumber;
+            TagNames = [.. (await listTags.HandleAsync(new ListPageTagsQuery([id], UserId), cancellationToken))[id].Select(tag => tag.Name)];
             await ShowDraftAsync(id, cancellationToken);
         }
 
@@ -73,7 +80,7 @@ public class EditModel(
         }
 
         var result = await editPage.HandleAsync(
-            new EditPageCommand(id, RevisionNumber, Form.Title!, Form.Html, UserId, NewFileIds, RemovedFileIds), cancellationToken);
+            new EditPageCommand(id, RevisionNumber, Form.Title!, Form.Html, UserId, NewFileIds, RemovedFileIds, TagNames), cancellationToken);
 
         switch (result)
         {
@@ -85,6 +92,10 @@ public class EditModel(
                 await ShowAsync(id, cancellationToken);
                 ModelState.AddModelError("Form.Html", text["Files.TooMany", Limits.MaxFiles]);
                 return Page();
+            case EditPageResult.TagsRefused:
+                ModelState.AddModelError(
+                    "Form.Html", text["Tags.Refused", ReadTagNamesHandler.MaxOnPage, ReadTagNamesHandler.MaxLength]);
+                return await ShowAsync(id, cancellationToken);
             case EditPageResult.ContentRefused:
                 ModelState.AddModelError("Form.Html", text["Pages.ContentRefused"]);
                 return await ShowAsync(id, cancellationToken);
@@ -104,7 +115,7 @@ public class EditModel(
         }
 
         var result = await saveDraft.HandleAsync(
-            new SaveDraftCommand(UserId, DraftPlace.ForPage(id), RevisionNumber, Form.Title, Form.Html, NewFileIds), cancellationToken);
+            new SaveDraftCommand(UserId, DraftPlace.ForPage(id), RevisionNumber, Form.Title, Form.Html, NewFileIds, TagNames), cancellationToken);
         return result switch
         {
             SaveDraftResult.Saved => new NoContentResult(),
@@ -126,6 +137,7 @@ public class EditModel(
         if (draft is not null)
         {
             Form = new PageForm { Title = draft.Title, Html = draft.Html };
+            TagNames = [.. draft.TagNames];
             DraftSavedAt = draft.UpdatedAt;
             HasConflict = draft.RevisionNumber < Current.RevisionNumber;
             NewFiles = await findNewFiles.HandleAsync(new FindNewFilesQuery(UserId, draft.FileIds), cancellationToken);

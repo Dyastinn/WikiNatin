@@ -19,6 +19,8 @@ erDiagram
     users ||--o{ favorites : "marked"
     users |o--o{ audit_entries : "did"
     nodes ||--o{ comments : "has"
+    nodes ||--o{ page_tags : "has"
+    tags ||--o{ page_tags : "is on"
     users ||--o{ comments : "wrote"
     nodes ||--o{ favorites : "is one of"
     users ||--o{ page_views : "opened"
@@ -67,7 +69,7 @@ erDiagram
 
     page_search {
         bigint node_id PK "the page"
-        tsvector search_vector "words of the newest version"
+        tsvector search_vector "words of the newest version and the tags"
     }
 
     audit_entries {
@@ -153,6 +155,17 @@ erDiagram
         timestamptz updated_at
     }
 
+    tags {
+        bigint id PK
+        varchar name "up to 25 characters"
+        text key UK "in lowercase, filled in by the database"
+    }
+
+    page_tags {
+        bigint node_id PK "the page"
+        bigint tag_id PK
+    }
+
     favorites {
         bigint user_id PK
         bigint node_id PK "a section or page"
@@ -175,6 +188,7 @@ erDiagram
         varchar title "can be empty"
         text html "cleaned before saving"
         bigint[] file_ids "attachments not saved with the page yet"
+        text[] tag_names "all tags the page will have"
         timestamptz updated_at
     }
 ```
@@ -184,19 +198,20 @@ erDiagram
 - A **space** contains sections and pages. A **section** is one row in `nodes`, and can contain pages and more sections, to any depth.
 - A **page** is one row in `nodes`, plus one row in `page_revisions` for every save.
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
-- **page_search** has the words of that version, ready to search. The database fills it in by itself when a version is saved ([search.md](search.md)).
+- **page_search** has the words of that version and of the tags, ready to search. The database fills it in by itself when a version is saved or the tags change ([search.md](search.md)).
 - **search_words** lists every word of letters in pages, to find the ones that look like a misspelled word. The database adds to it when a version is saved.
 - **audit_entries** has who changed access, people and settings, and who deleted or exported something. **audit_settings** is one row, with how long that is kept.
 - **search_records** has what people searched for in the last year, never who.
 - **spelling_variants** has the groups of words that mean the same, which an Admin edits in Settings, Search.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
 - **comments** are plain text under a page.
+- **tags** has each tag once, and `page_tags` says which pages have it. A tag that no page has is really deleted.
 - **page_templates** has the texts a new page can start from. An Admin makes them from pages.
 - **favorites** and **page_views** are the lists on someone's home page. Only they see them. Only the newest 50 views of each person are kept.
 - A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file. A file without a page is the picture of a space or person, or an image in a text that isn't saved yet.
 - **file_limits** has one row: what an Admin set in Settings, Files.
 - A **grant** gives a role access to a space, section or page and what is in it ([permissions.md](permissions.md)). The functions `access_to_space`, `access_to_node` and `access_in_spaces` answer who can do what.
-- Apart from drafts, templates, search records, old audit entries, favorites, views, accounts and grants, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
+- Apart from drafts, tags, templates, search records, old audit entries, favorites, views, accounts and grants, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
 - Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above.
 
 ## Rules and indexes

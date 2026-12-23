@@ -130,6 +130,12 @@ public class CopyItemHandler(
                     LIMIT 1
                 ) AS newest
             ),
+            new_tags AS (
+                INSERT INTO page_tags (node_id, tag_id)
+                SELECT item.new_id, tag.tag_id
+                FROM numbered AS item
+                JOIN page_tags AS tag ON tag.node_id = item.id
+            ),
             new_files AS (
                 INSERT INTO page_files (node_id, file_id, is_in_text, added_at, added_by_id)
                 SELECT item.new_id, file.file_id, file.is_in_text, {now}, {command.UserId}

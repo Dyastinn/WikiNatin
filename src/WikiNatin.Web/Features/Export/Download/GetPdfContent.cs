@@ -1,6 +1,7 @@
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
+using WikiNatin.Web.Features.Tags;
 
 namespace WikiNatin.Web.Features.Export;
 
@@ -9,11 +10,13 @@ public record GetPdfContentQuery(long UserId, AccessPlace Place);
 public record PdfAttachment(long Id, string Name);
 
 // Html is null for a section.
-public record PdfItem(long Id, string Title, int Depth, string? Html, IReadOnlyList<PdfAttachment> Attachments);
+public record PdfItem(
+    long Id, string Title, int Depth, string? Html, IReadOnlyList<string> Tags, IReadOnlyList<PdfAttachment> Attachments);
 
 public record PdfContent(string Name, bool IsPage, IReadOnlyList<PdfItem> Items);
 
-public class GetPdfContentHandler(RequireAccessHandler requireAccess, ExportReader reader, ListStoredFilesHandler listFiles)
+public class GetPdfContentHandler(
+    RequireAccessHandler requireAccess, ExportReader reader, ListStoredFilesHandler listFiles, ListPageTagsHandler listTags)
 {
     // The browser keeps all of it in memory.
     public const int MaxItems = 500;
@@ -40,6 +43,8 @@ public class GetPdfContentHandler(RequireAccessHandler requireAccess, ExportRead
         }
 
         var texts = await reader.ReadTextsAsync(pages, cancellationToken);
+        var tags = await listTags.HandleAsync(
+            new ListPageTagsQuery([.. pages.Select(page => page.Item.Id)], query.UserId), cancellationToken);
         var attachments = files.Where(file => !file.IsInText).ToLookup(file => file.PageId, file => new PdfAttachment(file.FileId, file.Name));
         return new PdfContent(
             place.Name,
@@ -49,6 +54,7 @@ public class GetPdfContentHandler(RequireAccessHandler requireAccess, ExportRead
                 entry.Item.Title,
                 entry.Depth,
                 entry.Item.Kind == NodeKind.Page ? texts.GetValueOrDefault(entry.Item.Id, "") : null,
+                [.. tags[entry.Item.Id].Select(tag => tag.Name)],
                 [.. attachments[entry.Item.Id]]))]);
     }
 }

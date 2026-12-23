@@ -81,7 +81,7 @@ function showNote(text, isError) {
 
 // See page-form.js.
 function saveDraft() {
-    form.dispatchEvent(new Event("change-attachments"));
+    form.dispatchEvent(new Event("change-beside"));
 }
 
 // Saving waits for files that are on their way. When one is refused, the person sees why first.

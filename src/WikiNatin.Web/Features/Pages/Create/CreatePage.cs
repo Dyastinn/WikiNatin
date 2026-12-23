@@ -2,14 +2,15 @@ using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Tags;
 
 namespace WikiNatin.Web.Features.Pages;
 
 // Without a section, the page is at the top level of the space. Without BelowId, it goes to the end.
-// UserId is who writes it. NewFileIds are the attachments.
+// UserId is who writes it. NewFileIds are the attachments, and TagNames the tags.
 public record CreatePageCommand(
     long SpaceId, string Title, string? Html, long UserId, long? SectionId = null, long? BelowId = null,
-    IReadOnlyCollection<long>? NewFileIds = null);
+    IReadOnlyCollection<long>? NewFileIds = null, IReadOnlyCollection<string?>? TagNames = null);
 
 public enum CreatePageStatus
 {
@@ -17,6 +18,7 @@ public enum CreatePageStatus
     PlaceNotFound,
     ContentRefused,
     TooManyFiles,
+    TagsRefused,
 }
 
 public record CreatePageResult(CreatePageStatus Status, long PageId = 0);
@@ -26,7 +28,9 @@ public class CreatePageHandler(
     RequireAccessHandler requireAccess,
     HoldPlaceHandler holdPlace,
     ReadContentHandler readContent,
-    PutFilesHandler putFiles)
+    PutFilesHandler putFiles,
+    ReadTagNamesHandler readTagNames,
+    PutTagsHandler putTags)
 {
     public async Task<CreatePageResult> HandleAsync(CreatePageCommand command, CancellationToken cancellationToken)
     {
@@ -34,6 +38,12 @@ public class CreatePageHandler(
         if (content is null)
         {
             return new CreatePageResult(CreatePageStatus.ContentRefused);
+        }
+
+        var tags = readTagNames.Handle(new ReadTagNamesQuery(command.TagNames ?? []));
+        if (tags is null)
+        {
+            return new CreatePageResult(CreatePageStatus.TagsRefused);
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
@@ -76,6 +86,7 @@ public class CreatePageHandler(
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await putTags.HandleAsync(new PutTagsCommand(node.Id, tags, command.UserId), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         return new CreatePageResult(CreatePageStatus.Created, node.Id);

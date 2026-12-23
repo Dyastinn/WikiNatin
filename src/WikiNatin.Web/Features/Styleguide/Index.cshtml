@@ -7,6 +7,7 @@
 @using WikiNatin.Web.Features.Roles
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Features.Shortcuts
+@using WikiNatin.Web.Features.Tags
 @using WikiNatin.Web.Features.Templates
 @model IndexModel
 @{
@@ -48,6 +49,8 @@
 @{
     FileSummary[] files = [new(1, sample, 1_500_000, Model.SampleName, DateTimeOffset.UnixEpoch)];
 }
+<partial name="Tags/_TagList" model="new TagSummary[] { new(1, sample), new(2, Model.SampleName) }" />
+<partial name="Tags/_TagChoices" model="new TagChoices([sample, Model.SampleName])" />
 <partial name="Files/_FileList" model="files" />
 <partial name="Files/_FileChoices" model="new FileChoices(files, [1], [new(2, sample)])" />
 <hr>

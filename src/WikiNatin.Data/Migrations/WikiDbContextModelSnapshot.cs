@@ -519,6 +519,11 @@ namespace WikiNatin.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("space_id");
 
+                    b.PrimitiveCollection<string[]>("TagNames")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("tag_names");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -666,6 +671,25 @@ namespace WikiNatin.Data.Migrations
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchVector"), "gin");
 
                     b.ToTable("page_search", (string)null);
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.PageTag", b =>
+                {
+                    b.Property<long>("NodeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("node_id");
+
+                    b.Property<long>("TagId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tag_id");
+
+                    b.HasKey("NodeId", "TagId")
+                        .HasName("pk_page_tags");
+
+                    b.HasIndex("TagId")
+                        .HasDatabaseName("ix_page_tags_tag_id");
+
+                    b.ToTable("page_tags", (string)null);
                 });
 
             modelBuilder.Entity("WikiNatin.Data.PageTemplate", b =>
@@ -970,6 +994,38 @@ namespace WikiNatin.Data.Migrations
                         .HasDatabaseName("ix_files_storage_key");
 
                     b.ToTable("files", (string)null);
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.Tag", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasColumnName("key")
+                        .HasComputedColumnSql("lower(name)", true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tags");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tags_key");
+
+                    b.ToTable("tags", (string)null);
                 });
 
             modelBuilder.Entity("WikiNatin.Data.User", b =>
@@ -1311,6 +1367,27 @@ namespace WikiNatin.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_page_search_nodes_node_id");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.PageTag", b =>
+                {
+                    b.HasOne("WikiNatin.Data.Node", "Node")
+                        .WithMany()
+                        .HasForeignKey("NodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_tags_nodes_node_id");
+
+                    b.HasOne("WikiNatin.Data.Tag", "Tag")
+                        .WithMany()
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_tags_tags_tag_id");
+
+                    b.Navigation("Node");
+
+                    b.Navigation("Tag");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.PageView", b =>

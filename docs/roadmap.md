@@ -131,7 +131,7 @@ Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before v1, 
 - [x] **75 Text colors and highlights** (F-109): important words stand out, in light and dark.
 - [x] **76 Attachments while editing** (F-110): files are added and removed on the edit screen.
 - [x] **77 Page contents** (F-111): a long page lists its headings.
-- [ ] **78 Tags** (F-112): pages about the same thing are found together.
+- [x] **78 Tags** (F-112): pages about the same thing are found together.
 
 ## Later (after v1)
 
@@ -146,3 +146,4 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - Public spaces readable without sign-in
 - Import from BookStack
 - REST API with tokens
+- A page for Admin to rename and merge tags

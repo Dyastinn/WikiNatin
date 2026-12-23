@@ -4,12 +4,14 @@ using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Tags;
 
 namespace WikiNatin.Web.Features.Pages;
 
 // RevisionNumber is the revision the person started from. 0 for a new page.
 public record SaveDraftCommand(
-    long UserId, DraftPlace Place, int RevisionNumber, string? Title, string? Html, IReadOnlyCollection<long> NewFileIds);
+    long UserId, DraftPlace Place, int RevisionNumber, string? Title, string? Html, IReadOnlyCollection<long> NewFileIds,
+    IReadOnlyCollection<string?> TagNames);
 
 public enum SaveDraftResult
 {
@@ -23,6 +25,7 @@ public class SaveDraftHandler(
     RequireAccessHandler requireAccess,
     CheckPlaceHandler checkPlace,
     FindNewFilesHandler findNewFiles,
+    ReadTagNamesHandler readTagNames,
     PageContentReader contentReader)
 {
     public async Task<SaveDraftResult> HandleAsync(SaveDraftCommand command, CancellationToken cancellationToken)
@@ -36,7 +39,8 @@ public class SaveDraftHandler(
             new RequireAccessQuery(command.UserId, command.Place.GetAccessPlace(), AccessLevel.Edit), cancellationToken);
 
         var content = contentReader.Read(command.Html ?? "");
-        if (content is null)
+        var tags = readTagNames.Handle(new ReadTagNamesQuery(command.TagNames));
+        if (content is null || tags is null)
         {
             return SaveDraftResult.ContentRefused;
         }
@@ -52,6 +56,7 @@ public class SaveDraftHandler(
             Title = command.Title?.Trim() ?? "",
             Html = content.Html,
             FileIds = [.. files.Select(file => file.Id)],
+            TagNames = [.. tags],
             UpdatedAt = DateTimeOffset.UtcNow,
         };
         if (await UpdateAsync(draft, command, cancellationToken))
@@ -85,6 +90,7 @@ public class SaveDraftHandler(
                     .SetProperty(old => old.Title, draft.Title)
                     .SetProperty(old => old.Html, draft.Html)
                     .SetProperty(old => old.FileIds, draft.FileIds)
+                    .SetProperty(old => old.TagNames, draft.TagNames)
                     .SetProperty(old => old.UpdatedAt, draft.UpdatedAt),
                 cancellationToken) > 0;
 

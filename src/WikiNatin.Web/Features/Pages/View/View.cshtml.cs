@@ -7,6 +7,7 @@ using WikiNatin.Web.Features.Search;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Shortcuts;
+using WikiNatin.Web.Features.Tags;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
@@ -15,7 +16,8 @@ namespace WikiNatin.Web.Features.Pages;
 public class ViewModel(
     GetPageHandler getPage, GetPathHandler getPath, GetTreeHandler getTree, GetPlaceHandler getPlace,
     CanEditSomewhereHandler canEditSomewhere, ListFilesHandler listFiles, IsFavoriteHandler isFavorite,
-    RecordViewHandler recordView, ListCommentsHandler listComments, RecordOpenedHandler recordOpened)
+    RecordViewHandler recordView, ListCommentsHandler listComments, RecordOpenedHandler recordOpened,
+    ListPageTagsHandler listTags)
     : PageModel
 {
     // The page of the comments, as ?c=2.
@@ -37,6 +39,8 @@ public class ViewModel(
     public PlaceDetails Place { get; private set; } = null!;
 
     public IReadOnlyList<FileSummary> Files { get; private set; } = [];
+
+    public IReadOnlyList<TagSummary> Tags { get; private set; } = [];
 
     // If the user has a place to put a copy.
     public bool CanCopy { get; private set; }
@@ -69,6 +73,7 @@ public class ViewModel(
         Contents = PageContents.From(details.Html);
         Place = place;
         Files = await listFiles.HandleAsync(new ListFilesQuery(id, userId), cancellationToken);
+        Tags = [.. (await listTags.HandleAsync(new ListPageTagsQuery([id], userId), cancellationToken))[id]];
         Comments = await listComments.HandleAsync(new ListCommentsQuery(id, userId, CommentsPageNumber), cancellationToken);
         CanCopy = await canEditSomewhere.HandleAsync(new CanEditSomewhereQuery(userId), cancellationToken);
         IsFavorite = await isFavorite.HandleAsync(new IsFavoriteQuery(userId, id), cancellationToken);

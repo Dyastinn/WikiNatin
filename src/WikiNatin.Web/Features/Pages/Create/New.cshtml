@@ -1,5 +1,6 @@
 @page "/pages/new/{spaceId:long}"
 @using WikiNatin.Web.Features.Files
+@using WikiNatin.Web.Features.Tags
 @using WikiNatin.Web.Features.Templates
 @model NewModel
 @{
@@ -37,4 +38,6 @@
 @section Actions {
     <partial name="Files/_FileChoices" model="new FileChoices([], [], Model.NewFiles)" />
     <script type="module" src="~/js/attachments.js" asp-append-version="true"></script>
+    <partial name="Tags/_TagChoices" model="new TagChoices(Model.TagNames)" />
+    <script type="module" src="~/js/tags.js" asp-append-version="true"></script>
 }

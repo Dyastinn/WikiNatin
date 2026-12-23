@@ -51,6 +51,7 @@ public enum IconName
     Strikethrough,
     Table,
     TableOfContents,
+    Tag,
     TextQuote,
     Trash2,
     Underline,

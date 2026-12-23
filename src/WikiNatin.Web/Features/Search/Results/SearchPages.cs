@@ -11,13 +11,14 @@ namespace WikiNatin.Web.Features.Search;
 public record SearchPagesQuery(long UserId, string? Text, int Page, long? SpaceId = null);
 
 // Above are the names of the space and sections it is in, from the top down. TitleParts and Snippet have the found words
-// marked. Snippet is the text around them.
+// marked. TagParts are the tags of the page, empty when no word was found in them. Snippet is the text around the words.
 public record SearchResult(
     long Id,
     string Title,
     bool IsPrivate,
     IReadOnlyList<string> Above,
     IReadOnlyList<TextPart> TitleParts,
+    IReadOnlyList<TextPart> TagParts,
     IReadOnlyList<TextPart> Snippet);
 
 // Without HasAllWords, no page has all the words, and these have most of them.
@@ -36,8 +37,8 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
     private const double MinShareOfBest = 0.5;
 
     // The pages with all the words, in their newest title or text. "Words in quotes" must follow each other, -word
-    // leaves pages out, and "or" finds either. A word in the title counts more than any number in the text, and a word as
-    // it was typed more than one that looks like it. When no page has all of them, the pages with most of them.
+    // leaves pages out, and "or" finds either. A word in the title counts more than any number in the text, with
+    // tags in between, and a word as it was typed more than one that looks like it. When no page has all of them, the pages with most of them.
     public async Task<SearchResults> HandleAsync(SearchPagesQuery query, CancellationToken cancellationToken)
     {
         var page = Math.Clamp(query.Page, 1, LastPage);
@@ -81,6 +82,7 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
                 item.IsPrivate,
                 [item.Space, .. sections[item.Id]],
                 Headline.Read(item.MarkedTitle),
+                ReadTags(item.MarkedTags),
                 Headline.Read(item.Snippet)))],
             page,
             PageSize,
@@ -105,7 +107,8 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
             LIMIT {PageSize} OFFSET {(page - 1) * PageSize}
             """).ToListAsync(cancellationToken);
 
-    // A word that few pages have says more than one such as "the", so it counts more. Twice as much in a title.
+    // A word that few pages have says more than one such as "the", so it counts more. Twice as much in a title,
+    // and one and a half times in a tag.
     // Only the first results: further down they have less and less to do with the search.
     private Task<List<Hit>> FindMostAsync(
         SearchPagesQuery query, SearchedWords searched, CancellationToken cancellationToken) =>
@@ -115,7 +118,8 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
             ),
             matches AS (
                 SELECT page_search.node_id,
-                    CASE WHEN ts_filter(page_search.search_vector, ARRAY['a'::"char"]) @@ typed.words THEN 2 ELSE 1 END AS place,
+                    CASE WHEN ts_filter(page_search.search_vector, ARRAY['a'::"char"]) @@ typed.words THEN 2::float8
+                        WHEN ts_filter(page_search.search_vector, ARRAY['b'::"char"]) @@ typed.words THEN 1.5 ELSE 1 END AS place,
                     count(*) OVER (PARTITION BY typed.position) AS pages
                 FROM unnest({searched.Pieces.ToArray()}) WITH ORDINALITY AS pieces (piece, position)
                 CROSS JOIN LATERAL (SELECT piece::tsquery AS words, position) AS typed
@@ -146,6 +150,8 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
             SELECT nodes.id, nodes.title, nodes.is_private, spaces.name AS space,
                 ts_headline('simple', translate(nodes.title, {Headline.Real}, {Headline.Hidden}), {words}::tsquery,
                     {Headline.TitleOptions}) AS marked_title,
+                ts_headline('simple', translate(tagged.names, {Headline.Real}, {Headline.Hidden}), {words}::tsquery,
+                    {Headline.TitleOptions}) AS marked_tags,
                 ts_headline('simple', translate(newest.text, {Headline.Real}, {Headline.Hidden}), {words}::tsquery,
                     {Headline.TextOptions}) AS snippet
             FROM unnest({hits.Select(hit => hit.Id).ToArray()}) WITH ORDINALITY AS hits (id, position)
@@ -158,8 +164,20 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
                 ORDER BY number DESC
                 LIMIT 1
             ) AS newest
+            CROSS JOIN LATERAL (
+                SELECT string_agg(tags.name, ' · ' ORDER BY tags.key) AS names
+                FROM page_tags
+                JOIN tags ON tags.id = page_tags.tag_id
+                WHERE page_tags.node_id = nodes.id
+            ) AS tagged
             ORDER BY hits.position
             """).ToListAsync(cancellationToken);
+
+    private static IReadOnlyList<TextPart> ReadTags(string? marked)
+    {
+        var parts = Headline.Read(marked ?? "");
+        return parts.Any(part => part.IsMatch) ? parts : [];
+    }
 
     // Postgres refuses a null character and half of an emoji, which cutting could leave. Slashes and < >
     // become spaces, as in the pages (page_search_words in the migrations).
@@ -179,5 +197,5 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
 
     private record Hit(long Id, int Total);
 
-    private record Found(long Id, string Title, bool IsPrivate, string Space, string MarkedTitle, string Snippet);
+    private record Found(long Id, string Title, bool IsPrivate, string Space, string MarkedTitle, string? MarkedTags, string Snippet);
 }

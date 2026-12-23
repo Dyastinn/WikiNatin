@@ -25,5 +25,8 @@ public class PageDraft
     // Attachments that were uploaded and not saved with the page yet.
     public required long[] FileIds { get; set; }
 
+    // All tags the page will have, also the ones it has already.
+    public required string[] TagNames { get; set; }
+
     public required DateTimeOffset UpdatedAt { get; set; }
 }

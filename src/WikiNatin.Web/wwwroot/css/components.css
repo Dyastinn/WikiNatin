@@ -466,6 +466,10 @@
     --icon: url("../icons/table-of-contents.svg");
 }
 
+.icon-tag {
+    --icon: url("../icons/tag.svg");
+}
+
 .icon-code {
     --icon: url("../icons/code.svg");
 }
@@ -672,6 +676,111 @@
 }
 
 /* The files of a page, under its text */
+
+/* Tags: on a page as links, and beside its form with a box to add more */
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: var(--space-2) 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tags:empty {
+    display: none;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 1px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg-active);
+    color: var(--color-text);
+    font-size: var(--text-label);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+a.tag:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+/* In front of words, in a title or a search result. */
+:is(h1, small) > .icon-tag {
+    display: inline-block;
+    margin-right: 0.15em;
+    color: var(--color-muted);
+    vertical-align: -0.13em;
+}
+
+.tag-choices {
+    margin-top: var(--space-6);
+    padding: 0 var(--space-2);
+}
+
+.tag-choices h2 {
+    padding: 0;
+}
+
+.tag-choices .tag {
+    padding-right: 2px;
+}
+
+.tag button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.tag button:hover {
+    color: var(--color-text);
+}
+
+.tag .icon {
+    width: 0.9em;
+    height: 0.9em;
+}
+
+.tag-box {
+    margin-bottom: var(--space-4);
+}
+
+/* Pushes down what is under it. The panel scrolls, so it would cut off a list on top. */
+.tag-box [role="listbox"] {
+    margin: var(--space-1) 0 0;
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-raised);
+    list-style: none;
+}
+
+.tag-box [role="option"] {
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.tag-box [role="option"]:hover,
+.tag-box [aria-selected="true"] {
+    background: var(--color-bg-active);
+}
 
 /* The attachments of a page: under the actions, or under the text when there is no room for that */
 
@@ -2864,6 +2973,19 @@ kbd {
 
 /* Touch screens: easy to tap, and 16px text stops iPhones from zooming in on a field. */
 @media (pointer: coarse) {
+    .tags {
+        gap: var(--space-2);
+    }
+
+    .tag {
+        min-height: 36px;
+    }
+
+    .tag button {
+        width: 36px;
+        height: 34px;
+    }
+
     .row-form a {
         display: inline-flex;
         align-items: center;
@@ -2888,6 +3010,7 @@ kbd {
 
     .check,
     .rows li > a,
+    .tag-box [role="option"],
     .menu-item,
     .contents a,
     .contents-box summary,

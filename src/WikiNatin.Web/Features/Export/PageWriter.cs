@@ -29,9 +29,9 @@ public static partial class PageWriter
         + "[data-color=pink]{--t:light-dark(#b01e63,#f9a8d4);--m:light-dark(#fbcfe8,#6b2149)}"
         + "[data-color=gray]{--t:light-dark(#565e6c,#b4bac5);--m:light-dark(#e2e4e8,#434956)}";
 
-    // The images in the text that are in the zip are added to usedFiles.
+    // Tags is a line to show under the title. The images in the text that are in the zip are added to usedFiles.
     public static string WritePage(
-        string title, string html, string path, IReadOnlyList<long> attachments, string attachmentsTitle,
+        string title, string html, string? tags, string path, IReadOnlyList<long> attachments, string attachmentsTitle,
         IReadOnlyDictionary<long, string> names, ExportLinks links, ExportFormat format, ISet<long> usedFiles)
     {
         var body = new HtmlParser().ParseDocument(html).Body!;
@@ -71,13 +71,15 @@ public static partial class PageWriter
         var list = attachments.Select(id => (names[id], (string?)ExportTree.GetLink(path, links.Files[id]), 0)).ToList();
         if (format == ExportFormat.Markdown)
         {
-            var text = $"# {MarkdownWriter.Escape(title)}\n\n{MarkdownWriter.Write(body)}\n";
+            var line = tags is null ? "" : $"{MarkdownWriter.Escape(tags)}\n\n";
+            var text = $"# {MarkdownWriter.Escape(title)}\n\n{line}{MarkdownWriter.Write(body)}\n";
             return list.Count == 0 ? text : $"{text}\n## {MarkdownWriter.Escape(attachmentsTitle)}\n\n{WriteList(list, format)}";
         }
 
+        var content = tags is null ? body.InnerHtml : $"<p><small>{WebUtility.HtmlEncode(tags)}</small></p>\n{body.InnerHtml}";
         return WriteDocument(title, list.Count == 0
-            ? body.InnerHtml
-            : $"{body.InnerHtml}\n<h2>{WebUtility.HtmlEncode(attachmentsTitle)}</h2>\n{WriteList(list, format)}");
+            ? content
+            : $"{content}\n<h2>{WebUtility.HtmlEncode(attachmentsTitle)}</h2>\n{WriteList(list, format)}");
     }
 
     // The list of all pages. A section has no link.

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
+using WikiNatin.Web.Features.Tags;
 
 namespace WikiNatin.Web.Features.Export;
 
@@ -17,6 +18,7 @@ public class MakeExportHandler(
     ExportReader reader,
     RequireAccessHandler requireAccess,
     ListStoredFilesHandler listFiles,
+    ListPageTagsHandler listTags,
     OpenStoredFileHandler openFile,
     IStringLocalizer text,
     ILogger<MakeExportHandler> logger)
@@ -93,11 +95,16 @@ public class MakeExportHandler(
         foreach (var chunk in pages.Chunk(PagesAtOnce))
         {
             var texts = await reader.ReadTextsAsync(chunk, cancellationToken);
+            var tags = await listTags.HandleAsync(
+                new ListPageTagsQuery([.. chunk.Select(page => page.Item.Id)], query.UserId), cancellationToken);
             foreach (var page in chunk)
             {
                 await AddAsync(zip, page.Path, PageWriter.WritePage(
                     page.Item.Title,
                     texts.GetValueOrDefault(page.Item.Id, ""),
+                    tags.Contains(page.Item.Id)
+                        ? text["Export.Tags", string.Join(", ", tags[page.Item.Id].Select(tag => tag.Name))].Value
+                        : null,
                     page.Path,
                     [.. attachments[page.Item.Id]],
                     text["Files.Attachments"].Value,
