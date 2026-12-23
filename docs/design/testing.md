@@ -6,7 +6,7 @@ Every feature with logic ships with its tests in the same step. The goal is to c
 
 | Kind | Project | Use it for | Tools |
 | --- | --- | --- | --- |
-| Unit | WikiNatin.Tests | Logic with no database or web server: slugs, sanitizing, plain text, splitting a search, chunking, rank fusion | xUnit |
+| Unit | WikiNatin.Tests | Logic with no database or web server: slugs, sanitizing, plain text, splitting a search | xUnit |
 | Database | WikiNatin.IntegrationTests | Migrations, SQL, tree queries, permissions, search | xUnit + Testcontainers |
 | Page | WikiNatin.IntegrationTests | A real request through the app: status code, HTML, headers, redirects, saved data | `WebApplicationFactory`, plus Testcontainers once a page needs data |
 | Install | `tests/install-test.sh` | Installing, HTTPS, the virus scan, upgrading from the newest release, backing up and restoring, with real containers. Takes about two minutes and has its own job in CI. To upgrade from another version, put its tag or commit after it | bash, Docker Compose |

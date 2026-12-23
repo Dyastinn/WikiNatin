@@ -8,12 +8,6 @@ Each step creates only the files, projects, packages, tables and components it u
 
 The question log (F-89) starts now and is finished in milestone 8.
 
-## Milestone 0: RAG learning spike (optional)
-
-Learning, not a feature, so it has no step number. A throwaway console app in a folder outside this repo that chunks, embeds and searches a few text files with Ollama and pgvector. It can wait until milestone 9.
-
-- Done when: you can explain chunking, embeddings, vector search and prompting without notes.
-
 ## Milestone 1: Skeleton
 
 Features: [m1-skeleton.md](features/m1-skeleton.md)
@@ -121,24 +115,9 @@ Features: [m8-v1-release.md](features/m8-v1-release.md)
 - [ ] **56 Finish the question log** (F-89): at least 30 anonymized questions are committed.
 - [ ] **57 First real content** (F-88): the first team is using WikiNatin, and **v1 ships**.
 
-## Milestone 9: AI search (v1.1)
-
-Features: [m9-ai-search.md](features/m9-ai-search.md)
-
-A draft: review it after v1 ships, before starting.
-
-- [ ] **58 AI project, settings and AI off** (F-90, F-98): Admin can choose a model, and without one everything works as before. Creates `WikiNatin.Ai`.
-- [ ] **59 Chunking** (F-91, first part): unit tests prove pages are split into sensible chunks.
-- [ ] **60 Indexing worker** (F-91): saving a page updates its chunks in the background.
-- [ ] **61 Index status and reindex** (F-92): Admin can see failed jobs and reindex everything.
-- [ ] **62 Permission-safe vector search** (F-94): database tests find pages by meaning, only among those the user can view.
-- [ ] **63 Hybrid ranking** (F-95): vector and keyword results are merged into one list.
-- [ ] **64 Eval set in CI** (F-97): CI fails if search quality drops.
-- [ ] **65 Ask page** (F-93, F-96): you can ask a question and get an answer with sources, or "No page covers this yet".
-
 ## Milestone 10: everyday use
 
-Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before milestone 9.
+Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before v1, as the one exception. There is no milestone 9 and no step 58 to 65, because AI search was dropped (D19).
 
 - [x] **66 Favorites and recently viewed** (F-100): the home page leads back to what you use.
 - [x] **67 Page templates** (F-101): a new page can start from a text that an Admin saved.

@@ -1,6 +1,6 @@
 # Keyword search
 
-Postgres full-text search, with misspelling and short-form handling for Taglish. It ships before AI search, stays as the fallback when no model is configured, and is the keyword half of AI search's hybrid retrieval.
+Postgres full-text search, with misspelling and short-form handling for Taglish.
 
 - Full-text search with the `simple` configuration, not `english`. English stemming mangles Tagalog words, and `simple` treats both languages the same (medium-high confidence).
 - Results are filtered by permission in the same SQL query, before counting and paging. Snippets come from `ts_headline`, only for the 20 results shown and the first 100,000 characters of a page, because it is slow. Its output is not safe HTML, and it leaves out tags such as a `<script>` shown as an example. So `Headline.cs` hides those characters from it, has it mark matches with characters no text uses, and turns the result into a list of parts. `wiki-highlight` encodes each part and puts `<mark>` around the matches.

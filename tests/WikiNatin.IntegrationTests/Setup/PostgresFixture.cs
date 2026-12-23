@@ -53,7 +53,7 @@ public class PostgresFixture
     // The same image as compose.yaml.
     private static async Task<PostgreSqlContainer> StartContainerAsync()
     {
-        var container = new PostgreSqlBuilder("pgvector/pgvector:pg18")
+        var container = new PostgreSqlBuilder("postgres:18-trixie")
             .WithCommand("-c", "max_connections=300")
             .Build();
         await container.StartAsync();

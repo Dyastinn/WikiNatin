@@ -235,7 +235,7 @@ docker compose build
 
 `git checkout main` brings you back to the newest version later.
 
-Don't change `pgvector/pgvector:pg18` in `compose.yaml` to a newer Postgres. It can't read the data of an older one.
+Don't change `postgres:18-trixie` in `compose.yaml`. A newer Postgres can't read the data of an older one, and another system can sort words differently, which damages the search.
 
 ## 9. When something is wrong
 

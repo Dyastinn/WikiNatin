@@ -19,8 +19,9 @@ services:
     restart: unless-stopped
 
   db:
-    # Keep the major version: a newer one can't read the old data.
-    image: pgvector/pgvector:pg18
+    # Keep the 18, because a newer one can't read the old data. Keep trixie too: another system can sort words
+    # differently, and that breaks the indexes.
+    image: postgres:18-trixie
     ports:
       # Only this machine can connect. Used by "dotnet run".
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"

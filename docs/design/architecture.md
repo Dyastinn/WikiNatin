@@ -2,7 +2,7 @@
 
 WikiNatin is a modular monolith with vertical slices: one deployable app, with code grouped by feature instead of by layer.
 
-The install is one app container plus Postgres, Caddy when HTTPS is on (D18), and ClamAV when uploads are scanned. AI models are optional: without a model configured, the AI module stays off and everything else still works.
+The install is one app container plus Postgres, Caddy when HTTPS is on (D18), and ClamAV when uploads are scanned.
 
 ## Project layout
 
@@ -23,7 +23,6 @@ src/
       Templates/        texts to start a new page with
       Shortcuts/        favorites, recently viewed
       Search/           search box, results, words that mean the same, what people searched for
-      Ask/              AI search UI (optional module)
       Accounts/         setup, sign-in, own name, picture and password
       Users/, Roles/    managed by Admin, or a role that can
       Styleguide/       every component, in Development only
@@ -34,7 +33,6 @@ src/
     Content/            spaces, sections, pages, revisions, drafts, files, search
     Access/             users, roles, grants, access checks
     Migrations/         tables and SQL functions
-  WikiNatin.Ai/         chunking, embeddings, retrieval, indexing worker (created in M9)
 tests/
   install-test.sh       install, upgrade, back up and restore
   WikiNatin.Tests/      unit tests
@@ -101,7 +99,7 @@ Scalable:
 
 `FileCleanUpWorker` deletes images that were never saved in a page and pictures no space or person has, once a day (F-75).
 
-AI indexing (and later email) will run as a hosted `BackgroundService` reading a `jobs` table in Postgres. That avoids adding Redis or a message broker, so the install needs no more containers.
+Email, if it comes, will run as a hosted `BackgroundService` reading a table in Postgres. That avoids adding Redis or a message broker, so the install needs no more containers.
 
 ## Tech stack
 
@@ -111,7 +109,7 @@ WikiNatin runs on .NET 10 with Razor Pages, PostgreSQL and EF Core.
 | --- | --- | --- |
 | Runtime | .NET 10 (LTS, C# 14) | Every package we need already supports it; supported until Nov 2028. One planned upgrade to .NET 12 LTS after it ships in Nov 2027 |
 | Web | ASP.NET Core Razor Pages + htmx | Server-rendered like BookStack; htmx (one file kept in the repo) for partial updates such as the sidebar tree |
-| Database | PostgreSQL 18 with the pgvector extension (image `pgvector/pgvector:pg18`) | One database for pages, search and AI vectors |
+| Database | PostgreSQL 18 (image `postgres:18-trixie`) | One database for pages and search |
 | Data access | EF Core (Npgsql) + raw SQL + Postgres functions where needed | See the rule below |
 | Migrations | EF Core migrations | Schema and SQL functions versioned together |
 | Editor | Tiptap (pre-bundled ES module committed to `wwwroot/lib/`), stored as sanitized HTML | Rich editing without building an editor, and without a JavaScript build |
@@ -119,7 +117,6 @@ WikiNatin runs on .NET 10 with Razor Pages, PostgreSQL and EF Core.
 | Auth | ASP.NET Core Identity (local accounts), OIDC later | Built-in accounts first; company sign-in later |
 | UI text | ASP.NET Core localization (.resx), English first | One file per feature; a Tagalog UI later means one more file next to each, such as `PagesText.tl.resx` |
 | Keyword search | Postgres full-text search + pg\_trgm | Handles Taglish, misspellings and short forms; see [search.md](search.md) |
-| AI | Microsoft.Extensions.AI, Ollama by default, cloud providers by config | Local by default keeps company docs on-prem |
 | Deployment | Docker Compose: app + Postgres, with volumes, and optionally Caddy for HTTPS and ClamAV for uploads | One-server install |
 | Tests | xUnit + `WebApplicationFactory` + Testcontainers (real Postgres) | Permissions and SQL must be tested against the real database; see [testing.md](testing.md) |
 
@@ -129,7 +126,7 @@ EF Core is the default, with Postgres functions (stored procedures) when queries
 
 1. LINQ through EF Core.
 2. Raw SQL called from C# (`FromSql`, `SqlQuery`) when LINQ can't express it, such as recursive tree queries.
-3. A Postgres function only when the same logic must run inside the database from several places. The permission check is one, since page views, search and AI retrieval all need it. The other is filling the search tables: a trigger does it, so no way to save a page can forget it.
+3. A Postgres function only when the same logic must run inside the database from several places. The permission check is one, since page views and search both need it. The other is filling the search tables: a trigger does it, so no way to save a page can forget it.
 
 Every function is created in an EF migration (`migrationBuilder.Sql`), so it is versioned with the schema and runs in the test database.
 
@@ -151,8 +148,6 @@ Spaces get their own table, and sections and pages share one `nodes` table that 
 | page\_search | node\_id, search\_vector (title weighted above body) | Full-text index, one row per current page (M7) |
 | search\_words | word, letters (without hyphens) | Every distinct word in page text, for misspelling expansion (see [search.md](search.md)) |
 | spelling\_variants | id, words | Groups of words that mean the same, for short forms trigrams can't link (F-66) |
-| page\_chunks | id, node\_id, revision\_id, chunk\_index, content, embedding, model\_name | AI search index (M9) |
-| jobs | id, kind, node\_id, status, attempts, run\_after | Background work queue |
 
 ### Tree storage
 
@@ -164,7 +159,7 @@ An adjacency list, meaning each node stores its `parent_id`. Moving a section wi
 
 ### Page text twice
 
-Each revision stores the sanitized HTML for display and the plain text for search and AI chunking. The plain text is extracted once on save, not on every search.
+Each revision stores the sanitized HTML for display and the plain text for search. The plain text is extracted once on save, not on every search.
 
 ### Page URLs
 
@@ -181,7 +176,6 @@ Pages are written in Tiptap and saved as sanitized HTML with a plain-text copy.
 3. The server sanitizes the HTML with an allowlist (the HtmlSanitizer library). Never trust the editor's output, since anyone can post raw HTML.
 4. The server extracts plain text, then writes a new `page_revisions` row with the next number, which makes it the current one.
 5. The database updates the search index of the page (`fill_page_search`). It also adds the new words of the page to `search_words`, for misspellings.
-6. If AI search is on, it adds an indexing job for the page.
 
 ### Uploads
 

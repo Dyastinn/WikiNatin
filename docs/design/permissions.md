@@ -78,7 +78,6 @@ Showing content (needs view):
 - Space, section and page views
 - The home page lists (also favorites and recently viewed), sidebar tree, breadcrumbs and any other listing
 - Keyword search results and their snippets
-- AI search retrieval, before ranking, not after
 - Image and attachment downloads (served through the app, never as static files)
 - Revision history and old revisions
 - Comments

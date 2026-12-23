@@ -1,6 +1,6 @@
 # Decisions
 
-Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026; D18 added Dec 23, 2026. Features depend on these answers; changing one means updating every file that uses it.
+Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026; D18 and D19 added Dec 23, 2026. Features depend on these answers; changing one means updating every file that uses it.
 
 ## Product decisions
 
@@ -12,18 +12,19 @@ Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026; D18 added Dec 23, 2026. F
 | D4 | Grants go to roles or users? | Roles only. To share with one person, give them a role. | Medium-high |
 | D5 | `author_id` and `created_by_id` before accounts exist (M2–M3)? | Nullable. An author is shown as "Unknown". They are filled in, and get a foreign key to users, in M4. | High |
 | D6 | Page URLs? | `/pages/{id}/{slug}`. The slug is cosmetic, so renaming never breaks a link and no redirect table is needed. Inside pages, links show their text, not the address. | High |
-| D7 | How does search handle misspellings ("pano" for "paano")? | People misspell and shorten words both in pages and in searches. Trigram matching on titles, plus a word list built from all page text: each search word is expanded to similar words from that list, then searched with full-text search, so body text is covered too. Short forms trigrams can't link ("d" for "hindi") go in an Admin-editable spelling variants list. Full RAG stays in M9, after v1, and keyword search stays as its fallback and its keyword half. | High (approach), medium (thresholds, tuned with F-89) |
+| D7 | How does search handle misspellings ("pano" for "paano")? | People misspell and shorten words both in pages and in searches. Trigram matching on titles, plus a word list built from all page text: each search word is expanded to similar words from that list, then searched with full-text search, so body text is covered too. Short forms trigrams can't link ("d" for "hindi") go in an Admin-editable spelling variants list. | High (approach), medium (thresholds, tuned with F-89) |
 | D8 | Uploads when a page changes or is deleted? | Kept while any revision uses them; soft-deleted with their page. Purging comes with the recycle bin (Later). | Medium-high |
 | D9 | Anonymous (signed-out) reading? | Off in v1. Every page needs sign-in. | High |
 | D10 | Database migrations on upgrade? | The app applies pending migrations at startup, so an upgrade is "pull the new image, restart". | Medium |
 | D11 | Who can see `/styleguide`? | Development environment only. | High |
-| D12 | What language is the content in? | Mostly Taglish, with misspellings and short forms, so real test questions are collected from M1 on (F-89), not at M9. | High |
+| D12 | What language is the content in? | Mostly Taglish, with misspellings and short forms, so real test questions are collected from M1 on (F-89). | High |
 | D13 | What does someone see above a section or page they were given, if they can't view its parents? | The names of its ancestors only, as plain labels that aren't links, in the home page list, sidebar and breadcrumbs. Opening an ancestor still returns 404, and nothing else inside it is shown. Without this, a section-only grant has no way in. | High |
 | D14 | How is feature code organized? | Vertical slices with light CQRS: each action has its own folder, and a file with a **query** (reads) or a **command** (writes) and its handler. Pages call handlers directly, without a mediator, and both sides use the same database. | High |
 | D15 | Can a section be private inside a space others can view? | Yes, a section or page can be **private**: access from above stops there, and only grants on it or inside it count. Admin still sees it. There are no "deny" rules, so who can see something stays easy to answer: look up from the item until the first private one. | High |
 | D16 | Can someone who isn't Admin manage users? | Yes, through a role with "Manage users and roles". Only Admin can change that role, who is in it, and what any role can open. | Medium-high |
 | D17 | Which page does an uploaded file belong to? | To every page that has it (`page_files`), stored once. Who can view one of them can open it. Other wikis tie a file to the page it was uploaded to, and then images break in a copy or when the original is deleted. | Medium-high |
 | D18 | Who does the HTTPS? | Caddy, as an optional third container (`COMPOSE_PROFILES=https`), because installing a proxy by hand was the hardest step. Without it, the app is open only to its own machine, so nobody shares a wiki without HTTPS by accident. Your own proxy still works. | Medium-high |
+| D19 | Will there be AI search? | No, not in the near future. Keyword search does the work (D7). The plan for it was removed, so F-90 to F-98 and steps 58 to 65 are not used again. The database is plain Postgres, without pgvector. | High |
 
 ## Project decisions
 
@@ -36,5 +37,5 @@ Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026; D18 added Dec 23, 2026. F
 
 ## Still open
 
-- [ ] Check the first install's server RAM, and whether another machine can run Ollama.
+- [ ] Check the first install's server RAM.
 - [ ] Check the domains before announcing the name.
