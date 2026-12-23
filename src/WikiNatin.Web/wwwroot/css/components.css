@@ -501,6 +501,10 @@
     --icon: url("../icons/redo-2.svg");
 }
 
+.icon-scroll-text {
+    --icon: url("../icons/scroll-text.svg");
+}
+
 .icon-search {
     --icon: url("../icons/search.svg");
 }
@@ -967,6 +971,11 @@ mark {
 .table td > .icon {
     flex: none;
     color: var(--color-muted);
+}
+
+/* Room for a name, so a short one isn't cut in two. */
+.table th.table-person {
+    min-width: 7em;
 }
 
 .table-name {

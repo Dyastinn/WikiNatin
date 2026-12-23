@@ -3,7 +3,8 @@
 @{
     var page = ViewContext.RouteData.Values["page"] as string ?? "";
     var isInSettings = page.StartsWith("/Users/") || page.StartsWith("/Roles/") || page.StartsWith("/Files/Limits/")
-        || page.StartsWith("/Search/Variants/") || page.StartsWith("/Search/Record/") || page.StartsWith("/Templates/");
+        || page.StartsWith("/Search/Variants/") || page.StartsWith("/Search/Record/") || page.StartsWith("/Templates/")
+        || page.StartsWith("/Audit/");
     var isInSpaces = page == "/Index" || page.StartsWith("/Spaces/") || page.StartsWith("/Sections/") || page.StartsWith("/Pages/")
         || (page.StartsWith("/Files/") && !isInSettings) || page.StartsWith("/Permissions/")
         || page.StartsWith("/Comments/") || page.StartsWith("/Export/");

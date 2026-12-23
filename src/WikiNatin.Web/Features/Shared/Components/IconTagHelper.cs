@@ -38,6 +38,7 @@ public enum IconName
     Pencil,
     Plus,
     Redo2,
+    ScrollText,
     Search,
     Settings,
     Shield,

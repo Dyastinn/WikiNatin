@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.Web.Features.Sections;
@@ -13,12 +14,13 @@ public class DeleteSectionHandler(
     WikiDbContext db,
     RequireAccessHandler requireAccess,
     GetSectionHandler getSection,
+    RecordAuditHandler recordAudit,
     ILogger<DeleteSectionHandler> logger)
 {
     // Hides the section and everything in it, at every level, but keeps the rows. Null when there is no such section.
     public async Task<DeletedSection?> HandleAsync(DeleteSectionCommand command, CancellationToken cancellationToken)
     {
-        await requireAccess.HandleAsync(
+        var place = await requireAccess.HandleAsync(
             new RequireAccessQuery(command.UserId, AccessPlace.ForNode(command.Id), AccessLevel.Manage), cancellationToken);
         var section = await getSection.HandleAsync(new GetSectionQuery(command.Id, command.UserId), cancellationToken);
         if (section is null)
@@ -44,6 +46,12 @@ public class DeleteSectionHandler(
             )
             UPDATE nodes SET deleted_at = {DateTimeOffset.UtcNow} WHERE id IN (SELECT id FROM doomed)
             """, cancellationToken);
+
+        if (deleted > 0)
+        {
+            await recordAudit.HandleAsync(
+                new RecordAuditCommand(command.UserId, AuditAction.SectionDeleted, place.FullName, $"Sections and pages: {deleted}"), cancellationToken);
+        }
 
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("User {UserId} deleted section {SectionId}.", command.UserId, command.Id);

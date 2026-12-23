@@ -7,6 +7,7 @@ What changed for people who use or run WikiNatin. Newest first.
 The first version, on the way to 1.0:
 
 - Spaces, sections in sections, and pages, with an editor, images, attachments, drafts and every old version.
+- An audit log for Admin: who changed access, people and settings, and who deleted or exported something.
 - A record for Admin of what people search for and don't find, without names, kept for a year.
 - Optional virus scan of uploads with ClamAV.
 - Export of a page, section or space, as HTML or Markdown.

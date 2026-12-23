@@ -17,6 +17,7 @@ erDiagram
     files ||--o{ page_files : "is on"
     users ||--o{ page_drafts : "is writing"
     users ||--o{ favorites : "marked"
+    users |o--o{ audit_entries : "did"
     nodes ||--o{ comments : "has"
     users ||--o{ comments : "wrote"
     nodes ||--o{ favorites : "is one of"
@@ -67,6 +68,21 @@ erDiagram
     page_search {
         bigint node_id PK "the page"
         tsvector search_vector "words of the newest version"
+    }
+
+    audit_entries {
+        bigint id PK
+        timestamptz at
+        bigint actor_id FK "empty = on the server"
+        varchar actor_name "as it was then"
+        varchar action
+        varchar subject "names, as they were then"
+        varchar details
+    }
+
+    audit_settings {
+        int id PK "always 1"
+        int keep_years
     }
 
     search_records {
@@ -169,6 +185,7 @@ erDiagram
 - The page's text is only in `page_revisions`. The highest `number` is the current version.
 - **page_search** has the words of that version, ready to search. The database fills it in by itself when a version is saved ([search.md](search.md)).
 - **search_words** lists every word of letters in pages, to find the ones that look like a misspelled word. The database adds to it when a version is saved.
+- **audit_entries** has who changed access, people and settings, and who deleted or exported something. **audit_settings** is one row, with how long that is kept.
 - **search_records** has what people searched for in the last year, never who.
 - **spelling_variants** has the groups of words that mean the same, which an Admin edits in Settings, Search.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
@@ -178,7 +195,7 @@ erDiagram
 - A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file. A file without a page is the picture of a space or person, or an image in a text that isn't saved yet.
 - **file_limits** has one row: what an Admin set in Settings, Files.
 - A **grant** gives a role access to a space, section or page and what is in it ([permissions.md](permissions.md)). The functions `access_to_space`, `access_to_node` and `access_in_spaces` answer who can do what.
-- Apart from drafts, templates, search records, favorites, views, accounts and grants, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
+- Apart from drafts, templates, search records, old audit entries, favorites, views, accounts and grants, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
 - Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above.
 
 ## Rules and indexes

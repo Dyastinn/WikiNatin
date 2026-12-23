@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
@@ -8,7 +9,8 @@ using WikiNatin.Web.Infrastructure;
 namespace WikiNatin.Web.Features.Export;
 
 // ?space=1 or ?item=5 (a section or page) is what to export. Without a format, it asks for one.
-public class DownloadModel(RequireAccessHandler requireAccess, MakeExportHandler makeExport) : PageModel
+public class DownloadModel(
+    RequireAccessHandler requireAccess, MakeExportHandler makeExport, RecordAuditHandler recordAudit) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "space")]
     public long? SpaceId { get; set; }
@@ -45,6 +47,8 @@ public class DownloadModel(RequireAccessHandler requireAccess, MakeExportHandler
             return Page();
         }
 
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(userId, AuditAction.PagesExported, Place.FullName, format == "html" ? "HTML" : "Markdown"), cancellationToken);
         Response.Headers.CacheControl = "private, no-store";
         return File(export.Content, "application/zip", $"{Slug.From(export.Name, "export")}-{format}.zip");
     }

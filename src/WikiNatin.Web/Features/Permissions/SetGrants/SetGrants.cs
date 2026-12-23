@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 
 namespace WikiNatin.Web.Features.Permissions;
 
@@ -8,7 +9,8 @@ namespace WikiNatin.Web.Features.Permissions;
 public record SetGrantsCommand(
     long UserId, AccessPlace Place, IReadOnlyList<LevelChoice> Roles, bool? IsPrivate = null);
 
-public class SetGrantsHandler(WikiDbContext db, GetPlaceHandler getPlace, ILogger<SetGrantsHandler> logger)
+public class SetGrantsHandler(
+    WikiDbContext db, GetPlaceHandler getPlace, RecordAuditHandler recordAudit, ILogger<SetGrantsHandler> logger)
 {
     public async Task<ChangeAccessResult> HandleAsync(SetGrantsCommand command, CancellationToken cancellationToken)
     {
@@ -33,6 +35,7 @@ public class SetGrantsHandler(WikiDbContext db, GetPlaceHandler getPlace, ILogge
             return ChangeAccessResult.NotFound;
         }
 
+        var levelsBefore = await GetLevelsAsync(place, cancellationToken);
         await db.SaveGrantsAsync([.. changed.Select(role => new GrantChange(role.Id, place, role.Level))], cancellationToken);
         if (isPrivate is not null && place.NodeId is not null)
         {
@@ -53,6 +56,7 @@ public class SetGrantsHandler(WikiDbContext db, GetPlaceHandler getPlace, ILogge
             return ChangeAccessResult.WouldLoseAccess;
         }
 
+        await RecordAsync(userId, before, after, levelsBefore, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         foreach (var role in changed)
         {
@@ -66,6 +70,35 @@ public class SetGrantsHandler(WikiDbContext db, GetPlaceHandler getPlace, ILogge
         }
 
         return ChangeAccessResult.Saved;
+    }
+
+    private Task<Dictionary<long, AccessLevel>> GetLevelsAsync(AccessPlace place, CancellationToken cancellationToken) =>
+        db.Grants
+            .Where(grant => grant.SpaceId == place.SpaceId && grant.NodeId == place.NodeId)
+            .ToDictionaryAsync(grant => grant.RoleId, grant => grant.Level, cancellationToken);
+
+    // From what is in the database now, so it also has what KeepAccessAsync added.
+    private async Task RecordAsync(
+        long userId, PlaceDetails before, PlaceDetails after, Dictionary<long, AccessLevel> levelsBefore,
+        CancellationToken cancellationToken)
+    {
+        var levels = await GetLevelsAsync(before.Place, cancellationToken);
+        var ids = levels.Keys.Union(levelsBefore.Keys).ToList();
+        var names = await db.Roles
+            .Where(role => ids.Contains(role.Id))
+            .ToDictionaryAsync(role => role.Id, role => role.Name!, cancellationToken);
+        var changes = LevelDifference.Describe(levelsBefore, levels, names).ToList();
+        if (before.IsPrivate != after.IsPrivate)
+        {
+            changes.Add(after.IsPrivate ? "Limited: no → yes" : "Limited: yes → no");
+        }
+
+        if (changes.Count > 0)
+        {
+            await recordAudit.HandleAsync(
+                new RecordAuditCommand(userId, AuditAction.AccessChanged, before.FullName, string.Join(", ", changes)),
+                cancellationToken);
+        }
     }
 
     // The user could manage the item through a role with access above it. That role now gets it on the item itself.

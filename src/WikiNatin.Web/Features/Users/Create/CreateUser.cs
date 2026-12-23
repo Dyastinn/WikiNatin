@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Roles;
 using WikiNatin.Web.Infrastructure;
 
@@ -14,7 +15,11 @@ public record CreatedUser(long Id, string TemporaryPassword);
 public record CreateUserResult(CreatedUser? User, bool IsRefused = false);
 
 public class CreateUserHandler(
-    WikiDbContext db, UserManager<User> users, SetUserRolesHandler setUserRoles, ILogger<CreateUserHandler> logger)
+    WikiDbContext db,
+    UserManager<User> users,
+    SetUserRolesHandler setUserRoles,
+    RecordAuditHandler recordAudit,
+    ILogger<CreateUserHandler> logger)
 {
     public async Task<CreateUserResult> HandleAsync(CreateUserCommand command, CancellationToken cancellationToken)
     {
@@ -29,6 +34,8 @@ public class CreateUserHandler(
             return new CreateUserResult(null);
         }
 
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(command.ActorId, AuditAction.UserCreated, user.Name), cancellationToken);
         var setRoles = new SetUserRolesCommand(user.Id, command.RoleIds, command.ActorId);
         if (await setUserRoles.HandleAsync(setRoles, cancellationToken) == SetUserRolesResult.Refused)
         {

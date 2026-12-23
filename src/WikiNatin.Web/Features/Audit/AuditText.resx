@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Audit.About" xml:space="preserve">
+    <value>Who changed access, people and settings, and who deleted or exported something. Nobody can change these entries.</value>
+  </data>
+  <data name="Audit.AccessChanged" xml:space="preserve">
+    <value>Access changed</value>
+  </data>
+  <data name="Audit.AuditExported" xml:space="preserve">
+    <value>Audit log exported</value>
+  </data>
+  <data name="Audit.AuditSettingsChanged" xml:space="preserve">
+    <value>Audit log time changed</value>
+  </data>
+  <data name="Audit.CommentDeleted" xml:space="preserve">
+    <value>Comment deleted</value>
+  </data>
+  <data name="Audit.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Audit.Export" xml:space="preserve">
+    <value>Export to CSV</value>
+  </data>
+  <data name="Audit.FileDeleted" xml:space="preserve">
+    <value>Attachment deleted</value>
+  </data>
+  <data name="Audit.ItemMoved" xml:space="preserve">
+    <value>Moved</value>
+  </data>
+  <data name="Audit.Keep" xml:space="preserve">
+    <value>Keep entries for</value>
+  </data>
+  <data name="Audit.KeepHint" xml:space="preserve">
+    <value>A shorter time deletes the older entries right away. That can’t be undone.</value>
+  </data>
+  <data name="Audit.KeepSaved" xml:space="preserve">
+    <value>Audit log time saved</value>
+  </data>
+  <data name="Audit.On" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Audit.OneYear" xml:space="preserve">
+    <value>1 year</value>
+  </data>
+  <data name="Audit.PageDeleted" xml:space="preserve">
+    <value>Page deleted</value>
+  </data>
+  <data name="Audit.PagesExported" xml:space="preserve">
+    <value>Pages exported</value>
+  </data>
+  <data name="Audit.PasswordReset" xml:space="preserve">
+    <value>Password reset</value>
+  </data>
+  <data name="Audit.RoleAccessChanged" xml:space="preserve">
+    <value>Role access changed</value>
+  </data>
+  <data name="Audit.RoleChanged" xml:space="preserve">
+    <value>Role changed</value>
+  </data>
+  <data name="Audit.RoleCreated" xml:space="preserve">
+    <value>Role created</value>
+  </data>
+  <data name="Audit.RoleDeleted" xml:space="preserve">
+    <value>Role deleted</value>
+  </data>
+  <data name="Audit.Search" xml:space="preserve">
+    <value>Search names and details</value>
+  </data>
+  <data name="Audit.SearchesDeleted" xml:space="preserve">
+    <value>Search deleted</value>
+  </data>
+  <data name="Audit.SearchesExported" xml:space="preserve">
+    <value>Searches exported</value>
+  </data>
+  <data name="Audit.SectionDeleted" xml:space="preserve">
+    <value>Section deleted</value>
+  </data>
+  <data name="Audit.Server" xml:space="preserve">
+    <value>On the server</value>
+  </data>
+  <data name="Audit.ShowAccess" xml:space="preserve">
+    <value>Access</value>
+  </data>
+  <data name="Audit.ShowDeleted" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="Audit.ShowExports" xml:space="preserve">
+    <value>Exports</value>
+  </data>
+  <data name="Audit.ShowPeople" xml:space="preserve">
+    <value>People</value>
+  </data>
+  <data name="Audit.ShowSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Audit.SpaceDeleted" xml:space="preserve">
+    <value>Space deleted</value>
+  </data>
+  <data name="Audit.TemplateDeleted" xml:space="preserve">
+    <value>Template deleted</value>
+  </data>
+  <data name="Audit.TemplateSaved" xml:space="preserve">
+    <value>Template saved</value>
+  </data>
+  <data name="Audit.Title" xml:space="preserve">
+    <value>Audit log</value>
+  </data>
+  <data name="Audit.UploadLimitsChanged" xml:space="preserve">
+    <value>Upload limits changed</value>
+  </data>
+  <data name="Audit.UserChanged" xml:space="preserve">
+    <value>User changed</value>
+  </data>
+  <data name="Audit.UserCreated" xml:space="preserve">
+    <value>User created</value>
+  </data>
+  <data name="Audit.UserDisabled" xml:space="preserve">
+    <value>User disabled</value>
+  </data>
+  <data name="Audit.UserEnabled" xml:space="preserve">
+    <value>User enabled</value>
+  </data>
+  <data name="Audit.UserRolesChanged" xml:space="preserve">
+    <value>Roles of a user changed</value>
+  </data>
+  <data name="Audit.What" xml:space="preserve">
+    <value>What</value>
+  </data>
+  <data name="Audit.When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Audit.WhenUtc" xml:space="preserve">
+    <value>When (UTC)</value>
+  </data>
+  <data name="Audit.Who" xml:space="preserve">
+    <value>Who</value>
+  </data>
+  <data name="Audit.WordListChanged" xml:space="preserve">
+    <value>Search words changed</value>
+  </data>
+  <data name="Audit.Years" xml:space="preserve">
+    <value>{0} years</value>
+  </data>
+</root>

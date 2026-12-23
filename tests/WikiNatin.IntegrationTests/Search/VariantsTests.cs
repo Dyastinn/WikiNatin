@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
@@ -79,7 +80,12 @@ public class VariantsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         var migrator = db.GetService<IMigrator>();
         await migrator.MigrateAsync("AddSpellingVariants");
         Assert.DoesNotContain("sira", await GetListAsync());
-        await SaveAsync("sira wasak\nhindi di");
+
+        // Like an Admin did in the old version. The page of this version also needs newer tables.
+        await db.SpellingVariants.ExecuteDeleteAsync();
+        db.SpellingVariants.AddRange(
+            new SpellingVariant { Words = ["sira", "wasak"] }, new SpellingVariant { Words = ["hindi", "di"] });
+        await db.SaveChangesAsync();
 
         await migrator.MigrateAsync();
 

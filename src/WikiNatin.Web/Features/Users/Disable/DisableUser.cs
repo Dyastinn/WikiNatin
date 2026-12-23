@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 
 namespace WikiNatin.Web.Features.Users;
 
@@ -19,7 +20,8 @@ public enum DisableUserResult
     Refused,
 }
 
-public class DisableUserHandler(WikiDbContext db, UserManager<User> users, ILogger<DisableUserHandler> logger)
+public class DisableUserHandler(
+    WikiDbContext db, UserManager<User> users, RecordAuditHandler recordAudit, ILogger<DisableUserHandler> logger)
 {
     public async Task<DisableUserResult> HandleAsync(DisableUserCommand command, CancellationToken cancellationToken)
     {
@@ -48,6 +50,10 @@ public class DisableUserHandler(WikiDbContext db, UserManager<User> users, ILogg
 
         user.DisabledAt = command.IsDisabled ? DateTimeOffset.UtcNow : null;
         await users.UpdateSecurityStampAsync(user); // Saves, and ends every session of the user.
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(
+                command.ActorId, command.IsDisabled ? AuditAction.UserDisabled : AuditAction.UserEnabled, user.Name),
+            cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         logger.LogInformation(

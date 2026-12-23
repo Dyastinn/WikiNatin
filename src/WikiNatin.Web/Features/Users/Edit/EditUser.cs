@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Roles;
 using WikiNatin.Web.Infrastructure;
 
@@ -22,7 +23,11 @@ public enum EditUserResult
 }
 
 public class EditUserHandler(
-    WikiDbContext db, UserManager<User> users, SetUserRolesHandler setUserRoles, ILogger<EditUserHandler> logger)
+    WikiDbContext db,
+    UserManager<User> users,
+    SetUserRolesHandler setUserRoles,
+    RecordAuditHandler recordAudit,
+    ILogger<EditUserHandler> logger)
 {
     public async Task<EditUserResult> HandleAsync(EditUserCommand command, CancellationToken cancellationToken)
     {
@@ -33,12 +38,25 @@ public class EditUserHandler(
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var (nameBefore, emailBefore) = (user.Name, user.Email);
         user.Name = command.Name.Trim();
         user.Email = user.UserName = command.Email.Trim();
         if (!await IdentitySaver.SaveAsync(
             () => users.UpdateAsync(user), nameof(IdentityErrorDescriber.DuplicateEmail)))
         {
             return EditUserResult.EmailTaken;
+        }
+
+        string[] changes =
+        [
+            .. nameBefore == user.Name ? Array.Empty<string>() : [$"Name: {nameBefore} → {user.Name}"],
+            .. emailBefore == user.Email ? Array.Empty<string>() : ["Email changed"],
+        ];
+        if (changes.Length > 0)
+        {
+            await recordAudit.HandleAsync(
+                new RecordAuditCommand(command.ActorId, AuditAction.UserChanged, user.Name, string.Join(", ", changes)),
+                cancellationToken);
         }
 
         var setRoles = new SetUserRolesCommand(user.Id, command.RoleIds, command.ActorId);

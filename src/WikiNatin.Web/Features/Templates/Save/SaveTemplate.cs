@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 using WikiNatin.Web.Features.Pages;
 
 namespace WikiNatin.Web.Features.Templates;
@@ -14,7 +15,8 @@ public enum SaveTemplateResult
     TooMany,
 }
 
-public class SaveTemplateHandler(WikiDbContext db, GetPageTextHandler getText, ILogger<SaveTemplateHandler> logger)
+public class SaveTemplateHandler(
+    WikiDbContext db, GetPageTextHandler getText, RecordAuditHandler recordAudit, ILogger<SaveTemplateHandler> logger)
 {
     // They are all shown together on a new page.
     public const int MaxTemplates = 50;
@@ -47,6 +49,8 @@ public class SaveTemplateHandler(WikiDbContext db, GetPageTextHandler getText, I
         template.Html = text.Html;
         template.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(command.UserId, AuditAction.TemplateSaved, name, $"From {text.Title}"), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation(
             "User {UserId} saved page {PageId} as template {TemplateId}.", command.UserId, command.PageId, template.Id);

@@ -17,6 +17,7 @@ src/
       Sections/         tree, move, reorder
       Permissions/      grants, access checks
       Files/            uploads, images, downloads, limits
+      Audit/            who changed access, who deleted what
       Export/           a zip of HTML or Markdown
       Comments/         on a page
       Templates/        texts to start a new page with

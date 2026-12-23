@@ -48,7 +48,7 @@ The name in the filter is the name of a folder in `tests/WikiNatin.IntegrationTe
 
 | Folder | Tests |
 | --- | --- |
-| `Spaces`, `Sections`, `Pages`, `Files`, `Search`, `Shortcuts`, `Templates`, `Comments`, `Export`, `Permissions`, `Roles`, `Users`, `Accounts` | The feature with the same name in `src/WikiNatin.Web/Features` |
+| `Spaces`, `Sections`, `Pages`, `Files`, `Search`, `Shortcuts`, `Templates`, `Comments`, `Export`, `Audit`, `Permissions`, `Roles`, `Users`, `Accounts` | The feature with the same name in `src/WikiNatin.Web/Features` |
 | `App` | What isn't one feature: the home page, security headers, sign-in on every address, migrations, texts |
 | `Setup` | No tests, only what they share: starting the app and database, making users and content, sending forms |
 

@@ -18,6 +18,8 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public DbSet<PageTemplate> PageTemplates => Set<PageTemplate>();
     public DbSet<Comment> Comments => Set<Comment>();
     public DbSet<SearchRecord> SearchRecords => Set<SearchRecord>();
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+    public DbSet<AuditSettings> AuditSettings => Set<AuditSettings>();
     public DbSet<StoredFile> Files => Set<StoredFile>();
     public DbSet<PageFile> PageFiles => Set<PageFile>();
     public DbSet<FileLimits> FileLimits => Set<FileLimits>();

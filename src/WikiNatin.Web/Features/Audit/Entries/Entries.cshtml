@@ -1,0 +1,69 @@
+@page "/settings/audit"
+@model EntriesModel
+@{
+    ViewData["Title"] = Text["Audit.Title"].Value;
+    var filters = new[]
+    {
+        (Name: (string?)null, Text: Text["App.All"]),
+        (Name: "access", Text: Text["Audit.ShowAccess"]),
+        (Name: "deleted", Text: Text["Audit.ShowDeleted"]),
+        (Name: "people", Text: Text["Audit.ShowPeople"]),
+        (Name: "settings", Text: Text["Audit.ShowSettings"]),
+        (Name: "exports", Text: Text["Audit.ShowExports"]),
+    };
+}
+
+<h1 class="page-title">@Text["Audit.Title"]</h1>
+<p>@Text["Audit.About"]</p>
+<hr>
+
+<nav class="actions choices" aria-label="@Text["Audit.What"]">
+    @foreach (var filter in filters)
+    {
+        <a wiki-button="Secondary" href="@Url.Page(null, new { show = filter.Name })" aria-current="@(filter.Name == Model.Show ? "true" : null)">@filter.Text</a>
+    }
+</nav>
+<partial name="Components/_ListSearch" model='new ListSearch(Text["Audit.Search"], Model.Words, Model.Entries.Size, Model.Show)' />
+@if (Model.Entries.Total > 0)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">@Text["Audit.What"]</th>
+                <th scope="col">@Text["Audit.On"]</th>
+                <th scope="col">@Text["Audit.Details"]</th>
+                <th scope="col" class="table-person">@Text["Audit.Who"]</th>
+                <th scope="col">@Text["Audit.When"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var entry in Model.Entries.Items)
+            {
+                <tr>
+                    <td><span class="table-name">@Text[$"Audit.{entry.Action}"]</span></td>
+                    <td>@entry.Subject</td>
+                    <td>@entry.Details</td>
+                    <td>@(entry.Actor.Length == 0 ? Text["Audit.Server"].Value : entry.Actor)</td>
+                    <td><wiki-time value="entry.At" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+<partial name="Components/_TablePager" model="new TablePager(Model.Entries, Model.Words, Model.Show)" />
+
+<h2>@Text["Audit.Keep"]</h2>
+<form method="post" class="row-form" asp-page="/Audit/Entries/Entries" asp-page-handler="Keep">
+    <select name="years" class="field-input" aria-label="@Text["Audit.Keep"]">
+        @foreach (var years in SaveAuditSettingsHandler.Choices)
+        {
+            <option value="@years" selected="@(years == Model.KeepYears)">@(years == 1 ? Text["Audit.OneYear"] : Text["Audit.Years", years])</option>
+        }
+    </select>
+    <button wiki-button="Secondary">@Text["App.Save"]</button>
+</form>
+<p class="page-note">@Text["Audit.KeepHint"]</p>
+
+@section Actions {
+    <a wiki-button="Action" asp-page="/Audit/Entries/Entries" asp-page-handler="Export"><wiki-icon name="Download" />@Text["Audit.Export"]</a>
+}

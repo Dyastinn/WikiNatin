@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Audit;
 
 namespace WikiNatin.Web.Features.Roles;
 
@@ -16,7 +17,7 @@ public enum DeleteRoleResult
     Refused,
 }
 
-public class DeleteRoleHandler(WikiDbContext db, ILogger<DeleteRoleHandler> logger)
+public class DeleteRoleHandler(WikiDbContext db, RecordAuditHandler recordAudit, ILogger<DeleteRoleHandler> logger)
 {
     // Really deletes it, and with it who had it. The users stay.
     public async Task<DeleteRoleResult> HandleAsync(DeleteRoleCommand command, CancellationToken cancellationToken)
@@ -24,7 +25,8 @@ public class DeleteRoleHandler(WikiDbContext db, ILogger<DeleteRoleHandler> logg
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.LockAdminsAsync(cancellationToken);
         var roles = db.Roles.Where(role => role.Id == command.Id && role.Name != Role.Admin);
-        if (!await roles.AnyAsync(cancellationToken))
+        var name = await roles.Select(role => role.Name).SingleOrDefaultAsync(cancellationToken);
+        if (name is null)
         {
             return DeleteRoleResult.NotFound;
         }
@@ -34,7 +36,10 @@ public class DeleteRoleHandler(WikiDbContext db, ILogger<DeleteRoleHandler> logg
             return DeleteRoleResult.Refused;
         }
 
+        var people = await db.UserRoles.CountAsync(member => member.RoleId == command.Id, cancellationToken);
         await roles.ExecuteDeleteAsync(cancellationToken);
+        await recordAudit.HandleAsync(
+            new RecordAuditCommand(command.ActorId, AuditAction.RoleDeleted, name, $"People: {people}"), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("Role {RoleId} was deleted by user {ActorId}.", command.Id, command.ActorId);
         return DeleteRoleResult.Deleted;
