@@ -34,7 +34,7 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         var page = await response.Content.ReadAsStringAsync();
         var space = await client.GetStringAsync($"/spaces/{spaceId}");
         Assert.Contains(">Reset the router</h1>", page);
-        Assert.Contains("<h2>Steps</h2><p>Unplug it.</p>", page);
+        Assert.Contains("<h2 id=\"h-steps\">Steps</h2><p>Unplug it.</p>", page);
         Assert.Contains("Last edited by Test user", page);
         Assert.Contains(">Network</a>", page);
         Assert.Matches("/reset-the-router\">.*Reset the router</a>", space);
@@ -107,6 +107,22 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
     }
 
     [Fact]
+    public async Task Page_with_two_headings_lists_them_as_text_and_links()
+    {
+        var address = $"/pages/new/{spaceId}";
+        var one = await client.SubmitFormAsync(address, ("Form.Title", "One"), ("Form.Html", "<h2>Start</h2><p>a</p>"));
+        var two = await client.SubmitFormAsync(
+            address, ("Form.Title", "Two"), ("Form.Html", "<h2>Start</h2><p>a</p><h3>Use &lt;b&gt; &amp; i</h3>"));
+
+        Assert.DoesNotContain("On this page", await one.Content.ReadAsStringAsync());
+        var html = await two.Content.ReadAsStringAsync();
+        Assert.Contains("On this page", html);
+        Assert.Contains("<a href=\"#h-start\">Start</a>", html);
+        Assert.Contains("<a href=\"#h-use-b-i\">Use &lt;b&gt; &amp; i</a>", html);
+        Assert.Contains("<h3 id=\"h-use-b-i\">Use &lt;b&gt; &amp; i</h3>", html);
+    }
+
+    [Fact]
     public async Task Page_opens_with_a_wrong_slug()
     {
         var id = await CreatePageAsync("Reset", "<p>Hi</p>");
@@ -171,7 +187,7 @@ public class PagesTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         var page = await response.Content.ReadAsStringAsync();
         var space = await client.GetStringAsync($"/spaces/{spaceId}");
         Assert.Contains(">Restart</h1>", page);
-        Assert.Contains("<h2>Three</h2><p>x</p>", page);
+        Assert.Contains("<h2 id=\"h-three\">Three</h2><p>x</p>", page);
         Assert.Matches("/restart\">.*Restart</a>", space);
         Assert.DoesNotContain("Reset", space);
         Assert.Equal(

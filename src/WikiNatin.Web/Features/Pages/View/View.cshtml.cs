@@ -30,6 +30,9 @@ public class ViewModel(
 
     public PageDetails Details { get; private set; } = null!;
 
+    // The text to show, and its headings.
+    public PageContents Contents { get; private set; } = null!;
+
     // What the signed-in user can do here.
     public PlaceDetails Place { get; private set; } = null!;
 
@@ -63,6 +66,7 @@ public class ViewModel(
         }
 
         Details = details;
+        Contents = PageContents.From(details.Html);
         Place = place;
         Files = await listFiles.HandleAsync(new ListFilesQuery(id, userId), cancellationToken);
         Comments = await listComments.HandleAsync(new ListCommentsQuery(id, userId, CommentsPageNumber), cancellationToken);

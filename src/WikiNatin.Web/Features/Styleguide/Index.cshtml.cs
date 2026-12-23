@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
+using WikiNatin.Web.Features.Pages;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
@@ -15,6 +16,8 @@ namespace WikiNatin.Web.Features.Styleguide;
 public class IndexModel(IWebHostEnvironment environment) : PageModel
 {
     public string? Sample { get; }
+
+    public IReadOnlyList<PageHeading> Headings { get; } = [new("h-a", "IT", 1), new("h-b", "IT", 2), new("h-c", "IT", 3)];
 
     public string SampleName { get; } = "IT";
 

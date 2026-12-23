@@ -13,6 +13,10 @@
             @if (item.Kind == NodeKind.Page)
             {
                 <a class="tree-link" asp-page="/Pages/View/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")" aria-current="@current" data-fixed="@isFixed"><wiki-icon name="FileText" />@item.Title@if (item.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</a>
+                @if (current is not null && Model.Headings?.Count > 1)
+                {
+                    <partial name="Pages/View/_Contents" model="Model.Headings" />
+                }
             }
             else
             {
@@ -34,7 +38,7 @@
                     }
                     else
                     {
-                        <partial name="Sections/Tree/_TreeLevel" model="new TreeBranch(item.Inside, Model.CurrentId, item.CanView)" />
+                        <partial name="Sections/Tree/_TreeLevel" model="new TreeBranch(item.Inside, Model.CurrentId, item.CanView, Model.Headings)" />
                     }
                 </details>
             }

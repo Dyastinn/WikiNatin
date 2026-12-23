@@ -1,0 +1,8 @@
+@model IReadOnlyList<Pages.PageHeading>
+
+<ul class="contents" aria-label="@Text["Pages.Contents"]">
+    @foreach (var heading in Model)
+    {
+        <li class="contents-@heading.Level"><a href="#@heading.Id">@heading.Text</a></li>
+    }
+</ul>

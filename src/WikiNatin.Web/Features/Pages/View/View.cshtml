@@ -9,6 +9,7 @@
 @{
     ViewData["Title"] = Model.Details.Title;
     ViewData[SearchPlace.Key] = new SearchPlace(Model.Details.SpaceId, Model.Details.SpaceName);
+    var hasContents = Model.Contents.Headings.Count > 1;
 }
 
 <article class="page">
@@ -16,8 +17,17 @@
     <h1 class="page-title">@Model.Details.Title</h1>
     <partial name="Permissions/_PrivateBadge" model="Model.Place.IsPrivate" />
     <p class="page-note"><wiki-avatar person="Model.Details.EditedBy" />@Text["Pages.LastEdited", Model.Details.EditedBy?.Name ?? Text["Pages.UnknownAuthor"].Value] · <wiki-time value="Model.Details.EditedAt" /></p>
+    @if (hasContents)
+    {
+        @* On small screens, where the tree with the headings is closed. *@
+        <details class="contents-box">
+            <summary>@Text["Pages.Contents"]</summary>
+            <partial name="Pages/View/_Contents" model="Model.Contents.Headings" />
+        </details>
+        <script type="module" src="~/js/contents.js" asp-append-version="true"></script>
+    }
     @* Safe: PageContentReader cleaned this HTML before it was saved. *@
-    <div class="prose">@Html.Raw(Model.Details.Html)</div>
+    <div class="prose">@Html.Raw(Model.Contents.Html)</div>
     <partial name="Files/_FileList" model="new FileList(Model.Details.Id, Model.Files, Model.Place.CanEdit)" />
     <partial name="Comments/_CommentList" model="new CommentList(Model.Details.Id, Model.Comments, User.GetUserId()!.Value, Model.Place.CanManage)" />
 </article>
@@ -47,5 +57,5 @@
 }
 
 @section Sidebar {
-    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Place.SpaceLevel, Model.Tree, Model.Details.Id)" />
+    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Place.SpaceLevel, Model.Tree, Model.Details.Id, Model.Contents.Headings)" />
 }

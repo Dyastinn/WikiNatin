@@ -2,6 +2,37 @@ import { Editor, Node, Placeholder, StarterKit, TableKit } from "../lib/tiptap/t
 import { createPictureEvents, Picture, startPictures } from "./editor-images.js";
 import "./menu.js";
 
+// Tiptap's own extensions that our file only has inside StarterKit.
+function findInKit(name) {
+    return StarterKit.config.addExtensions.call({ options: {} }).find((extension) => extension.name === name);
+}
+
+// Numbered like in Word. The title of the page is h1, so Heading 1 is h2, Heading 2 is h3 and Heading 3 is h4.
+const Heading = findInKit("heading").extend({
+    addKeyboardShortcuts() {
+        return Object.fromEntries(this.options.levels.map((level, index) =>
+            [`Mod-Alt-${index + 1}`, () => this.editor.commands.toggleHeading({ level })]));
+    },
+    addInputRules() {
+        return this.parent().map((rule, index) => Object.assign(rule, { find: new RegExp(`^#{${index + 1}}\\s$`) }));
+    },
+}).configure({ levels: [2, 3, 4] });
+
+// Text from Word starts with h1. All its headings go down one, so Heading 1 stays Heading 1.
+function shiftHeadings(html) {
+    const { body } = new DOMParser().parseFromString(html, "text/html");
+    if (!body.querySelector("h1") || body.querySelector("[data-pm-slice]")) {
+        return html; // The second is text from an editor of ours.
+    }
+
+    for (const heading of body.querySelectorAll("h1, h2, h3, h4, h5, h6")) {
+        const lower = document.createElement(`h${Math.min(Number(heading.localName[1]) + 1, 4)}`);
+        lower.append(...heading.childNodes);
+        heading.replaceWith(lower);
+    }
+    return body.innerHTML;
+}
+
 // A colored box: <aside data-kind="info">.
 const Callout = Node.create({
     name: "callout",
@@ -21,7 +52,7 @@ const Callout = Node.create({
 
 // Colored text is <span data-color="red">, and a highlight is <mark data-color="yellow">. Only the name of the color is
 // kept, so it is readable in light and dark. Our Tiptap file has no Mark of its own, so it comes from the bold one.
-const Mark = StarterKit.config.addExtensions.call({ options: {} }).find(({ name }) => name === "bold").constructor;
+const Mark = findInKit("bold").constructor;
 const colorAttribute = {
     color: {
         parseHTML: (element) => element.dataset.color,
@@ -128,9 +159,10 @@ function start(field) {
         injectCSS: false, // Our security policy blocks it. The styles are in components.css.
         extensions: [
             StarterKit.configure({
-                heading: { levels: [2, 3, 4] },
+                heading: false,
                 link: { openOnClick: false, HTMLAttributes: { target: null, rel: null } },
             }),
+            Heading,
             Tables,
             Callout,
             Highlight, // Around the colored text, so the text keeps its color.
@@ -140,6 +172,7 @@ function start(field) {
         ],
         editorProps: {
             attributes: { role: "textbox", "aria-multiline": "true", "aria-labelledby": "editor-label" },
+            transformPastedHTML: shiftHeadings,
             ...createPictureEvents(field, () => editor),
         },
         onTransaction: ({ editor }) => showState(editor),
@@ -188,6 +221,7 @@ function start(field) {
 
     startLinks(field, editor);
     startPictures(field, editor);
+    startContents(field, editor);
     startFullScreen(field);
     startHelp(field, editor);
     showState(editor);
@@ -245,6 +279,39 @@ function setLink(editor, href) {
 // People type "example.com". Without https:// it would point to a page inside the wiki.
 function toAddress(text) {
     return text === "" || /^(https?:|mailto:|\/|#)/i.test(text) ? text : `https://${text}`;
+}
+
+// The headings as they are now, each time the menu opens.
+function startContents(field, editor) {
+    const menu = field.querySelector("[data-contents]");
+    const list = menu.querySelector(".menu-items");
+    menu.addEventListener("toggle", () => {
+        if (!menu.open) {
+            return;
+        }
+
+        const items = [];
+        editor.state.doc.descendants((node, position) => {
+            if (node.type.name === "heading" && node.textContent.trim() !== "") {
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = `menu-item contents-${node.attrs.level - 1}`;
+                item.textContent = node.textContent;
+                item.addEventListener("click", () => {
+                    menu.open = false;
+                    editor.chain().setTextSelection(position + 1).focus(null, { scrollIntoView: false }).run();
+                    editor.view.nodeDOM(position).scrollIntoView({ block: "start" });
+                });
+                items.push(item);
+            }
+        });
+        list.replaceChildren(...items);
+        if (items.length === 0) {
+            const note = document.createElement("p");
+            note.textContent = menu.dataset.empty;
+            list.append(note);
+        }
+    });
 }
 
 function startFullScreen(field) {

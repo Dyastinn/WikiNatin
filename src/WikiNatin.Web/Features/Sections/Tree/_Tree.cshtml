@@ -14,5 +14,5 @@
     {
         <a class="tree-link tree-space" asp-page="/Spaces/View/View" asp-route-id="@Model.Tree.SpaceId" aria-current="@(Model.CurrentId is null ? "page" : null)" data-fixed="@(Model.SpaceLevel == AccessLevel.Manage ? "false" : "true")"><wiki-icon name="Library" />@Model.SpaceName</a>
     }
-    <partial name="Sections/Tree/_TreeLevel" model="new TreeBranch(Model.Tree, Model.CurrentId, canView)" />
+    <partial name="Sections/Tree/_TreeLevel" model="new TreeBranch(Model.Tree, Model.CurrentId, canView, Model.Headings)" />
 </div>

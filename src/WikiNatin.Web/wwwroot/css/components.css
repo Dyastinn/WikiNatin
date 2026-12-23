@@ -237,6 +237,64 @@
     display: none;
 }
 
+/* The headings of the open page: under its name in the tree, or in a box above the text on small screens */
+
+.contents {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.contents a {
+    display: block;
+    padding: 5px var(--space-2);
+    border-radius: var(--radius);
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.contents a:hover {
+    background: var(--color-bg-active);
+}
+
+.contents a[aria-current] {
+    background: var(--color-info-bg);
+    color: var(--color-accent);
+}
+
+.contents .contents-2 {
+    padding-left: 0.9em;
+}
+
+.contents .contents-3 {
+    padding-left: 1.8em;
+}
+
+.tree .contents {
+    margin: 2px 0 var(--space-1) calc(var(--arrow) + 0.5em);
+    border-left: 1px solid var(--color-border-strong);
+    font-size: 0.95em;
+}
+
+.tree .contents-1 {
+    padding-left: 0;
+}
+
+.contents-box {
+    display: none;
+    margin: var(--space-4) 0;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.contents-box summary {
+    padding: var(--space-1) 0;
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+}
+
 /* Tree: each section has a link, and an arrow in front that opens it in place */
 
 .tree {
@@ -395,6 +453,10 @@
 
 .icon-highlighter {
     --icon: url("../icons/highlighter.svg");
+}
+
+.icon-table-of-contents {
+    --icon: url("../icons/table-of-contents.svg");
 }
 
 .icon-code {
@@ -1616,6 +1678,15 @@ mark {
     font-weight: var(--weight-bold);
 }
 
+/* A link to a heading leaves some room above it. In the editor, Save and the tools stay on top. */
+.prose :is(h2, h3, h4) {
+    scroll-margin-top: var(--space-4);
+}
+
+.editor-content :is(h2, h3, h4) {
+    scroll-margin-top: 140px;
+}
+
 .prose h2 {
     font-size: 1.375em;
     line-height: 1.3;
@@ -1979,6 +2050,26 @@ mark {
     background: none;
     opacity: 0.35;
     cursor: default;
+}
+
+.editor-contents {
+    max-width: min(90vw, 26rem);
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.editor-contents .contents-2 {
+    padding-left: 24px;
+}
+
+.editor-contents .contents-3 {
+    padding-left: 38px;
+}
+
+.editor-contents p {
+    margin: 0;
+    padding: 6px 10px;
+    color: var(--color-muted);
 }
 
 /* The colors to choose from. A bar under the icon shows the color where the cursor is. */
@@ -2551,6 +2642,14 @@ kbd {
         background: var(--color-behind);
     }
 
+    .tree .contents {
+        display: none;
+    }
+
+    .contents-box {
+        display: block;
+    }
+
     .topbar > .button[popovertarget="sidebar"] {
         display: inline-flex;
     }
@@ -2673,6 +2772,8 @@ kbd {
     .check,
     .rows li > a,
     .menu-item,
+    .contents a,
+    .contents-box summary,
     .editor-select {
         min-height: 44px;
     }

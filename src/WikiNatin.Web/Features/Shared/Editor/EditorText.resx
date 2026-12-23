@@ -75,6 +75,12 @@
   <data name="Editor.Color.yellow" xml:space="preserve">
     <value>Yellow</value>
   </data>
+  <data name="Editor.Contents" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="Editor.ContentsEmpty" xml:space="preserve">
+    <value>No headings yet</value>
+  </data>
   <data name="Editor.DeleteColumn" xml:space="preserve">
     <value>Delete column</value>
   </data>
@@ -90,8 +96,14 @@
   <data name="Editor.FullScreen" xml:space="preserve">
     <value>Full screen</value>
   </data>
-  <data name="Editor.Heading" xml:space="preserve">
-    <value>Heading</value>
+  <data name="Editor.Heading1" xml:space="preserve">
+    <value>Heading 1</value>
+  </data>
+  <data name="Editor.Heading2" xml:space="preserve">
+    <value>Heading 2</value>
+  </data>
+  <data name="Editor.Heading3" xml:space="preserve">
+    <value>Heading 3</value>
   </data>
   <data name="Editor.Help" xml:space="preserve">
     <value>Keyboard shortcuts</value>
@@ -141,11 +153,11 @@
   <data name="Editor.NextCell" xml:space="preserve">
     <value>Next cell</value>
   </data>
+  <data name="Editor.Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
   <data name="Editor.NumberedList" xml:space="preserve">
     <value>Numbered list</value>
-  </data>
-  <data name="Editor.Paragraph" xml:space="preserve">
-    <value>Paragraph</value>
   </data>
   <data name="Editor.Picture" xml:space="preserve">
     <value>Picture</value>
@@ -201,14 +213,8 @@
   <data name="Editor.SavePage" xml:space="preserve">
     <value>Save the page</value>
   </data>
-  <data name="Editor.SmallHeading" xml:space="preserve">
-    <value>Small heading</value>
-  </data>
   <data name="Editor.Strikethrough" xml:space="preserve">
     <value>Strikethrough</value>
-  </data>
-  <data name="Editor.Subheading" xml:space="preserve">
-    <value>Subheading</value>
   </data>
   <data name="Editor.Table" xml:space="preserve">
     <value>Table</value>

@@ -50,6 +50,7 @@ public enum IconName
     StarOff,
     Strikethrough,
     Table,
+    TableOfContents,
     TextQuote,
     Trash2,
     Underline,

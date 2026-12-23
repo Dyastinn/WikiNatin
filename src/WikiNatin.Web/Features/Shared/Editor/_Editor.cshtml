@@ -67,10 +67,11 @@
             }
             <div class="editor-group">
                 <select class="editor-select" data-text-style title="@Text["Editor.TextStyle"]" aria-label="@Text["Editor.TextStyle"]">
-                    <option value="">@Text["Editor.Paragraph"]</option>
-                    <option value="2">@Text["Editor.Heading"]</option>
-                    <option value="3">@Text["Editor.Subheading"]</option>
-                    <option value="4">@Text["Editor.SmallHeading"]</option>
+                    @* The title of the page is h1, so Heading 1 is h2. *@
+                    <option value="">@Text["Editor.Normal"]</option>
+                    <option value="2">@Text["Editor.Heading1"]</option>
+                    <option value="3">@Text["Editor.Heading2"]</option>
+                    <option value="4">@Text["Editor.Heading3"]</option>
                 </select>
             </div>
             @{
@@ -120,6 +121,13 @@
                 }
             </div>
             <div class="editor-group">
+                <details class="menu" data-contents data-empty="@Text["Editor.ContentsEmpty"]">
+                    <summary class="editor-tool" title="@Text["Editor.Contents"]" aria-label="@Text["Editor.Contents"]">
+                        <wiki-icon name="TableOfContents" />
+                        <wiki-icon name="ChevronDown" />
+                    </summary>
+                    <div class="menu-items editor-contents"></div>
+                </details>
                 <button type="button" class="editor-tool" data-full-screen aria-pressed="false" title="@Text["Editor.FullScreen"]" aria-label="@Text["Editor.FullScreen"]">
                     <wiki-icon name="Maximize2" />
                 </button>
