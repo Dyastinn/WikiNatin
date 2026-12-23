@@ -6,9 +6,10 @@ From an empty Linux server to a running wiki with HTTPS and daily backups. It ta
 2. [Get WikiNatin](#2-get-wikinatin)
 3. [Start it and create the Admin](#3-start-it-and-create-the-admin)
 4. [HTTPS](#4-https)
-5. [Backups](#5-backups)
-6. [Upgrade](#6-upgrade)
-7. [When something is wrong](#7-when-something-is-wrong)
+5. [Change the address](#5-change-the-address)
+6. [Backups](#6-backups)
+7. [Upgrade](#7-upgrade)
+8. [When something is wrong](#8-when-something-is-wrong)
 
 Only trying it out on your own computer? Do steps 1 to 3 and stop there.
 
@@ -36,12 +37,6 @@ Give the database a random password. Do this before the first start, because the
 sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
 ```
 
-On a server, let only the server itself reach the app for now. Open `.env` and set:
-
-```
-WIKINATIN_PORT=127.0.0.1:8090
-```
-
 The other settings are explained in `.env`. If you want the uploads in a folder of your own, set `FILES_FOLDER` now.
 
 ## 3. Start it and create the Admin
@@ -52,44 +47,77 @@ docker compose up -d --build --wait
 
 The first time takes a few minutes. It ends with both containers "Healthy", and they start again by themselves after a reboot.
 
+For now, only the machine itself can open it:
+
 - **On your own computer:** open <http://localhost:8090>.
-- **On a server:** do step 4 first, then open your address.
+- **On a server:** run `ssh -L 8090:localhost:8090 you@server` on your own computer, keep it open, and open <http://localhost:8090> there.
 
-It asks for a name, email and password. That account becomes Admin. **Do this right away: whoever opens it first becomes Admin.**
+It asks for a name, email and password. That account becomes Admin. **Do this before step 4: whoever opens it first becomes Admin.**
 
-To do it before anyone else can reach the server, connect from your computer with `ssh -L 8090:localhost:8090 you@server`, and open <http://localhost:8090> there. Do this before you set `PUBLIC_ADDRESS`.
+To use another port than 8090, see [step 5](#5-change-the-address).
 
 ## 4. HTTPS
 
-Without HTTPS, others on the network can read passwords and pages. A small program in front of WikiNatin, a reverse proxy, takes care of it. This guide uses [Caddy](https://caddyserver.com/docs/install), because it gets and renews certificates by itself.
-
-Install Caddy, then put this in `/etc/caddy/Caddyfile`, with your own name:
+Without HTTPS, others on the network can read passwords and pages. WikiNatin comes with [Caddy](https://caddyserver.com), which takes care of it. Turn it on in `.env`, with your own name:
 
 ```
-wiki.example.com {
-    reverse_proxy 127.0.0.1:8090
-}
-```
-
-- **The internet can reach the server** on ports 80 and 443: this is all.
-- **Only your own network can reach it:** add the line `tls internal` above `reverse_proxy`. Caddy then makes its own certificate, and browsers warn about it until its root certificate is installed on each computer (`/var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt`). If your company has its own certificate for the name, use `tls /path/to/cert.pem /path/to/key.pem` instead.
-
-Load it with `sudo systemctl reload caddy`.
-
-Then tell WikiNatin its address, in `.env`:
-
-```
+COMPOSE_PROFILES=https
 PUBLIC_ADDRESS=https://wiki.example.com
 ```
+
+Then choose where the certificate comes from.
+
+### The internet can reach the server
+
+This needs ports 80 and 443 open. There is nothing more to set: Caddy gets a certificate from Let's Encrypt and renews it.
+
+### Only your own network can reach it
+
+Caddy can make its own certificate. Add to `.env`:
+
+```
+HTTPS_CERTIFICATE=internal
+```
+
+The connection is then encrypted, but browsers warn until each computer trusts Caddy's root certificate. After starting, save it with:
+
+```bash
+docker compose cp https:/data/caddy/pki/authorities/local/root.crt wikinatin-root.crt
+```
+
+Install that file on each computer as a trusted root certificate. On Windows, open it and choose Install Certificate, Local Machine, "Trusted Root Certification Authorities". A company can do this for all computers at once with Group Policy.
+
+### Your company has a certificate for the name
+
+Put it in a folder `certs`, with these names. The first file also needs any certificates in between. If the folder is already there and refuses the files, put `sudo` in front.
+
+```bash
+mkdir -p certs
+cp /path/to/cert.pem certs/cert.pem
+cp /path/to/key.pem certs/key.pem
+chmod 600 certs/key.pem
+```
+
+Add to `.env`:
+
+```
+HTTPS_CERTIFICATE=own
+```
+
+When you replace the files later, run `docker compose restart https`.
+
+### Start it
 
 ```bash
 docker compose up -d --wait
 ```
 
-From now on it only works through that address. Open it, and sign in or create the Admin.
+Open your address and sign in. From now on, signing in works only through that address. `http://` in front of it goes to `https://` by itself.
 
 <details>
-<summary>With nginx instead of Caddy</summary>
+<summary>With your own nginx, Caddy or other proxy instead</summary>
+
+Set only `PUBLIC_ADDRESS`, not `COMPOSE_PROFILES`, and let your proxy send everything to `http://127.0.0.1:8090`.
 
 nginx refuses uploads above 1 MB by itself, so tell it to let WikiNatin decide. Keep the number a little above `MAX_FILE_MEGABYTES`.
 
@@ -109,7 +137,28 @@ server {
 
 </details>
 
-## 5. Backups
+## 5. Change the address
+
+You never have to: <http://localhost:8090> is fine for trying it out, and with HTTPS people use your own name. To change it anyway, change `.env` and run:
+
+```bash
+docker compose up -d --wait
+```
+
+Pages, files and accounts stay.
+
+| What you want | In `.env` |
+| --- | --- |
+| Another port on this computer, such as <http://localhost:9000> | `WIKINATIN_PORT=127.0.0.1:9000` |
+| Your own name, for everyone | [Step 4](#4-https) |
+| Another name later | Change `PUBLIC_ADDRESS`. Everyone signs in again. An `own` certificate must be for the new name |
+| Another port for HTTPS, when 80 or 443 is in use | `HTTP_PORT=8080`, `HTTPS_PORT=8443` and the same port in `PUBLIC_ADDRESS=https://wiki.example.com:8443` |
+| Back to only <http://localhost:8090> | Remove `COMPOSE_PROFILES` and `PUBLIC_ADDRESS`, and also run `docker compose rm -sf https` |
+
+- Keep `127.0.0.1:` in `WIKINATIN_PORT`. With only a number, everyone on the network can open it without HTTPS, also when a firewall such as `ufw` blocks the port, because Docker goes around it.
+- With the `public` certificate, the internet must still reach the server on port 80 or 443, whatever `HTTP_PORT` and `HTTPS_PORT` say.
+
+## 6. Backups
 
 ```bash
 ./backup.sh
@@ -141,17 +190,18 @@ On a machine that already has a wiki, it refuses. To go back to a backup there, 
 
 Try this once every few months on another computer. Only a backup you have restored is one you can trust.
 
-## 6. Upgrade
+## 7. Upgrade
 
 Read [CHANGELOG.md](../CHANGELOG.md) first, then:
 
 ```bash
 ./backup.sh
 git pull
+docker compose pull --ignore-buildable
 docker compose up -d --build --wait
 ```
 
-The database is updated while it starts. Pages, files and accounts stay, and nobody is signed out. The version is at the bottom of every page.
+The `pull` line gets security fixes for Postgres and Caddy. The database is updated while it starts. Pages, files and accounts stay, and nobody is signed out. The version is at the bottom of every page.
 
 If the new version doesn't work for you, go back. The number of the old version was at the bottom of the page, such as `57078d7`:
 
@@ -165,16 +215,19 @@ docker compose build
 
 Don't change `pgvector/pgvector:pg18` in `compose.yaml` to a newer Postgres. It can't read the data of an older one.
 
-## 7. When something is wrong
+## 8. When something is wrong
 
 | What you see | What to do |
 | --- | --- |
 | An error number | `docker compose logs app`, and look for that number |
 | "The database is not ready" | `docker compose ps` shows whether `db` is healthy, `docker compose logs db` says why not |
 | `db` says "password authentication failed" | `POSTGRES_PASSWORD` was changed after the first start. Put the first one back in `.env` |
-| Signing in brings you back to the sign-in page | You use another address than `PUBLIC_ADDRESS`, or `http://` |
+| Signing in brings you back to the sign-in page | You use another address than `PUBLIC_ADDRESS`, or `http://`. To change it, see [step 5](#5-change-the-address) |
 | The app doesn't start and says "PUBLIC_ADDRESS must be like…" | It needs `https://` and only the name |
-| The port is in use | Set another `WIKINATIN_PORT` in `.env`, and in the Caddyfile |
+| The port is in use | For 8090, 80 or 443, choose [another port](#5-change-the-address). For 5433, set `POSTGRES_PORT=5434` in `.env` |
+| Other computers can't open `http://…:8090` | That is on purpose, because it has no HTTPS. Do [step 4](#4-https) |
+| `https` is unhealthy | `docker compose logs https`. "File to import not found" means a wrong `HTTPS_CERTIFICATE`, "unrecognized global option" means that `PUBLIC_ADDRESS` is empty, and "no such file" means that `certs/` misses a file |
+| The browser says the connection isn't secure or fails | `docker compose logs https`. With `public`, the name must lead to this server, and the internet must reach ports 80 and 443. With `internal`, the computer must trust the [root certificate](#only-your-own-network-can-reach-it) |
 | An Admin forgot their password | `docker compose exec app dotnet WikiNatin.Web.dll reset-password ana@example.com` gives a temporary one |
 | Uploads fail with your own `FILES_FOLDER` | The app must own it: `sudo chown -R 1654 /srv/wikinatin/files` |
 

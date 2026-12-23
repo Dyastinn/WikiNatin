@@ -1,6 +1,6 @@
 # Decisions
 
-Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026. Features depend on these answers; changing one means updating every file that uses it.
+Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026; D18 added Dec 23, 2026. Features depend on these answers; changing one means updating every file that uses it.
 
 ## Product decisions
 
@@ -23,6 +23,7 @@ Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026. Features depend on these 
 | D15 | Can a section be private inside a space others can view? | Yes, a section or page can be **private**: access from above stops there, and only grants on it or inside it count. Admin still sees it. There are no "deny" rules, so who can see something stays easy to answer: look up from the item until the first private one. | High |
 | D16 | Can someone who isn't Admin manage users? | Yes, through a role with "Manage users and roles". Only Admin can change that role, who is in it, and what any role can open. | Medium-high |
 | D17 | Which page does an uploaded file belong to? | To every page that has it (`page_files`), stored once. Who can view one of them can open it. Other wikis tie a file to the page it was uploaded to, and then images break in a copy or when the original is deleted. | Medium-high |
+| D18 | Who does the HTTPS? | Caddy, as an optional third container (`COMPOSE_PROFILES=https`), because installing a proxy by hand was the hardest step. Without it, the app is open only to its own machine, so nobody shares a wiki without HTTPS by accident. Your own proxy still works. | Medium-high |
 
 ## Project decisions
 

@@ -7,7 +7,7 @@ Read only what the task needs, not the whole docs/ folder.
 - The current step is the first unticked one in docs/roadmap.md. Its milestone heading links the docs/features/m<N>-*.md file to read.
 - Each features file starts with "Read with:", listing the docs/design/ files it needs. Read those, not the others.
 - docs/roadmap.md: every step in order, and ideas for later.
-- docs/decisions.md only when a decision (D1–D17) is referenced or questioned.
+- docs/decisions.md only when a decision (D1–D18) is referenced or questioned.
 - When a decision changes, update docs/decisions.md and every file that depends on it.
 
 ## How we work

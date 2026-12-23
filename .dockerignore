@@ -6,6 +6,7 @@
 !.git/packed-refs
 !.git/refs
 .env
+certs
 .data
 tools
 docs

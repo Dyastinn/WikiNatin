@@ -9,6 +9,9 @@
 # dotenv files
 .env
 
+# Your own certificate for HTTPS
+/certs/
+
 # User-specific files
 *.rsuser
 *.suo

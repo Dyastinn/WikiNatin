@@ -10,3 +10,6 @@ The first version, on the way to 1.0:
 - Accounts, roles, and access for each space, section and page.
 - Search that also finds misspelled words, Taglish short forms and words that mean the same.
 - Install, upgrade, backup and restore ([docs/install.md](docs/install.md)).
+- HTTPS is built in: two lines in `.env` turn it on.
+
+If you installed it before this list had HTTPS in it: port 8090 is now only open to the server itself. Turn on HTTPS so others can come in ([how](docs/install.md#4-https)). If you already have your own proxy on the server, nothing changes.

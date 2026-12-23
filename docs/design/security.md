@@ -5,9 +5,9 @@ Every feature is checked against the OWASP Top 10 (2025) before it is done. This
 | Risk | What we do | Status |
 | --- | --- | --- |
 | A01 Broken access control | One shared permission check on every read and change ([permissions.md](permissions.md)); hidden content returns 404 | Every page needs signing in, also new ones (fallback policy, tested on every address). Who may see what: done, tested on every address about content. Who may change what: done, tested on every form |
-| A02 Security misconfiguration | Strict Content Security Policy and other headers on every response; links use only the address in `PUBLIC_ADDRESS`; `/styleguide` and error details in Development only; the app container doesn't run as root | Done. With HTTPS (`PUBLIC_ADDRESS`), every cookie is only for HTTPS |
+| A02 Security misconfiguration | Strict Content Security Policy and other headers on every response; links use only the address in `PUBLIC_ADDRESS`; `/styleguide` and error details in Development only; the app container doesn't run as root; without HTTPS only the server itself can reach the app | Done. With HTTPS (`PUBLIC_ADDRESS`), every cookie is only for HTTPS |
 | A03 Software supply chain failures | Few packages, with fixed versions; the build fails on a known weakness in a NuGet package; weekly Dependabot updates; script files are committed with their version | Done |
-| A04 Cryptographic failures | Passwords hashed by ASP.NET Core Identity, never our own code; HTTPS in the install guide; no secrets in Git | Done, except the install guide: M8 |
+| A04 Cryptographic failures | Passwords hashed by ASP.NET Core Identity, never our own code; HTTPS built in with Caddy (D18); no secrets in Git | Done |
 | A05 Injection | LINQ or SQL parameters, never SQL built from text; Razor encodes output; page HTML goes through an allowlist | Done, checked again for each feature |
 | A06 Insecure design | Permissions, limits and bad input are planned per feature; long lists are paged | Ongoing |
 | A07 Authentication failures | Lockout after failed attempts; disabling a user ends their session; sign-in keys survive updates | Done. Many guesses at the same moment can get a few extra tries before the lock |

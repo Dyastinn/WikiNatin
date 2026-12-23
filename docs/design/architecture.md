@@ -2,7 +2,7 @@
 
 WikiNatin is a modular monolith with vertical slices: one deployable app, with code grouped by feature instead of by layer.
 
-The install is one app container plus Postgres. AI models are optional: without a model configured, the AI module stays off and everything else still works.
+The install is one app container plus Postgres, and Caddy when HTTPS is on (D18). AI models are optional: without a model configured, the AI module stays off and everything else still works.
 
 ## Project layout
 
@@ -96,7 +96,7 @@ Scalable:
 
 `FileCleanUpWorker` deletes images that were never saved in a page and pictures no space or person has, once a day (F-75).
 
-AI indexing (and later email) will run as a hosted `BackgroundService` reading a `jobs` table in Postgres. That avoids adding Redis or a message broker, so the install stays at two containers.
+AI indexing (and later email) will run as a hosted `BackgroundService` reading a `jobs` table in Postgres. That avoids adding Redis or a message broker, so the install needs no more containers.
 
 ## Tech stack
 
@@ -115,7 +115,7 @@ WikiNatin runs on .NET 10 with Razor Pages, PostgreSQL and EF Core.
 | UI text | ASP.NET Core localization (.resx), English first | One file per feature; a Tagalog UI later means one more file next to each, such as `PagesText.tl.resx` |
 | Keyword search | Postgres full-text search + pg\_trgm | Handles Taglish, misspellings and short forms; see [search.md](search.md) |
 | AI | Microsoft.Extensions.AI, Ollama by default, cloud providers by config | Local by default keeps company docs on-prem |
-| Deployment | Docker Compose: app + Postgres, with volumes | One-server install |
+| Deployment | Docker Compose: app + Postgres, with volumes, and optionally Caddy for HTTPS | One-server install |
 | Tests | xUnit + `WebApplicationFactory` + Testcontainers (real Postgres) | Permissions and SQL must be tested against the real database; see [testing.md](testing.md) |
 
 ### Rule for complex queries

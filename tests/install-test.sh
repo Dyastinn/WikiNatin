@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests with real containers what the other tests can't: installing, upgrading, backing up and restoring.
+# Tests with real containers what the other tests can't: installing, HTTPS, upgrading, backing up and restoring.
 #   tests/install-test.sh [version to upgrade from]
 # Without a version, it upgrades from the newest release (a tag such as v1.0.0), or skips that when there is none.
 # It works in a temporary folder with its own containers, so an install on this computer isn't touched.
@@ -112,6 +112,24 @@ step "Refuse a broken backup, and keep the wiki"
 head -c 30000 "$backup" > "$work/broken.tar"
 if "$work/two/restore.sh" "$work/broken.tar" --replace > "$work/log" 2>&1; then fail "a broken backup was accepted"; fi
 describe two | diff "$work/one.txt" - || fail "a broken backup changed the wiki"
+
+step "Turn on HTTPS"
+printf 'COMPOSE_PROFILES=https\nPUBLIC_ADDRESS=https://wiki.example.com:18443\nHTTPS_CERTIFICATE=internal\nHTTP_PORT=18080\nHTTPS_PORT=18443\n' >> "$work/two/.env"
+(cd "$work/two" && docker compose up -d --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "it does not start with HTTPS"; }
+(cd "$work/two" && docker compose cp https:/data/caddy/pki/authorities/local/root.crt "$work/root.crt") > /dev/null 2>&1
+secure=https://wiki.example.com:18443
+https_browser() { browser --noproxy '*' --cacert "$work/root.crt" --resolve wiki.example.com:18443:127.0.0.1 --resolve wiki.example.com:18080:127.0.0.1 "$@"; }
+rm "$work/cookies"
+token=$(https_browser "$secure/signin" | grep -o '__RequestVerificationToken"[^>]* value="[^"]*' | head -n 1 | sed 's/.*value="//')
+https_browser "$secure/signin" --form-string "__RequestVerificationToken=$token" \
+    --form-string "Form.Email=ana@example.com" --form-string "Form.Password=correct horse battery" > /dev/null
+https_browser "$secure/pages/1" | grep -q "Restart it with care" || fail "signing in with HTTPS"
+awk -F '\t' '$6 == "wikinatin-sign-in" && $4 == "TRUE" { found = 1 } END { exit !found }' "$work/cookies" || fail "the cookie is not only for HTTPS"
+[ "$(https_browser -o /dev/null -w '%{url_effective}' "http://wiki.example.com:18080/signin")" = "$secure/signin" ] || fail "http:// does not go to https://"
+
+step "Refuse a wrong certificate setting"
+sed -i 's/^HTTPS_CERTIFICATE=.*/HTTPS_CERTIFICATE=wrong/' "$work/two/.env"
+if (cd "$work/two" && docker compose up -d --wait) > "$work/log" 2>&1; then fail "it starts with a wrong certificate setting"; fi
 
 step "Report a failed backup"
 (cd "$work/one" && docker compose stop db) > /dev/null 2>&1

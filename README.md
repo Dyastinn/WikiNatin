@@ -27,11 +27,13 @@ cp .env.example .env
 docker compose up -d --build --wait
 ```
 
-Then open <http://localhost:8090> and create the Admin account.
+Then open <http://localhost:8090> and create the Admin account. Only your own computer can open it.
+
+Port 8090 in use? Add `WIKINATIN_PORT=127.0.0.1:9000` to `.env`, run the last command again, and open <http://localhost:9000>. [More about changing the address](docs/install.md#5-change-the-address).
 
 ## Install it for your team
 
-Follow [docs/install.md](docs/install.md). It covers HTTPS, backups and upgrades, and what to do when something is wrong.
+Follow [docs/install.md](docs/install.md). It covers HTTPS, which is built in, backups and upgrades, and what to do when something is wrong.
 
 ## Develop
 
