@@ -7,6 +7,7 @@ What changed for people who use or run WikiNatin. Newest first.
 The first version, on the way to 1.0:
 
 - Spaces, sections in sections, and pages, with an editor, images, attachments, drafts and every old version.
+- Export of a page, section or space, as HTML or Markdown.
 - Comments on pages.
 - Templates to start a new page from.
 - A home page with your favorites and the pages you opened last.

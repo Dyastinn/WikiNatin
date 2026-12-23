@@ -405,6 +405,10 @@
     --icon: url("../icons/copy.svg");
 }
 
+.icon-download {
+    --icon: url("../icons/download.svg");
+}
+
 .icon-ellipsis-vertical {
     --icon: url("../icons/ellipsis-vertical.svg");
 }

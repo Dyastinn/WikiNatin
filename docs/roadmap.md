@@ -142,7 +142,8 @@ Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before mile
 
 - [x] **66 Favorites and recently viewed** (F-100): the home page leads back to what you use.
 - [x] **67 Page templates** (F-101): a new page can start from a text that an Admin saved.
-- [ ] **68 Comments** (F-102): people can say something about a page.
+- [x] **68 Comments** (F-102): people can say something about a page.
+- [ ] **69 Export** (F-103): a page, section or space becomes a zip of HTML or Markdown.
 
 ## Later (after v1)
 
@@ -152,7 +153,7 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - Tagalog UI
 - Revision diffs
 - Recycle bin: restore soft-deleted items, purge old files
-- Export a page or space (HTML, PDF, Markdown)
+- Export to PDF
 - Tags
 - Email: password reset, notifications, watching a page
 - Links between pages, with backlinks

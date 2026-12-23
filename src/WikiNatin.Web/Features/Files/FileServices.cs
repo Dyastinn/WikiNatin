@@ -23,6 +23,8 @@ public static class FileServices
             .AddSingleton<FileStore>()
             .AddScoped<ListFilesHandler>()
             .AddScoped<GetFileHandler>()
+            .AddScoped<ListStoredFilesHandler>()
+            .AddScoped<OpenStoredFileHandler>()
             .AddScoped<StoreFileHandler>()
             .AddScoped<StorePictureHandler>()
             .AddScoped<AttachFileHandler>()

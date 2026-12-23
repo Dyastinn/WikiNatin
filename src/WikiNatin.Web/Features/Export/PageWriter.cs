@@ -1,0 +1,130 @@
+using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Text.RegularExpressions;
+using AngleSharp.Dom;
+using AngleSharp.Html.Parser;
+
+namespace WikiNatin.Web.Features.Export;
+
+// Where things are in the zip, by id. Site is our own address, because people also paste whole links.
+public record ExportLinks(IReadOnlyDictionary<long, string> Pages, IReadOnlyDictionary<long, string> Files, string Site);
+
+// Writes one file of the zip.
+public static partial class PageWriter
+{
+    // Dark or light like the computer, and it needs no other file.
+    private const string Style =
+        "body{max-width:50rem;margin:2rem auto;padding:0 1rem;font:16px/1.6 system-ui,sans-serif}"
+        + "img{max-width:100%}pre{overflow:auto;padding:1rem;border:1px solid #8886}"
+        + "table{border-collapse:collapse}th,td{padding:.3rem .6rem;border:1px solid #8886}"
+        + "aside,blockquote{margin:1rem 0;padding:.1rem 1rem;border-left:4px solid #8888}:root{color-scheme:light dark}";
+
+    // The images in the text that are in the zip are added to usedFiles.
+    public static string WritePage(
+        string title, string html, string path, IReadOnlyList<long> attachments, string attachmentsTitle,
+        IReadOnlyDictionary<long, string> names, ExportLinks links, ExportFormat format, ISet<long> usedFiles)
+    {
+        var body = new HtmlParser().ParseDocument(html).Body!;
+        foreach (var image in body.QuerySelectorAll("img"))
+        {
+            var id = GetId(FileAddress(), image.GetAttribute("src"));
+            if (id is not null && links.Files.TryGetValue(id.Value, out var file))
+            {
+                image.SetAttribute("src", ExportTree.GetLink(path, file));
+                usedFiles.Add(id.Value);
+            }
+            else
+            {
+                image.Remove();
+            }
+        }
+
+        foreach (var link in body.QuerySelectorAll("a[href]"))
+        {
+            var address = link.GetAttribute("href")!;
+            if (address.StartsWith($"{links.Site}/", StringComparison.OrdinalIgnoreCase))
+            {
+                address = address[links.Site.Length..];
+            }
+
+            if (GetId(PageAddress(), address) is { } id && links.Pages.TryGetValue(id, out var page))
+            {
+                link.SetAttribute("href", ExportTree.GetLink(path, page));
+            }
+        }
+
+        var list = attachments.Select(id => (names[id], (string?)ExportTree.GetLink(path, links.Files[id]), 0)).ToList();
+        if (format == ExportFormat.Markdown)
+        {
+            var text = $"# {MarkdownWriter.Escape(title)}\n\n{MarkdownWriter.Write(body)}\n";
+            return list.Count == 0 ? text : $"{text}\n## {MarkdownWriter.Escape(attachmentsTitle)}\n\n{WriteList(list, format)}";
+        }
+
+        return WriteDocument(title, list.Count == 0
+            ? body.InnerHtml
+            : $"{body.InnerHtml}\n<h2>{WebUtility.HtmlEncode(attachmentsTitle)}</h2>\n{WriteList(list, format)}");
+    }
+
+    // The list of all pages. A section has no link.
+    public static string WriteIndex(string title, IReadOnlyList<ExportEntry> entries, ExportFormat format)
+    {
+        var list = WriteList(
+            entries.Select(entry => (
+                entry.Item.Title,
+                entry.Item.Kind == Data.NodeKind.Page ? ExportTree.GetLink("", entry.Path) : null,
+                entry.Depth)),
+            format);
+        return format == ExportFormat.Markdown ? $"# {MarkdownWriter.Escape(title)}\n\n{list}" : WriteDocument(title, list);
+    }
+
+    private static string WriteList(IEnumerable<(string Text, string? Link, int Depth)> items, ExportFormat format)
+    {
+        var text = new StringBuilder();
+        foreach (var (name, link, depth) in items)
+        {
+            if (format == ExportFormat.Markdown)
+            {
+                var words = MarkdownWriter.Escape(name);
+                text.Append(' ', depth * 2).Append("- ").Append(link is null ? words : $"[{words}]({link})").Append('\n');
+            }
+            else
+            {
+                var words = WebUtility.HtmlEncode(name);
+                text.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:.3rem 0 .3rem {depth * 1.5}rem\">")
+                    .Append(link is null ? words : $"<a href=\"{WebUtility.HtmlEncode(link)}\">{words}</a>")
+                    .Append("</p>\n");
+            }
+        }
+
+        return text.ToString();
+    }
+
+    private static string WriteDocument(string title, string body) =>
+        $"""
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{WebUtility.HtmlEncode(title)}</title>
+        <style>{Style}</style>
+        </head>
+        <body>
+        <h1>{WebUtility.HtmlEncode(title)}</h1>
+        {body}
+        </body>
+        </html>
+
+        """;
+
+    private static long? GetId(Regex form, string? address) =>
+        form.Match(address ?? "") is { Success: true } match
+        && long.TryParse(match.Groups[1].ValueSpan, CultureInfo.InvariantCulture, out var id) ? id : null;
+
+    [GeneratedRegex(@"\A/files/([0-9]+)\z")]
+    private static partial Regex FileAddress();
+
+    [GeneratedRegex(@"\A/pages/([0-9]+)(/[^/?#]*)?([?#].*)?\z")]
+    private static partial Regex PageAddress();
+}

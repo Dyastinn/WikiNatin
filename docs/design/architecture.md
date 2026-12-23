@@ -17,6 +17,7 @@ src/
       Sections/         tree, move, reorder
       Permissions/      grants, access checks
       Files/            uploads, images, downloads, limits
+      Export/           a zip of HTML or Markdown
       Comments/         on a page
       Templates/        texts to start a new page with
       Shortcuts/        favorites, recently viewed

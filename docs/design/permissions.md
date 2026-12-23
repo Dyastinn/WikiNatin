@@ -9,6 +9,7 @@ D2:
 | Action | Needs |
 | --- | --- |
 | See a space with its picture, a section, a page, its revisions and attachments | view |
+| Export a space, section or page, without what the person can't view in it | view |
 | Comment on a page, and delete an own comment | view |
 | Delete the comment of someone else | manage |
 | See the name and picture of a person | being signed in |
@@ -79,6 +80,7 @@ Showing content (needs view):
 - Image and attachment downloads (served through the app, never as static files)
 - Revision history and old revisions
 - Comments
+- Exports, also their index and file names
 
 Changing content (needs the level in "Who can do what"), checked on the server when the request is handled, not only by hiding the button:
 

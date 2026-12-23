@@ -1,0 +1,24 @@
+@page "/export"
+@model DownloadModel
+@{
+    ViewData["Title"] = Text["Export.Title"].Value;
+    object For(string format) => new { space = Model.SpaceId, item = Model.ItemId, format };
+}
+
+<div class="page">
+    <h1>@Text["Export.Title"]</h1>
+    @if (Model.IsTooBig)
+    {
+        <wiki-alert kind="Error">@Text["Export.TooBig"]</wiki-alert>
+    }
+    <p>@Text["Export.About", Model.Place.Name]</p>
+    <div class="actions">
+        <a wiki-button="Primary" href="@Url.Page(null, For("html"))"><wiki-icon name="Download" />@Text["Export.Html"]</a>
+        <a wiki-button="Secondary" href="@Url.Page(null, For("markdown"))"><wiki-icon name="Download" />@Text["Export.Markdown"]</a>
+    </div>
+    <ul class="hints">
+        <li>@Text["Export.HtmlHint"]</li>
+        <li>@Text["Export.MarkdownHint"]</li>
+        <li>@Text["Export.OnlyVisible"]</li>
+    </ul>
+</div>

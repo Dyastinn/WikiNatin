@@ -14,6 +14,7 @@ public enum IconName
     CircleQuestionMark,
     Code,
     Copy,
+    Download,
     EllipsisVertical,
     FileText,
     Folder,

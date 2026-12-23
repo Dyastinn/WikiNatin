@@ -6,7 +6,7 @@
         || page.StartsWith("/Search/Variants/") || page.StartsWith("/Templates/");
     var isInSpaces = page == "/Index" || page.StartsWith("/Spaces/") || page.StartsWith("/Sections/") || page.StartsWith("/Pages/")
         || (page.StartsWith("/Files/") && !isInSettings) || page.StartsWith("/Permissions/")
-        || page.StartsWith("/Comments/");
+        || page.StartsWith("/Comments/") || page.StartsWith("/Export/");
     var hasTree = IsSectionDefined("Sidebar");
     var hasSidebar = hasTree || isInSettings;
     var hasActions = IsSectionDefined("Actions");

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Export.About" xml:space="preserve">
+    <value>Download “{0}” and everything in it as a zip, with its images and attachments.</value>
+  </data>
+  <data name="Export.Html" xml:space="preserve">
+    <value>Web pages (HTML)</value>
+  </data>
+  <data name="Export.HtmlHint" xml:space="preserve">
+    <value>HTML opens in every browser, also without internet.</value>
+  </data>
+  <data name="Export.Markdown" xml:space="preserve">
+    <value>Markdown</value>
+  </data>
+  <data name="Export.MarkdownHint" xml:space="preserve">
+    <value>Markdown is for other wikis, GitHub and text editors. Underlined text and image sizes are lost.</value>
+  </data>
+  <data name="Export.OnlyVisible" xml:space="preserve">
+    <value>It has the newest version of what you can open. Older versions and comments are left out.</value>
+  </data>
+  <data name="Export.Title" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Export.TooBig" xml:space="preserve">
+    <value>This is too big to export at once: more than 5,000 sections and pages, or more than 1 GB of files. Export one section at a time.</value>
+  </data>
+</root>
