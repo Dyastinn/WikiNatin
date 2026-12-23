@@ -39,23 +39,17 @@
   <data name="Sections.Copy" xml:space="preserve">
     <value>Copy</value>
   </data>
-  <data name="Sections.CopyAccess" xml:space="preserve">
-    <value>The copy can be opened by everyone who can open the place it is in.</value>
-  </data>
   <data name="Sections.CopyHere" xml:space="preserve">
     <value>Copy here</value>
   </data>
   <data name="Sections.CopyInside" xml:space="preserve">
-    <value>Everything inside is copied too, except what is limited.</value>
+    <value>Limited sections and pages inside are not copied.</value>
   </data>
   <data name="Sections.CopyItem" xml:space="preserve">
     <value>Copy “{0}”</value>
   </data>
   <data name="Sections.CopyLimited" xml:space="preserve">
     <value>This is limited, but its copy won’t be. Everyone who can open the place you choose can open the copy.</value>
-  </data>
-  <data name="Sections.CopyNewest" xml:space="preserve">
-    <value>Only the newest version is copied, without the history and drafts.</value>
   </data>
   <data name="Sections.CopyTo" xml:space="preserve">
     <value>Copy to…</value>

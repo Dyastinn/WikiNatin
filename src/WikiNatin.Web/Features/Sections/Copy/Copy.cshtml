@@ -32,14 +32,10 @@
         }
         <form method="post" action="@url" asp-antiforgery="true" class="form">
             <wiki-field for="Form.Name" label="@Text["Sections.Name"]" autocomplete="off" />
-            <ul class="hints">
-                <li>@Text["Sections.CopyNewest"]</li>
-                <li>@Text["Sections.CopyAccess"]</li>
-                @if (Model.Source.Kind == NodeKind.Section)
-                {
-                    <li>@Text["Sections.CopyInside"]</li>
-                }
-            </ul>
+            @if (Model.Source.Kind == NodeKind.Section)
+            {
+                <p class="page-note">@Text["Sections.CopyInside"]</p>
+            }
             <div class="actions">
                 <button wiki-button="Primary" disabled="@(!canCopyHere)">@Text["Sections.CopyHere"]</button>
                 <a wiki-button="Link" href="@Model.BackUrl">@Text["App.Cancel"]</a>
