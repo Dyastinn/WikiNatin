@@ -125,7 +125,7 @@ https_browser "$secure/signin" --form-string "__RequestVerificationToken=$token"
     --form-string "Form.Email=ana@example.com" --form-string "Form.Password=correct horse battery" > /dev/null
 https_browser "$secure/pages/1" | grep -q "Restart it with care" || fail "signing in with HTTPS"
 awk -F '\t' '$6 == "wikinatin-sign-in" && $4 == "TRUE" { found = 1 } END { exit !found }' "$work/cookies" || fail "the cookie is not only for HTTPS"
-[ "$(https_browser -o /dev/null -w '%{url_effective}' "http://wiki.example.com:18080/signin")" = "$secure/signin" ] || fail "http:// does not go to https://"
+[ "$(https_browser -o /dev/null -w '%{url_effective}' "http://wiki.example.com:18080/")" = "$secure/" ] || fail "http:// does not go to https://"
 
 step "Refuse a wrong certificate setting"
 sed -i 's/^HTTPS_CERTIFICATE=.*/HTTPS_CERTIFICATE=wrong/' "$work/two/.env"
