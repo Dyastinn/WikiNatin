@@ -11,14 +11,24 @@
     {
         <wiki-alert kind="Error">@Text["Export.TooBig"]</wiki-alert>
     }
+    <div id="export-pdf-too-big" hidden><wiki-alert kind="Error">@Text["Export.PdfTooBig"]</wiki-alert></div>
+    <div id="export-pdf-failed" hidden><wiki-alert kind="Error">@Text["Export.PdfFailed"]</wiki-alert></div>
     <p>@Text["Export.About", Model.Place.Name]</p>
     <div class="actions">
-        <a wiki-button="Primary" href="@Url.Page(null, For("html"))"><wiki-icon name="Download" />@Text["Export.Html"]</a>
+        <button type="button" wiki-button="Primary" id="export-pdf"
+                data-content="@Url.Page(null, "Pdf", new { space = Model.SpaceId, item = Model.ItemId })"
+                data-contents="@Text["Export.Contents"]" data-attachments="@Text["Files.Attachments"]"><wiki-icon name="Download" />@Text["Export.Pdf"]</button>
+        <a wiki-button="Secondary" href="@Url.Page(null, For("html"))"><wiki-icon name="Download" />@Text["Export.Html"]</a>
         <a wiki-button="Secondary" href="@Url.Page(null, For("markdown"))"><wiki-icon name="Download" />@Text["Export.Markdown"]</a>
     </div>
+    <div id="export-pdf-busy" hidden><partial name="Components/_Loading" /></div>
     <ul class="hints">
+        <li>@Text["Export.PdfHint"]</li>
         <li>@Text["Export.HtmlHint"]</li>
         <li>@Text["Export.MarkdownHint"]</li>
         <li>@Text["Export.OnlyVisible"]</li>
     </ul>
 </div>
+
+<script src="~/lib/pdfmake/pdfmake.min.js" asp-append-version="true" defer></script>
+<script type="module" src="~/js/export-pdf.js" asp-append-version="true"></script>

@@ -11,7 +11,7 @@ The first version, on the way to 1.0:
 - An audit log for Admin: who changed access, people and settings, and who deleted or exported something.
 - A record for Admin of what people search for and don't find, without names, kept for a year.
 - Optional virus scan of uploads with ClamAV.
-- Export of a page, section or space, as HTML or Markdown.
+- Export of a page, section or space, as PDF, HTML or Markdown.
 - Comments on pages.
 - Templates to start a new page from.
 - A home page with your favorites and the pages you opened last, next to a page with all spaces.

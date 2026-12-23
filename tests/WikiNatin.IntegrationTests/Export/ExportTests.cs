@@ -1,5 +1,7 @@
 using System.IO.Compression;
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -113,6 +115,64 @@ public class ExportTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
                 (address, HttpStatusCode.NotFound), (address, (await cora.GetAsync($"/export?{address}&format=html")).StatusCode));
         }
     }
+
+    [Fact]
+    public async Task Pdf_gets_the_texts_in_the_order_of_the_tree()
+    {
+        var content = await admin.GetFromJsonAsync<JsonElement>($"/export?space={space}&handler=Pdf");
+
+        Assert.Equal("network.pdf", content.GetProperty("fileName").GetString());
+        Assert.False(content.GetProperty("isPage").GetBoolean());
+        Assert.Equal(
+            [("Wi-Fi", 0, false), ("Reset", 1, true), ("Vault", 0, false), ("Codes", 1, true), ("Router", 0, true)],
+            content.GetProperty("items").EnumerateArray().Select(item => (
+                item.GetProperty("title").GetString()!,
+                item.GetProperty("depth").GetInt32(),
+                item.GetProperty("html").ValueKind == JsonValueKind.String)));
+        var page = content.GetProperty("items")[1];
+        Assert.Contains($"src=\"/files/{image}\"", page.GetProperty("html").GetString());
+        Assert.Equal("my plan.txt", Assert.Single(page.GetProperty("attachments").EnumerateArray()).GetProperty("name").GetString());
+        Assert.Equal("PDF", await ReadAsync(db => db.AuditEntries.Where(entry => entry.Action == AuditAction.PagesExported)
+            .Select(entry => entry.Details).SingleAsync()));
+    }
+
+    [Fact]
+    public async Task Pdf_has_nothing_that_someone_cannot_view()
+    {
+        await app.GiveAsync(role, AccessPlace.ForSpace(space), AccessLevel.View);
+
+        var response = await cora.GetAsync($"/export?space={space}&handler=Pdf");
+        var content = await response.Content.ReadAsStringAsync();
+
+        Assert.True(response.Headers.CacheControl!.NoStore);
+        Assert.Contains("Reset", content);
+        Assert.DoesNotContain("Codes", content);
+        Assert.DoesNotContain("Vault", content);
+        foreach (var address in new[] { $"item={codes}", "item=999", "space=999", "", $"item={reset}&space={space}" })
+        {
+            Assert.Equal(
+                (address, HttpStatusCode.NotFound), (address, (await cora.GetAsync($"/export?{address}&handler=Pdf")).StatusCode));
+        }
+    }
+
+    [Fact]
+    public async Task Too_many_images_for_a_pdf_are_refused()
+    {
+        await ReadAsync(db => db.Files.Where(file => file.Id == image)
+            .ExecuteUpdateAsync(set => set.SetProperty(file => file.Size, 101L * 1024 * 1024)));
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await admin.GetAsync($"/export?item={reset}&handler=Pdf")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync($"/export?item={router}&handler=Pdf")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/lib/pdfmake/pdfmake.min.js")]
+    [InlineData("/js/export-pdf.js")]
+    [InlineData("/fonts/pdf/Inter-Regular.ttf")]
+    [InlineData("/fonts/pdf/NotoEmoji.ttf")]
+    [InlineData("/icons/octagon-alert.svg")]
+    public async Task What_the_browser_needs_for_a_pdf_is_served(string address) =>
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync(address)).StatusCode);
 
     [Fact]
     public async Task Without_a_format_it_asks()
