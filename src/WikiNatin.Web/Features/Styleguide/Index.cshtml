@@ -1,4 +1,5 @@
 @page
+@using WikiNatin.Web.Features.Comments
 @using WikiNatin.Web.Features.Files
 @using WikiNatin.Web.Features.Sections
 @using WikiNatin.Data
@@ -58,6 +59,9 @@
 <h2>@Text["Shortcuts.Favorites"]</h2>
 <partial name="Shortcuts/_FavoriteButton" model="new FavoriteButton(1, false)" />
 <partial name="Shortcuts/_FavoriteButton" model="new FavoriteButton(1, true)" />
+<hr>
+
+<partial name="Comments/_CommentList" model="new CommentList(1, new([new(1, sample, new(1, Model.SampleName), DateTimeOffset.UnixEpoch)], 1, false), 1, true)" />
 <hr>
 
 <h2>@Text["Templates.Title"]</h2>

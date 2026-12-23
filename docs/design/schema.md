@@ -16,6 +16,8 @@ erDiagram
     files ||--o{ page_files : "is on"
     users ||--o{ page_drafts : "is writing"
     users ||--o{ favorites : "marked"
+    nodes ||--o{ comments : "has"
+    users ||--o{ comments : "wrote"
     nodes ||--o{ favorites : "is one of"
     users ||--o{ page_views : "opened"
     nodes ||--o{ page_views : "was opened"
@@ -110,6 +112,15 @@ erDiagram
         varchar types "allowed endings, with spaces between"
     }
 
+    comments {
+        bigint id PK
+        bigint node_id FK "the page"
+        bigint author_id FK
+        varchar text "plain, up to 2,000 characters"
+        timestamptz created_at
+        timestamptz deleted_at "empty = not deleted"
+    }
+
     page_templates {
         bigint id PK
         varchar name UK "up to 100 characters"
@@ -151,6 +162,7 @@ erDiagram
 - **search_words** lists every word of letters in pages, to find the ones that look like a misspelled word. The database adds to it when a version is saved.
 - **spelling_variants** has the groups of words that mean the same, which an Admin edits in Settings, Search.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
+- **comments** are plain text under a page.
 - **page_templates** has the texts a new page can start from. An Admin makes them from pages.
 - **favorites** and **page_views** are the lists on someone's home page. Only they see them. Only the newest 50 views of each person are kept.
 - A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file. A file without a page is the picture of a space or person, or an image in a text that isn't saved yet.
@@ -167,6 +179,7 @@ erDiagram
 | `page_revisions.node_id` + `number` is unique | When two people save at the same moment, only one succeeds |
 | `page_drafts.user_id` + `page_id` + `space_id` + `section_id` is unique, and empty counts as equal | One draft for each person and place |
 | `grants.role_id` + `space_id` + `node_id` is unique, and exactly one place is filled in | A role has one level in a place |
+| `comments.node_id` + `id` has an index | Listing the newest comments of a page stays fast |
 | `nodes.space_id` + `parent_id` + `position` has an index | Listing what is in a space or section stays fast |
 
 The app, not the database, checks that a parent is a section in the same space (`CheckPlaceHandler`).

@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Comments;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Shortcuts;
 using WikiNatin.Web.Infrastructure;
 
@@ -12,8 +14,14 @@ namespace WikiNatin.Web.Features.Pages;
 public class ViewModel(
     GetPageHandler getPage, GetPathHandler getPath, GetTreeHandler getTree, GetPlaceHandler getPlace,
     CanEditSomewhereHandler canEditSomewhere, ListFilesHandler listFiles, IsFavoriteHandler isFavorite,
-    RecordViewHandler recordView) : PageModel
+    RecordViewHandler recordView, ListCommentsHandler listComments) : PageModel
 {
+    // The page of the comments, as ?c=2.
+    [BindProperty(SupportsGet = true, Name = "c")]
+    public int CommentsPageNumber { get; set; } = 1;
+
+    public PagedList<CommentSummary> Comments { get; private set; } = null!;
+
     public PageDetails Details { get; private set; } = null!;
 
     // What the signed-in user can do here.
@@ -44,6 +52,7 @@ public class ViewModel(
         Details = details;
         Place = place;
         Files = await listFiles.HandleAsync(new ListFilesQuery(id, userId), cancellationToken);
+        Comments = await listComments.HandleAsync(new ListCommentsQuery(id, userId, CommentsPageNumber), cancellationToken);
         CanCopy = await canEditSomewhere.HandleAsync(new CanEditSomewhereQuery(userId), cancellationToken);
         IsFavorite = await isFavorite.HandleAsync(new IsFavoriteQuery(userId, id), cancellationToken);
         await recordView.HandleAsync(new RecordViewCommand(userId, id), cancellationToken);

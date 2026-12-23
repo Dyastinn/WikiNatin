@@ -709,6 +709,34 @@ mark {
     text-align: right;
 }
 
+/* Comments under a page */
+.form.comment-form .actions {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.comments {
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.comments li {
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.comments .page-note {
+    margin: 0;
+}
+
+/* As typed, also the empty lines */
+.comment-text {
+    margin: var(--space-1) 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 /* The templates above a new page */
 .template-choice {
     align-items: center;

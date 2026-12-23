@@ -1,0 +1,18 @@
+@page "/comments/new/{id:long}"
+@model AddModel
+@{
+    ViewData["Title"] = Text["Comments.Add"].Value;
+}
+
+@* Only seen when the comment under the page was refused, so the text isn't lost. *@
+<div class="page">
+    <h1>@Text["Comments.Add"]</h1>
+    <p>@Model.PageTitle</p>
+    <form method="post" class="form">
+        <wiki-field for="Form.Text" label="@Text["Comments.Yours"]" multiline="true" rows="8" />
+        <div class="actions">
+            <button wiki-button="Primary">@Text["Comments.Add"]</button>
+            <a wiki-button="Link" asp-page="/Pages/View/View" asp-route-id="@Model.PageId">@Text["App.Cancel"]</a>
+        </div>
+    </form>
+</div>

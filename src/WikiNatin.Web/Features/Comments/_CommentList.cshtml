@@ -1,0 +1,27 @@
+@using WikiNatin.Web.Features.Comments
+@model CommentList
+
+<section id="comments" class="page-files">
+    <h2>@Text["Comments.Title"]</h2>
+    <form method="post" class="form comment-form" asp-page="/Comments/Add/Add" asp-route-id="@Model.PageId">
+        <wiki-field for="Form.Text" label="@Text["Comments.Yours"]" multiline="true" rows="2" />
+        <div class="actions">
+            <button wiki-button="Secondary">@Text["Comments.Add"]</button>
+        </div>
+    </form>
+    <ul class="comments">
+        @foreach (var comment in Model.Comments.Items)
+        {
+            <li>
+                <p class="page-note"><wiki-avatar person="comment.Author" />@comment.Author.Name · <wiki-time value="comment.CreatedAt" relative="true" />
+                    @if (Model.CanDelete(comment))
+                    {
+                        <a wiki-button="Link" asp-page="/Comments/Delete/Delete" asp-route-id="@comment.Id" aria-label="@Text["Comments.DeleteBy", comment.Author.Name]">@Text["App.Delete"]</a>
+                    }
+                </p>
+                <p class="comment-text">@comment.Text</p>
+            </li>
+        }
+    </ul>
+    <partial name="Components/_Pager" model='new Pager(Model.Comments.Page, Model.Comments.HasMore, null, "c")' />
+</section>

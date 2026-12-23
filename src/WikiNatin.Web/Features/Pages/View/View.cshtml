@@ -1,4 +1,5 @@
 @page "/pages/{id:long}/{slug?}"
+@using WikiNatin.Web.Features.Comments
 @using WikiNatin.Web.Features.Files
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Features.Sections
@@ -18,6 +19,7 @@
     @* Safe: PageContentReader cleaned this HTML before it was saved. *@
     <div class="prose">@Html.Raw(Model.Details.Html)</div>
     <partial name="Files/_FileList" model="new FileList(Model.Details.Id, Model.Files, Model.Place.CanEdit)" />
+    <partial name="Comments/_CommentList" model="new CommentList(Model.Details.Id, Model.Comments, User.GetUserId()!.Value, Model.Place.CanManage)" />
 </article>
 
 @section Actions {

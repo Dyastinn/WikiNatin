@@ -9,6 +9,8 @@ D2:
 | Action | Needs |
 | --- | --- |
 | See a space with its picture, a section, a page, its revisions and attachments | view |
+| Comment on a page, and delete an own comment | view |
+| Delete the comment of someone else | manage |
 | See the name and picture of a person | being signed in |
 | Create, edit and reorder pages and sections inside; upload | edit |
 | Delete, move (on item and destination, D3), change grants, make private | manage |
@@ -76,6 +78,7 @@ Showing content (needs view):
 - AI search retrieval, before ranking, not after
 - Image and attachment downloads (served through the app, never as static files)
 - Revision history and old revisions
+- Comments
 
 Changing content (needs the level in "Who can do what"), checked on the server when the request is handled, not only by hiding the button:
 
