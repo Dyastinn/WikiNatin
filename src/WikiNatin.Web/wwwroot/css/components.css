@@ -509,6 +509,14 @@
     --icon: url("../icons/square-code.svg");
 }
 
+.icon-star {
+    --icon: url("../icons/star.svg");
+}
+
+.icon-star-off {
+    --icon: url("../icons/star-off.svg");
+}
+
 .icon-strikethrough {
     --icon: url("../icons/strikethrough.svg");
 }
@@ -695,6 +703,22 @@ mark {
 .access-level {
     flex: none;
     text-align: right;
+}
+
+/* Two lists on the home page, next to each other when there is room */
+.home-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-6);
+}
+
+/* A long list doesn't make the other one wider. */
+.home-lists > * {
+    min-width: 0;
+}
+
+.home-lists + h2 {
+    margin-top: var(--space-6);
 }
 
 /* The lock behind the name of something limited */

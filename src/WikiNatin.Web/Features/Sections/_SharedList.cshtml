@@ -2,7 +2,8 @@
 @using WikiNatin.Web.Features.Sections
 @model IReadOnlyList<SharedItem>
 
-@* Sections and pages someone can open, but not what they are in. That is only named. *@
+@* Sections and pages from different places, each with the names of what it is in. Those are no links, because the person
+   may not be able to open them. *@
 <ul class="rows">
     @foreach (var item in Model)
     {

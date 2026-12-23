@@ -1,5 +1,6 @@
 @page "/sections/{id:long}/{slug?}"
 @using WikiNatin.Web.Features.Search
+@using WikiNatin.Web.Features.Shortcuts
 @model ViewModel
 @{
     ViewData["Title"] = Model.Section.Title;
@@ -19,6 +20,7 @@
     {
         <a wiki-button="Action" asp-page="/Sections/Rename/Rename" asp-route-id="@Model.Section.Id"><wiki-icon name="Pencil" />@Text["Sections.Rename"]</a>
     }
+    <partial name="Shortcuts/_FavoriteButton" model="new FavoriteButton(Model.Section.Id, Model.IsFavorite)" />
     <partial name="Sections/_ListActions" model="list" />
     <partial name="Sections/_ItemActions" model="new ItemActions(Model.Section.Id, Model.CanCopy, Model.Place.CanManage)" />
     <partial name="Permissions/_AccessButton" model="Model.Place" />

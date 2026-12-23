@@ -136,6 +136,12 @@ A draft: review it after v1 ships, before starting.
 - [ ] **64 Eval set in CI** (F-97): CI fails if search quality drops.
 - [ ] **65 Ask page** (F-93, F-96): you can ask a question and get an answer with sources, or "No page covers this yet".
 
+## Milestone 10: everyday use
+
+Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before milestone 9.
+
+- [ ] **66 Favorites and recently viewed** (F-100): the home page leads back to what you use.
+
 ## Later (after v1)
 
 Not ordered yet; each becomes a milestone file with full features when it's chosen. New ideas go here, never into the current milestone.
@@ -149,7 +155,6 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - Email: password reset, notifications, watching a page
 - Page templates
 - Comments on pages
-- Recently viewed and favorites
 - Links between pages, with backlinks
 - Audit log (who changed grants, who deleted what)
 - Public spaces readable without sign-in

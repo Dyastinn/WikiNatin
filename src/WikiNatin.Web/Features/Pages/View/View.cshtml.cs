@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Shortcuts;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
@@ -10,7 +11,8 @@ namespace WikiNatin.Web.Features.Pages;
 // The id finds the page. The slug is only there to be read (D6).
 public class ViewModel(
     GetPageHandler getPage, GetPathHandler getPath, GetTreeHandler getTree, GetPlaceHandler getPlace,
-    CanEditSomewhereHandler canEditSomewhere, ListFilesHandler listFiles) : PageModel
+    CanEditSomewhereHandler canEditSomewhere, ListFilesHandler listFiles, IsFavoriteHandler isFavorite,
+    RecordViewHandler recordView) : PageModel
 {
     public PageDetails Details { get; private set; } = null!;
 
@@ -21,6 +23,8 @@ public class ViewModel(
 
     // If the user has a place to put a copy.
     public bool CanCopy { get; private set; }
+
+    public bool IsFavorite { get; private set; }
 
     // The sections the page is in.
     public IReadOnlyList<PathSection> Path { get; private set; } = [];
@@ -41,6 +45,8 @@ public class ViewModel(
         Place = place;
         Files = await listFiles.HandleAsync(new ListFilesQuery(id, userId), cancellationToken);
         CanCopy = await canEditSomewhere.HandleAsync(new CanEditSomewhereQuery(userId), cancellationToken);
+        IsFavorite = await isFavorite.HandleAsync(new IsFavoriteQuery(userId, id), cancellationToken);
+        await recordView.HandleAsync(new RecordViewCommand(userId, id), cancellationToken);
         Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId, userId), cancellationToken);
         Tree = await getTree.HandleAsync(
             new GetTreeQuery(

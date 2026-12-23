@@ -16,6 +16,27 @@
 
 <hr>
 
+@if (Model.Favorites.Items.Count > 0 || Model.Recent.Count > 0)
+{
+    <div class="home-lists">
+        @if (Model.Favorites.Items.Count > 0)
+        {
+            <section>
+                <h2>@Text["Shortcuts.Favorites"]</h2>
+                <partial name="Sections/_SharedList" model="Model.Favorites.Items" />
+                <partial name="Components/_Pager" model='new Pager(Model.Favorites.Page, Model.Favorites.HasMore, null, "f")' />
+            </section>
+        }
+        @if (Model.Recent.Count > 0)
+        {
+            <section>
+                <h2>@Text["Shortcuts.Recent"]</h2>
+                <partial name="Sections/_SharedList" model="Model.Recent" />
+            </section>
+        }
+    </div>
+}
+
 @if (Model.List.Items.Count > 0 || Model.Shared.Items.Count == 0 || User.CanCreateSpaces())
 {
     <h2>@Text["Spaces.Title"]</h2>

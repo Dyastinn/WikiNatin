@@ -178,6 +178,29 @@ namespace WikiNatin.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.Favorite", b =>
+                {
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.Property<long>("NodeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("node_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.HasKey("UserId", "NodeId")
+                        .HasName("pk_favorites");
+
+                    b.HasIndex("NodeId")
+                        .HasDatabaseName("ix_favorites_node_id");
+
+                    b.ToTable("favorites", (string)null);
+                });
+
             modelBuilder.Entity("WikiNatin.Data.FileLimits", b =>
                 {
                     b.Property<int>("Id")
@@ -516,6 +539,29 @@ namespace WikiNatin.Data.Migrations
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchVector"), "gin");
 
                     b.ToTable("page_search", (string)null);
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.PageView", b =>
+                {
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.Property<long>("NodeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("node_id");
+
+                    b.Property<DateTimeOffset>("ViewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("viewed_at");
+
+                    b.HasKey("UserId", "NodeId")
+                        .HasName("pk_page_views");
+
+                    b.HasIndex("NodeId")
+                        .HasDatabaseName("ix_page_views_node_id");
+
+                    b.ToTable("page_views", (string)null);
                 });
 
             modelBuilder.Entity("WikiNatin.Data.Role", b =>
@@ -888,6 +934,25 @@ namespace WikiNatin.Data.Migrations
                         .HasConstraintName("fk_user_tokens_users_user_id");
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.Favorite", b =>
+                {
+                    b.HasOne("WikiNatin.Data.Node", "Node")
+                        .WithMany()
+                        .HasForeignKey("NodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_favorites_nodes_node_id");
+
+                    b.HasOne("WikiNatin.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_favorites_users_user_id");
+
+                    b.Navigation("Node");
+                });
+
             modelBuilder.Entity("WikiNatin.Data.Grant", b =>
                 {
                     b.HasOne("WikiNatin.Data.Node", null)
@@ -1004,6 +1069,25 @@ namespace WikiNatin.Data.Migrations
                         .HasConstraintName("fk_page_revisions_nodes_node_id");
 
                     b.Navigation("Author");
+
+                    b.Navigation("Node");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.PageView", b =>
+                {
+                    b.HasOne("WikiNatin.Data.Node", "Node")
+                        .WithMany()
+                        .HasForeignKey("NodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_views_nodes_node_id");
+
+                    b.HasOne("WikiNatin.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_views_users_user_id");
 
                     b.Navigation("Node");
                 });

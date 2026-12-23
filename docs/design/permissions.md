@@ -70,7 +70,7 @@ If a user can view Section A but not its space, the names of A's ancestors are s
 Showing content (needs view):
 
 - Space, section and page views
-- The home page list, sidebar tree, breadcrumbs and any other listing
+- The home page lists (also favorites and recently viewed), sidebar tree, breadcrumbs and any other listing
 - Keyword search results and their snippets
 - AI search retrieval, before ranking, not after
 - Image and attachment downloads (served through the app, never as static files)
@@ -93,6 +93,7 @@ Every handler that changes something calls `RequireAccessHandler` first, and so 
 - Changing the order needs edit on the space or section around the item, not on the item. It goes past items the person can't view.
 - Moving to a place the person can't view says the place is gone, like for one that doesn't exist.
 - Someone can always throw away their own draft.
+- A favorite needs view on the section or page.
 
 ## Testing
 

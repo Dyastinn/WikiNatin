@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Features.Shortcuts;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Sections;
@@ -13,7 +14,8 @@ public class ViewModel(
     ListChildrenHandler listChildren,
     GetTreeHandler getTree,
     GetPlaceHandler getPlace,
-    CanEditSomewhereHandler canEditSomewhere) : PageModel
+    CanEditSomewhereHandler canEditSomewhere,
+    IsFavoriteHandler isFavorite) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "p")]
     public int PageNumber { get; set; } = 1;
@@ -29,6 +31,8 @@ public class ViewModel(
 
     // If the user has a place to put a copy.
     public bool CanCopy { get; private set; }
+
+    public bool IsFavorite { get; private set; }
 
     // The sections above this one.
     public IReadOnlyList<PathSection> Path { get; private set; } = [];
@@ -50,6 +54,7 @@ public class ViewModel(
         Section = section;
         Place = place;
         CanCopy = await canEditSomewhere.HandleAsync(new CanEditSomewhereQuery(userId), cancellationToken);
+        IsFavorite = await isFavorite.HandleAsync(new IsFavoriteQuery(userId, id), cancellationToken);
         IsArranging &= place.CanEdit;
         Path = await getPath.HandleAsync(new GetPathQuery(section.ParentId, userId), cancellationToken);
         Children = await listChildren.HandleAsync(

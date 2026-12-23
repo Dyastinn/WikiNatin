@@ -15,6 +15,10 @@ erDiagram
     nodes ||--o{ page_files : "has"
     files ||--o{ page_files : "is on"
     users ||--o{ page_drafts : "is writing"
+    users ||--o{ favorites : "marked"
+    nodes ||--o{ favorites : "is one of"
+    users ||--o{ page_views : "opened"
+    nodes ||--o{ page_views : "was opened"
     nodes |o--o{ page_drafts : "page or section"
     spaces |o--o{ page_drafts : "new page in"
     files |o--o{ spaces : "is the picture of"
@@ -106,6 +110,18 @@ erDiagram
         varchar types "allowed endings, with spaces between"
     }
 
+    favorites {
+        bigint user_id PK
+        bigint node_id PK "a section or page"
+        timestamptz added_at
+    }
+
+    page_views {
+        bigint user_id PK
+        bigint node_id PK "the page"
+        timestamptz viewed_at "the last time"
+    }
+
     page_drafts {
         bigint id PK
         bigint user_id FK "who is writing"
@@ -128,10 +144,11 @@ erDiagram
 - **search_words** lists every word of letters in pages, to find the ones that look like a misspelled word. The database adds to it when a version is saved.
 - **spelling_variants** has the groups of words that mean the same, which an Admin edits in Settings, Search.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.
+- **favorites** and **page_views** are the lists on someone's home page. Only they see them. Only the newest 50 views of each person are kept.
 - A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file. A file without a page is the picture of a space or person, or an image in a text that isn't saved yet.
 - **file_limits** has one row: what an Admin set in Settings, Files.
 - A **grant** gives a role access to a space, section or page and what is in it ([permissions.md](permissions.md)). The functions `access_to_space`, `access_to_node` and `access_in_spaces` answer who can do what.
-- Apart from drafts, accounts and grants, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
+- Apart from drafts, favorites, views, accounts and grants, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
 - Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above.
 
 ## Rules and indexes

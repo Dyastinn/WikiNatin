@@ -17,6 +17,7 @@ src/
       Sections/         tree, move, reorder
       Permissions/      grants, access checks
       Files/            uploads, images, downloads, limits
+      Shortcuts/        favorites, recently viewed
       Search/           search box, results, words that mean the same
       Ask/              AI search UI (optional module)
       Accounts/         setup, sign-in, own name, picture and password

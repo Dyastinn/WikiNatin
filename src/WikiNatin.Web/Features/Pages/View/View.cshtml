@@ -2,6 +2,7 @@
 @using WikiNatin.Web.Features.Files
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Features.Sections
+@using WikiNatin.Web.Features.Shortcuts
 @model Pages.ViewModel
 @{
     ViewData["Title"] = Model.Details.Title;
@@ -23,6 +24,7 @@
     {
         <a wiki-button="Action" asp-page="/Pages/Edit/Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
     }
+    <partial name="Shortcuts/_FavoriteButton" model="new FavoriteButton(Model.Details.Id, Model.IsFavorite)" />
     <a wiki-button="Action" asp-page="/Pages/History/History" asp-route-id="@Model.Details.Id"><wiki-icon name="History" />@Text["Pages.HistoryShort"]</a>
     @if (Model.Place.CanEdit)
     {

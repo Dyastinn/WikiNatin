@@ -1,0 +1,7 @@
+@using WikiNatin.Web.Features.Shortcuts
+@model FavoriteButton
+
+<form method="post" asp-page="/Shortcuts/Favorite/Favorite" asp-route-id="@Model.Id">
+    <input type="hidden" name="IsFavorite" value="@(Model.IsFavorite ? "false" : "true")">
+    <button wiki-button="Action"><wiki-icon name="@(Model.IsFavorite ? IconName.StarOff : IconName.Star)" />@Text[Model.IsFavorite ? "Shortcuts.Remove" : "Shortcuts.Add"]</button>
+</form>

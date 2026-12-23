@@ -40,6 +40,8 @@ public enum IconName
     Settings,
     Shield,
     SquareCode,
+    Star,
+    StarOff,
     Strikethrough,
     Table,
     TextQuote,
