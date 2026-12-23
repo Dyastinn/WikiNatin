@@ -254,4 +254,4 @@ Don't change `postgres:18-trixie` in `compose.yaml`. A newer Postgres can't read
 | Uploads say that they can't be checked for viruses | `docker compose ps` shows whether `scan` is healthy. After a start it needs a minute. `docker compose logs scan` says more, and when it stops by itself, there is not enough memory |
 | Uploads fail with your own `FILES_FOLDER` | The app must own it: `sudo chown -R 1654 /srv/wikinatin/files` |
 
-To report a bug, open an [issue](https://github.com/Dyastinn/WikiNatin/issues) with the version from the bottom of the page. Leave out names, addresses and page text.
+To report a bug, open an [issue](https://github.com/Dyastinn/WikiNatin/issues) with the version from Settings, About. Leave out names, addresses and page text.

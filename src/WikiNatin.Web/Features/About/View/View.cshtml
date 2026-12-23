@@ -1,0 +1,15 @@
+@page "/settings/about"
+@using WikiNatin.Web.Infrastructure
+@{
+    ViewData["Title"] = Text["About.Title"].Value;
+}
+
+<div class="page">
+    <h1>@Text["About.Title"]</h1>
+    <dl class="facts">
+        <dt>@Text["About.Version"]</dt>
+        <dd>@Text["App.Name"] @AppVersion.Text</dd>
+        <dt>@Text["About.Project"]</dt>
+        <dd><a href="https://github.com/Dyastinn/WikiNatin">@Text["About.ProjectLink"]</a></dd>
+    </dl>
+</div>

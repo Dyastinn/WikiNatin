@@ -136,12 +136,18 @@ public class ErrorPageTests(PostgresFixture postgres) : IClassFixture<PostgresFi
     }
 
     [Fact]
-    public async Task Version_is_only_shown_to_who_is_signed_in()
+    public async Task Version_is_only_in_settings()
     {
         await using var app = await postgres.StartAppAsync();
+        var admin = app.CreateClient();
+        var cora = app.CreateSignedOutClient();
+        cora.DefaultRequestHeaders.Add("Cookie", await app.CreateUserAsync("Cora"));
 
-        Assert.Contains($"WikiNatin {AppVersion.Text}</footer>", await app.CreateClient().GetStringAsync("/"));
-        Assert.DoesNotContain(AppVersion.Text, await app.CreateSignedOutClient().GetStringAsync("/signin"));
+        Assert.Contains($"WikiNatin {AppVersion.Text}</dd>", await admin.GetStringAsync("/settings/about"));
+        Assert.Contains("href=\"/settings/about\"", await admin.GetStringAsync("/users"));
+        Assert.DoesNotContain(AppVersion.Text, await admin.GetStringAsync("/"));
+        Assert.Equal(HttpStatusCode.Forbidden, (await cora.GetAsync("/settings/about")).StatusCode);
+        Assert.DoesNotContain(AppVersion.Text, await app.CreateSignedOutClient().GetStringAsync("/settings/about"));
     }
 
     private static async Task BreakAsync(TestApp app)

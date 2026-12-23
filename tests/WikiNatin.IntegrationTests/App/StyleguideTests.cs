@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using WikiNatin.Web.Features.Export;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.IntegrationTests.App;
 
@@ -32,6 +34,26 @@ public class StyleguideTests(PostgresFixture postgres) : IClassFixture<PostgresF
         {
             Assert.Equal((file, HttpStatusCode.OK), (file, (await client.GetAsync(file)).StatusCode));
         }
+    }
+
+    [Fact]
+    public async Task Every_color_for_text_is_in_the_css_and_looks_the_same_in_an_export()
+    {
+        await using var app = await postgres.StartAppAsync();
+        var client = app.CreateClient();
+        var css = await client.GetStringAsync("/css/components.css");
+        var tokens = await client.GetStringAsync("/css/tokens.css");
+        var export = PageWriter.WritePage(
+            "", "", "", [], "", new Dictionary<long, string>(),
+            new(new Dictionary<long, string>(), new Dictionary<long, string>(), ""), ExportFormat.Html, new HashSet<long>());
+
+        Assert.All(TextColors.Names, color =>
+        {
+            Assert.Contains($"[data-color=\"{color}\"] {{", css);
+            Assert.Contains($"[data-color={color}]{{--t:{GetToken($"text-{color}")};--m:{GetToken($"mark-{color}")}}}", export);
+        });
+
+        string GetToken(string name) => Regex.Match(tokens, $@"--color-{name}: (.+);").Groups[1].Value.Replace(" ", "");
     }
 
     [Fact]

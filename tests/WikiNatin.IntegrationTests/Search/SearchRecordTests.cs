@@ -58,6 +58,15 @@ public class SearchRecordTests(PostgresFixture postgres) : IClassFixture<Postgre
         Assert.Equal(["router"], await ListAsync("opened"));
     }
 
+    // The closest pages may not be what someone needs, so it counts as a missing page.
+    [Fact]
+    public async Task Search_that_only_shows_the_closest_pages_found_nothing()
+    {
+        await admin.GetAsync("/search?q=router%20zzz");
+
+        Assert.Equal(0, (await ReadAsync(db => db.SearchRecords.SingleAsync())).FoundCount);
+    }
+
     [Fact]
     public async Task Next_page_of_the_results_is_the_same_search()
     {

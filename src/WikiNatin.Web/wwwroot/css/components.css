@@ -7,14 +7,6 @@
     min-height: 100vh;
 }
 
-.app-footer {
-    grid-column: 1 / -1;
-    padding: 0 var(--space-6) var(--space-2);
-    color: var(--color-muted);
-    font-size: var(--text-label);
-    text-align: center;
-}
-
 .topbar {
     grid-column: 1 / -1;
     display: flex;
@@ -395,6 +387,14 @@
 
 .icon-circle-question-mark {
     --icon: url("../icons/circle-question-mark.svg");
+}
+
+.icon-baseline {
+    --icon: url("../icons/baseline.svg");
+}
+
+.icon-highlighter {
+    --icon: url("../icons/highlighter.svg");
 }
 
 .icon-code {
@@ -1649,6 +1649,61 @@ mark {
     font-size: 0.9em;
 }
 
+/* Colored and highlighted text */
+
+[data-color="red"] {
+    --text-color: var(--color-text-red);
+    --mark-color: var(--color-mark-red);
+}
+
+[data-color="orange"] {
+    --text-color: var(--color-text-orange);
+    --mark-color: var(--color-mark-orange);
+}
+
+[data-color="yellow"] {
+    --text-color: var(--color-text-yellow);
+    --mark-color: var(--color-mark-yellow);
+}
+
+[data-color="green"] {
+    --text-color: var(--color-text-green);
+    --mark-color: var(--color-mark-green);
+}
+
+[data-color="blue"] {
+    --text-color: var(--color-text-blue);
+    --mark-color: var(--color-mark-blue);
+}
+
+[data-color="purple"] {
+    --text-color: var(--color-text-purple);
+    --mark-color: var(--color-mark-purple);
+}
+
+[data-color="pink"] {
+    --text-color: var(--color-text-pink);
+    --mark-color: var(--color-mark-pink);
+}
+
+[data-color="gray"] {
+    --text-color: var(--color-text-gray);
+    --mark-color: var(--color-mark-gray);
+}
+
+.prose span[data-color] {
+    color: var(--text-color);
+}
+
+.prose mark {
+    padding: 0.1em 0;
+    border-radius: 2px;
+    background: var(--mark-color, var(--color-mark));
+    color: var(--color-text);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
 /* Long lines of code scroll inside their box, never the page. */
 .prose pre {
     margin-bottom: 0;
@@ -1924,6 +1979,51 @@ mark {
     background: none;
     opacity: 0.35;
     cursor: default;
+}
+
+/* The colors to choose from. A bar under the icon shows the color where the cursor is. */
+.editor-colors {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-1);
+}
+
+.editor-colors .menu-item:not([data-color]) {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+.editor-color {
+    display: grid;
+    place-items: center;
+    min-height: 2.3em;
+    padding: 0;
+    font-weight: var(--weight-bold);
+}
+
+.editor-color[data-command="textColor"],
+.editor-color[data-command="textColor"][aria-pressed="true"] {
+    color: var(--text-color);
+}
+
+.editor-color[data-command="highlight"],
+.editor-color[data-command="highlight"]:hover,
+.editor-color[data-command="highlight"][aria-pressed="true"] {
+    background: var(--mark-color);
+    color: var(--color-text);
+}
+
+.editor-color:hover,
+.editor-color[aria-pressed="true"] {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+.editor-tool[data-color] {
+    box-shadow: inset 0 -3px var(--text-color);
+}
+
+.editor-tool[data-color][data-shows="highlight"] {
+    box-shadow: inset 0 -3px var(--mark-color);
 }
 
 .editor-select {

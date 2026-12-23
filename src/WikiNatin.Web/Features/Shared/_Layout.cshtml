@@ -5,7 +5,7 @@
     var page = ViewContext.RouteData.Values["page"] as string ?? "";
     var isInSettings = page.StartsWith("/Users/") || page.StartsWith("/Roles/") || page.StartsWith("/Files/Limits/")
         || page.StartsWith("/Search/Variants/") || page.StartsWith("/Search/Record/") || page.StartsWith("/Templates/")
-        || page.StartsWith("/Audit/");
+        || page.StartsWith("/Audit/") || page.StartsWith("/About/");
     var isInSpaces = page.StartsWith("/Spaces/") || page.StartsWith("/Sections/") || page.StartsWith("/Pages/")
         || (page.StartsWith("/Files/") && !isInSettings) || page.StartsWith("/Permissions/")
         || page.StartsWith("/Comments/") || page.StartsWith("/Export/");
@@ -85,11 +85,6 @@
             <h2 id="actions-title">@Text["App.Actions"]</h2>
             @await RenderSectionAsync("Actions")
         </aside>
-    }
-    @if (User.Identity!.IsAuthenticated)
-    {
-        @* For bug reports. Not for strangers, who could look up what is wrong with this version. *@
-        <footer class="app-footer">@Text["App.Name"] @AppVersion.Text</footer>
     }
     <div id="message">
         @if (TempData[Messages.Key] is string message)

@@ -6,6 +6,7 @@ namespace WikiNatin.Web.Features.Shared;
 public enum IconName
 {
     ArrowUp,
+    Baseline,
     Bold,
     Check,
     ChevronDown,
@@ -19,6 +20,7 @@ public enum IconName
     FileText,
     Folder,
     GripVertical,
+    Highlighter,
     History,
     House,
     Image,

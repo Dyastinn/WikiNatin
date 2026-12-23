@@ -39,7 +39,6 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     [Theory]
     [InlineData("wifi password", "Reset")] // In any order, in the title or the text.
     [InlineData("password reset", "Reset")]
-    [InlineData("password blue")]
     [InlineData("\"the password\"", "Reset")] // Next to each other.
     [InlineData("\"password the\"")]
     [InlineData("the -password", "Cables")]
@@ -60,6 +59,40 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         await AddAsync("Cables", "<p>The blue ones. Nag-login sa 10.0.0.1, Ñandú.</p><pre><code>&lt;script&gt; nofollow</code></pre>");
 
         Assert.Equal(titles, (await SearchAsync(admin, words)).Order());
+    }
+
+    // People describe a problem in a whole sentence, and one word that no page has must not hide the right page.
+    [Theory]
+    [InlineData("Request for the printer zzz", "Printer stops", "Scanner")] // The one with a rarer word and in the title first.
+    [InlineData("hindi po gumagana yung printer", "Printer stops")]
+    [InlineData("pinter zzz", "Printer stops")] // Also misspelled.
+    [InlineData("the inclusion of paper", "Scanner")] // Means the same as "include".
+    [InlineData("printer zzz -jam")] // Left out stays left out.
+    [InlineData("\"the scanner\" zzz")] // In quotes, exactly this.
+    [InlineData("zzz yyy")]
+    public async Task Without_a_page_with_all_the_words_it_shows_the_closest(string words, params string[] titles)
+    {
+        await AddAsync("Printer stops", "<p>Take out the jam.</p>");
+        await AddAsync("Scanner", "<p>Include the paper for the request.</p>");
+        await AddAsync("Cables", "<p>The blue ones</p>");
+
+        var html = await GetAsync(admin, words);
+
+        Assert.Equal(titles, GetTitles(html).Take(Math.Max(titles.Length, 1)));
+        Assert.Equal(titles.Length > 0, html.Contains("No page has all these words. These come closest:"));
+        Assert.Equal(titles.Length > 0, html.Contains("<mark>"));
+    }
+
+    [Fact]
+    public async Task Closest_pages_are_not_shown_when_one_has_all_the_words()
+    {
+        await AddAsync("Printer stops", "<p>Take out the jam.</p>");
+        await AddAsync("Printer list", "<p>All of them</p>");
+
+        var html = await GetAsync(admin, "printer jam");
+
+        Assert.Equal(["Printer stops"], GetTitles(html));
+        Assert.DoesNotContain("come closest", html);
     }
 
     [Fact]
@@ -102,11 +135,13 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         var html = await GetAsync(cora, "router");
         Assert.Contains("No page has these words.", html);
         Assert.DoesNotContain("pages</p>", html);
+        Assert.Contains("No page has these words.", await GetAsync(cora, "router zzz")); // Nor as the closest.
 
         await app.GiveAsync(role, AccessPlace.ForSpace(network), AccessLevel.View);
         html = await GetAsync(cora, "router");
         Assert.Equal(["Open"], GetTitles(html));
         Assert.Contains(">1 page<", html);
+        Assert.Equal(["Open"], await SearchAsync(cora, "router zzz"));
 
         // The way to it is shown, as in "Shared with you", also when only the page itself is open.
         await app.GiveAsync(role, AccessPlace.ForNode(secret), AccessLevel.View);

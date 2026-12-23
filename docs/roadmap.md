@@ -107,7 +107,7 @@ Features: [m7-keyword-search.md](features/m7-keyword-search.md)
 
 Features: [m8-v1-release.md](features/m8-v1-release.md)
 
-- [x] **51 Error pages, logs and version** (F-85, F-87): errors are friendly, and the footer shows the version.
+- [x] **51 Error pages, logs and version** (F-85, F-87): errors are friendly, and Settings, About shows the version.
 - [x] **52 Security baseline** (F-86): tests prove headers, cookies and form protection are in place.
 - [x] **53 Backup and restore** (F-80, F-81): a backup restores onto a clean machine.
 - [x] **54 Upgrade** (F-82): a new image updates an existing install and keeps its data.
@@ -128,6 +128,10 @@ Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before v1, 
 - [x] **72 Audit log** (F-106): Admin sees who changed access and who deleted what.
 - [x] **73 Dark mode** (F-107): the wiki follows the device, or what the person chose.
 - [x] **74 Export to PDF** (F-108): a page, section or space downloads as one PDF.
+- [x] **75 Text colors and highlights** (F-109): important words stand out, in light and dark.
+- [ ] **76 Attachments while editing** (F-110): files are added on the edit screen.
+- [ ] **77 Page contents** (F-111): a long page lists its headings.
+- [ ] **78 Tags** (F-112): pages about the same thing are found together.
 
 ## Later (after v1)
 
@@ -137,7 +141,6 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - Tagalog UI
 - Revision diffs
 - Recycle bin: restore soft-deleted items, purge old files
-- Tags
 - Email: password reset, notifications, watching a page
 - Links between pages, with backlinks
 - Public spaces readable without sign-in

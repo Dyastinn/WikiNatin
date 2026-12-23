@@ -26,6 +26,8 @@ public class PageContentReaderTests
     [InlineData("<form action=\"/x\"><input name=\"a\"></form>", "")]
     [InlineData("<style>body{display:none}</style><p>Hi</p>", "<p>Hi</p>")]
     [InlineData("<aside data-kind=\"tip\" class=\"x\" data-command=\"y\"><p>Hi</p></aside>", "<aside data-kind=\"tip\"><p>Hi</p></aside>")]
+    [InlineData("<p><span style=\"color:red\">a</span> <span data-color=\"red;x\">b</span> <mark>c</mark></p>", "<p>a b c</p>")]
+    [InlineData("<p data-color=\"red\"><span data-color=\"none\"><mark data-color=\"blue\" style=\"x\" class=\"y\">a</mark></span></p>", "<p><mark data-color=\"blue\">a</mark></p>")]
     [InlineData("<table style=\"width:9999px\" onclick=\"a()\"><colgroup><col></colgroup><tbody><tr><td background=\"x\">1</td></tr></tbody></table>", "<table><tbody><tr><td>1</td></tr></tbody></table>")]
     public void Dangerous_html_is_removed(string html, string expected) =>
         Assert.Equal(expected, reader.Read(html)!.Html);
@@ -37,6 +39,7 @@ public class PageContentReaderTests
     [InlineData("<p><a href=\"https://example.com/a?b=1\">web</a> <a href=\"/pages/1/x\">page</a> <a href=\"mailto:a@example.com\">mail</a></p>")]
     [InlineData("<table><tbody><tr><th colspan=\"2\" rowspan=\"1\"><p>a</p></th></tr><tr><td colspan=\"1\" rowspan=\"1\"><p>b</p></td></tr></tbody></table>")]
     [InlineData("<aside data-kind=\"warning\"><p>Careful</p><ul><li><p>one</p></li></ul></aside>")]
+    [InlineData("<p><mark data-color=\"yellow\">a <span data-color=\"red\">b</span></mark> <span data-color=\"gray\"><strong>c</strong></span></p>")]
     [InlineData("<p>a</p><img src=\"/files/12\" alt=\"The router\"><p>b</p>")]
     [InlineData("<img src=\"/files/1\" alt=\"\" width=\"5%\"><img src=\"/files/1\" alt=\"\" width=\"100%\">")]
     public void Everything_the_editor_makes_is_kept(string html) =>
@@ -49,6 +52,7 @@ public class PageContentReaderTests
     [InlineData("<aside data-kind=\"tip\">Tip</aside>after", "Tip\nafter")]
     [InlineData("<p>a<br>b</p>", "a\nb")]
     [InlineData("<p>nag-<strong>login</strong></p>", "nag-login")]
+    [InlineData("<p>pass<mark data-color=\"yellow\">wo<span data-color=\"red\">rd</span></mark></p>", "password")]
     [InlineData("<p>1 &lt; 2 &amp; 3</p>", "1 < 2 & 3")]
     [InlineData("<p>a&nbsp;  b</p>", "a b")]
     [InlineData("<p>a</p><img src=\"/files/1\" alt=\"The router\"><p>b</p>", "a\nThe router\nb")]

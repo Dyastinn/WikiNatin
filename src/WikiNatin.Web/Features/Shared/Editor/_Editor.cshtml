@@ -33,6 +33,24 @@
             </div>
         </details>
     }
+
+    async Task ShowColors(IconName icon, string label, string command, string removeCommand, string remove)
+    {
+        <details class="menu">
+            <summary class="editor-tool" data-shows="@command" title="@label" aria-label="@label">
+                <wiki-icon name="@icon" />
+                <wiki-icon name="ChevronDown" />
+            </summary>
+            <div class="menu-items editor-colors">
+                @foreach (var color in TextColors.Names)
+                {
+                    var name = Text[$"Editor.Color.{color}"].Value;
+                    <button type="button" class="menu-item editor-color" data-command="@command" data-color="@color" title="@name" aria-label="@name">A</button>
+                }
+                <button type="button" class="menu-item" data-command="@removeCommand">@remove</button>
+            </div>
+        </details>
+    }
 }
 
 @* editor.js copies the content into the textarea, which the form sends. The textarea holds raw HTML, so nobody
@@ -62,6 +80,14 @@
                     new("underline", IconName.Underline, Text["Editor.Underline"].Value),
                     new("strike", IconName.Strikethrough, Text["Editor.Strikethrough"].Value),
                     new("code", IconName.Code, Text["Editor.InlineCode"].Value));
+            }
+            <div class="editor-group">
+                @{
+                    await ShowColors(IconName.Baseline, Text["Editor.TextColor"].Value, "textColor", "removeTextColor", Text["Editor.TextColorRemove"].Value);
+                    await ShowColors(IconName.Highlighter, Text["Editor.Highlight"].Value, "highlight", "removeHighlight", Text["Editor.HighlightRemove"].Value);
+                }
+            </div>
+            @{
                 await ShowGroup(
                     new("bulletList", IconName.List, Text["Editor.BulletList"].Value),
                     new("orderedList", IconName.ListOrdered, Text["Editor.NumberedList"].Value),

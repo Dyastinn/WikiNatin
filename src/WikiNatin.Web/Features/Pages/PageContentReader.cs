@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Ganss.Xss;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -70,6 +71,20 @@ public partial class PageContentReader
             }
         }
 
+        // Only colored and highlighted text has a color, and only one of ours. The words always stay.
+        foreach (var element in body.QuerySelectorAll("span, mark, [data-color]"))
+        {
+            var isColored = element.LocalName is "span" or "mark";
+            if (!isColored)
+            {
+                element.RemoveAttribute("data-color");
+            }
+            else if (!TextColors.Names.Contains(element.GetAttribute("data-color")))
+            {
+                element.Replace([.. element.ChildNodes]);
+            }
+        }
+
         return new PageContent(body.InnerHtml, GetPlainText(body), ids);
     }
 
@@ -92,8 +107,8 @@ public partial class PageContentReader
         Replace(sanitizer.AllowedTags,
             "p", "h2", "h3", "h4", "ul", "ol", "li", "blockquote", "pre", "br", "hr",
             "aside", "table", "tbody", "tr", "th", "td",
-            "a", "code", "em", "img", "s", "strong", "u");
-        Replace(sanitizer.AllowedAttributes, "href", "src", "alt", "width", "start", "colspan", "rowspan", "data-kind");
+            "a", "code", "em", "img", "mark", "s", "span", "strong", "u");
+        Replace(sanitizer.AllowedAttributes, "href", "src", "alt", "width", "start", "colspan", "rowspan", "data-color", "data-kind");
         Replace(sanitizer.AllowedSchemes, "http", "https", "mailto");
         sanitizer.AllowedCssProperties.Clear();
         sanitizer.AllowedAtRules.Clear();

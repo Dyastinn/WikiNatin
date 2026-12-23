@@ -20,6 +20,24 @@
     --color-warning-bg: light-dark(#fffbeb, #33260c);
     --color-mark: light-dark(#fef08a, #6b5a0e);
 
+    /* Colors for text and highlights in a page (TextColors.cs). Each text color is readable on each highlight. */
+    --color-text-red: light-dark(#b42318, #fca5a5);
+    --color-text-orange: light-dark(#9a3b08, #fdba74);
+    --color-text-yellow: light-dark(#854d0e, #fde047);
+    --color-text-green: light-dark(#166534, #86efac);
+    --color-text-blue: light-dark(#1d4ed8, #93c5fd);
+    --color-text-purple: light-dark(#7328c9, #d0b3ff);
+    --color-text-pink: light-dark(#b01e63, #f9a8d4);
+    --color-text-gray: light-dark(#565e6c, #b4bac5);
+    --color-mark-red: light-dark(#fecaca, #6b2424);
+    --color-mark-orange: light-dark(#fed7aa, #6b3a12);
+    --color-mark-yellow: light-dark(#fef08a, #524509);
+    --color-mark-green: light-dark(#bbf7d0, #17502c);
+    --color-mark-blue: light-dark(#bfdbfe, #1f4377);
+    --color-mark-purple: light-dark(#e4d4ff, #4d3180);
+    --color-mark-pink: light-dark(#fbcfe8, #6b2149);
+    --color-mark-gray: light-dark(#e2e4e8, #434956);
+
     /* Covers of spaces, the same in dark, with a white icon on them */
     --color-on-cover: #ffffff;
     --color-cover-1: #a94747;

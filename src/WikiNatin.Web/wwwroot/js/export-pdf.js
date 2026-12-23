@@ -24,6 +24,13 @@ const inline = {
     code: { font: "Mono", fontSize: 9.5, background: soft },
 };
 
+// Paper is white, so these are the light ones of tokens.css, the first of the two there.
+const getColor = (token) => getComputedStyle(document.documentElement).getPropertyValue(token).match(/#[0-9a-f]{6}/i)?.[0];
+const colored = {
+    span: (color) => ({ color: getColor(`--color-text-${color}`) }),
+    mark: (color) => ({ background: getColor(`--color-mark-${color}`) }),
+};
+
 const headings = { h2: 15, h3: 12.5, h4: 11 };
 
 // An emoji, with the parts that belong to it. Inter doesn't have them.
@@ -181,8 +188,8 @@ async function writeBlocks(element, style, width, pages) {
             words.push(...write(node.data.replace(/\s+/g, " "), style));
         } else if (name === "br") {
             words.push({ text: "\n" });
-        } else if (name in inline || name === "a") {
-            const inner = await writeBlocks(node, { ...style, ...(inline[name] ?? getLink(node, pages)) }, width, pages);
+        } else if (name in inline || name in colored || name === "a") {
+            const inner = await writeBlocks(node, { ...style, ...(inline[name] ?? colored[name]?.(node.dataset.color) ?? getLink(node, pages)) }, width, pages);
             for (const block of inner) {
                 if (Array.isArray(block.text)) {
                     words.push(...block.text);

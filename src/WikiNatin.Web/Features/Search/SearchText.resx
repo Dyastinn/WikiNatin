@@ -18,6 +18,12 @@
   <data name="Search.BoxIn" xml:space="preserve">
     <value>Search in {0}</value>
   </data>
+  <data name="Search.Closest" xml:space="preserve">
+    <value>No page has all these words. These come closest:</value>
+  </data>
+  <data name="Search.ClosestIn" xml:space="preserve">
+    <value>No page in {0} has all these words. These come closest:</value>
+  </data>
   <data name="Search.Everywhere" xml:space="preserve">
     <value>Search all spaces</value>
   </data>

@@ -19,6 +19,36 @@ const Callout = Node.create({
     renderHTML: ({ HTMLAttributes }) => ["aside", HTMLAttributes, 0],
 });
 
+// Colored text is <span data-color="red">, and a highlight is <mark data-color="yellow">. Only the name of the color is
+// kept, so it is readable in light and dark. Our Tiptap file has no Mark of its own, so it comes from the bold one.
+const Mark = StarterKit.config.addExtensions.call({ options: {} }).find(({ name }) => name === "bold").constructor;
+const colorAttribute = {
+    color: {
+        parseHTML: (element) => element.dataset.color,
+        renderHTML: ({ color }) => ({ "data-color": color }),
+    },
+};
+const isOurColor = (element) => document.querySelector(`.editor-color[data-color="${CSS.escape(element.dataset.color ?? "")}"]`) !== null;
+
+const Highlight = Mark.create({
+    name: "highlight",
+    addAttributes: () => ({
+        color: { ...colorAttribute.color, parseHTML: (element) => (isOurColor(element) ? element.dataset.color : "yellow") },
+    }),
+    parseHTML: () => [{ tag: "mark" }],
+    renderHTML: ({ HTMLAttributes }) => ["mark", HTMLAttributes, 0],
+    addKeyboardShortcuts() {
+        return { "Mod-Shift-h": () => this.editor.commands.toggleMark("highlight", { color: "yellow" }) };
+    },
+});
+
+const TextColor = Mark.create({
+    name: "textColor",
+    addAttributes: () => colorAttribute,
+    parseHTML: () => [{ tag: "span[data-color]", getAttrs: (element) => isOurColor(element) && null }],
+    renderHTML: ({ HTMLAttributes }) => ["span", HTMLAttributes, 0],
+});
+
 // Outside a table these do nothing, so the keys keep their normal use there.
 const Tables = TableKit.extend({
     addKeyboardShortcuts() {
@@ -35,7 +65,7 @@ const Tables = TableKit.extend({
 });
 const newTable = { rows: 3, cols: 3, withHeaderRow: true };
 
-// What each tool does. isActive shows it as pressed, and canRun turns it off when it does nothing here.
+// What each tool does. Color is only for the tools that have one. isActive shows it as pressed, and canRun turns it off when it does nothing here.
 const isInTable = (editor) => editor.isActive("table");
 const tools = {
     undo: { run: (chain) => chain.undo(), canRun: (editor) => editor.can().undo() },
@@ -45,6 +75,10 @@ const tools = {
     underline: { run: (chain) => chain.toggleUnderline(), isActive: (editor) => editor.isActive("underline") },
     strike: { run: (chain) => chain.toggleStrike(), isActive: (editor) => editor.isActive("strike") },
     code: { run: (chain) => chain.toggleCode(), isActive: (editor) => editor.isActive("code") },
+    textColor: color("textColor"),
+    removeTextColor: { run: (chain) => chain.unsetMark("textColor") },
+    highlight: color("highlight"),
+    removeHighlight: { run: (chain) => chain.unsetMark("highlight") },
     bulletList: { run: (chain) => chain.toggleBulletList(), isActive: (editor) => editor.isActive("bulletList") },
     orderedList: { run: (chain) => chain.toggleOrderedList(), isActive: (editor) => editor.isActive("orderedList") },
     blockquote: { run: (chain) => chain.toggleBlockquote(), isActive: (editor) => editor.isActive("blockquote") },
@@ -66,6 +100,13 @@ const tools = {
     danger: callout("danger"),
     removeCallout: { run: (chain) => chain.lift("callout"), canRun: (editor) => editor.isActive("callout") },
 };
+
+function color(mark) {
+    return {
+        run: (chain, editor, color) => chain.toggleMark(mark, { color }),
+        isActive: (editor, color) => editor.isActive(mark, { color }),
+    };
+}
 
 function callout(kind) {
     return {
@@ -92,6 +133,8 @@ function start(field) {
             }),
             Tables,
             Callout,
+            Highlight, // Around the colored text, so the text keeps its color.
+            TextColor,
             Picture,
             Placeholder.configure({ placeholder: field.dataset.placeholder }),
         ],
@@ -114,10 +157,17 @@ function start(field) {
         for (const button of buttons) {
             const { isActive, canRun } = tools[button.dataset.command];
             if (isActive) {
-                button.setAttribute("aria-pressed", isActive(editor));
+                button.setAttribute("aria-pressed", isActive(editor, button.dataset.color));
             }
             if (canRun) {
                 button.disabled = !canRun(editor);
+            }
+        }
+        for (const summary of field.querySelectorAll("[data-shows]")) {
+            const { color } = editor.getAttributes(summary.dataset.shows);
+            summary.toggleAttribute("data-color", Boolean(color));
+            if (color) {
+                summary.dataset.color = color;
             }
         }
         textStyle.value = editor.getAttributes("heading").level ?? "";
@@ -126,7 +176,7 @@ function start(field) {
     for (const button of buttons) {
         button.addEventListener("click", () => {
             button.closest("details")?.removeAttribute("open");
-            tools[button.dataset.command].run(editor.chain().focus(), editor).run();
+            tools[button.dataset.command].run(editor.chain().focus(), editor, button.dataset.color).run();
         });
     }
 

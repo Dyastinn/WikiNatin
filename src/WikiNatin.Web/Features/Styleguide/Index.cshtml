@@ -147,6 +147,10 @@
     {
         <aside data-kind="@kind"><p>@Text["Styleguide.Sample"]</p></aside>
     }
+    @foreach (var color in TextColors.Names)
+    {
+        <p><span data-color="@color">@Text["Styleguide.Sample"]</span> <mark data-color="@color">@Text["Styleguide.Sample"]</mark></p>
+    }
 </div>
 
 <h2>@Text["Styleguide.Loading"]</h2>

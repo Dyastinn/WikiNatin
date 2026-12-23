@@ -29,6 +29,9 @@ public class ResultsModel(
     // Null when nothing was typed.
     public CountedList<SearchResult>? Results { get; private set; }
 
+    // False when no page has all the words, and the results have most of them.
+    public bool HasAllWords { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
         var userId = User.GetUserId()!.Value;
@@ -43,9 +46,12 @@ public class ResultsModel(
 
         if (!string.IsNullOrWhiteSpace(Words))
         {
-            Results = await searchPages.HandleAsync(
+            (Results, HasAllWords) = await searchPages.HandleAsync(
                 new SearchPagesQuery(userId, Words, PageNumber, SpaceId), cancellationToken);
-            SearchId ??= await recordSearch.HandleAsync(new RecordSearchCommand(Words, Results.Total), cancellationToken);
+
+            // Without a page that has all the words, one may be missing. An Admin sees that in the record.
+            var found = HasAllWords ? Results.Total : 0;
+            SearchId ??= await recordSearch.HandleAsync(new RecordSearchCommand(Words, found), cancellationToken);
         }
 
         return Page();

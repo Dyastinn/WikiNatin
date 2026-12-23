@@ -22,7 +22,7 @@
     <value>Everyone who can write a page can see it, also those who can’t open this page.</value>
   </data>
   <data name="Templates.How" xml:space="preserve">
-    <value>To add or change one, open a page and choose “Save as template”.</value>
+    <value>To use one, create a new page and choose it next to “Start from”. To add or change one, open a page and choose “Save as template”.</value>
   </data>
   <data name="Templates.Name" xml:space="preserve">
     <value>Name</value>

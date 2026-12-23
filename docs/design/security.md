@@ -38,7 +38,7 @@ From the OWASP File Upload rules. Every way to upload goes through `StoreFileHan
 - A failure shows only an error number. The log has the same number, with the page, item and user. In Development, .NET shows the details instead.
 - The log goes to the console: `docker compose logs app`. Times are UTC. With `LOG_FORMAT=json` in `.env`, each event is one line of JSON, for programs that collect logs.
 - Log ids, never names, emails, passwords, page text or addresses. An address can hold anything someone types.
-- The version and commit are in the footer, only for who is signed in, so strangers can't look up what is wrong with that version.
+- The version and commit are in Settings, About, only for who manages users, so others can't look up what is wrong with that version.
 
 ## Checklist for each feature
 

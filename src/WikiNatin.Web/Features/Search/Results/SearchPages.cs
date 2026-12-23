@@ -20,6 +20,9 @@ public record SearchResult(
     IReadOnlyList<TextPart> TitleParts,
     IReadOnlyList<TextPart> Snippet);
 
+// Without HasAllWords, no page has all the words, and these have most of them.
+public record SearchResults(CountedList<SearchResult> Pages, bool HasAllWords);
+
 public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader readWords, ListAboveHandler listAbove)
 {
     public const int PageSize = 20;
@@ -29,21 +32,37 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
     // Reading a whole long page again only for its snippet would make the search slow.
     private const int SnippetLength = 100_000;
 
+    // A page with fewer of the words than this share of what the best page has isn't shown.
+    private const double MinShareOfBest = 0.5;
+
     // The pages with all the words, in their newest title or text. "Words in quotes" must follow each other, -word
     // leaves pages out, and "or" finds either. A word in the title counts more than any number in the text, and a word as
-    // it was typed more than one that looks like it.
-    public async Task<CountedList<SearchResult>> HandleAsync(SearchPagesQuery query, CancellationToken cancellationToken)
+    // it was typed more than one that looks like it. When no page has all of them, the pages with most of them.
+    public async Task<SearchResults> HandleAsync(SearchPagesQuery query, CancellationToken cancellationToken)
     {
         var page = Math.Clamp(query.Page, 1, LastPage);
-        List<Found> found;
+        List<Hit> hits = [];
+        List<Found> found = [];
+        var hasAll = true;
         try
         {
             var words = await readWords.ReadAsync(Clean(query.Text), cancellationToken);
-            found = words is null ? [] : await FindAsync(query, words, page, cancellationToken);
+            if (words is not null)
+            {
+                hits = await FindAllAsync(query, words, page, cancellationToken);
+                if (hits.Count == 0 && page == 1 && words.Pieces.Count > 1)
+                {
+                    hits = await FindMostAsync(query, words, cancellationToken);
+                    hasAll = false;
+                }
+
+                found = await ReadAsync(hits, hasAll ? words.All : string.Join(" | ", words.Pieces), cancellationToken);
+            }
         }
         catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.ProgramLimitExceeded)
         {
-            found = []; // Such as 200 dashes: each one says to leave out what is after it.
+            hits = []; // Such as 200 dashes: each one says to leave out what is after it.
+            found = [];
         }
 
         if (found.Count == 0)
@@ -51,11 +70,11 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
             // Too far, for example in an old link. The first page again.
             return page > 1
                 ? await HandleAsync(query with { Page = 1 }, cancellationToken)
-                : new CountedList<SearchResult>([], 1, PageSize, 0);
+                : new SearchResults(new CountedList<SearchResult>([], 1, PageSize, 0), HasAllWords: true);
         }
 
         var sections = await listAbove.HandleAsync(new ListAboveQuery([.. found.Select(item => item.Id)]), cancellationToken);
-        return new CountedList<SearchResult>(
+        var results = new CountedList<SearchResult>(
             [.. found.Select(item => new SearchResult(
                 item.Id,
                 item.Title,
@@ -65,42 +84,81 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
                 Headline.Read(item.Snippet)))],
             page,
             PageSize,
-            found[0].Total);
+            hits[0].Total);
+        return new SearchResults(results, hasAll);
     }
 
     // Leaves out what the user can't view before counting, so not even the number says that it exists.
-    // Marking the words is slow, so that is only done for the results on this page.
-    private Task<List<Found>> FindAsync(
+    private Task<List<Hit>> FindAllAsync(
         SearchPagesQuery query, SearchedWords searched, int page, CancellationToken cancellationToken) =>
-        db.Database.SqlQuery<Found>($"""
+        db.Database.SqlQuery<Hit>($"""
+            WITH visible AS MATERIALIZED (
+                SELECT node_id FROM access_in_spaces({query.UserId}, {query.SpaceId})
+            )
+            SELECT nodes.id, (count(*) OVER ())::int AS total
+            FROM (SELECT {searched.Exact}::tsquery AS exact, {searched.All}::tsquery AS words) AS searched
+            JOIN page_search ON page_search.search_vector @@ words
+            JOIN visible ON visible.node_id = page_search.node_id
+            JOIN nodes ON nodes.id = page_search.node_id
+            ORDER BY 4 * ts_rank(page_search.search_vector, exact) + ts_rank(page_search.search_vector, words) DESC,
+                nodes.title, nodes.id
+            LIMIT {PageSize} OFFSET {(page - 1) * PageSize}
+            """).ToListAsync(cancellationToken);
+
+    // A word that few pages have says more than one such as "the", so it counts more. Twice as much in a title.
+    // Only the first results: further down they have less and less to do with the search.
+    private Task<List<Hit>> FindMostAsync(
+        SearchPagesQuery query, SearchedWords searched, CancellationToken cancellationToken) =>
+        db.Database.SqlQuery<Hit>($"""
             WITH visible AS MATERIALIZED (
                 SELECT node_id FROM access_in_spaces({query.UserId}, {query.SpaceId})
             ),
-            found AS MATERIALIZED (
-                SELECT nodes.id, nodes.title, nodes.is_private, spaces.name AS space, (count(*) OVER ())::int AS total,
-                    4 * ts_rank(page_search.search_vector, exact) + ts_rank(page_search.search_vector, words) AS rank, words
-                FROM (SELECT {searched.Exact}::tsquery AS exact, {searched.All}::tsquery AS words) AS searched
-                JOIN page_search ON page_search.search_vector @@ words
+            matches AS (
+                SELECT page_search.node_id,
+                    CASE WHEN ts_filter(page_search.search_vector, ARRAY['a'::"char"]) @@ typed.words THEN 2 ELSE 1 END AS place,
+                    count(*) OVER (PARTITION BY typed.position) AS pages
+                FROM unnest({searched.Pieces.ToArray()}) WITH ORDINALITY AS pieces (piece, position)
+                CROSS JOIN LATERAL (SELECT piece::tsquery AS words, position) AS typed
+                JOIN page_search ON page_search.search_vector @@ typed.words
                 JOIN visible ON visible.node_id = page_search.node_id
-                JOIN nodes ON nodes.id = page_search.node_id
-                JOIN spaces ON spaces.id = nodes.space_id
-                ORDER BY rank DESC, nodes.title, nodes.id
-                LIMIT {PageSize} OFFSET {(page - 1) * PageSize}
+                WHERE page_search.search_vector @@ {searched.LeftOut}::tsquery OR {searched.LeftOut} = ''
+            ),
+            scores AS (
+                SELECT node_id, sum(place * ln(((SELECT count(*) FROM visible) + 1)::float8 / pages)) AS score
+                FROM matches
+                GROUP BY node_id
             )
-            SELECT found.id, found.title, found.is_private, found.space, found.total,
-                ts_headline('simple', translate(found.title, {Headline.Real}, {Headline.Hidden}), words,
+            SELECT best.id, (count(*) OVER ())::int AS total
+            FROM (
+                SELECT nodes.id, nodes.title, scores.score, max(scores.score) OVER () AS highest
+                FROM scores
+                JOIN nodes ON nodes.id = scores.node_id
+                ORDER BY scores.score DESC, nodes.title, nodes.id
+                LIMIT {PageSize}
+            ) AS best
+            WHERE best.score >= {MinShareOfBest} * best.highest
+            ORDER BY best.score DESC, best.title, best.id
+            """).ToListAsync(cancellationToken);
+
+    // Marking the words is slow, so that is only done for the results on this page.
+    private async Task<List<Found>> ReadAsync(List<Hit> hits, string words, CancellationToken cancellationToken) =>
+        hits.Count == 0 ? [] : await db.Database.SqlQuery<Found>($"""
+            SELECT nodes.id, nodes.title, nodes.is_private, spaces.name AS space,
+                ts_headline('simple', translate(nodes.title, {Headline.Real}, {Headline.Hidden}), {words}::tsquery,
                     {Headline.TitleOptions}) AS marked_title,
-                ts_headline('simple', translate(newest.text, {Headline.Real}, {Headline.Hidden}), words,
+                ts_headline('simple', translate(newest.text, {Headline.Real}, {Headline.Hidden}), {words}::tsquery,
                     {Headline.TextOptions}) AS snippet
-            FROM found
+            FROM unnest({hits.Select(hit => hit.Id).ToArray()}) WITH ORDINALITY AS hits (id, position)
+            JOIN nodes ON nodes.id = hits.id
+            JOIN spaces ON spaces.id = nodes.space_id
             CROSS JOIN LATERAL (
                 SELECT left(plain_text, {SnippetLength}) AS text
                 FROM page_revisions
-                WHERE node_id = found.id
+                WHERE node_id = nodes.id
                 ORDER BY number DESC
                 LIMIT 1
             ) AS newest
-            ORDER BY found.rank DESC, found.title, found.id
+            ORDER BY hits.position
             """).ToListAsync(cancellationToken);
 
     // Postgres refuses a null character and half of an emoji, which cutting could leave. Slashes and < >
@@ -119,5 +177,7 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
     [GeneratedRegex(@"[\0/\\<>]")]
     private static partial Regex Separators();
 
-    private record Found(long Id, string Title, bool IsPrivate, string Space, int Total, string MarkedTitle, string Snippet);
+    private record Hit(long Id, int Total);
+
+    private record Found(long Id, string Title, bool IsPrivate, string Space, string MarkedTitle, string Snippet);
 }

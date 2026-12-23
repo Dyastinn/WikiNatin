@@ -27,7 +27,17 @@
         return;
     }
 
-    @if (space is null)
+    @if (!Model.HasAllWords)
+    {
+        <p class="page-note">
+            @(space is null ? Text["Search.Closest"] : Text["Search.ClosestIn", space])
+            @if (space is not null)
+            {
+                <text>· <a asp-page="/Search/Results/Results" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a></text>
+            }
+        </p>
+    }
+    else if (space is null)
     {
         <p class="page-note">@(Model.Results.Total == 1 ? Text["Search.OnePage"] : Text["Search.Pages", Model.Results.Total])</p>
     }

@@ -51,6 +51,30 @@
   <data name="Editor.CodeBlock" xml:space="preserve">
     <value>Code block</value>
   </data>
+  <data name="Editor.Color.blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Editor.Color.gray" xml:space="preserve">
+    <value>Gray</value>
+  </data>
+  <data name="Editor.Color.green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Editor.Color.orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Editor.Color.pink" xml:space="preserve">
+    <value>Pink</value>
+  </data>
+  <data name="Editor.Color.purple" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="Editor.Color.red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Editor.Color.yellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
   <data name="Editor.DeleteColumn" xml:space="preserve">
     <value>Delete column</value>
   </data>
@@ -80,6 +104,12 @@
   </data>
   <data name="Editor.HelpTyping" xml:space="preserve">
     <value>Line start</value>
+  </data>
+  <data name="Editor.Highlight" xml:space="preserve">
+    <value>Highlight</value>
+  </data>
+  <data name="Editor.HighlightRemove" xml:space="preserve">
+    <value>No highlight</value>
   </data>
   <data name="Editor.InlineCode" xml:space="preserve">
     <value>Code</value>
@@ -182,6 +212,12 @@
   </data>
   <data name="Editor.Table" xml:space="preserve">
     <value>Table</value>
+  </data>
+  <data name="Editor.TextColor" xml:space="preserve">
+    <value>Text color</value>
+  </data>
+  <data name="Editor.TextColorRemove" xml:space="preserve">
+    <value>Default color</value>
   </data>
   <data name="Editor.TextStyle" xml:space="preserve">
     <value>Text style</value>

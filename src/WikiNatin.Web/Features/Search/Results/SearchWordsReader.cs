@@ -4,7 +4,8 @@ using WikiNatin.Data;
 namespace WikiNatin.Web.Features.Search;
 
 // What to search for, as Postgres writes a tsquery. All also has the words that look like the typed ones, or mean the same.
-public record SearchedWords(string Exact, string All);
+// Pieces are the parts of All that a page can have, and LeftOut what it can't, or empty.
+public record SearchedWords(string Exact, string All, IReadOnlyList<string> Pieces, string LeftOut);
 
 public class SearchWordsReader(WikiDbContext db)
 {
@@ -64,7 +65,16 @@ public class SearchWordsReader(WikiDbContext db)
             """).ToListAsync(cancellationToken);
 
         var exact = Join(pieces, [.. read.Select(piece => piece.Exact)]);
-        return exact == "" ? null : new SearchedWords(exact, Join(pieces, [.. read.Select(piece => piece.All)]));
+        if (exact == "")
+        {
+            return null;
+        }
+
+        var parts = pieces.Zip(read, (piece, words) => (IsLeftOut: piece.Text.StartsWith('-'), Words: words.All))
+            .Where(part => part.Words != "")
+            .ToLookup(part => part.IsLeftOut, part => $"({part.Words})");
+        return new SearchedWords(
+            exact, Join(pieces, [.. read.Select(piece => piece.All)]), [.. parts[false]], string.Join(" & ", parts[true]));
     }
 
     // All pieces between two "or" must be there. A piece without a word, such as "!", is empty.

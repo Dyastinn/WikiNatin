@@ -135,7 +135,7 @@ public static partial class MarkdownWriter
             "br" => "\\\n",
             "a" when element.GetAttribute("href") is { } address => $"[{GetInlines(element)}]({EscapeAddress(address)})",
             "img" => $"![{Escape(element.GetAttribute("alt") ?? "")}]({EscapeAddress(element.GetAttribute("src") ?? "")})",
-            _ => GetInlines(element), // Such as underlined text, which Markdown doesn't have.
+            _ => GetInlines(element), // Such as underlined or colored text, which Markdown doesn't have.
         },
         _ => "",
     };

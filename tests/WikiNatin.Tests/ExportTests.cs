@@ -8,6 +8,7 @@ public class ExportTests
 {
     [Theory]
     [InlineData("<p>One</p><p>Two <strong>bold</strong> <em>and</em> <s>gone</s> <u>line</u></p>", "One\n\nTwo **bold** *and* ~~gone~~ line")]
+    [InlineData("<p><mark data-color=\"yellow\">a <span data-color=\"red\">b</span></mark></p>", "a b")]
     [InlineData("<h2>Steps</h2><h4>Small</h4><hr>", "## Steps\n\n#### Small\n\n---")]
     [InlineData("<ul><li><p>a</p><ul><li><p>b</p></li></ul></li><li><p>c</p></li></ul>", "- a\n  - b\n- c")]
     [InlineData("<ol start=\"9\"><li><p>a</p></li><li><p>b</p><p>more</p></li></ol>", "9. a\n10. b\n\n    more")]

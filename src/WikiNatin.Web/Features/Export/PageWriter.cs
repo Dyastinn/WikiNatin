@@ -13,12 +13,21 @@ public record ExportLinks(IReadOnlyDictionary<long, string> Pages, IReadOnlyDict
 // Writes one file of the zip.
 public static partial class PageWriter
 {
-    // Dark or light like the computer, and it needs no other file.
+    // Dark or light like the computer, and it needs no other file. The colors are the ones in tokens.css.
     private const string Style =
         "body{max-width:50rem;margin:2rem auto;padding:0 1rem;font:16px/1.6 system-ui,sans-serif}"
         + "img{max-width:100%}pre{overflow:auto;padding:1rem;border:1px solid #8886}"
         + "table{border-collapse:collapse}th,td{padding:.3rem .6rem;border:1px solid #8886}"
-        + "aside,blockquote{margin:1rem 0;padding:.1rem 1rem;border-left:4px solid #8888}:root{color-scheme:light dark}";
+        + "aside,blockquote{margin:1rem 0;padding:.1rem 1rem;border-left:4px solid #8888}:root{color-scheme:light dark}"
+        + "span[data-color]{color:var(--t)}mark{background:var(--m);color:light-dark(#1f2937,#e5e7eb)}"
+        + "[data-color=red]{--t:light-dark(#b42318,#fca5a5);--m:light-dark(#fecaca,#6b2424)}"
+        + "[data-color=orange]{--t:light-dark(#9a3b08,#fdba74);--m:light-dark(#fed7aa,#6b3a12)}"
+        + "[data-color=yellow]{--t:light-dark(#854d0e,#fde047);--m:light-dark(#fef08a,#524509)}"
+        + "[data-color=green]{--t:light-dark(#166534,#86efac);--m:light-dark(#bbf7d0,#17502c)}"
+        + "[data-color=blue]{--t:light-dark(#1d4ed8,#93c5fd);--m:light-dark(#bfdbfe,#1f4377)}"
+        + "[data-color=purple]{--t:light-dark(#7328c9,#d0b3ff);--m:light-dark(#e4d4ff,#4d3180)}"
+        + "[data-color=pink]{--t:light-dark(#b01e63,#f9a8d4);--m:light-dark(#fbcfe8,#6b2149)}"
+        + "[data-color=gray]{--t:light-dark(#565e6c,#b4bac5);--m:light-dark(#e2e4e8,#434956)}";
 
     // The images in the text that are in the zip are added to usedFiles.
     public static string WritePage(
