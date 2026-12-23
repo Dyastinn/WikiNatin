@@ -11,6 +11,7 @@
     {
         <h1>@Text["Search.Title"]</h1>
         <p class="empty">@Text["Search.TypeWords"]</p>
+        <p class="page-note">@Text["Search.Kept"]</p>
         return;
     }
 
@@ -26,6 +27,7 @@
             <li>@Text["Search.FewerWords"]</li>
             <li>@Text["Search.Quotes"]</li>
         </ul>
+        <p class="page-note">@Text["Search.Kept"]</p>
         return;
     }
 
@@ -44,7 +46,7 @@
         @foreach (var item in Model.Results.Items)
         {
             <li>
-                <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")">
+                <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")" asp-route-search="@Model.SearchId">
                     <wiki-icon name="FileText" />
                     <span class="row-text">
                         <span class="row-title"><wiki-highlight parts="item.TitleParts" />@if (item.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span>
@@ -56,7 +58,8 @@
         }
     </ul>
     @{
-        var search = $"&q={Uri.EscapeDataString(Model.Words!)}{(space is null ? "" : $"&space={Model.SpaceId}")}";
+        var search = $"&q={Uri.EscapeDataString(Model.Words!)}{(space is null ? "" : $"&space={Model.SpaceId}")}&search={Model.SearchId}";
     }
     <partial name="Components/_Pager" model="new Pager(Model.Results.Page, Model.Results.Page < Model.Results.PageCount, search)" />
+    <p class="page-note">@Text["Search.Kept"]</p>
 </div>

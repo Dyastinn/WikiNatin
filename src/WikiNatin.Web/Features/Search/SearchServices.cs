@@ -6,6 +6,11 @@ public static class SearchServices
         .AddScoped<GetSearchPlaceHandler>()
         .AddScoped<SearchWordsReader>()
         .AddScoped<SearchPagesHandler>()
+        .AddScoped<RecordSearchHandler>()
+        .AddScoped<RecordOpenedHandler>()
+        .AddScoped<ListSearchesHandler>()
+        .AddScoped<ExportSearchesHandler>()
+        .AddScoped<DeleteSearchHandler>()
         .AddScoped<GetVariantsHandler>()
         .AddScoped<SaveVariantsHandler>();
 }

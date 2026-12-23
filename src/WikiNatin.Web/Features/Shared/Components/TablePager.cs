@@ -1,11 +1,13 @@
 namespace WikiNatin.Web.Features.Shared;
 
 // What _TablePager.cshtml needs: how many there are, and links to the other pages. Words and the size stay in those links.
-public record TablePager(CountedList List, string? Words)
+// Show is another choice on the page that stays, as ?show=.
+public record TablePager(CountedList List, string? Words, string? Show = null)
 {
     public string GetLink(int page)
     {
         var link = $"?p={page}&size={TableSize.ToValue(List.Size)}";
+        link = Show is null ? link : $"{link}&show={Uri.EscapeDataString(Show)}";
         return string.IsNullOrWhiteSpace(Words) ? link : $"{link}&q={Uri.EscapeDataString(Words)}";
     }
 

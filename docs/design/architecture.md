@@ -21,7 +21,7 @@ src/
       Comments/         on a page
       Templates/        texts to start a new page with
       Shortcuts/        favorites, recently viewed
-      Search/           search box, results, words that mean the same
+      Search/           search box, results, words that mean the same, what people searched for
       Ask/              AI search UI (optional module)
       Accounts/         setup, sign-in, own name, picture and password
       Users/, Roles/    managed by Admin, or a role that can

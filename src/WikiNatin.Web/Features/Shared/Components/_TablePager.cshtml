@@ -18,6 +18,10 @@
             {
                 <input type="hidden" name="q" value="@Model.Words">
             }
+            @if (Model.Show is not null)
+            {
+                <input type="hidden" name="show" value="@Model.Show">
+            }
             <label>
                 @Text["App.Show"]
                 <select name="size" class="field-input" data-submit-on-change>

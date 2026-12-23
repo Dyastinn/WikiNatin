@@ -849,6 +849,45 @@ namespace WikiNatin.Data.Migrations
                     b.ToTable("files", (string)null);
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.SearchRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("FoundCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("found_count");
+
+                    b.Property<long?>("OpenedPageId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("opened_page_id");
+
+                    b.Property<DateOnly>("SearchedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("searched_on");
+
+                    b.Property<string>("Words")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("words");
+
+                    b.HasKey("Id")
+                        .HasName("pk_search_records");
+
+                    b.HasIndex("OpenedPageId")
+                        .HasDatabaseName("ix_search_records_opened_page_id");
+
+                    b.HasIndex("SearchedOn")
+                        .HasDatabaseName("ix_search_records_searched_on");
+
+                    b.HasIndex("Words")
+                        .HasDatabaseName("ix_search_records_words");
+
+                    b.ToTable("search_records", (string)null);
+                });
+
             modelBuilder.Entity("WikiNatin.Data.User", b =>
                 {
                     b.Property<long>("Id")
@@ -1188,6 +1227,17 @@ namespace WikiNatin.Data.Migrations
                         .HasConstraintName("fk_page_views_users_user_id");
 
                     b.Navigation("Node");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.SearchRecord", b =>
+                {
+                    b.HasOne("WikiNatin.Data.Node", "OpenedPage")
+                        .WithMany()
+                        .HasForeignKey("OpenedPageId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_search_records_nodes_opened_page_id");
+
+                    b.Navigation("OpenedPage");
                 });
 
             modelBuilder.Entity("WikiNatin.Data.PageSearch", b =>

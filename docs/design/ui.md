@@ -28,7 +28,7 @@ After something is saved, created or deleted, a short message says so on the nex
 ## Screen sizes
 
 - Phones first: plain blocks that stack, wrapping rows, and widths that shrink. Add a media query only when that isn't enough.
-- The main menu is a bar at the top on every screen: Spaces, Settings (for Admin and who manages users), the search box and the account; Ask later. Below 768px the search box has its own row. The left side shows the tree of the open space. In Settings it lists Users and Roles, and for Admin also Files, Templates and Search.
+- The main menu is a bar at the top on every screen: Spaces, Settings (for Admin and who manages users), the search box and the account; Ask later. Below 768px the search box has its own row. The left side shows the tree of the open space. In Settings it lists Users and Roles, and for Admin also Files, Templates, Search and Searches.
 - The tree shows on the pages of a space, section and page, not on forms or while writing. On phones a button in the top bar slides it in. It shows up to 50 items per level, then a "More…" link, and always the page you are on. Sections you opened stay open on the next page: `sidebar.js` keeps up to 50 of them in a cookie, which the server reads.
 - What you can do on a page is in the **Actions** panel, right of the content: a page fills it with `@section Actions` and `wiki-button="Action"`. It stays in view while scrolling. Below 1080px a button in the top bar opens it. Buttons that belong to a form, such as Save, stay with the form.
 - The page column, forms and windows grow with the screen.

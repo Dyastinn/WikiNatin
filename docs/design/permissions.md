@@ -18,6 +18,7 @@ D2:
 | Create spaces | Admin, or a role that can |
 | Manage users and roles | Admin, or a role that can (D16) |
 | Choose what a role can open and do, on its page | Admin |
+| See, download and delete what people searched for | Admin |
 | Save a page as a template, which everyone who can edit somewhere can use | Admin |
 | Change the upload limits and the words that mean the same | Admin |
 

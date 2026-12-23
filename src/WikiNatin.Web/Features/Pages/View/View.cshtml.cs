@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Features.Comments;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
+using WikiNatin.Web.Features.Search;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Shortcuts;
@@ -14,11 +15,16 @@ namespace WikiNatin.Web.Features.Pages;
 public class ViewModel(
     GetPageHandler getPage, GetPathHandler getPath, GetTreeHandler getTree, GetPlaceHandler getPlace,
     CanEditSomewhereHandler canEditSomewhere, ListFilesHandler listFiles, IsFavoriteHandler isFavorite,
-    RecordViewHandler recordView, ListCommentsHandler listComments) : PageModel
+    RecordViewHandler recordView, ListCommentsHandler listComments, RecordOpenedHandler recordOpened)
+    : PageModel
 {
     // The page of the comments, as ?c=2.
     [BindProperty(SupportsGet = true, Name = "c")]
     public int CommentsPageNumber { get; set; } = 1;
+
+    // Set in the links of search results.
+    [BindProperty(SupportsGet = true, Name = "search")]
+    public Guid? SearchId { get; set; }
 
     public PagedList<CommentSummary> Comments { get; private set; } = null!;
 
@@ -47,6 +53,13 @@ public class ViewModel(
         if (details is null || place is null)
         {
             return NotFound();
+        }
+
+        // Then to the address without it, because people copy that to share the page.
+        if (SearchId is not null)
+        {
+            await recordOpened.HandleAsync(new RecordOpenedCommand(SearchId.Value, id), cancellationToken);
+            return RedirectToPage("/Pages/View/View", new { id, slug = Slug.From(details.Title, "page"), search = (Guid?)null });
         }
 
         Details = details;

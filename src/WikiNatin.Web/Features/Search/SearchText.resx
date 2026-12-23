@@ -84,4 +84,49 @@
   <data name="Search.WordNotValid" xml:space="preserve">
     <value>“{0}” can’t be used. Use words with only letters and numbers, or a hyphen between letters.</value>
   </data>
+  <data name="Search.Kept" xml:space="preserve">
+    <value>Searches are kept for a year, without your name, to see which pages are missing.</value>
+  </data>
+  <data name="Search.Record" xml:space="preserve">
+    <value>Searches</value>
+  </data>
+  <data name="Search.RecordAbout" xml:space="preserve">
+    <value>What people searched for in the last year, without their names. It shows which pages are missing and which words search doesn’t know.</value>
+  </data>
+  <data name="Search.RecordDeleted" xml:space="preserve">
+    <value>The search was deleted.</value>
+  </data>
+  <data name="Search.RecordDeleteNamed" xml:space="preserve">
+    <value>Delete {0}</value>
+  </data>
+  <data name="Search.RecordNothing" xml:space="preserve">
+    <value>Found nothing</value>
+  </data>
+  <data name="Search.RecordNotOpened" xml:space="preserve">
+    <value>Nothing opened</value>
+  </data>
+  <data name="Search.RecordOpened" xml:space="preserve">
+    <value>Page opened</value>
+  </data>
+  <data name="Search.RecordCount" xml:space="preserve">
+    <value>Times</value>
+  </data>
+  <data name="Search.RecordExport" xml:space="preserve">
+    <value>Export to CSV</value>
+  </data>
+  <data name="Search.RecordFilter" xml:space="preserve">
+    <value>Find a search</value>
+  </data>
+  <data name="Search.RecordLast" xml:space="preserve">
+    <value>Last searched</value>
+  </data>
+  <data name="Search.RecordPage" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="Search.RecordResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Search.RecordWords" xml:space="preserve">
+    <value>Words</value>
+  </data>
 </root>

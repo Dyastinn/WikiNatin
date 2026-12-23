@@ -4,7 +4,7 @@
 @* Above a new page: links that open it again, filled in. *@
 @if (Model.Templates.Count > 0)
 {
-    <nav class="actions template-choice" aria-label="@Text["Templates.StartFrom"]">
+    <nav class="actions choices" aria-label="@Text["Templates.StartFrom"]">
         <span>@Text["Templates.StartFrom"]</span>
         @foreach (var template in Model.Templates)
         {

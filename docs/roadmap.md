@@ -145,6 +145,7 @@ Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before mile
 - [x] **68 Comments** (F-102): people can say something about a page.
 - [x] **69 Export** (F-103): a page, section or space becomes a zip of HTML or Markdown.
 - [x] **70 Virus scan** (F-104): ClamAV can check every upload.
+- [x] **71 Search record** (F-105): Admin sees what people search for and don't find.
 
 ## Later (after v1)
 

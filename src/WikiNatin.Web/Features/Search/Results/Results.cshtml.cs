@@ -6,7 +6,8 @@ using WikiNatin.Web.Infrastructure;
 namespace WikiNatin.Web.Features.Search;
 
 // The search box is in the top bar, on every page (_Layout.cshtml).
-public class ResultsModel(GetSearchPlaceHandler getPlace, SearchPagesHandler searchPages) : PageModel
+public class ResultsModel(
+    GetSearchPlaceHandler getPlace, SearchPagesHandler searchPages, RecordSearchHandler recordSearch) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "q")]
     public string? Words { get; set; }
@@ -18,6 +19,10 @@ public class ResultsModel(GetSearchPlaceHandler getPlace, SearchPagesHandler sea
     // Only the pages of this space. Without it, all spaces.
     [BindProperty(SupportsGet = true, Name = "space")]
     public long? SpaceId { get; set; }
+
+    // The recorded search, as ?search=. The next page of the results has it already, so it isn't counted again.
+    [BindProperty(SupportsGet = true, Name = "search")]
+    public Guid? SearchId { get; set; }
 
     public SearchPlace? Place { get; private set; }
 
@@ -40,6 +45,7 @@ public class ResultsModel(GetSearchPlaceHandler getPlace, SearchPagesHandler sea
         {
             Results = await searchPages.HandleAsync(
                 new SearchPagesQuery(userId, Words, PageNumber, SpaceId), cancellationToken);
+            SearchId ??= await recordSearch.HandleAsync(new RecordSearchCommand(Words, Results.Total), cancellationToken);
         }
 
         return Page();
