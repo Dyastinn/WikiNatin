@@ -3,23 +3,19 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Shortcuts;
-using WikiNatin.Web.Features.Spaces;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features;
 
+// What someone comes back to: their favorites, what they opened last, and what is shared with them. The spaces have a page
+// of their own (Spaces/List).
 public class IndexModel(
     DatabaseStatus database,
-    ListSpacesHandler listSpaces,
     ListSharedHandler listShared,
     ListFavoritesHandler listFavorites,
     ListRecentHandler listRecent) : PageModel
 {
-    // In the address as ?p=2, because Razor Pages uses the name "page" itself.
-    [BindProperty(SupportsGet = true, Name = "p")]
-    public int PageNumber { get; set; } = 1;
-
-    // The page of the second list, as ?s=2.
+    // The page of what is shared, as ?s=2.
     [BindProperty(SupportsGet = true, Name = "s")]
     public int SharedPageNumber { get; set; } = 1;
 
@@ -27,8 +23,8 @@ public class IndexModel(
     [BindProperty(SupportsGet = true, Name = "f")]
     public int FavoritesPageNumber { get; set; } = 1;
 
-    // Null when the database is not ready.
-    public PagedList<SpaceCard>? List { get; private set; }
+    // If the database is. Without it, there is nothing else to show.
+    public bool IsReady { get; private set; }
 
     // What the user can open inside something they can't open.
     public PagedList<SharedItem> Shared { get; private set; } = null!;
@@ -40,10 +36,10 @@ public class IndexModel(
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        if (await database.IsReadyAsync(cancellationToken))
+        IsReady = await database.IsReadyAsync(cancellationToken);
+        if (IsReady)
         {
             var userId = User.GetUserId()!.Value;
-            List = await listSpaces.HandleAsync(new ListSpacesQuery(userId, PageNumber), cancellationToken);
             Shared = await listShared.HandleAsync(new ListSharedQuery(userId, SharedPageNumber), cancellationToken);
             Favorites = await listFavorites.HandleAsync(new ListFavoritesQuery(userId, FavoritesPageNumber), cancellationToken);
             Recent = await listRecent.HandleAsync(new ListRecentQuery(userId), cancellationToken);

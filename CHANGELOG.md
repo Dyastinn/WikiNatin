@@ -13,7 +13,7 @@ The first version, on the way to 1.0:
 - Export of a page, section or space, as HTML or Markdown.
 - Comments on pages.
 - Templates to start a new page from.
-- A home page with your favorites and the pages you opened last.
+- A home page with your favorites and the pages you opened last, next to a page with all spaces.
 - Accounts, roles, and access for each space, section and page.
 - Search that also finds misspelled words, Taglish short forms and words that mean the same.
 - Install, upgrade, backup and restore ([docs/install.md](docs/install.md)).

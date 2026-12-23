@@ -6,7 +6,8 @@ How a person moves through WikiNatin today. Update this file when a step adds or
 
 ```mermaid
 flowchart TD
-    Home["Home: all spaces"]
+    Home["Home: favorites, recently viewed, shared with you"]
+    Spaces["Spaces: all of them"]
     NewSpace["New space"]
     Space["Space: its sections and pages"]
     NewSection["New section"]
@@ -22,13 +23,15 @@ flowchart TD
     Old["Old version: read"]
     DeletePage{"Delete this page?"}
 
-    Home -->|New space| NewSpace
+    Home -->|Spaces| Spaces
+    Home -->|Open a page| Page
+    Spaces -->|New space| NewSpace
     NewSpace -->|Save| Space
-    Home -->|Open a space| Space
+    Spaces -->|Open a space| Space
     Space -->|Edit| EditSpace
     EditSpace -->|Save| Space
     Space -->|Delete| DeleteSpace
-    DeleteSpace -->|Yes| Home
+    DeleteSpace -->|Yes| Spaces
     DeleteSpace -->|Cancel| Space
     Space -->|New page| NewPage
     NewPage -->|Save| Page
@@ -107,7 +110,8 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Search, in Settings, for Admin: words that mean the same | `/settings/search` |
 | Access, needs manage | `/access?space={id}`, or `/access?item={id}` for a section or page |
 | Setup, only until the first account exists | `/setup` |
-| Home, with the spaces someone can view, and what is shared with them inside others | `/`, with `?s=` for more shared items |
+| Home, with someone's favorites, what they opened last, and what is shared with them inside places they can't view | `/`, with `?f=` for more favorites and `?s=` for more shared items |
+| Spaces someone can view | `/spaces`, with `?p=` for more |
 | Search in the pages someone can view, from the box in the top bar | `/search?q={words}`, with `&space={id}` for only one space and `&p=` for more |
 | Page not found, not allowed, or something failed. Shown at the address someone asked for | `/error` (only used by the app itself) |
 | New space, for Admin and roles that can create spaces | `/spaces/new` |

@@ -429,6 +429,10 @@
     --icon: url("../icons/history.svg");
 }
 
+.icon-house {
+    --icon: url("../icons/house.svg");
+}
+
 .icon-image {
     --icon: url("../icons/image.svg");
 }
@@ -2510,8 +2514,26 @@ kbd {
     }
 }
 
-/* The menu goes on a second row, so the actions go next to the name. */
+/* The menu goes on a second row, so the actions and the account go next to the name. */
 @media (max-width: 480px) {
+    .nav {
+        order: 1;
+        flex-basis: 100%;
+        gap: 0;
+    }
+
+    .nav-item {
+        padding-inline: 8px;
+    }
+
+    .nav-item[aria-current]::before {
+        inset-inline: 8px;
+    }
+
+    .shell:has(.page-actions .button) .account-menu {
+        margin-left: 0;
+    }
+
     .shell:has(.page-actions .button) .topbar > [popovertarget="actions"] {
         order: 0;
         margin-left: auto;

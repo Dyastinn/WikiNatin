@@ -20,6 +20,7 @@ public enum IconName
     Folder,
     GripVertical,
     History,
+    House,
     Image,
     Info,
     Italic,

@@ -139,11 +139,12 @@ public class HiddenContentTests(PostgresFixture postgres) : IClassFixture<Postgr
     }
 
     [Fact]
-    public async Task Home_shows_nothing_without_a_role_and_says_why()
+    public async Task Home_and_spaces_show_nothing_without_a_role_and_say_why()
     {
-        var html = await cora.GetStringAsync("/");
+        AssertShowsNothingOf(await cora.GetStringAsync("/"), "/", Names);
+        var html = await cora.GetStringAsync("/spaces");
 
-        AssertShowsNothingOf(html, "/", Names);
+        AssertShowsNothingOf(html, "/spaces", Names);
         Assert.Contains("Ask an Admin", html);
         Assert.DoesNotContain("href=\"/spaces/new\"", html);
     }
@@ -163,8 +164,8 @@ public class HiddenContentTests(PostgresFixture postgres) : IClassFixture<Postgr
             .ExecuteUpdateAsync(set => set.SetProperty(revision => revision.AuthorId, (long?)null)), _ => 0);
 
         Assert.Contains("1 item<", await cora.GetStringAsync($"/spaces/{ids["Network"]}"));
-        Assert.Contains("Test user · ", await admin.GetStringAsync("/"));
-        Assert.DoesNotContain("Test user · ", await cora.GetStringAsync("/"));
+        Assert.Contains("Test user · ", await admin.GetStringAsync("/spaces"));
+        Assert.DoesNotContain("Test user · ", await cora.GetStringAsync("/spaces"));
     }
 
     [Fact]
@@ -215,7 +216,7 @@ public class HiddenContentTests(PostgresFixture postgres) : IClassFixture<Postgr
 
         await ChangeAsync(db => db.Roles.Where(item => item.Id == role)
             .ExecuteUpdateAsync(set => set.SetProperty(item => item.CanCreateSpaces, true)), _ => 0);
-        Assert.Contains("href=\"/spaces/new\"", await cora.GetStringAsync("/"));
+        Assert.Contains("href=\"/spaces/new\"", await cora.GetStringAsync("/spaces"));
         var made = await cora.SubmitFormAsync("/spaces/new", ("Form.Name", "Mine"));
 
         Assert.Equal(HttpStatusCode.OK, made.StatusCode);

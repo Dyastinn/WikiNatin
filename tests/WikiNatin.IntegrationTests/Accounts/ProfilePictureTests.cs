@@ -35,7 +35,7 @@ public class ProfilePictureTests(PostgresFixture postgres) : IClassFixture<Postg
 
         Assert.Contains("Profile saved", await response.Content.ReadAsStringAsync());
         var picture = await GetPictureAsync(admin);
-        foreach (var address in new[] { "/", $"/pages/{page}", $"/pages/history/{page}", "/users" })
+        foreach (var address in new[] { "/spaces", $"/pages/{page}", $"/pages/history/{page}", "/users" })
         {
             // Once in the account menu, once on what they wrote or in the list.
             var html = await admin.GetStringAsync(address);

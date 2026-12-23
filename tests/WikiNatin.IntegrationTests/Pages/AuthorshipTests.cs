@@ -46,7 +46,7 @@ public class AuthorshipTests(PostgresFixture postgres) : IClassFixture<PostgresF
         Assert.Contains("Last edited by Cora &lt;b&gt;", await client.GetStringAsync($"/pages/{page}"));
         Assert.Matches("(?s)Saved by Cora &lt;b&gt;.*Saved by Test user.*Saved by Unknown",
             await client.GetStringAsync($"/pages/history/{page}"));
-        var home = await client.GetStringAsync("/");
+        var home = await client.GetStringAsync("/spaces");
         Assert.Contains("Cora &lt;b&gt;", home);
         Assert.Matches("class=\"avatar cover-[1-8]\"[^>]*>C<", home);
 
@@ -76,7 +76,7 @@ public class AuthorshipTests(PostgresFixture postgres) : IClassFixture<PostgresF
 
         Assert.Contains("Last edited by Unknown", html);
         Assert.Single(Regex.Matches(html, "class=\"avatar")); // Only in the account menu.
-        Assert.Single(Regex.Matches(await client.GetStringAsync("/"), "class=\"avatar"));
+        Assert.Single(Regex.Matches(await client.GetStringAsync("/spaces"), "class=\"avatar"));
     }
 
     [Fact]
