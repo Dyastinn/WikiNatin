@@ -147,6 +147,7 @@ Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before mile
 - [x] **70 Virus scan** (F-104): ClamAV can check every upload.
 - [x] **71 Search record** (F-105): Admin sees what people search for and don't find.
 - [x] **72 Audit log** (F-106): Admin sees who changed access and who deleted what.
+- [x] **73 Dark mode** (F-107): the wiki follows the device, or what the person chose.
 
 ## Later (after v1)
 
@@ -161,6 +162,5 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - Email: password reset, notifications, watching a page
 - Links between pages, with backlinks
 - Public spaces readable without sign-in
-- Dark mode (cheap thanks to `tokens.css`)
 - Import from BookStack
 - REST API with tokens

@@ -1,3 +1,4 @@
+@using WikiNatin.Web.Features.Accounts
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Infrastructure
 @{
@@ -16,7 +17,7 @@
     var sidebarName = isInSettings ? Text["App.Settings"] : Text["Sections.Tree"];
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="@(Theme.Read(Context.Request) ?? "device")">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

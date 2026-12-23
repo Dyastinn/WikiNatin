@@ -60,6 +60,13 @@ public class SettingsModel(
         return RedirectToPage();
     }
 
+    public IActionResult OnPostTheme(string? theme)
+    {
+        Theme.Save(Response, theme);
+        this.ShowMessage("Accounts.ThemeSaved");
+        return RedirectToPage();
+    }
+
     public async Task<IActionResult> OnPostPasswordAsync(
         [Bind(Prefix = nameof(Form))] PasswordForm form, CancellationToken cancellationToken)
     {

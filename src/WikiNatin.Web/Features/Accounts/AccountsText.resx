@@ -108,4 +108,22 @@
   <data name="Accounts.TooLong" xml:space="preserve">
     <value>Use up to {1} characters.</value>
   </data>
+  <data name="Accounts.Theme" xml:space="preserve">
+    <value>Light or dark</value>
+  </data>
+  <data name="Accounts.ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Accounts.ThemeDevice" xml:space="preserve">
+    <value>Same as this device</value>
+  </data>
+  <data name="Accounts.ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Accounts.ThemeNote" xml:space="preserve">
+    <value>Only for this browser. Your other devices keep their own.</value>
+  </data>
+  <data name="Accounts.ThemeSaved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
 </root>
