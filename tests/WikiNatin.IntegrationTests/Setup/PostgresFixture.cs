@@ -17,9 +17,9 @@ public class PostgresFixture
     // The app with its own empty database, once all tables exist. Its clients are
     // signed in as an Admin, unless a test is about setup.
     public async Task<TestApp> StartAppAsync(
-        bool isSetUp = true, string environment = "Development", string? publicAddress = null)
+        bool isSetUp = true, string environment = "Development", string? publicAddress = null, string? scanner = null)
     {
-        var app = new TestApp(await CreateDatabaseAsync(), environment, publicAddress);
+        var app = new TestApp(await CreateDatabaseAsync(), environment, publicAddress, scanner);
         await using var scope = app.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<DatabaseStatus>();
 

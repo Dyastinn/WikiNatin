@@ -21,6 +21,7 @@ public static class FileServices
 
         return services
             .AddSingleton<FileStore>()
+            .AddSingleton<VirusScanner>()
             .AddScoped<ListFilesHandler>()
             .AddScoped<GetFileHandler>()
             .AddScoped<ListStoredFilesHandler>()

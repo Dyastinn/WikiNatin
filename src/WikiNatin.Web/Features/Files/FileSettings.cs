@@ -12,4 +12,8 @@ public class FileSettings
     // Protects the server: an Admin can't allow bigger files than this.
     [Range(1, 1000)]
     public int MaxMegabytes { get; set; } = 100;
+
+    // Where ClamAV checks uploads for viruses, such as scan:3310. Without it, they are not checked.
+    [RegularExpression(@".+:[0-9]{1,5}")]
+    public string? ScannerAddress { get; set; }
 }

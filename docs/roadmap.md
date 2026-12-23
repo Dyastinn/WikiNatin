@@ -143,7 +143,8 @@ Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before mile
 - [x] **66 Favorites and recently viewed** (F-100): the home page leads back to what you use.
 - [x] **67 Page templates** (F-101): a new page can start from a text that an Admin saved.
 - [x] **68 Comments** (F-102): people can say something about a page.
-- [ ] **69 Export** (F-103): a page, section or space becomes a zip of HTML or Markdown.
+- [x] **69 Export** (F-103): a page, section or space becomes a zip of HTML or Markdown.
+- [x] **70 Virus scan** (F-104): ClamAV can check every upload.
 
 ## Later (after v1)
 
@@ -162,4 +163,3 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - Dark mode (cheap thanks to `tokens.css`)
 - Import from BookStack
 - REST API with tokens
-- Virus scan of uploads (ClamAV), the one part of the OWASP upload rules we don't do yet

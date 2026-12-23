@@ -21,11 +21,16 @@ public enum StoreFileStatus
     AnimatedNotAllowed,
     TooManyFiles,
     NotAnImage,
+    Infected,
+
+    // The virus scanner didn't answer.
+    NotScanned,
 }
 
 public record StoreFileResult(StoreFileStatus Status, long FileId = 0);
 
-public class StoreFileHandler(WikiDbContext db, FileStore store, ILogger<StoreFileHandler> logger)
+public class StoreFileHandler(
+    WikiDbContext db, FileStore store, VirusScanner scanner, ILogger<StoreFileHandler> logger)
 {
     public async Task<StoreFileResult> HandleAsync(StoreFileCommand command, CancellationToken cancellationToken)
     {
@@ -50,6 +55,13 @@ public class StoreFileHandler(WikiDbContext db, FileStore store, ILogger<StoreFi
         if (command.MaxSide is not null && !FileType.IsImage(extension))
         {
             return new StoreFileResult(StoreFileStatus.NotAnImage);
+        }
+
+        // Before anything else opens it.
+        var scan = await scanner.ScanAsync(command.Content, cancellationToken);
+        if (scan != ScanResult.Clean)
+        {
+            return new StoreFileResult(scan == ScanResult.Infected ? StoreFileStatus.Infected : StoreFileStatus.NotScanned);
         }
 
         var (problem, content) = await CheckContentAsync(extension, command.Content, command.MaxSide, cancellationToken);

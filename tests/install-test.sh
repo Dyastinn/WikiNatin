@@ -28,6 +28,8 @@ create_env() { # folder, port, port of the database
         "$1" "$$" "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')" "$2" "$3" > "$work/$1/.env"
 }
 
+# Reads everything. "grep -q" stops at the first match, and then curl fails because nobody listens.
+shows() { grep "$1" > /dev/null; }
 browser() { curl -sS --fail -L -b "$work/cookies" -c "$work/cookies" "$@"; }
 send() { # address, then the fields
     local address=$1 token
@@ -66,7 +68,7 @@ send "$one/spaces/new" --form-string "Form.Name=Network"
 send "$one/pages/new/1" --form-string "Form.Title=Router" --form-string "Form.Html=<p>Restart it with care</p>"
 echo "The plan" > "$work/plan.txt"
 send "$one/pages/attach/1" -F "Upload=@$work/plan.txt"
-browser "$one/pages/1" | grep -q "Restart it with care" || fail "the page was not saved"
+browser "$one/pages/1" | shows "Restart it with care" || fail "the page was not saved"
 [ "$(browser "$one/files/1")" = "The plan" ] || fail "the file was not saved"
 
 if [ -n "$from" ]; then
@@ -74,7 +76,7 @@ if [ -n "$from" ]; then
     find "$work/one" -mindepth 1 -maxdepth 1 ! -name .env -exec rm -rf {} +
     copy_current "$work/one"
     (cd "$work/one" && docker compose up -d --build --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "the upgrade does not start"; }
-    browser "$one/pages/1" | grep -q "Restart it with care" || fail "the page is gone, or the user was signed out"
+    browser "$one/pages/1" | shows "Restart it with care" || fail "the page is gone, or the user was signed out"
     [ "$(browser "$one/files/1")" = "The plan" ] || fail "the file is gone"
 fi
 
@@ -97,9 +99,9 @@ grep -q '^page_revisions|1$' "$work/one.txt" && grep -q ' \./' "$work/one.txt" |
 diff "$work/one.txt" "$work/two.txt" || fail "the restored wiki is different"
 rm "$work/cookies"
 send "$two/signin" --form-string "Form.Email=ana@example.com" --form-string "Form.Password=correct horse battery"
-browser "$two/pages/1" | grep -q "Restart it with care" || fail "the restored page"
+browser "$two/pages/1" | shows "Restart it with care" || fail "the restored page"
 [ "$(browser "$two/files/1")" = "The plan" ] || fail "the restored file"
-browser "$two/search?q=restrat" | grep -q "Router" || fail "searching in the restored wiki"
+browser "$two/search?q=restrat" | shows "Router" || fail "searching in the restored wiki"
 
 step "Refuse to replace a wiki by accident"
 if "$work/two/restore.sh" "$backup" > "$work/log" 2>&1; then fail "it was replaced"; fi
@@ -123,9 +125,26 @@ rm "$work/cookies"
 token=$(https_browser "$secure/signin" | grep -o '__RequestVerificationToken"[^>]* value="[^"]*' | head -n 1 | sed 's/.*value="//')
 https_browser "$secure/signin" --form-string "__RequestVerificationToken=$token" \
     --form-string "Form.Email=ana@example.com" --form-string "Form.Password=correct horse battery" > /dev/null
-https_browser "$secure/pages/1" | grep -q "Restart it with care" || fail "signing in with HTTPS"
+https_browser "$secure/pages/1" | shows "Restart it with care" || fail "signing in with HTTPS"
 awk -F '\t' '$6 == "wikinatin-sign-in" && $4 == "TRUE" { found = 1 } END { exit !found }' "$work/cookies" || fail "the cookie is not only for HTTPS"
 [ "$(https_browser -o /dev/null -w '%{url_effective}' "http://wiki.example.com:18080/")" = "$secure/" ] || fail "http:// does not go to https://"
+
+step "Scan uploads for viruses"
+sed -i 's/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=https,scan/' "$work/two/.env"
+echo 'CLAMAV_ADDRESS=scan:3310' >> "$work/two/.env"
+(cd "$work/two" && docker compose up -d --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; (cd "$work/two" && docker compose logs scan | tail -n 30); fail "it does not start with the virus scanner"; }
+https_upload() { # file
+    local token
+    token=$(https_browser "$secure/pages/attach/1" | grep -o '__RequestVerificationToken"[^>]* value="[^"]*' | head -n 1 | sed 's/.*value="//')
+    https_browser "$secure/pages/attach/1" --form-string "__RequestVerificationToken=$token" -F "Upload=@$1"
+}
+# The harmless test file that every virus scanner reports. In two parts, so this script isn't reported itself.
+printf '%s%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-' 'ANTIVIRUS-TEST-FILE!$H+H*' > "$work/virus.txt"
+https_upload "$work/virus.txt" | shows "found something harmful" || fail "a virus was not reported"
+echo "Clean" > "$work/clean.txt"
+https_upload "$work/clean.txt" | shows "clean.txt" || fail "a clean file was refused"
+if https_browser "$secure/pages/1" | shows "virus.txt"; then fail "a virus was added"; fi
+(cd "$work/two" && docker compose exec -T scan grep -Eq '^StreamMaxLength 100M' /etc/clamav/clamd.conf) || fail "the scanner has another size limit"
 
 step "Refuse a wrong certificate setting"
 sed -i 's/^HTTPS_CERTIFICATE=.*/HTTPS_CERTIFICATE=wrong/' "$work/two/.env"

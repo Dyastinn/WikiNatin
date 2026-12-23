@@ -9,6 +9,7 @@ services:
       PublicAddress: ${PUBLIC_ADDRESS:-}
       Logging__Console__FormatterName: ${LOG_FORMAT:-simple}
       Files__MaxMegabytes: ${MAX_FILE_MEGABYTES:-100}
+      Files__ScannerAddress: ${CLAMAV_ADDRESS:-}
     volumes:
       # The volume "files", or your own folder. The z lets the app in on systems with SELinux.
       - ${FILES_FOLDER:-files}:/data/files:z
@@ -63,7 +64,22 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # Checks uploads for viruses. Runs only with "scan" in COMPOSE_PROFILES in .env. Other computers can't reach it.
+  scan:
+    image: clamav/clamav:stable
+    profiles: [scan]
+    environment:
+      # Otherwise it would refuse, or skip, files that an Admin allows.
+      CLAMD_CONF_StreamMaxLength: ${MAX_FILE_MEGABYTES:-100}M
+      CLAMD_CONF_MaxFileSize: ${MAX_FILE_MEGABYTES:-100}M
+      CLAMD_CONF_MaxScanSize: ${MAX_FILE_MEGABYTES:-100}M
+    volumes:
+      # The list of known viruses. It updates itself every day.
+      - clamav-data:/var/lib/clamav
+    restart: unless-stopped
+
 volumes:
   db-data:
   files:
   caddy-data:
+  clamav-data:

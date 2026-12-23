@@ -7,9 +7,10 @@ From an empty Linux server to a running wiki with HTTPS and daily backups. It ta
 3. [Start it and create the Admin](#3-start-it-and-create-the-admin)
 4. [HTTPS](#4-https)
 5. [Change the address](#5-change-the-address)
-6. [Backups](#6-backups)
-7. [Upgrade](#7-upgrade)
-8. [When something is wrong](#8-when-something-is-wrong)
+6. [Virus scan](#6-virus-scan)
+7. [Backups](#7-backups)
+8. [Upgrade](#8-upgrade)
+9. [When something is wrong](#9-when-something-is-wrong)
 
 Only trying it out on your own computer? Do steps 1 to 3 and stop there.
 
@@ -158,7 +159,28 @@ Pages, files and accounts stay.
 - Keep `127.0.0.1:` in `WIKINATIN_PORT`. With only a number, everyone on the network can open it without HTTPS, also when a firewall such as `ufw` blocks the port, because Docker goes around it.
 - With the `public` certificate, the internet must still reach the server on port 80 or 443, whatever `HTTP_PORT` and `HTTPS_PORT` say.
 
-## 6. Backups
+## 6. Virus scan
+
+Optional. [ClamAV](https://www.clamav.net) can check every file and image before it is added. It needs 4 GB of memory next to the 2 GB of WikiNatin, because it keeps the whole list of known viruses in memory. Add to `.env`, with `https` only when you use it:
+
+```
+COMPOSE_PROFILES=https,scan
+CLAMAV_ADDRESS=scan:3310
+```
+
+```bash
+docker compose up -d --wait
+```
+
+The first start downloads it and takes some minutes. The list of viruses updates itself every day, for which the server needs the internet.
+
+- When the scanner is off, nobody can upload. Files are never added without a check.
+- Files that were already there are not checked.
+- A scanner finds known viruses, not every harmful file.
+
+To turn it off, take both out of `.env`, run `docker compose up -d --wait`, and then `docker compose rm -sf scan`.
+
+## 7. Backups
 
 ```bash
 ./backup.sh
@@ -190,7 +212,7 @@ On a machine that already has a wiki, it refuses. To go back to a backup there, 
 
 Try this once every few months on another computer. Only a backup you have restored is one you can trust.
 
-## 7. Upgrade
+## 8. Upgrade
 
 Read [CHANGELOG.md](../CHANGELOG.md) first, then:
 
@@ -215,7 +237,7 @@ docker compose build
 
 Don't change `pgvector/pgvector:pg18` in `compose.yaml` to a newer Postgres. It can't read the data of an older one.
 
-## 8. When something is wrong
+## 9. When something is wrong
 
 | What you see | What to do |
 | --- | --- |
@@ -229,6 +251,7 @@ Don't change `pgvector/pgvector:pg18` in `compose.yaml` to a newer Postgres. It 
 | `https` is unhealthy | `docker compose logs https`. "File to import not found" means a wrong `HTTPS_CERTIFICATE`, "unrecognized global option" means that `PUBLIC_ADDRESS` is empty, and "no such file" means that `certs/` misses a file |
 | The browser says the connection isn't secure or fails | `docker compose logs https`. With `public`, the name must lead to this server, and the internet must reach ports 80 and 443. With `internal`, the computer must trust the [root certificate](#only-your-own-network-can-reach-it) |
 | An Admin forgot their password | `docker compose exec app dotnet WikiNatin.Web.dll reset-password ana@example.com` gives a temporary one |
+| Uploads say that they can't be checked for viruses | `docker compose ps` shows whether `scan` is healthy. After a start it needs a minute. `docker compose logs scan` says more, and when it stops by itself, there is not enough memory |
 | Uploads fail with your own `FILES_FOLDER` | The app must own it: `sudo chown -R 1654 /srv/wikinatin/files` |
 
 To report a bug, open an [issue](https://github.com/Dyastinn/WikiNatin/issues) with the version from the bottom of the page. Leave out names, addresses and page text.

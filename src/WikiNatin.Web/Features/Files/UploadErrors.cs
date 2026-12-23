@@ -14,6 +14,8 @@ public static class UploadErrors
         StoreFileStatus.AnimatedNotAllowed => text["Files.Animated"],
         StoreFileStatus.TooManyFiles => text["Files.TooMany", limits.MaxFiles],
         StoreFileStatus.NotAnImage => text["Files.NotAnImage"],
+        StoreFileStatus.Infected => text["Files.Infected"],
+        StoreFileStatus.NotScanned => text["Files.NotScanned"],
         _ => text["Files.WrongContent"],
     };
 }

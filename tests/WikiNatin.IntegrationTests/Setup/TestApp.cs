@@ -9,7 +9,8 @@ namespace WikiNatin.IntegrationTests;
 
 // The real app with its own database setting, so tests never touch a developer's database.
 // Without a connection string, the database is unreachable.
-public class TestApp(string? database = null, string environment = "Development", string? publicAddress = null) : WebApplicationFactory<Program>
+public class TestApp(string? database = null, string environment = "Development", string? publicAddress = null, string? scanner = null)
+    : WebApplicationFactory<Program>
 {
     private const string Unreachable = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none";
 
@@ -55,6 +56,7 @@ public class TestApp(string? database = null, string environment = "Development"
         builder.UseSetting("PublicAddress", publicAddress);
         builder.UseSetting("Files:Folder", FilesFolder);
         builder.UseSetting("Files:MaxMegabytes", "2");
+        builder.UseSetting("Files:ScannerAddress", scanner);
     }
 
     // Every test has its own database. Connections kept open for it would add up to the limit of Postgres.

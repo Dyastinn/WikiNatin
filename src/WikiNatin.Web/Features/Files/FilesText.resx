@@ -138,4 +138,10 @@
   <data name="Files.WrongContent" xml:space="preserve">
     <value>The content of this file isn’t what its name says, or it is damaged.</value>
   </data>
+  <data name="Files.Infected" xml:space="preserve">
+    <value>The virus scanner found something harmful in this file, so it was not added.</value>
+  </data>
+  <data name="Files.NotScanned" xml:space="preserve">
+    <value>This file can’t be checked for viruses right now, so it was not added. Try again later, or tell an Admin.</value>
+  </data>
 </root>
