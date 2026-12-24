@@ -2,12 +2,12 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.RecycleBin;
 
-// Every hour, so things are gone on the day the bin says. More copies of the app can do this at the same time.
+// Once a day, so something can stay up to a day longer than the bin says. More copies of the app can do this at the same time.
 public class RecycleBinWorker(
     IServiceScopeFactory scopes, MigrationState migrations, ILogger<RecycleBinWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan FirstDelay = TimeSpan.FromMinutes(1);
-    private static readonly TimeSpan Interval = TimeSpan.FromHours(1);
+    private static readonly TimeSpan Interval = TimeSpan.FromDays(1);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

@@ -115,7 +115,7 @@ Scalable:
 
 ## Background work
 
-`FileCleanUpWorker` deletes files that were never saved in a page and pictures no space or person has, once a day (F-75). `RecycleBinWorker` deletes what expired in the recycle bin, every hour (F-113).
+`FileCleanUpWorker` deletes files that were never saved in a page and pictures no space or person has, once a day (F-75). `RecycleBinWorker` deletes what expired in the recycle bin, also once a day (F-113).
 
 `ResetLinkWorker` emails the links for a forgotten password (F-116), with MailKit. What waits for it, and how many links someone got, is only in memory: after a restart people ask again, and a second copy of the app counts on its own.
 
