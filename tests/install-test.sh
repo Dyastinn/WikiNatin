@@ -202,6 +202,13 @@ if (cd "$work/one" && docker compose run --rm -T --no-deps backup now) > "$work/
 grep -q "The backup FAILED" "$work/log" || fail "it does not say that it failed"
 [ "$(find "$work/backups" -mindepth 1 | wc -l)" = 2 ] || fail "it left an unfinished backup"
 rm "$work/backups/$backup"
-if (cd "$work/one" && docker compose up -d --no-deps --force-recreate --wait backup) > "$work/log" 2>&1; then fail "the daily backup failed and looks healthy"; fi
+(cd "$work/one" && docker compose up -d --no-deps --force-recreate backup) > /dev/null 2>&1
+# It takes a moment before it gives up on the database.
+for _ in $(seq 60); do
+    health=$(cd "$work/one" && docker compose ps --format '{{.Health}}' backup)
+    [ "$health" != unhealthy ] || break
+    sleep 1
+done
+[ "$health" = unhealthy ] || fail "the daily backup failed and looks healthy"
 
 echo "Everything works."
