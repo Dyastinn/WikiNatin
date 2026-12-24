@@ -46,6 +46,10 @@ Docker has to be running. The tests start their own database, so your own data i
 
 It leaves out features that only meet in the tables almost everything uses, such as `nodes` and `spaces`. So the full run before main stays. After changing `Dockerfile`, `compose.yaml` or a script, also run `tests/install-test.sh`.
 
+### Order
+
+What failed in the last run goes first, then what didn't run for the longest time, then the rest with the slowest first. `Setup/RunOrder.cs` reads that from `tests/TestResults`, which every run adds to and Git ignores. No test may depend on this order.
+
 ### Why it is fast
 
 Starting the app takes longer than most tests. So a test with the usual settings gets an app that an earlier test is done with, with a new database and no files (`Setup/PostgresFixture.cs`). For the tests that means:

@@ -114,6 +114,11 @@ case "$mode" in
     smoke) pick "${smoke[@]}" ;;
 esac
 
+# Only the newest are read (Setup/RunOrder.cs).
+if [[ -d tests/TestResults ]]; then
+    find tests/TestResults -name '*.trx' -printf '%T@ %p\n' | sort -rn | tail -n +41 | cut -d' ' -f2- | tr '\n' '\0' | xargs -0r rm -f
+fi
+
 if [[ $mode == full ]]; then
     echo "Running all tests."
     $list || dotnet test
