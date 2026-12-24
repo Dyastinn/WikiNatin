@@ -154,7 +154,9 @@ public class VariantsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     {
         var version = await GetVersionAsync();
 
-        var answers = await Task.WhenAll(SaveAsync("lift elevator", version), SaveAsync("pc computer", version));
+        // Each in their own browser. In one, opening the form for the second save can use up the message of the first.
+        var answers = await Task.WhenAll(
+            SaveAsync("lift elevator", version), SaveAsync("pc computer", version, app.CreateClient()));
 
         var texts = await Task.WhenAll(answers.Select(answer => answer.Content.ReadAsStringAsync()));
         Assert.Single(texts, text => text.Contains("Settings saved"));
@@ -193,8 +195,8 @@ public class VariantsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         Assert.Contains($"href=\"{Address}\"", await admin.GetStringAsync("/users"));
     }
 
-    private async Task<HttpResponseMessage> SaveAsync(string text, string? version = null) =>
-        await admin.SubmitFormAsync(Address, ("Form.Groups", text), ("Version", version ?? await GetVersionAsync()));
+    private async Task<HttpResponseMessage> SaveAsync(string text, string? version = null, HttpClient? browser = null) =>
+        await (browser ?? admin).SubmitFormAsync(Address, ("Form.Groups", text), ("Version", version ?? await GetVersionAsync()));
 
     private async Task<string> GetVersionAsync() => GetVersion(await admin.GetStringAsync(Address));
 
