@@ -18,7 +18,7 @@ No Node, npm, Tailwind, daisyUI or Bootstrap.
 
 Every text box in a form that saves something uses `<wiki-field>`; search boxes have their own partials. Required fields get a red * by themselves, from `[Required]` in the form class.
 
-After something is saved, created or deleted, a short message says so on the next page (`this.ShowMessage("Pages.Saved")`). It goes away after 5 seconds or with its X, so never use it for errors or anything people must read.
+After something is saved, created or deleted, a short message says so on the next page (`this.ShowMessage("Pages.Saved")`). It only shows at the address that the save leads to, so another tab doesn't take it. It goes away after 5 seconds or with its X, so never use it for errors or anything people must read.
 
 ## Notes
 

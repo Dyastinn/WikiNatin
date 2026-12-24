@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace WikiNatin.IntegrationTests.App;
 
@@ -42,6 +43,39 @@ public class MessageTests(PostgresFixture postgres) : IClassFixture<PostgresFixt
         await SubmitAsync("/spaces/new", ("Form.Name", "Network"));
 
         Assert.Null(GetMessage(await client.GetStringAsync("/")));
+    }
+
+    [Fact]
+    public async Task Another_tab_does_not_take_the_message()
+    {
+        var space = await app.CreateSpaceAsync("Network");
+        var other = await app.CreatePageAsync(space, "Router");
+        var tab = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var saved = await tab.SubmitFormAsync($"/spaces/edit/{space}", ("Form.Name", "Networks"));
+        var page = saved.Headers.Location!.ToString();
+
+        // One browser, so with the same cookies. The last is under the address of the message.
+        foreach (var address in new[] { "/", "/spaces", $"/pages/{other}", $"{page}/x" })
+        {
+            Assert.Null(GetMessage(await tab.GetStringAsync(address)));
+        }
+
+        Assert.Equal("Space saved", GetMessage(await tab.GetStringAsync(page)));
+        Assert.Null(GetMessage(await tab.GetStringAsync(page)));
+    }
+
+    [Theory]
+    [InlineData("Call%20me /account")]
+    [InlineData("Nothing.Here%20/account")]
+    [InlineData("Pages.Saved")]
+    [InlineData("Pages.Saved%20account")]
+    [InlineData("%20/account")]
+    [InlineData("")]
+    public async Task Cookie_that_someone_made_up_shows_nothing(string cookie)
+    {
+        client.DefaultRequestHeaders.Add("Cookie", $"Message={cookie}");
+
+        Assert.Null(GetMessage(await client.GetStringAsync("/account")));
     }
 
     [Fact]

@@ -88,7 +88,7 @@
         </aside>
     }
     <div id="message">
-        @if (TempData[Messages.Key] is string message)
+        @if (Context.TakeMessage() is { } message && !Text[message].ResourceNotFound)
         {
             <partial name="Components/_Message" model="Text[message].Value" />
         }
