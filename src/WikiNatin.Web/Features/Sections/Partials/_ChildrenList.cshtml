@@ -45,7 +45,7 @@
                 {
                     <a class="row-link" asp-page="/Sections/View/View" asp-route-id="@child.Id" asp-route-slug="@Slug.From(child.Title, "section")">
                         <wiki-icon name="Folder" />
-                        <span class="row-text"><span class="row-title">@child.Title@if (child.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span></span>
+                        <span class="row-text"><span class="row-title">@child.Title@if (child.IsPrivate) {<partial name="Permissions/Partials/_PrivateIcon" />}</span></span>
                         <small>@(child.ItemCount switch { 0 => Text["Sections.TreeEmpty"], 1 => Text["Sections.OneItem"], _ => Text["Sections.Items", child.ItemCount] })</small>
                     </a>
                 }
@@ -54,7 +54,7 @@
                     <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@child.Id" asp-route-slug="@Slug.From(child.Title, "page")">
                         <wiki-icon name="FileText" />
                         <span class="row-text">
-                            <span class="row-title">@child.Title@if (child.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span>
+                            <span class="row-title">@child.Title@if (child.IsPrivate) {<partial name="Permissions/Partials/_PrivateIcon" />}</span>
                             @if (!string.IsNullOrEmpty(child.Preview))
                             {
                                 <small class="row-preview">@child.Preview</small>

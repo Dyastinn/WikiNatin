@@ -50,7 +50,7 @@ tools/
 
 ## Slices and CQRS
 
-Each action has its own folder with everything it needs: the page, and a file with its query or command and the handler (D14). Queries and commands that several actions use are in `Queries/` and `Commands/`. Every feature has the same names, and only the folders it needs:
+Each action has its own folder with everything it needs: the page, and a file with its query or command and the handler (D14). Queries and commands that several actions use are in `Queries/` and `Commands/`, and pieces of a page are in `Partials/`. Every feature has the same names, and only the folders it needs:
 
 ```
 Features/Sections/
@@ -64,16 +64,19 @@ Features/Sections/
     GetSection.cs        used by several actions
   Commands/
     HoldPlace.cs         the same, but changes data
+  Partials/
+    _PathTrail.cshtml    a piece of several pages
+    PathTrail.cs         what it needs
   SectionServices.cs     registers the handlers
   SectionsText.resx      the UI text
 ```
 
-- `Commands/` also has what only commands share, such as `ChangeAccessResult` and `SpaceSlugSaver`. Everything else that several actions use, such as partials and forms, stays in the main folder of the feature. A test checks that no handler is there.
+- `Commands/` also has what only commands share, such as `ChangeAccessResult` and `SpaceSlugSaver`. Everything else that several actions use, such as forms, stays in the main folder of the feature. A test checks that no handler or partial is there.
 - The folders are only for finding files. All code of a feature is in one namespace, such as `WikiNatin.Web.Features.Sections`. `WikiNatin.Data` has one namespace. The integration tests have one for each folder, so the tests of one feature can be run ([testing.md](testing.md)).
 - In `WikiNatin.Data`, a table's class and its configuration stay together.
 - Every page writes its full address in `@page`, because the folders would otherwise end up in it.
 - `Features/Shared/` is only for what belongs to no feature: the layout, `Components/` (buttons, fields, icons and so on) and `Editor/`. Markup of a feature stays in that feature, even when other features show it.
-- Partials are named with their folder, looked up from `Features/` or `Features/Shared/`, such as `Sections/_PathTrail` or `Components/_Pager`.
+- Partials are named with their folder, looked up from `Features/` or `Features/Shared/`, such as `Sections/Partials/_PathTrail` or `Components/_Pager`.
 - Links use the full page name, such as `asp-page="/Sections/Delete/Delete"`. A wrong name gives an empty link instead of an error, so a test checks them all.
 
 - **Queries** never change data, and return small records with only the needed columns, not entities.
@@ -88,7 +91,7 @@ There is no mediator: it would add a hop without removing code. There is also no
 Readable:
 
 - One class per file, named after what it does. The small records and enums of a handler are in its file. `Program.cs` only lists what the app uses.
-- A page's code stays in the folder of its action, and moves to `Queries/`, `Commands/` or the main folder of the feature when a second action needs it. Move code to a shared class when a second feature needs it, not before.
+- A page's code stays in the folder of its action, and moves to `Queries/`, `Commands/`, `Partials/` or the main folder of the feature when a second action needs it. Move code to a shared class when a second feature needs it, not before.
 - `Infrastructure/` holds what belongs to no feature, such as security headers and migrations. The home and error pages are directly in `Features/`.
 - The version number is in `Directory.Build.props`. The build adds the commit.
 - Comments say why, not what. Each feature keeps its UI text in its folder, such as `Features/Pages/PagesText.resx`, and names start with the feature (`Pages.New`). Text used by several features is in `Features/Shared/AppText.resx`.

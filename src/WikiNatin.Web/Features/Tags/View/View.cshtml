@@ -19,7 +19,7 @@
                     <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")">
                         <wiki-icon name="FileText" />
                         <span class="row-text">
-                            <span class="row-title">@item.Title@if (item.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span>
+                            <span class="row-title">@item.Title@if (item.IsPrivate) {<partial name="Permissions/Partials/_PrivateIcon" />}</span>
                             @if (above.Count > 0)
                             {
                                 <small>@string.Join(" › ", above)</small>

@@ -8,7 +8,7 @@
 
 @if (Model.PictureId is not null)
 {
-    <partial name="Files/_PictureNow" model='new PictureNow(Model.PictureId.Value, $"{Model.Form}.RemovePicture", Model.IsPerson)' />
+    <partial name="Files/Partials/_PictureNow" model='new PictureNow(Model.PictureId.Value, $"{Model.Form}.RemovePicture", Model.IsPerson)' />
 }
 @if (types.Count > 0)
 {

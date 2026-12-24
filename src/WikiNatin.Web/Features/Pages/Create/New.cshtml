@@ -16,7 +16,7 @@
 <form method="post" id="page-form" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft", place)"
       data-file-url="@Url.Page("/Files/Add/Add", new { space = Model.Place.SpaceId, section = Model.SectionId })"
       data-max-bytes="@Model.Limits.MaxBytes" data-too-big="@Text["Files.TooBig", Model.Limits.MaxMegabytes]">
-    <partial name="_PageBar" model="bar" />
+    <partial name="Pages/Partials/_PageBar" model="bar" />
     <div class="page-form-title">
         @if (Model.DraftSavedAt is not null)
         {
@@ -28,7 +28,7 @@
             var links = Model.Templates.ToDictionary(
                 template => template.Id,
                 template => Url.Page(null, new { section = Model.SectionId, below = Model.BelowId, template = template.Id })!);
-            <partial name="Templates/_TemplateChoice" model="new TemplateChoice(Model.Templates, links, Model.TemplateId)" />
+            <partial name="Templates/Partials/_TemplateChoice" model="new TemplateChoice(Model.Templates, links, Model.TemplateId)" />
         }
         <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
     </div>
@@ -36,8 +36,8 @@
 </form>
 
 @section Actions {
-    <partial name="Files/_FileChoices" model="new FileChoices([], [], Model.NewFiles)" />
+    <partial name="Files/Partials/_FileChoices" model="new FileChoices([], [], Model.NewFiles)" />
     <script type="module" src="~/js/attachments.js" asp-append-version="true"></script>
-    <partial name="Tags/_TagChoices" model="new TagChoices(Model.TagNames)" />
+    <partial name="Tags/Partials/_TagChoices" model="new TagChoices(Model.TagNames)" />
     <script type="module" src="~/js/tags.js" asp-append-version="true"></script>
 }

@@ -33,8 +33,8 @@
             .ToList();
         var table = new LevelTable(Text["Roles.Access"], rows);
         <form method="post" action="@Url.Page(null, null, new { handler = "Access", s = Model.Spaces.Page })" asp-antiforgery="true" class="form">
-            <partial name="Permissions/_LevelTable" model="table" />
-            <partial name="Permissions/_LevelHelp" />
+            <partial name="Permissions/Partials/_LevelTable" model="table" />
+            <partial name="Permissions/Partials/_LevelHelp" />
             <p class="page-note">@Text["Roles.HigherCounts"]</p>
             <fieldset class="checks">
                 <legend>@Text["Roles.CanAlso"]</legend>

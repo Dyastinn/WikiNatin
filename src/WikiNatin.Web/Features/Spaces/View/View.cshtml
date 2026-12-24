@@ -16,16 +16,16 @@
 
 <hr>
 
-<partial name="Sections/_ChildrenList" model="list" />
+<partial name="Sections/Partials/_ChildrenList" model="list" />
 
 @section Actions {
     @if (Model.Place.CanEdit)
     {
         <a wiki-button="Action" asp-page="/Spaces/Edit/Edit" asp-route-id="@Model.Space.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
     }
-    <partial name="Sections/_ListActions" model="list" />
+    <partial name="Sections/Partials/_ListActions" model="list" />
     <a wiki-button="Action" asp-page="/Export/Download/Download" asp-route-space="@Model.Space.Id"><wiki-icon name="Download" />@Text["Export.Title"]</a>
-    <partial name="Permissions/_AccessButton" model="Model.Place" />
+    <partial name="Permissions/Partials/_AccessButton" model="Model.Place" />
     @if (Model.Place.CanManage)
     {
         <a wiki-button="Action" asp-page="/Spaces/Delete/Delete" asp-route-id="@Model.Space.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>

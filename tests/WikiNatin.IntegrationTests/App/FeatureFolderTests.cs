@@ -25,6 +25,21 @@ public class FeatureFolderTests
         Assert.All(files, file => Assert.True(IsInPlace(file.Folder, file.Code), $"{file.Path} is in the wrong folder"));
     }
 
+    [Fact]
+    public async Task Shared_partials_are_in_their_folder()
+    {
+        await using var app = new TestApp();
+        var webFolder = app.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath;
+
+        // Shared has its own folders, and the layout.
+        var features = Directory.GetDirectories(Path.Combine(webFolder, "Features"))
+            .Where(feature => Path.GetFileName(feature) != "Shared")
+            .ToList();
+
+        Assert.NotEmpty(features.SelectMany(feature => FindFiles(feature, "Partials")));
+        Assert.Empty(features.SelectMany(feature => Directory.EnumerateFiles(feature, "_*.cshtml")));
+    }
+
     private static IEnumerable<string> FindFiles(string feature, string folder)
     {
         var path = Path.Combine(feature, folder);

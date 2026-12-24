@@ -25,7 +25,7 @@
 }
 
 <div class="page">
-    <partial name="Sections/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Details.CanViewSpace, Model.Path)" />
+    <partial name="Sections/Partials/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Details.CanViewSpace, Model.Path)" />
     <h1 class="page-title">@Text["Permissions.Question", Model.Details.Name]</h1>
     <hr>
 
@@ -44,7 +44,7 @@
                     <option value="@role.Id">@role.Name</option>
                 }
             </select>
-            <partial name="Permissions/_LevelSelect" model="AccessLevel.View" />
+            <partial name="Permissions/Partials/_LevelSelect" model="AccessLevel.View" />
             <button wiki-button="Secondary"><wiki-icon name="Plus" />@Text["Permissions.Add"]</button>
         </form>
     }
@@ -60,8 +60,8 @@
                 var rows = Model.Grants.Select((grant, index) => new LevelRow(
                     $"Roles[{index}]", grant.RoleId, IconName.Shield, grant.RoleName, grant.RoleDescription, grant.Level)).ToList();
                 var table = new LevelTable(Text["Permissions.Role"], rows);
-                <partial name="Permissions/_LevelTable" model="table" />
-                <partial name="Permissions/_LevelHelp" />
+                <partial name="Permissions/Partials/_LevelTable" model="table" />
+                <partial name="Permissions/Partials/_LevelHelp" />
             }
             @if (isItem)
             {

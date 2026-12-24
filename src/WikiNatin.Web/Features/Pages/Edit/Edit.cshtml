@@ -13,7 +13,7 @@
 <form method="post" id="page-form" class="page-form" data-page-form data-draft-url="@Url.Page(null, "Draft")"
       data-file-url="@Url.Page("/Files/Add/Add", new { item = Model.Current.Id })"
       data-max-bytes="@Model.Limits.MaxBytes" data-too-big="@Text["Files.TooBig", Model.Limits.MaxMegabytes]">
-    <partial name="_PageBar" model="bar" />
+    <partial name="Pages/Partials/_PageBar" model="bar" />
     <input type="hidden" asp-for="RevisionNumber">
     <div class="page-form-title">
         @if (Model.HasConflict)
@@ -34,8 +34,8 @@
 </form>
 
 @section Actions {
-    <partial name="Files/_FileChoices" model="new FileChoices(Model.Files, Model.RemovedFileIds, Model.NewFiles)" />
+    <partial name="Files/Partials/_FileChoices" model="new FileChoices(Model.Files, Model.RemovedFileIds, Model.NewFiles)" />
     <script type="module" src="~/js/attachments.js" asp-append-version="true"></script>
-    <partial name="Tags/_TagChoices" model="new TagChoices(Model.TagNames)" />
+    <partial name="Tags/Partials/_TagChoices" model="new TagChoices(Model.TagNames)" />
     <script type="module" src="~/js/tags.js" asp-append-version="true"></script>
 }

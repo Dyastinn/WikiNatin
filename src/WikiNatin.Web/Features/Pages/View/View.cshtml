@@ -12,12 +12,12 @@
 }
 
 <article class="page">
-    <partial name="Sections/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
+    <partial name="Sections/Partials/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
     <h1 class="page-title">@Model.Details.Title</h1>
-    <partial name="Permissions/_PrivateBadge" model="Model.Place.IsPrivate" />
+    <partial name="Permissions/Partials/_PrivateBadge" model="Model.Place.IsPrivate" />
     @if (Model.Tags.Count > 0)
     {
-        <partial name="Tags/_TagList" model="Model.Tags" />
+        <partial name="Tags/Partials/_TagList" model="Model.Tags" />
     }
     <p class="page-note"><wiki-avatar person="Model.Details.EditedBy" />@Text["Pages.LastEdited", Model.Details.EditedBy?.Name ?? Text["Pages.UnknownAuthor"].Value] · <wiki-time value="Model.Details.EditedAt" /></p>
     @if (hasContents)
@@ -34,9 +34,9 @@
     @if (Model.Files.Count > 0)
     {
         @* On screens without room for the panel at the right. *@
-        <section class="page-files"><partial name="Files/_FileList" model="Model.Files" /></section>
+        <section class="page-files"><partial name="Files/Partials/_FileList" model="Model.Files" /></section>
     }
-    <partial name="Comments/_CommentList" model="new CommentList(Model.Details.Id, Model.Comments, User.GetUserId()!.Value, Model.Place.CanManage)" />
+    <partial name="Comments/Partials/_CommentList" model="new CommentList(Model.Details.Id, Model.Comments, User.GetUserId()!.Value, Model.Place.CanManage)" />
 </article>
 
 @section Actions {
@@ -44,26 +44,26 @@
     {
         <a wiki-button="Action" asp-page="/Pages/Edit/Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
     }
-    <partial name="Shortcuts/_FavoriteButton" model="new FavoriteButton(Model.Details.Id, Model.IsFavorite)" />
+    <partial name="Shortcuts/Partials/_FavoriteButton" model="new FavoriteButton(Model.Details.Id, Model.IsFavorite)" />
     @if (User.IsAdmin())
     {
-        <partial name="Shortcuts/_PinButton" model="new PinButton(Model.Details.Id, Model.IsPinned)" />
+        <partial name="Shortcuts/Partials/_PinButton" model="new PinButton(Model.Details.Id, Model.IsPinned)" />
     }
     <a wiki-button="Action" asp-page="/Pages/History/History" asp-route-id="@Model.Details.Id"><wiki-icon name="History" />@Text["Pages.HistoryShort"]</a>
-    <partial name="Sections/_ItemActions" model="new ItemActions(Model.Details.Id, Model.CanCopy, Model.Place.CanManage)" />
+    <partial name="Sections/Partials/_ItemActions" model="new ItemActions(Model.Details.Id, Model.CanCopy, Model.Place.CanManage)" />
     <a wiki-button="Action" asp-page="/Export/Download/Download" asp-route-item="@Model.Details.Id"><wiki-icon name="Download" />@Text["Export.Title"]</a>
     @if (User.IsAdmin())
     {
         <a wiki-button="Action" asp-page="/Templates/Save/Save" asp-route-id="@Model.Details.Id"><wiki-icon name="LayoutTemplate" />@Text["Templates.Save"]</a>
     }
-    <partial name="Permissions/_AccessButton" model="Model.Place" />
+    <partial name="Permissions/Partials/_AccessButton" model="Model.Place" />
     @if (Model.Place.CanManage)
     {
         <a wiki-button="Action" asp-page="/Pages/Delete/Delete" asp-route-id="@Model.Details.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
     }
     @if (Model.Files.Count > 0)
     {
-        <section class="panel-files"><partial name="Files/_FileList" model="Model.Files" /></section>
+        <section class="panel-files"><partial name="Files/Partials/_FileList" model="Model.Files" /></section>
     }
 }
 

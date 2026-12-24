@@ -12,7 +12,7 @@
             <a class="row-link" href="@Url.Page(isPage ? "/Pages/View/View" : "/Sections/View/View", new { id = item.Id, slug = Slug.From(item.Title, isPage ? "page" : "section") })">
                 <wiki-icon name="@(isPage ? IconName.FileText : IconName.Folder)" />
                 <span class="row-text">
-                    <span class="row-title">@item.Title@if (item.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span>
+                    <span class="row-title">@item.Title@if (item.IsPrivate) {<partial name="Permissions/Partials/_PrivateIcon" />}</span>
                     <small>@string.Join(" › ", item.Above)</small>
                     @if (item.LastEdit is not null)
                     {
