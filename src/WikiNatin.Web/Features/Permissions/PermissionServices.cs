@@ -12,5 +12,6 @@ public static class PermissionServices
         .AddScoped<ListRoleItemsHandler>()
         .AddScoped<ListRoleSpacesHandler>()
         .AddScoped<SetGrantsHandler>()
+        .AddScoped<GiveCreatorAccessHandler>()
         .AddScoped<SetRoleAccessHandler>();
 }

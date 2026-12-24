@@ -1,13 +1,14 @@
-using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
+using WikiNatin.Web.Features.Permissions;
 
 namespace WikiNatin.Web.Features.Spaces;
 
 // UserId is who makes it.
 public record CreateSpaceCommand(string Name, string? Description, long UserId, NewPicture? Picture = null);
 
-public class CreateSpaceHandler(WikiDbContext db, SpaceSlugSaver slugs, StorePictureHandler storePicture)
+public class CreateSpaceHandler(
+    WikiDbContext db, SpaceSlugSaver slugs, StorePictureHandler storePicture, GiveCreatorAccessHandler giveCreatorAccess)
 {
     public async Task<SaveSpaceResult> HandleAsync(CreateSpaceCommand command, CancellationToken cancellationToken)
     {
@@ -39,24 +40,10 @@ public class CreateSpaceHandler(WikiDbContext db, SpaceSlugSaver slugs, StorePic
         };
         db.Spaces.Add(space);
         await slugs.SaveAsync(space, cancellationToken);
-        await GiveManageAsync(space.Id, command.UserId, cancellationToken);
+        var managedBy = await giveCreatorAccess.HandleAsync(
+            new GiveCreatorAccessCommand(command.UserId, space.Id, space.Name), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        return new SaveSpaceResult(space.Id);
+        return new SaveSpaceResult(space.Id, ManagedBy: managedBy);
     }
-
-    // Otherwise the user couldn't open their own space. The role that let them create it gets manage, unless they can
-    // manage it already, such as Admin. With several such roles, the one with the fewest people.
-    private Task GiveManageAsync(long spaceId, long userId, CancellationToken cancellationToken) =>
-        db.Database.ExecuteSqlAsync(
-            $"""
-            INSERT INTO grants (role_id, space_id, level)
-            SELECT r.id, {spaceId}, {(int)AccessLevel.Manage}
-            FROM roles r
-            JOIN user_roles mine ON mine.role_id = r.id AND mine.user_id = {userId}
-            WHERE r.can_create_spaces AND access_to_space({userId}, {spaceId}) < {(int)AccessLevel.Manage}
-            ORDER BY (SELECT count(*) FROM user_roles member WHERE member.role_id = r.id), r.id
-            LIMIT 1
-            """,
-            cancellationToken);
 }

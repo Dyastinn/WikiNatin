@@ -88,9 +88,9 @@
         </aside>
     }
     <div id="message">
-        @if (Context.TakeMessage() is { } message && !Text[message].ResourceNotFound)
+        @if (Context.TakeMessage() is var (message, value) && !Text[message].ResourceNotFound)
         {
-            <partial name="Components/_Message" model="Text[message].Value" />
+            <partial name="Components/_Message" model="@Text[message].Value.Replace("{0}", value)" />
         }
     </div>
     <partial name="Components/_BackToTop" />

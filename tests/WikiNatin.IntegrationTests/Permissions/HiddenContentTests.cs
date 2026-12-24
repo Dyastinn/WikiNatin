@@ -225,8 +225,40 @@ public class HiddenContentTests(PostgresFixture postgres) : IClassFixture<Postgr
         Assert.Equal((role, AccessLevel.Manage), (grant.RoleId, grant.Level));
 
         // Admin needs no grant.
-        await admin.SubmitFormAsync("/spaces/new", ("Form.Name", "Theirs"));
+        var theirs = await admin.SubmitFormAsync("/spaces/new", ("Form.Name", "Theirs"));
+        Assert.DoesNotContain("can manage it", await theirs.Content.ReadAsStringAsync());
         Assert.Equal(1, await ChangeAsync(db => db.Grants.CountAsync(), count => count));
+    }
+
+    [Fact]
+    public async Task New_space_goes_to_the_smallest_role_that_can_make_spaces()
+    {
+        // IT has only Cora, but can't create spaces. Writers has one person more than Editors.
+        var editors = await ChangeAsync(async db =>
+        {
+            var users = await db.Users.OrderByDescending(user => user.Name == "Cora").Select(user => user.Id).ToListAsync();
+            var writers = new Role { Name = "Writers", CanCreateSpaces = true };
+            var added = new Role { Name = "Editors <b> & é", CanCreateSpaces = true };
+            db.Roles.AddRange(writers, added);
+            await db.SaveChangesAsync();
+            db.UserRoles.AddRange(
+                new IdentityUserRole<long> { UserId = users[0], RoleId = writers.Id },
+                new IdentityUserRole<long> { UserId = users[1], RoleId = writers.Id },
+                new IdentityUserRole<long> { UserId = users[0], RoleId = added.Id });
+            return added;
+        }, added => added.Id);
+
+        var made = await cora.SubmitFormAsync("/spaces/new", ("Form.Name", "Mine"));
+
+        // The person hears who else can manage it, and an Admin can look it up.
+        Assert.Contains("Space created. Everyone in “Editors <b> & é” can manage it.",
+            WebUtility.HtmlDecode(await made.Content.ReadAsStringAsync()));
+        Assert.DoesNotContain("Editors <b>", await made.Content.ReadAsStringAsync());
+        var grant = await ChangeAsync(db => db.Grants.SingleAsync(), grant => grant);
+        Assert.Equal((editors, AccessLevel.Manage), (grant.RoleId, grant.Level));
+        var entry = await ChangeAsync(db => db.AuditEntries.SingleAsync(), entry => entry);
+        Assert.Equal((AuditAction.AccessChanged, "Mine", "Cora", "Editors <b> & é: None → Manage"),
+            (entry.Action, entry.Subject, entry.ActorName, entry.Details));
     }
 
     // Every page about one space, section or page. New pages and sections are about the space they go in.

@@ -48,7 +48,15 @@ public class NewModel(CreateSpaceHandler createSpace, GetUploadLimitsHandler get
             return Forbid();
         }
 
-        this.ShowMessage("Spaces.Created");
+        if (result.ManagedBy is null)
+        {
+            this.ShowMessage("Spaces.Created");
+        }
+        else
+        {
+            this.ShowMessage("Spaces.CreatedForRole", result.ManagedBy);
+        }
+
         return RedirectToPage("/Spaces/View/View", new { id = result.Id });
     }
 }

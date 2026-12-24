@@ -18,6 +18,9 @@
   <data name="Spaces.Created" xml:space="preserve">
     <value>Space created</value>
   </data>
+  <data name="Spaces.CreatedForRole" xml:space="preserve">
+    <value>Space created. Everyone in “{0}” can manage it.</value>
+  </data>
   <data name="Spaces.Delete" xml:space="preserve">
     <value>Delete space</value>
   </data>

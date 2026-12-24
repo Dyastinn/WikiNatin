@@ -66,13 +66,14 @@ public class MessageTests(PostgresFixture postgres) : IClassFixture<PostgresFixt
     }
 
     [Theory]
-    [InlineData("Call%20me /account")]
-    [InlineData("Nothing.Here%20/account")]
+    [InlineData("Call%20/account%20")]
+    [InlineData("Nothing.Here%20/account%20")]
     [InlineData("Pages.Saved")]
-    [InlineData("Pages.Saved%20account")]
-    [InlineData("Pages.Saved%20/%2500")]
-    [InlineData("Pages.Saved%20/account%25zz")]
-    [InlineData("%20/account")]
+    [InlineData("Pages.Saved%20/account")]
+    [InlineData("Pages.Saved%20account%20")]
+    [InlineData("Pages.Saved%20/%2500%20")]
+    [InlineData("Pages.Saved%20/account%25zz%20")]
+    [InlineData("%20/account%20")]
     [InlineData("")]
     public async Task Cookie_that_someone_made_up_shows_nothing(string cookie)
     {
