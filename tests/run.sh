@@ -47,12 +47,25 @@ pick_naming() {
 
 # The tests of a feature, of the features that use it, and every other test that names it or opens one of its pages.
 pick_feature() {
-    local name=$1 user file texts
+    local name=$1 user file texts tables names
     local users=("$name")
     while IFS= read -r file; do
         user=${file#"$features"/}
         [[ $user == */* ]] && users+=("${user%%/*}")
     done < <(grep -rlE "Features\.$name\b|[\"/]$name/[A-Za-z_]" "$features" --include='*.cs' --include='*.cshtml' || true)
+
+    # And of those that use the same tables. Not the ones almost every feature uses.
+    tables=$(grep -rhoE "\bdb\.[A-Z][A-Za-z]+" "$features/$name" --include='*.cs' | sort -u |
+        grep -vxE 'db\.(Database|Nodes|Spaces|Users|PageRevisions|Access[A-Za-z]*|Save[A-Za-z]*|Lock[A-Za-z]*|Add[A-Za-z]*|Entry|ChangeTracker)' | cut -d. -f2 | paste -sd'|' || true)
+    if [[ -n $tables ]]; then
+        # In SQL, PageTags is page_tags.
+        names=$(sed -E 's/([a-z])([A-Z])/\1_\2/g' <<< "$tables" | tr '[:upper:]' '[:lower:]')
+        while IFS= read -r file; do
+            user=${file#"$features"/}
+            users+=("${user%%/*}")
+        done < <(grep -rlE "\bdb\.($tables)\b|\b(FROM|JOIN|INTO|UPDATE) ($names)\b" "$features" --include='*.cs' || true)
+    fi
+
     for user in "${users[@]}"; do
         if [[ -d $tests/$user ]]; then pick "IntegrationTests.$user."; fi
     done
