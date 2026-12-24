@@ -17,22 +17,30 @@ public class ReadTagNamesHandler
         foreach (var typed in query.Names)
         {
             var name = string.Join(' ', (typed ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            if (name.Any(char.IsControl) || HasBrokenCharacter(name))
+            {
+                return null;
+            }
+
+            // Before the other checks, because it can make a name longer, or the same as another one.
+            name = name.Normalize();
             if (name == "" || names.Contains(name, StringComparer.OrdinalIgnoreCase))
             {
                 continue;
             }
 
-            if (names.Count == MaxOnPage || name.Length > MaxLength || name.Any(char.IsControl) || HasHalfEmoji(name))
+            if (names.Count == MaxOnPage || name.Length > MaxLength)
             {
                 return null;
             }
 
-            names.Add(name.Normalize());
+            names.Add(name);
         }
 
         return names;
     }
 
-    // Postgres refuses it.
-    private static bool HasHalfEmoji(string name) => name.EnumerateRunes().Contains(Rune.ReplacementChar);
+    // Half an emoji, or U+FFFE. Normalize and Postgres refuse the first, and Normalize also the second.
+    private static bool HasBrokenCharacter(string name) =>
+        name.Contains('\uFFFE') || name.EnumerateRunes().Contains(Rune.ReplacementChar);
 }

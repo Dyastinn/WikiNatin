@@ -90,6 +90,16 @@ public class TagsTests(PostgresFixture postgres) : IClassFixture<PostgresFixture
     }
 
     [Fact]
+    public async Task Tag_with_the_same_letters_written_differently_is_saved_once()
+    {
+        // The é as one character, and as an e with an accent after it.
+        await SaveAsync(admin, reset, "Caf\u00E9", "Cafe\u0301");
+
+        Assert.Equal(["Caf\u00E9"], await ReadAsync(db => db.Tags.Select(tag => tag.Name).ToListAsync()));
+        Assert.Single(GetTags(await admin.GetStringAsync($"/pages/{reset}")));
+    }
+
+    [Fact]
     public async Task Wrong_tags_are_refused_and_nothing_is_saved()
     {
         await SaveAsync(admin, reset, "VPN");
@@ -99,6 +109,8 @@ public class TagsTests(PostgresFixture postgres) : IClassFixture<PostgresFixture
             [.. Enumerable.Range(1, 11).Select(number => $"Tag {number}")],
             ["a\0b"],
             ["a\u0007b"],
+            [new string('\u0958', 25)], // A Hindi letter that is saved as two characters.
+            ["a\uFFFEb"], // Not a real character.
         })
         {
             var response = await SubmitAsync(admin, reset, wrong);
