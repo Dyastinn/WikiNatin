@@ -416,6 +416,18 @@
     color: var(--color-muted);
 }
 
+/* What is deleted together with a section */
+.inside-list {
+    --arrow: var(--space-2);
+    max-height: 50vh;
+    margin: var(--space-4) 0;
+    padding: var(--space-2);
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow-wrap: anywhere;
+}
+
 /* Icons take the color of the text around them */
 
 .icon {
@@ -734,6 +746,14 @@ a.tag:hover {
 .tag-choices {
     margin-top: var(--space-6);
     padding: 0 var(--space-2);
+}
+
+.template-choice {
+    margin-top: var(--space-6);
+}
+
+.template-choice [aria-current] {
+    background: var(--color-info-bg);
 }
 
 .tag-choices h2 {
@@ -1078,7 +1098,7 @@ mark {
     overflow-wrap: anywhere;
 }
 
-/* Links to pick one of, such as the templates below a new page */
+/* Links to pick one of, such as what the audit log shows */
 .choices {
     align-items: center;
     margin: 0 0 var(--space-4);
@@ -2571,12 +2591,6 @@ mark {
 .page-form .editor-field > .field-error {
     width: auto;
     margin: 0 var(--side) var(--space-4);
-}
-
-.page-form .choices {
-    margin: 0;
-    padding: var(--space-4) var(--side);
-    border-top: 1px solid var(--color-border);
 }
 
 .is-full-screen {

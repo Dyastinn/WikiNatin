@@ -8,6 +8,7 @@
     <h1>@Text["Sections.Delete"]</h1>
     <p>@Text["Sections.DeleteQuestion", Model.Section.Title]</p>
     <partial name="Sections/Delete/_InsideCount" model="Model.Inside" />
+    <partial name="Sections/Delete/_InsideList" model="Model.Items" />
 
     <form method="post" class="form">
         <div class="actions">

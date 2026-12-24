@@ -29,7 +29,6 @@
         <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
     </div>
     <partial name="Editor/_Editor" for="Form.Html" />
-    <partial name="Templates/Shared/Partials/_TemplateChoice" model="new TemplateChoice(Model.Templates, templateLinks, Model.TemplateId)" />
 </form>
 
 @section Actions {
@@ -37,4 +36,5 @@
     <script type="module" src="~/js/attachments.js" asp-append-version="true"></script>
     <partial name="Tags/Shared/Partials/_TagChoices" model="new TagChoices(Model.TagNames)" />
     <script type="module" src="~/js/tags.js" asp-append-version="true"></script>
+    <partial name="Templates/Shared/Partials/_TemplateChoice" model="new TemplateChoice(Model.Templates, templateLinks, Model.TemplateId)" />
 }

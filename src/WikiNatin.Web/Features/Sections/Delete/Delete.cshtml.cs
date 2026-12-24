@@ -12,12 +12,15 @@ public class DeleteModel(
     GetPlaceHandler getPlace,
     GetSectionHandler getSection,
     CountInsideHandler countInside,
+    ListInsideHandler listInside,
     DeleteSectionHandler deleteSection) : PageModel
 {
     public SectionDetails Section { get; private set; } = null!;
 
     // What is deleted together with the section.
     public InsideCount Inside { get; private set; } = null!;
+
+    public InsideList Items { get; private set; } = null!;
 
     private long UserId => User.GetUserId()!.Value;
 
@@ -33,6 +36,7 @@ public class DeleteModel(
 
         Section = section;
         Inside = await countInside.HandleAsync(new CountInsideQuery(section.SpaceId, id, UserId), cancellationToken);
+        Items = await listInside.HandleAsync(new ListInsideQuery(section.SpaceId, id, UserId), cancellationToken);
         return Page();
     }
 

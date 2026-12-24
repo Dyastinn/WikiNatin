@@ -1,0 +1,14 @@
+@using WikiNatin.Web.Features.Sections
+@model InsideList
+
+@* The names of what is deleted together with a section. A long list scrolls, so the buttons stay near. *@
+@if (Model.Items.Count > 0)
+{
+    <div class="tree inside-list" role="region" tabindex="0" aria-label="@Text["Sections.Contents"]">
+        <partial name="Sections/Delete/_InsideLevel" model="Model.Items" />
+        @if (Model.More > 0)
+        {
+            <p class="tree-empty">@Text["Sections.DeleteMore", Model.More]</p>
+        }
+    </div>
+}

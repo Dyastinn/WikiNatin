@@ -3,7 +3,7 @@
 const form = document.querySelector("[data-page-form]");
 const unsavedNote = form.querySelector("[data-unsaved-note]");
 const draftNote = form.querySelector("[data-draft-note]");
-const templateChoice = form.querySelector("[data-template-choice]");
+const templateChoice = document.querySelector("[data-template-choice]");
 const draftDelay = 3000;
 
 let hasChanges = !unsavedNote.hidden;

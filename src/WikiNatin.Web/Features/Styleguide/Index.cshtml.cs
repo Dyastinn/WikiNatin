@@ -34,6 +34,12 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
         new TreeItem(3, NodeKind.Section, "Zones", false, AccessLevel.Manage),
     ], false);
 
+    // The second section is one the user can't open.
+    public InsideList Inside { get; } = new([
+        new InsideItem(1, NodeKind.Section, "Wi-Fi", true, true, [new InsideItem(2, NodeKind.Page, "Reset", false, true, [])]),
+        new InsideItem(3, NodeKind.Section, "Zones", false, false, [new InsideItem(4, NodeKind.Page, "Guests", false, true, [])]),
+    ], 12);
+
     public PictureField Picture { get; } = new(new UploadLimits(20, 100, ["png", "jpg"]));
 
     public CountedList Numbers { get; } = new CountedList<string>([], 5, 25, 230);

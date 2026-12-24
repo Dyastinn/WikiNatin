@@ -79,6 +79,46 @@ public class ChangeSectionsTests(PostgresFixture postgres) : IClassFixture<Postg
     }
 
     [Fact]
+    public async Task Delete_names_everything_inside_in_the_order_of_the_tree()
+    {
+        var wifi = await app.CreateSectionAsync(space, "Wi-Fi");
+        var zones = await app.CreateSectionAsync(space, "Zones", wifi);
+        await app.CreatePageAsync(space, "<i>Last</i>", wifi);
+        await app.CreatePageAsync(space, "Guests", await app.CreateSectionAsync(space, "Lobby", zones));
+        await app.CreatePageAsync(space, "Outside");
+        await client.SubmitFormAsync($"/pages/delete/{await app.CreatePageAsync(space, "Already deleted", zones)}");
+
+        var html = await client.GetStringAsync($"/sections/delete/{wifi}");
+        var list = html[html.IndexOf("inside-list", StringComparison.Ordinal)..html.IndexOf("</form>", html.IndexOf("inside-list", StringComparison.Ordinal), StringComparison.Ordinal)];
+
+        int[] places = [.. new[] { ">Zones<", ">Lobby<", ">Guests<", "&lt;i&gt;Last&lt;/i&gt;" }
+            .Select(name => list.IndexOf(name, StringComparison.Ordinal))];
+        Assert.DoesNotContain(-1, places);
+        Assert.Equal(places.Order(), places);
+        Assert.DoesNotContain("Outside", list);
+        Assert.DoesNotContain("Already deleted", list);
+    }
+
+    [Fact]
+    public async Task Delete_of_a_big_section_says_how_many_more_there_are()
+    {
+        var wifi = await app.CreateSectionAsync(space, "Wi-Fi");
+        await using (var scope = app.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
+            db.Nodes.AddRange(Enumerable.Range(1, ListInsideHandler.MaxItems + 3).Select(number =>
+                new Node { SpaceId = space, ParentId = wifi, Title = $"Page {number}", Position = number }));
+            await db.SaveChangesAsync();
+        }
+
+        var html = await client.GetStringAsync($"/sections/delete/{wifi}");
+
+        Assert.Contains(">Page 200<", html);
+        Assert.DoesNotContain(">Page 201<", html);
+        Assert.Contains("And 3 more.", html);
+    }
+
+    [Fact]
     public async Task Deleting_a_section_deletes_everything_inside_and_nothing_else()
     {
         var wifi = await app.CreateSectionAsync(space, "Wi-Fi");

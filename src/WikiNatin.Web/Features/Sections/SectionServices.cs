@@ -16,6 +16,7 @@ public static class SectionServices
         .AddScoped<MoveItemHandler>()
         .AddScoped<CopyItemHandler>()
         .AddScoped<CountInsideHandler>()
+        .AddScoped<ListInsideHandler>()
         .AddScoped<DeleteSectionHandler>()
         .AddScoped<GetSectionHandler>()
         .AddScoped<GetPathHandler>()

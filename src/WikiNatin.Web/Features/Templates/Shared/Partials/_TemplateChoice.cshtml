@@ -1,14 +1,14 @@
 @using WikiNatin.Web.Features.Templates
 @model TemplateChoice
 
-@* Below a new page: links that open it again, filled in. page-form.js hides them when someone starts to write. *@
+@* Beside a new page: links that open it again, filled in. page-form.js hides them when someone starts to write. *@
 @if (Model.Templates.Count > 0)
 {
-    <nav class="actions choices" data-template-choice aria-label="@Text["Templates.StartFrom"]">
-        <span>@Text["Templates.StartFrom"]</span>
+    <nav class="template-choice" data-template-choice aria-labelledby="templates-title">
+        <h2 id="templates-title">@Text["Templates.Title"]</h2>
         @foreach (var template in Model.Templates)
         {
-            <a wiki-button="Secondary" href="@Model.Links[template.Id]" aria-current="@(template.Id == Model.ChosenId ? "true" : null)"><wiki-icon name="LayoutTemplate" />@template.Name</a>
+            <a wiki-button="Action" href="@Model.Links[template.Id]" aria-current="@(template.Id == Model.ChosenId ? "true" : null)"><wiki-icon name="LayoutTemplate" />@template.Name</a>
         }
     </nav>
 }

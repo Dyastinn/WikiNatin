@@ -246,6 +246,31 @@ public class ChangeAccessTests(PostgresFixture postgres) : IClassFixture<Postgre
     }
 
     [Fact]
+    public async Task Deleting_names_a_hidden_section_only_when_something_in_it_can_be_viewed()
+    {
+        await app.GiveAsync(role, AccessPlace.ForNode(wifi), AccessLevel.Manage);
+        var way = await app.CreateSectionAsync(space, "Way", wifi);
+        var secret = await app.CreateSectionAsync(space, "Secret", wifi);
+        var shared = await app.CreatePageAsync(space, "Shared", way);
+        await app.CreatePageAsync(space, "Beside", way);
+        await app.CreatePageAsync(space, "Codes", secret);
+        await ReadAsync(db => db.Nodes.Where(node => node.Id == way || node.Id == secret)
+            .ExecuteUpdateAsync(set => set.SetProperty(node => node.IsPrivate, true)));
+        await app.GiveAsync(role, AccessPlace.ForNode(shared), AccessLevel.View);
+
+        var html = await cora.GetStringAsync($"/sections/delete/{wifi}");
+        var list = html[html.IndexOf("inside-list", StringComparison.Ordinal)..];
+
+        Assert.Contains("Way</span>", list);
+        Assert.Contains("Shared</a>", list);
+        Assert.Contains("4 of them are limited", html);
+        foreach (var hidden in new[] { "Beside", "Secret", "Codes", "more." })
+        {
+            Assert.DoesNotContain(hidden, list);
+        }
+    }
+
+    [Fact]
     public async Task Deleting_says_that_hidden_items_go_too_and_leads_to_a_place_that_opens()
     {
         await app.GiveAsync(role, AccessPlace.ForNode(wifi), AccessLevel.Manage);
