@@ -18,6 +18,7 @@ People misspell and shorten words in both pages and searches ("pano" for "paano"
 
 1. **Similar words:** a `search_words` table holds every distinct word in titles and page text, with a trigram index. Each search word is expanded to its similar words from that table ("pano" → "paano", "panu"), and all of them go into the full-text search. This covers all text without a trigram index over whole pages. The trigger that fills `page_search` adds the words. Words that no page has anymore stay, because they find nothing.
    - Similar means a trigram similarity of 0.3 or more, and at most 1 letter different, or 2 in words of 7 letters or more. Hyphens don't count, so "wifi" finds "Wi-Fi".
+   - The same goes for the beginning of a longer word, so "prnt" also finds "printer" and "printing". Only when no page has a word that begins as typed, or "reset" would find "restart", and when the first two letters and the last are right.
    - At most 8 similar words for each of the first 10 words. Words with numbers, words in quotes and words left out with `-` are only searched as typed.
    - Matches of the word as typed count 4 times as much, so they come first, unless another page has a similar word in its title.
    - Not found: two swapped letters in a word shorter than 7 letters ("raer" for "rare").

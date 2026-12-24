@@ -23,6 +23,8 @@ public class SearchWordsReader(WikiDbContext db)
         // exact: the piece as typed. "all" adds the words that begin with it, from 3 letters, and the words that look
         // like it. Those have at least 3 of 10 pieces of three letters in common, and differ in one letter, or two in
         // words of 7 letters or more. Not with numbers: 2025 is never a misspelled 2026.
+        // The same for the beginning of a longer word, so prnt also finds printer. Only when no page has a word that
+        // begins as typed, or reset would find restart, and the first two letters and the last are right.
         // The words an Admin says mean the same (spelling_variants) come with them.
         // A word such as nag-login is also searched as nag followed by login, because only those get marked in the results.
         var read = await db.Database.SqlQuery<Read>($"""
@@ -30,7 +32,8 @@ public class SearchWordsReader(WikiDbContext db)
                 (exact
                     || CASE WHEN is_similar AND length(typed.letters) >= 3
                         THEN to_tsquery('simple', quote_literal(typed.piece) || ':*') ELSE '' END
-                    || coalesce(other_words.words, ''))::text AS all
+                    || coalesce(other_words.words, '')
+                    || coalesce(beginnings.words, ''))::text AS all
             FROM (
                 SELECT piece, position, lower(replace(piece, '-', '')) AS letters,
                     is_word AND count(*) FILTER (WHERE is_word) OVER (ORDER BY position) <= {MaxSimilarFor} AS is_similar,
@@ -61,6 +64,31 @@ public class SearchWordsReader(WikiDbContext db)
                     WHERE typed.is_similar AND lower(typed.piece) = ANY (words)
                 ) AS others
             ) AS other_words ON true
+            LEFT JOIN LATERAL (
+                SELECT string_agg(quote_literal(beginning) || ':*', ' | ')::tsquery AS words
+                FROM (
+                    SELECT beginning
+                    FROM search_words
+                    CROSS JOIN LATERAL (
+                        SELECT left(search_words.letters, length(typed.letters) + difference) AS beginning
+                        FROM unnest(ARRAY[-1, 0, 1]) AS difference
+                        WHERE difference <> 0 OR length(typed.letters) >= 7
+                    ) AS cut
+                    WHERE typed.is_similar
+                        AND typed.letters ~ '^[[:alpha:]]+$'
+                        AND length(typed.letters) BETWEEN 4 AND 50
+                        AND search_words.letters LIKE left(typed.letters, 2) || '%'
+                        AND search_words.letters = search_words.word
+                        AND NOT EXISTS (SELECT FROM search_words AS known WHERE known.letters LIKE typed.letters || '%')
+                        AND length(beginning) >= 4
+                        AND right(beginning, 1) = right(typed.letters, 1)
+                        AND levenshtein_less_equal(beginning, typed.letters, 2)
+                            <= CASE WHEN length(typed.letters) < 7 THEN 1 ELSE 2 END
+                    GROUP BY beginning
+                    ORDER BY levenshtein(beginning, typed.letters), beginning
+                    LIMIT {MaxSimilar}
+                ) AS similar_beginnings
+            ) AS beginnings ON true
             ORDER BY typed.position
             """).ToListAsync(cancellationToken);
 

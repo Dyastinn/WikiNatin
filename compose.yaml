@@ -57,6 +57,7 @@ services:
   backup:
     image: postgres:18-trixie # The same as db.
     init: true
+    stop_signal: SIGTERM # The image asks for another one, which the script only notices after its wait.
     environment:
       KEEP_DAYS: ${KEEP_DAYS:-14}
     entrypoint: ["bash", "/backup.sh"]

@@ -373,6 +373,10 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     [InlineData("password", "passwrod")]
     [InlineData("receive", "recieve")]
     [InlineData("printer", "pinter")]
+    [InlineData("print", "prnt")]
+    [InlineData("printer", "prnt")] // The beginning of a word, misspelled.
+    [InlineData("printing", "priint")]
+    [InlineData("connection", "conenct")]
     [InlineData("empleyado", "empleyedo")]
     [InlineData("connection", "conection")]
     [InlineData("contraseña", "contrasena")]
@@ -391,6 +395,9 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     [Theory]
     [InlineData("date", "rate")] // Other words that look a bit alike.
     [InlineData("server", "several")]
+    [InlineData("textbook", "test")]
+    [InlineData("private", "prixt")]
+    [InlineData("potential", "port")]
     [InlineData("2025", "2026")]
     [InlineData("room12", "room13")]
     [InlineData("paano", "\"pano\"")] // Quotes: exactly this.
@@ -400,6 +407,15 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         await AddAsync("Page", $"<p>{inPage}</p>");
 
         Assert.Empty(await SearchAsync(admin, typed));
+    }
+
+    [Fact]
+    public async Task Word_that_is_on_a_page_does_not_find_longer_words_that_look_like_it()
+    {
+        await AddAsync("Reset", "<p>Hi</p>");
+        await AddAsync("Restart", "<p>Hi</p>");
+
+        Assert.Equal(["Reset"], await SearchAsync(admin, "reset"));
     }
 
     [Fact]
