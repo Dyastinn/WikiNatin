@@ -6,8 +6,6 @@ This is the only list of steps. It's an overview, so later steps may be split, m
 
 Each step creates only the files, projects, packages, tables and components it uses. Where a line says "Creates", that is the first step that needs them.
 
-The question log (F-89) starts now and is finished in milestone 8.
-
 ## Milestone 1: Skeleton
 
 Features: [m1-skeleton.md](features/m1-skeleton.md)
@@ -112,7 +110,6 @@ Features: [m8-v1-release.md](features/m8-v1-release.md)
 - [x] **53 Backup and restore** (F-80, F-81): a backup restores onto a clean machine.
 - [x] **54 Upgrade** (F-82): a new image updates an existing install and keeps its data.
 - [x] **55 Install guide and README** (F-83, F-84): someone else can install WikiNatin by following the guide.
-- [ ] **56 Finish the question log** (F-89): at least 30 anonymized questions are committed.
 - [ ] **57 First real content** (F-88): the first team is using WikiNatin, and **v1 ships**.
 
 ## Milestone 10: everyday use

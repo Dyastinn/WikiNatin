@@ -32,7 +32,7 @@ From the OWASP File Upload rules. Every way to upload goes through `StoreFileHan
 | Outside the web folder | In a Docker volume or the folder of `FILES_FOLDER`, readable only by the app, not runnable |
 | Limits | 20 MB and 100 files on a page to start with; an Admin changes both in Settings. `MAX_FILE_MEGABYTES` in `.env` is the highest size an Admin can choose, and bigger requests are cut off while they arrive |
 | Safe download | Always as an attachment, with `nosniff`, a sandbox, and never kept by the browser |
-| Virus scan | Optional, because it needs 4 GB of memory: ClamAV checks every upload before anything else opens it. Without an answer from it, the file is refused. Without the scanner, PDFs and Office files can still hold something harmful |
+| Virus scan | Optional, because it needs a server with 4 GB of memory: ClamAV checks every upload before anything else opens it. Without an answer from it, the file is refused. Without the scanner, PDFs and Office files can still hold something harmful |
 
 ## Errors and logs
 

@@ -162,7 +162,7 @@ Pages, files and accounts stay.
 
 ## 6. Virus scan
 
-Optional. [ClamAV](https://www.clamav.net) can check every file and image before it is added. It needs 4 GB of memory next to the 2 GB of WikiNatin, because it keeps the whole list of known viruses in memory. Add to `.env`, with `https` only when you use it:
+Optional. [ClamAV](https://www.clamav.net) can check every file and image before it is added. It uses about 1 GB of memory, because it keeps the whole list of known viruses there, and about 2 GB for a moment when that list updates. A server with 4 GB is enough for both; ClamAV itself advises more. Add to `.env`, with `https` only when you use it:
 
 ```
 COMPOSE_PROFILES=https,scan
