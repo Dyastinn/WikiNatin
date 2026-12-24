@@ -6,7 +6,7 @@ using WikiNatin.Web.Infrastructure;
 namespace WikiNatin.Web.Features.Accounts;
 
 [AllowAnonymous]
-public class SignInModel(SignInHandler signIn, DatabaseStatus database) : PageModel
+public class SignInModel(SignInHandler signIn, AddressLimit limit, DatabaseStatus database) : PageModel
 {
     [BindProperty]
     public SignInForm Form { get; set; } = new();
@@ -16,6 +16,8 @@ public class SignInModel(SignInHandler signIn, DatabaseStatus database) : PageMo
     public string? ReturnUrl { get; set; }
 
     public bool IsRefused { get; private set; }
+
+    public bool HasTooManyTries { get; private set; }
 
     public bool IsDatabaseReady { get; private set; }
 
@@ -38,12 +40,21 @@ public class SignInModel(SignInHandler signIn, DatabaseStatus database) : PageMo
             return Page();
         }
 
+        var address = HttpContext.Connection.RemoteIpAddress;
+        if (!limit.TryUse(LimitedAction.SignIn, address))
+        {
+            HasTooManyTries = true;
+            Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            return Page();
+        }
+
         if (!await signIn.HandleAsync(new SignInCommand(Form.Email!, Form.Password!, Form.IsRemembered)))
         {
             IsRefused = true;
             return Page();
         }
 
+        limit.GiveBack(LimitedAction.SignIn, address);
         return GoBack();
     }
 

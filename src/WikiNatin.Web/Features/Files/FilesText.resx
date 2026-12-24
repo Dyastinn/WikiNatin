@@ -84,6 +84,9 @@
   <data name="Files.TooMany" xml:space="preserve">
     <value>A page can have up to {0} attachments.</value>
   </data>
+  <data name="Files.TooManyNotSaved" xml:space="preserve">
+    <value>You have 1 GB of files that aren’t on a saved page. Save your page first, or try again in a few days.</value>
+  </data>
   <data name="Files.TooManyPixels" xml:space="preserve">
     <value>This image is too large. Make it smaller first.</value>
   </data>

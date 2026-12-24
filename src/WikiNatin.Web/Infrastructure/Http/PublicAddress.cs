@@ -1,4 +1,6 @@
+using System.Net;
 using Microsoft.AspNetCore.CookiePolicy;
+using Microsoft.AspNetCore.HttpOverrides;
 
 namespace WikiNatin.Web.Infrastructure;
 
@@ -14,6 +16,8 @@ public static class PublicAddress
         var address = Read(app.Configuration);
         if (address is not null)
         {
+            app.UseForwardedHeaders(ReadVisitor());
+
             // Always this address, whatever the request says, so nobody can make the app write links to another site.
             app.Use((context, next) =>
             {
@@ -36,6 +40,19 @@ public static class PublicAddress
             Secure = address is null ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always,
         });
         return app;
+    }
+
+    // The proxy also says who the visitor is, to count sign-in tries (AddressLimit.cs). Only the last address counts:
+    // the proxy wrote that one, and anything before it can be made up. Only from this machine or its private network.
+    private static ForwardedHeadersOptions ReadVisitor()
+    {
+        var options = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor, ForwardLimit = 1 };
+        foreach (var network in (string[])["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"])
+        {
+            options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+        }
+
+        return options;
     }
 
     // Null when it is not set.

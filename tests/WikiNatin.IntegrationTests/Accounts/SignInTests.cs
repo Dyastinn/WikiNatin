@@ -39,8 +39,7 @@ public class SignInTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         Assert.Contains("Ana &lt;b&gt;", home);
         Assert.True(IsSignedIn(await client.GetStringAsync("/")));
 
-        var signedOut = await client.PostAsync("/signout", new FormUrlEncodedContent(
-            [KeyValuePair.Create("__RequestVerificationToken", GetToken(home))]));
+        var signedOut = await SignOutAsync(home);
         Assert.Equal("/signin", signedOut.RequestMessage!.RequestUri!.AbsolutePath);
         Assert.False(IsSignedIn(await client.GetStringAsync("/")));
     }
@@ -70,6 +69,29 @@ public class SignInTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         Assert.InRange(end!.Value, DateTimeOffset.UtcNow.AddMinutes(14), DateTimeOffset.UtcNow.AddMinutes(15));
 
         await ChangeUserAsync(user => user.LockoutEnd = DateTimeOffset.UtcNow.AddSeconds(-1));
+        Assert.True(IsSignedIn(await ReadAsync(SignInAsync(Email, Password))));
+    }
+
+    [Fact]
+    public async Task One_address_can_try_twenty_times_on_all_accounts_together()
+    {
+        for (var attempt = 1; attempt <= 25; attempt++)
+        {
+            await SignOutAsync(await ReadAsync(SignInAsync(Email, Password))); // Right ones don't count.
+        }
+
+        for (var attempt = 1; attempt <= 20; attempt++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await SignInAsync($"user{attempt}@example.com", Password)).StatusCode);
+        }
+
+        var refused = await SignInAsync(Email, Password);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.Contains("Too many tries. Wait 5 minutes", await refused.Content.ReadAsStringAsync());
+        Assert.False(IsSignedIn(await client.GetStringAsync("/")));
+
+        app.Visitor = IPAddress.Parse("10.200.0.1");
         Assert.True(IsSignedIn(await ReadAsync(SignInAsync(Email, Password))));
     }
 
@@ -176,6 +198,9 @@ public class SignInTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
 
     private Task<HttpResponseMessage> SignInAsync(string email, string password) =>
         client.SubmitFormAsync("/signin", ("Form.Email", email), ("Form.Password", password));
+
+    private Task<HttpResponseMessage> SignOutAsync(string html) =>
+        client.PostAsync("/signout", new FormUrlEncodedContent([KeyValuePair.Create("__RequestVerificationToken", GetToken(html))]));
 
     private static async Task<string> ReadAsync(Task<HttpResponseMessage> response) =>
         await (await response).Content.ReadAsStringAsync();

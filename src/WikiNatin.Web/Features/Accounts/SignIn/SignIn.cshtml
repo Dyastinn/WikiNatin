@@ -17,6 +17,10 @@
     {
         <wiki-alert kind="Error">@Text["Accounts.SignInRefused"]</wiki-alert>
     }
+    @if (Model.HasTooManyTries)
+    {
+        <wiki-alert kind="Error">@Text["Accounts.TooManyTries", AddressLimit.Minutes]</wiki-alert>
+    }
 
     <form method="post" class="form">
         <input type="hidden" asp-for="ReturnUrl">

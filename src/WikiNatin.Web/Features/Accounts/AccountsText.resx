@@ -161,4 +161,7 @@ If this wasn’t you, you can ignore this email. Your password stays the same.</
   <data name="Accounts.ThemeSaved" xml:space="preserve">
     <value>Saved</value>
   </data>
+  <data name="Accounts.TooManyTries" xml:space="preserve">
+    <value>Too many tries. Wait {0} minutes, then try again.</value>
+  </data>
 </root>

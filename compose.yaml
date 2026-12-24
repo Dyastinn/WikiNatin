@@ -21,7 +21,13 @@ services:
       Mail__Password: ${SMTP_PASSWORD:-}
       Mail__From: ${MAIL_FROM:-}
       Mail__Security: ${SMTP_SECURITY:-tls}
+    # Each part gets only the rights it needs, so someone who breaks into one can do little with it.
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     volumes:
+      # The only place besides "files" where it can write. Uploads arrive here first.
+      - /tmp
       # The volume "files", or your own folder. The z lets the app in on systems with SELinux.
       - ${FILES_FOLDER:-files}:/data/files:z
       - password:/password:ro
@@ -42,6 +48,10 @@ services:
       POSTGRES_DB: wikinatin
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
     entrypoint: ["bash", "/start-db.sh"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # To give its folder to the user "postgres", and then become that user.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     volumes:
       - db-data:/var/lib/postgresql
       - ./docker/start-db.sh:/start-db.sh:ro,z
@@ -62,6 +72,10 @@ services:
       KEEP_DAYS: ${KEEP_DAYS:-14}
     entrypoint: ["bash", "/backup.sh"]
     command: ["daily"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # To read the uploads, and to put them back with the right owner.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
     volumes:
       - ./docker/backup.sh:/backup.sh:ro,z
       - ${BACKUP_FOLDER:-./backups}:/backups:z
@@ -86,6 +100,10 @@ services:
     environment:
       PUBLIC_ADDRESS: ${PUBLIC_ADDRESS:-}
       HTTPS_CERTIFICATE: ${HTTPS_CERTIFICATE:-public}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # To use ports 80 and 443, and to read your own certificate.
+    cap_add: [DAC_OVERRIDE, NET_BIND_SERVICE]
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro,z
       # Your own certificate, only read with HTTPS_CERTIFICATE=own.
@@ -112,6 +130,10 @@ services:
       CLAMD_CONF_StreamMaxLength: ${MAX_FILE_MEGABYTES:-100}M
       CLAMD_CONF_MaxFileSize: ${MAX_FILE_MEGABYTES:-100}M
       CLAMD_CONF_MaxScanSize: ${MAX_FILE_MEGABYTES:-100}M
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # To give its folders to the user "clamav", and then become that user.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     volumes:
       # The list of known viruses. It updates itself every day.
       - clamav-data:/var/lib/clamav

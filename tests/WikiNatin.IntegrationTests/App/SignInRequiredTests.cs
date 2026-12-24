@@ -66,6 +66,22 @@ public class SignInRequiredTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Equal("true", Assert.Single(response.Headers.GetValues("HX-Refresh")));
     }
 
+    // Uploads can be big, but not from someone who isn't signed in.
+    [Fact]
+    public async Task Big_request_needs_signing_in()
+    {
+        await using var app = await postgres.StartAppAsync();
+        var client = app.CreateSignedOutClient(followsRedirects: false);
+
+        foreach (var address in new[] { "/signin", "/forgot-password", "/reset-password", "/files/add?space=1" })
+        {
+            var refused = await client.PostAsync(address, new MultipartFormDataContent { { new ByteArrayContent(new byte[70_000]), "Upload", "a.txt" } });
+
+            Assert.Equal((address, HttpStatusCode.RequestEntityTooLarge), (address, refused.StatusCode));
+            Assert.Contains("Go back and try again.", await refused.Content.ReadAsStringAsync());
+        }
+    }
+
     [Fact]
     public async Task Styles_and_health_are_open()
     {

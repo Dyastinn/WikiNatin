@@ -4,6 +4,7 @@ public static class AccountServices
 {
     public static IServiceCollection AddAccounts(this IServiceCollection services) => services
         .AddSingleton<SetupState>()
+        .AddSingleton(new AddressLimit(TimeProvider.System))
         .AddScoped<IsSetUpHandler>()
         .AddScoped<CreateFirstAdminHandler>()
         .AddScoped<SetupFilter>()

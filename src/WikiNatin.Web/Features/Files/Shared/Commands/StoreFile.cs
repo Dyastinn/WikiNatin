@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Files;
@@ -20,6 +21,7 @@ public enum StoreFileStatus
     TooManyPixels,
     AnimatedNotAllowed,
     NotAnImage,
+    TooManyNotSaved,
     Infected,
 
     // The virus scanner didn't answer.
@@ -31,6 +33,10 @@ public record StoreFileResult(StoreFileStatus Status, long FileId = 0);
 public class StoreFileHandler(
     WikiDbContext db, FileStore store, VirusScanner scanner, ILogger<StoreFileHandler> logger)
 {
+    // Files of one person that nothing uses yet. Without this, someone could fill the disk without anyone seeing it.
+    // More than FileSettings.MaxMegabytes can be, so there is always room for one.
+    public const long MaxNotSavedBytes = 1024 * FileSize.Megabyte;
+
     public async Task<StoreFileResult> HandleAsync(StoreFileCommand command, CancellationToken cancellationToken)
     {
         var size = command.Content.Length;
@@ -54,6 +60,11 @@ public class StoreFileHandler(
         if (command.MaxSide is not null && !FileType.IsImage(extension))
         {
             return new StoreFileResult(StoreFileStatus.NotAnImage);
+        }
+
+        if (await GetNotSavedSizeAsync(command.UserId, cancellationToken) + size > MaxNotSavedBytes)
+        {
+            return new StoreFileResult(StoreFileStatus.TooManyNotSaved);
         }
 
         // Before anything else opens it.
@@ -98,6 +109,9 @@ public class StoreFileHandler(
             throw;
         }
     }
+
+    private async Task<long> GetNotSavedSizeAsync(long userId, CancellationToken cancellationToken) =>
+        await db.NotSavedYet(userId).SumAsync(file => file.Size, cancellationToken);
 
     // The content to keep: an image is saved again, anything else stays as it is.
     private static async Task<(StoreFileStatus? Problem, Stream Content)> CheckContentAsync(

@@ -39,6 +39,16 @@ public class SecurityHeaderTests(PostgresFixture postgres) : IClassFixture<Postg
         AssertHasHeaders(download);
     }
 
+    [Fact]
+    public async Task Crawlers_are_asked_to_stay_away()
+    {
+        await using var app = await postgres.StartAppAsync();
+
+        var rules = await app.CreateSignedOutClient(followsRedirects: false).GetStringAsync("/robots.txt");
+
+        Assert.Contains("User-agent: *\nDisallow: /\n", rules);
+    }
+
     // Otherwise, after an update a browser could use a new page with an old script.
     [Fact]
     public async Task Browser_asks_each_time_whether_a_script_changed()
@@ -62,6 +72,7 @@ public class SecurityHeaderTests(PostgresFixture postgres) : IClassFixture<Postg
         Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Resource-Policy")));
         Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Opener-Policy")));
         Assert.StartsWith("camera=()", Assert.Single(response.Headers.GetValues("Permissions-Policy")));
+        Assert.StartsWith("noindex", Assert.Single(response.Headers.GetValues("X-Robots-Tag")));
         Assert.False(response.Headers.Contains("Server"));
     }
 }

@@ -106,6 +106,32 @@ public class ForgotPasswordTests(PostgresFixture postgres) : IClassFixture<Postg
     }
 
     [Fact]
+    public async Task One_address_can_ask_and_choose_twenty_times()
+    {
+        for (var attempt = 1; attempt <= 20; attempt++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await SubmitAsync($"user{attempt}@example.com")).StatusCode);
+        }
+
+        var asked = await SubmitAsync(Email);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, asked.StatusCode);
+        Assert.Contains("Too many tries. Wait 5 minutes", await asked.Content.ReadAsStringAsync());
+
+        app.Visitor = IPAddress.Parse("10.200.0.1");
+        var link = await AskAsync(Email);
+        for (var attempt = 1; attempt <= 20; attempt++)
+        {
+            await ChooseAsync(link, "short");
+        }
+
+        var chosen = await ChooseAsync(link, NewPassword);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, chosen.StatusCode);
+        Assert.Contains("Too many tries. Wait 5 minutes", await chosen.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Someone_gets_three_emails_in_an_hour_and_each_link_works()
     {
         await AddUserAsync("Cora", "cora@example.com");

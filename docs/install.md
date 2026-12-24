@@ -133,9 +133,12 @@ server {
 
     location / {
         proxy_pass http://127.0.0.1:8090;
+        proxy_set_header X-Forwarded-For $remote_addr;
     }
 }
 ```
+
+The line with `X-Forwarded-For` tells WikiNatin who the visitor is. Without it, everyone counts as one computer, and 20 wrong passwords in 5 minutes stop all of them from signing in for a moment. Caddy sends it by itself.
 
 </details>
 

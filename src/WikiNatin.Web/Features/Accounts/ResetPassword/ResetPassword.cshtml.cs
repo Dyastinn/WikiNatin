@@ -8,7 +8,8 @@ namespace WikiNatin.Web.Features.Accounts;
 
 // Where the link in the email leads. Opening it changes nothing, because mail programs open links too, to check them.
 [AllowAnonymous]
-public class ResetPasswordModel(ResetLinks links, SetForgottenPasswordHandler setPassword, IStringLocalizer text) : PageModel
+public class ResetPasswordModel(
+    ResetLinks links, SetForgottenPasswordHandler setPassword, AddressLimit limit, IStringLocalizer text) : PageModel
 {
     [BindProperty(Name = "user", SupportsGet = true)]
     public long UserId { get; set; }
@@ -21,6 +22,8 @@ public class ResetPasswordModel(ResetLinks links, SetForgottenPasswordHandler se
 
     public bool IsExpired { get; private set; }
 
+    public bool HasTooManyTries { get; private set; }
+
     public async Task OnGetAsync()
     {
         IsExpired = await links.FindUserAsync(UserId, Code) is null;
@@ -28,6 +31,13 @@ public class ResetPasswordModel(ResetLinks links, SetForgottenPasswordHandler se
 
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
+        if (!limit.TryUse(LimitedAction.ResetPassword, HttpContext.Connection.RemoteIpAddress))
+        {
+            HasTooManyTries = true;
+            Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            return Page();
+        }
+
         await OnGetAsync();
         if (IsExpired || !ModelState.IsValid)
         {

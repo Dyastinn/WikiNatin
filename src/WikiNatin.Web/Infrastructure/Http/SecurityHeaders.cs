@@ -24,6 +24,10 @@ public static class SecurityHeaders
             headers["Cross-Origin-Resource-Policy"] = "same-origin";
             headers["Cross-Origin-Opener-Policy"] = "same-origin";
 
+            // Search engines and AI crawlers may not keep or show anything, also when a link to us is somewhere else.
+            // This and robots.txt only ask. What keeps them out is that every page needs signing in.
+            headers["X-Robots-Tag"] = "noindex, nofollow, noarchive, nosnippet";
+
             // We use none of these, so nothing in a page can ask for them either.
             headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=()";
             return next(context);

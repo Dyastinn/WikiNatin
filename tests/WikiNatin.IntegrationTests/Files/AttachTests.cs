@@ -96,6 +96,26 @@ public class AttachTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
     }
 
     [Fact]
+    public async Task Someone_can_have_one_gigabyte_that_is_on_no_page()
+    {
+        var file = await UploadAsync(admin, $"item={reset}", "big.pdf");
+        await ReadAsync(db => db.Files.ExecuteUpdateAsync(set => set.SetProperty(item => item.Size, 1024L * 1024 * 1024)));
+
+        var refused = await admin.UploadAsync($"/files/add?item={reset}", "more.pdf", Pdf);
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("Save your page first", await ReadErrorAsync(refused));
+        Assert.Single(GetFilesOnDisk());
+
+        await ReadAsync(async db =>
+        {
+            db.PageFiles.Add(new PageFile { NodeId = reset, FileId = file, AddedAt = DateTimeOffset.UtcNow, AddedById = app.AdminId });
+            return await db.SaveChangesAsync();
+        });
+        await UploadAsync(admin, $"item={reset}", "more.pdf");
+    }
+
+    [Fact]
     public async Task Far_too_big_request_is_cut_off()
     {
         var response = await AttachAsync(admin, "big.txt", new byte[4 * 1024 * 1024]);

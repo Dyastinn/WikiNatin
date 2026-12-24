@@ -15,14 +15,14 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # Also the tags, to upgrade from the release before this one.
       - name: The version is the same everywhere
         run: |
           grep -qF "<Version>${TAG#v}</Version>" Directory.Build.props || { echo "Directory.Build.props has another version than $TAG"; exit 1; }
           grep -qE "^## ${TAG#v}( |$)" CHANGELOG.md || { echo "CHANGELOG.md has no part for ${TAG#v}"; exit 1; }
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - run: tests/run.sh full
@@ -37,7 +37,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Publish the image for Intel and ARM
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"

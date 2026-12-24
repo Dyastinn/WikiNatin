@@ -49,6 +49,48 @@ public class PublicAddressTests(PostgresFixture postgres) : IClassFixture<Postgr
         Assert.StartsWith($"{Address}/signin", response.Headers.Location!.ToString());
     }
 
+    // Otherwise everyone would share the address of the proxy, and one of them could stop the rest from signing in.
+    [Fact]
+    public async Task Tries_count_for_the_visitor_that_the_proxy_names()
+    {
+        await using var app = await postgres.StartAppAsync(publicAddress: Address);
+
+        for (var attempt = 1; attempt <= 20; attempt++)
+        {
+            // Someone can put anything in front of what the proxy adds.
+            Assert.Equal(HttpStatusCode.OK, await TryAsync($"198.51.100.{attempt}, 203.0.113.1"));
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, await TryAsync("198.51.100.99, 203.0.113.1"));
+        Assert.Equal(HttpStatusCode.OK, await TryAsync("203.0.113.2"));
+
+        async Task<HttpStatusCode> TryAsync(string visitors)
+        {
+            var client = app.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new(Address) });
+            client.DefaultRequestHeaders.Remove("Cookie");
+            client.DefaultRequestHeaders.Add("X-Forwarded-For", visitors);
+            return (await client.SubmitFormAsync("/signin", ("Form.Email", "nobody@example.com"), ("Form.Password", "wrong"))).StatusCode;
+        }
+    }
+
+    // Without a proxy, a visitor could give themselves another address for each try.
+    [Fact]
+    public async Task Without_https_nobody_can_choose_their_address()
+    {
+        await using var app = await postgres.StartAppAsync();
+        var client = app.CreateSignedOutClient();
+        HttpStatusCode last = default;
+
+        for (var attempt = 1; attempt <= 21; attempt++)
+        {
+            client.DefaultRequestHeaders.Remove("X-Forwarded-For");
+            client.DefaultRequestHeaders.Add("X-Forwarded-For", $"203.0.113.{attempt}");
+            last = (await client.SubmitFormAsync("/signin", ("Form.Email", "nobody@example.com"), ("Form.Password", "wrong"))).StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, last);
+    }
+
     [Theory]
     [InlineData("http://wiki.example.com")]
     [InlineData("wiki.example.com")]

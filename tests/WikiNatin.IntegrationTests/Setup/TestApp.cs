@@ -1,4 +1,7 @@
 using System.Collections.Concurrent;
+using System.Net;
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -42,8 +45,18 @@ public class TestApp(
     // The user of that cookie. An Admin.
     public long AdminId { get; set; }
 
+    // Where the requests come from. Another one for each test, because an app remembers the tries of an address.
+    public IPAddress Visitor { get; set; } = NewVisitor();
+
     // For the test that takes it out of idle.
-    public void StartUsing() => Interlocked.Exchange(ref isInUse, 1);
+    public void StartUsing()
+    {
+        Interlocked.Exchange(ref isInUse, 1);
+        Visitor = NewVisitor();
+    }
+
+    // Private, so the app reads what a proxy at this address says.
+    private static IPAddress NewVisitor() => new([10, .. RandomNumberGenerator.GetBytes(3)]);
 
     public HttpClient CreateSignedOutClient(bool followsRedirects = true)
     {
@@ -82,6 +95,7 @@ public class TestApp(
             builder.UseSetting("Mail:Security", "None");
         }
 
+        builder.ConfigureTestServices(services => services.AddSingleton<IStartupFilter>(new VisitorFilter(this)));
         if (idle is not null)
         {
             // They start after a minute. An app of one test never gets that old, but this one would change the data of
@@ -124,5 +138,19 @@ public class TestApp(
         AdminId = 0;
         Errors.Clear();
         idle?.Add(this);
+    }
+
+    // Requests in tests don't come over the network, so they have no address.
+    private class VisitorFilter(TestApp test) : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, following) =>
+            {
+                context.Connection.RemoteIpAddress = test.Visitor;
+                return following(context);
+            });
+            next(app);
+        };
     }
 }

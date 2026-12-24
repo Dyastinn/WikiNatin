@@ -166,6 +166,24 @@ https_browser "$secure/pages/1" | shows "Restart it with care" || fail "signing 
 awk -F '\t' '$6 == "wikinatin-sign-in" && $4 == "TRUE" { found = 1 } END { exit !found }' "$work/cookies" || fail "the cookie is not only for HTTPS"
 [ "$(https_browser -o /dev/null -w '%{url_effective}' "http://wiki.example.com:18080/")" = "$secure/" ] || fail "http:// does not go to https://"
 
+step "Limit wrong passwords, also with a made-up address"
+visitor() { # Someone else, who isn't signed in.
+    curl -sS --noproxy '*' --cacert "$work/root.crt" --resolve wiki.example.com:18443:127.0.0.1 -b "$work/visitor" -c "$work/visitor" "$@"
+}
+token=$(visitor "$secure/signin" | find_token)
+for try in $(seq 21); do
+    answer=$(visitor -o /dev/null -w '%{http_code}' -H "X-Forwarded-For: 203.0.113.$try" --form-string "__RequestVerificationToken=$token" \
+        --form-string "Form.Email=nobody@example.com" --form-string "Form.Password=wrong" "$secure/signin")
+    [ "$try" != 20 ] || [ "$answer" = 200 ] || fail "wrong password $try gets $answer"
+done
+[ "$answer" = 429 ] || fail "wrong password 21 gets $answer"
+
+step "Give each part only the rights it needs"
+(cd "$work/two" && docker compose exec -T app sh -c '! touch /app/x 2> /dev/null && touch /tmp/x') || fail "the app can write in its own folder, or not in /tmp"
+for part in app db backup https; do
+    (cd "$work/two" && docker compose exec -T "$part" grep -Eq '^NoNewPrivs:[[:space:]]*1$' /proc/1/status) || fail "$part can get more rights"
+done
+
 step "Scan uploads for viruses"
 sed -i 's/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=https,scan/' "$work/two/.env"
 echo 'CLAMAV_ADDRESS=scan:3310' >> "$work/two/.env"
