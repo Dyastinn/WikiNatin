@@ -14,7 +14,7 @@ An open-source wiki for a team's support docs, how-tos and runbooks, on your own
 
 ![Search results with the found words marked](docs/images/search.png)
 
-It is in early development. Version 1.0 comes when the first team has worked with it for a while.
+It is in early development. Version 1.0 comes when it is installed for its first team.
 
 ## Try it
 
