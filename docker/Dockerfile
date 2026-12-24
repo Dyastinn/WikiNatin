@@ -1,4 +1,5 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# Always built on the chip of this machine, because the result runs on every one.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /source
 COPY global.json Directory.Build.props ./
 COPY src/WikiNatin.Data/WikiNatin.Data.csproj src/WikiNatin.Data/
@@ -7,12 +8,13 @@ RUN dotnet restore src/WikiNatin.Web
 # With .git, when it is there, so the footer can say which commit this is.
 COPY . .
 RUN dotnet publish src/WikiNatin.Web --no-restore -c Release -o /app
+RUN mkdir -p /data/files
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
 # Uploads. A new volume gets the owner of this folder.
-RUN mkdir -p /data/files && chown -R $APP_UID /data
+COPY --from=build --chown=1654:1654 /data /data
 USER $APP_UID
 EXPOSE 8080
 # The image has no curl, so bash asks /health itself.

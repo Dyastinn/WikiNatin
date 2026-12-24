@@ -4,6 +4,7 @@ name: CI
 # use each other's code (docs/design/testing.md).
 on:
   push:
+    branches: ["**"] # A tag has its own (release.yml).
   pull_request:
   schedule:
     - cron: "0 18 * * *" # 2:00 in Manila.

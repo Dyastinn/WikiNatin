@@ -2,7 +2,7 @@
 
 What changed for people who use or run WikiNatin. Newest first.
 
-## Not released yet
+## 0.1.0
 
 The first version, on the way to 1.0:
 
@@ -11,7 +11,7 @@ The first version, on the way to 1.0:
 - An audit log for Admin: who changed access, people and settings, and who deleted or exported something.
 - A record for Admin of what people search for and don't find, without names, kept for a year.
 - "Forgot password?" on the sign-in page, which emails a link. It needs a mail server or a service such as SendGrid.
-- Installs with the same few commands on Linux, Windows and a Mac, without settings to fill in first.
+- Installs with the same few commands on Linux, Windows and a Mac, without settings to fill in first. Nothing is built: it downloads a ready-made image, for Intel and ARM.
 - A backup every day by itself, and one command to restore it.
 - Optional virus scan of uploads with ClamAV.
 - Export of a page, section or space, as PDF, HTML or Markdown.
@@ -25,4 +25,4 @@ The first version, on the way to 1.0:
 - Install, upgrade, backup and restore ([docs/install.md](docs/install.md)).
 - HTTPS is built in: two lines in `.env` turn it on.
 
-If you installed it before this list had HTTPS in it: port 8090 is now only open to the server itself. Turn on HTTPS so others can come in ([how](docs/install.md#4-https)). If you already have your own proxy on the server, nothing changes.
+If you installed it before this list had HTTPS in it: port 8090 is now only open to the server itself. Turn on HTTPS so others can come in ([how](https://github.com/Dyastinn/WikiNatin/blob/main/docs/install.md#4-https)). If you already have your own proxy on the server, nothing changes.

@@ -18,12 +18,13 @@ It is in early development. Version 1.0 comes when the first team has worked wit
 
 ## Try it
 
-You need Docker and Git, on Windows, a Mac or Linux.
+You need Docker, on Windows, a Mac or Linux. In PowerShell on Windows, write `curl.exe` instead of `curl`.
 
 ```bash
-git clone https://github.com/Dyastinn/WikiNatin.git
-cd WikiNatin
-docker compose up -d --build --wait
+curl -fLO https://github.com/Dyastinn/WikiNatin/releases/latest/download/wikinatin.tar.gz
+tar -xzf wikinatin.tar.gz
+cd wikinatin
+docker compose up -d --wait
 ```
 
 Then open <http://localhost:8090> and create the Admin account. Only your own computer can open it.
@@ -36,14 +37,18 @@ Follow [docs/install.md](docs/install.md). It covers HTTPS, which is built in, b
 
 ## Develop
 
-You need the .NET 10 SDK and Docker. The tests start their own Postgres. Before the first start, make a file `.env` with `POSTGRES_PASSWORD=change-me` in it, the password that `dotnet run` uses.
+You need Git, the .NET 10 SDK and Docker. The tests start their own Postgres. Before the first start, make a file `.env` with `POSTGRES_PASSWORD=change-me` in it, the password that `dotnet run` uses.
 
 ```bash
+git clone https://github.com/Dyastinn/WikiNatin.git
+cd WikiNatin
 docker compose up -d db
 dotnet run --project src/WikiNatin.Web
 tests/run.sh        # the tests of what you changed
 tests/run.sh full   # all of them
 ```
+
+To run it from the source code as others get it: `docker compose up -d --build --wait`.
 
 To test one feature, use the name of its folder in `tests/WikiNatin.IntegrationTests`, with a dot on both sides:
 

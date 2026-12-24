@@ -6,11 +6,11 @@
 set -euo pipefail
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 repo=$PWD
-from=${1:-$(git tag --list 'v*' --sort=-v:refname | head -n 1)}
+from=${1:-$(git tag --list 'v*' --no-contains HEAD --sort=-v:refname | head -n 1)}
 
 work=$(mktemp -d)
 clean_up() {
-    for name in one two; do
+    for name in one two wikinatin; do
         [ ! -f "$work/$name/compose.yaml" ] || (cd "$work/$name" && docker compose down -v --rmi local) > /dev/null 2>&1 || true
     done
     rm -rf "$work"
@@ -52,7 +52,7 @@ describe() {
 
 step "Install guide has only commands that every system has"
 strange=$(awk '/^```bash$/ { inside = 1; next } /^```$/ { inside = 0 } inside && NF { print $1 }' README.md docs/install.md \
-    | sort -u | grep -vxE 'git|cd|cp|docker|ssh|dotnet|tests/run.sh' || true)
+    | sort -u | grep -vxE 'git|cd|cp|curl|tar|docker|ssh|dotnet|tests/run.sh' || true)
 [ -z "$strange" ] || fail "Windows or a Mac may not have: $strange"
 
 mkdir "$work/one" "$work/two" "$work/backups"
@@ -92,6 +92,17 @@ if [ -n "$from" ]; then
     browser "$one/pages/1" | shows "Restart it with care" || fail "the page is gone, or the user was signed out"
     [ "$(browser "$one/files/1")" = "The plan" ] || fail "the file is gone"
 fi
+
+step "Install from the package of a release"
+"$repo/docker/package.sh" "wikinatin-test-one-$$-app" "$work"
+tar -C "$work" -xzf "$work/wikinatin.tar.gz"
+create_env wikinatin 18092 15435
+(cd "$work/wikinatin" && docker compose up -d --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "the package does not start"; }
+curl -sSL --fail http://localhost:18092 | shows "Form.Name" || fail "the package does not show the setup"
+# An upgrade unpacks the new one over it.
+tar -C "$work" -xzf "$work/wikinatin.tar.gz"
+[ -f "$work/wikinatin/.env" ] && compgen -G "$work/wikinatin/backups/wikinatin-*.tar" > /dev/null || fail "unpacking again loses the settings or backups"
+(cd "$work/wikinatin" && docker compose down -v) > /dev/null 2>&1
 
 step "Back up"
 for _ in $(seq 30); do compgen -G "$work/backups/wikinatin-*.tar" > /dev/null && break; sleep 1; done

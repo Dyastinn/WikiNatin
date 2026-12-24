@@ -47,7 +47,7 @@ tests/
     Spaces/, Pages/ …   one folder for each feature, named like it
     App/                what is about the whole app: headers, sign-in on every address, UI text
     Setup/              helpers: the app, the database, test users and content
-docker/                 Dockerfile, Caddyfile for HTTPS, and the scripts that run in the containers: the start of the database, backups
+docker/                 Dockerfile, Caddyfile for HTTPS, the scripts that run in the containers (start of the database, backups), and package.sh for a release
 backups/, certs/        empty in Git: the daily backups, and your own certificate
 .config/                dotnet tools, spelling
 tools/

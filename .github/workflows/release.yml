@@ -1,0 +1,60 @@
+name: Release
+
+# A tag such as v0.1.0 publishes that version: the image, and the package that docs/install.md downloads.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Also the tags, to upgrade from the release before this one.
+      - name: The version is the same everywhere
+        run: |
+          grep -qF "<Version>${TAG#v}</Version>" Directory.Build.props || { echo "Directory.Build.props has another version than $TAG"; exit 1; }
+          grep -qE "^## ${TAG#v}( |$)" CHANGELOG.md || { echo "CHANGELOG.md has no part for ${TAG#v}"; exit 1; }
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: tests/run.sh full
+      - run: tests/install-test.sh
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # The release.
+      packages: write # The image.
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publish the image for Intel and ARM
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "IMAGE=$image:${TAG#v}" >> "$GITHUB_ENV"
+          tags=(--tag "$image:${TAG#v}")
+          # Not for a version to try out, such as v1.0.0-beta.
+          [[ $TAG == *-* ]] || tags+=(--tag "$image:latest")
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx create --use
+          docker buildx build --push --platform linux/amd64,linux/arm64 "${tags[@]}" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            --file docker/Dockerfile .
+      - name: Publish the release
+        run: |
+          docker/package.sh "$IMAGE" .
+          awk -v version="${TAG#v}" '/^## / { inside = ($2 == version); next } inside' CHANGELOG.md > notes.md
+          prerelease=()
+          [[ $TAG != *-* ]] || prerelease=(--prerelease)
+          gh release create "$TAG" wikinatin.tar.gz --verify-tag --title "WikiNatin ${TAG#v}" --notes-file notes.md "${prerelease[@]}"

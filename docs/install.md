@@ -18,8 +18,7 @@ Only trying it out on your own computer? Do steps 1 to 3 and stop there.
 ## 1. What you need
 
 - **Docker.** On Windows and a Mac, install [Docker Desktop](https://docs.docker.com/get-started/get-docker/) and start it. On a Linux server, install [Docker Engine](https://docs.docker.com/engine/install/). `docker compose version` has to answer.
-- **[Git](https://git-scm.com/downloads).**
-- 2 GB of memory and 10 GB of free disk space, plus room for uploads and backups. The first start builds the app and needs the internet.
+- 2 GB of memory and 10 GB of free disk space, plus room for uploads and backups. The first start needs the internet.
 
 For a team, you also need:
 
@@ -29,19 +28,22 @@ For a team, you also need:
 ## 2. Get WikiNatin
 
 ```bash
-git clone https://github.com/Dyastinn/WikiNatin.git
-cd WikiNatin
+curl -fLO https://github.com/Dyastinn/WikiNatin/releases/latest/download/wikinatin.tar.gz
+tar -xzf wikinatin.tar.gz
+cd wikinatin
 ```
+
+On Windows, write `curl.exe` instead of `curl`, here and in step 9.
 
 There is nothing to set up first. The database makes its own random password.
 
 ## 3. Start it and create the Admin
 
 ```bash
-docker compose up -d --build --wait
+docker compose up -d --wait
 ```
 
-The first time takes a few minutes. It ends with every container "Healthy", and they start again by themselves after a reboot.
+The first time, it downloads everything. It ends with every container "Healthy", and they start again by themselves after a reboot.
 
 For now, only the machine itself can open it:
 
@@ -238,7 +240,7 @@ On a new machine, do [step 2](#2-get-wikinatin), and put the backup in the folde
 
 ```bash
 docker compose run --rm backup restore wikinatin-2026-12-22-180000.tar
-docker compose up -d --build --wait
+docker compose up -d --wait
 ```
 
 Everything is as it was at that moment, and everyone keeps their password. A backup of an older version is updated while it starts. A backup of a newer version doesn't work, so upgrade first.
@@ -248,34 +250,38 @@ On a machine that already has a wiki, stop it first, and add `--replace`. What w
 ```bash
 docker compose stop app
 docker compose run --rm backup restore wikinatin-2026-12-22-180000.tar --replace
-docker compose up -d --build --wait
+docker compose up -d --wait
 ```
 
 Try this once every few months on another computer. Only a backup you have restored is one you can trust.
 
 ## 9. Upgrade
 
-Read [CHANGELOG.md](../CHANGELOG.md) first, then:
+Read [CHANGELOG.md](../CHANGELOG.md) first. Then, in the folder `wikinatin`, make a backup and unpack the new version over the old one:
 
 ```bash
 docker compose run --rm backup now
-git pull
-docker compose pull --ignore-buildable
-docker compose up -d --build --wait
+cd ..
+curl -fLO https://github.com/Dyastinn/WikiNatin/releases/latest/download/wikinatin.tar.gz
+tar -xzf wikinatin.tar.gz
+cd wikinatin
+docker compose pull
+docker compose up -d --wait
 ```
 
-The `pull` line gets security fixes for Postgres and Caddy. The database is updated while it starts. Pages, files and accounts stay, and nobody is signed out. The version is in Settings, About.
+Your `.env`, `backups` and `certs` stay. `pull` also gets security fixes for Postgres and Caddy. The database is updated while it starts. Pages, files and accounts stay, and nobody is signed out. The version is in Settings, About.
 
-If the new version doesn't work for you, go back. The number of the old version was in Settings, About, such as `57078d7`:
+If the new version doesn't work for you, go back to the old one, such as 0.1.0, and to the backup from before the upgrade:
 
 ```bash
-git checkout 57078d7
 docker compose stop app
+cd ..
+curl -fLO https://github.com/Dyastinn/WikiNatin/releases/download/v0.1.0/wikinatin.tar.gz
+tar -xzf wikinatin.tar.gz
+cd wikinatin
 docker compose run --rm backup restore wikinatin-2026-12-22-180000.tar --replace
-docker compose up -d --build --wait
+docker compose up -d --wait
 ```
-
-The file is the backup from before the upgrade. `git checkout main` brings you back to the newest version later.
 
 Don't change `postgres:18-trixie` in `compose.yaml`. A newer Postgres can't read the data of an older one, and another system can sort words differently, which damages the search.
 
