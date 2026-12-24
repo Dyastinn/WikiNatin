@@ -40,6 +40,8 @@ public enum IconName
     PanelLeft,
     Paperclip,
     Pencil,
+    Pin,
+    PinOff,
     Plus,
     Redo2,
     ScrollText,

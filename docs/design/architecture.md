@@ -24,7 +24,7 @@ src/
       Comments/         on a page
       Templates/        texts to start a new page with
       Tags/             on a page, and all pages with one
-      Shortcuts/        favorites, recently viewed
+      Shortcuts/        favorites, recently viewed, pinned items
       Search/           search box, results, words that mean the same, what people searched for
       Accounts/         setup, sign-in, own name, picture and password
       Users/, Roles/    managed by Admin, or a role that can
@@ -100,7 +100,7 @@ Scalable:
 
 ## Background work
 
-`FileCleanUpWorker` deletes files that were never saved in a page and pictures no space or person has, once a day (F-75).
+`FileCleanUpWorker` deletes files that were never saved in a page and pictures no space or person has, once a day (F-75). `RecycleBinWorker` deletes what expired in the recycle bin, every hour (F-113).
 
 Email, if it comes, will run as a hosted `BackgroundService` reading a table in Postgres. That avoids adding Redis or a message broker, so the install needs no more containers.
 

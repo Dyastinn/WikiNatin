@@ -14,6 +14,7 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public DbSet<PageRevision> PageRevisions => Set<PageRevision>();
     public DbSet<PageDraft> PageDrafts => Set<PageDraft>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
+    public DbSet<PinnedItem> PinnedItems => Set<PinnedItem>();
     public DbSet<PageView> PageViews => Set<PageView>();
     public DbSet<PageTemplate> PageTemplates => Set<PageTemplate>();
     public DbSet<Comment> Comments => Set<Comment>();

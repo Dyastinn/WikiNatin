@@ -16,6 +16,7 @@ namespace WikiNatin.Web.Features.Pages;
 public class ViewModel(
     GetPageHandler getPage, GetPathHandler getPath, GetTreeHandler getTree, GetPlaceHandler getPlace,
     CanEditSomewhereHandler canEditSomewhere, ListFilesHandler listFiles, IsFavoriteHandler isFavorite,
+    IsPinnedHandler isPinned,
     RecordViewHandler recordView, ListCommentsHandler listComments, RecordOpenedHandler recordOpened,
     ListPageTagsHandler listTags)
     : PageModel
@@ -47,6 +48,9 @@ public class ViewModel(
 
     public bool IsFavorite { get; private set; }
 
+    // Only filled in for an Admin, who can change it.
+    public bool IsPinned { get; private set; }
+
     // The sections the page is in.
     public IReadOnlyList<PathSection> Path { get; private set; } = [];
 
@@ -77,6 +81,7 @@ public class ViewModel(
         Comments = await listComments.HandleAsync(new ListCommentsQuery(id, userId, CommentsPageNumber), cancellationToken);
         CanCopy = await canEditSomewhere.HandleAsync(new CanEditSomewhereQuery(userId), cancellationToken);
         IsFavorite = await isFavorite.HandleAsync(new IsFavoriteQuery(userId, id), cancellationToken);
+        IsPinned = User.IsAdmin() && await isPinned.HandleAsync(new IsPinnedQuery(id), cancellationToken);
         await recordView.HandleAsync(new RecordViewCommand(userId, id), cancellationToken);
         Path = await getPath.HandleAsync(new GetPathQuery(details.SectionId, userId), cancellationToken);
         Tree = await getTree.HandleAsync(

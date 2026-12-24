@@ -30,4 +30,22 @@
   <data name="Shortcuts.Removed" xml:space="preserve">
     <value>Removed from your favorites.</value>
   </data>
+  <data name="Shortcuts.Pin" xml:space="preserve">
+    <value>Pin to Home</value>
+  </data>
+  <data name="Shortcuts.PinAdded" xml:space="preserve">
+    <value>Pinned to Home, for everyone who can view it.</value>
+  </data>
+  <data name="Shortcuts.Pinned" xml:space="preserve">
+    <value>Pinned</value>
+  </data>
+  <data name="Shortcuts.PinRemoved" xml:space="preserve">
+    <value>Unpinned from Home.</value>
+  </data>
+  <data name="Shortcuts.TooManyPinned" xml:space="preserve">
+    <value>Not pinned. Home already has 10 pinned items, so unpin one first.</value>
+  </data>
+  <data name="Shortcuts.Unpin" xml:space="preserve">
+    <value>Unpin from Home</value>
+  </data>
 </root>

@@ -574,6 +574,14 @@
     --icon: url("../icons/pencil.svg");
 }
 
+.icon-pin {
+    --icon: url("../icons/pin.svg");
+}
+
+.icon-pin-off {
+    --icon: url("../icons/pin-off.svg");
+}
+
 .icon-plus {
     --icon: url("../icons/plus.svg");
 }
@@ -1081,19 +1089,46 @@ mark {
 }
 
 /* Two lists on the home page, next to each other when there is room */
-.home-lists {
+.home-top {
+    margin-bottom: var(--space-6);
+}
+
+/* Next to each other, so they don't push the rest down. */
+.home-top .rows {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
 }
 
-/* A long list doesn't make the other one wider. */
-.home-lists > * {
-    min-width: 0;
+/* A very long title says enough in two lines. */
+.home-top .row-title,
+.home-lists .row-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
 }
 
-.home-lists + h2 {
-    margin-top: var(--space-6);
+/* On a phone the lists are under each other, so half of these is enough. */
+@media (max-width: 600px) {
+    .home-recent li:nth-child(n + 5) {
+        display: none;
+    }
+}
+
+/* Up to three columns, filled from the top, so short lists go under each other instead of leaving a gap. */
+.home-lists {
+    columns: 3 20rem;
+    column-gap: var(--space-6);
+}
+
+.home-lists > section {
+    padding-bottom: var(--space-6);
+    break-inside: avoid;
+}
+
+.home-lists h2 {
+    margin-top: 0;
 }
 
 /* The lock behind the name of something limited */

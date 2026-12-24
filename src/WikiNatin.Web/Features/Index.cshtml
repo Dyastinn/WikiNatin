@@ -15,7 +15,7 @@
 
 <hr>
 
-@if (Model.Favorites.Items.Count == 0 && Model.Recent.Count == 0)
+@if (Model.IsEmpty)
 {
     <p class="empty">@Text["Home.Empty"]</p>
     <div class="actions">
@@ -24,20 +24,42 @@
 }
 else
 {
+    @if (Model.Favorites.Items.Count > 0)
+    {
+        <section class="home-top">
+            <h2>@Text["Shortcuts.Favorites"]</h2>
+            <partial name="Sections/_SharedList" model="Model.Favorites.Items" />
+            <partial name="Components/_Pager" model='new Pager(Model.Favorites.Page, Model.Favorites.HasMore, null, "f")' />
+        </section>
+    }
+    @if (Model.Pinned.Count > 0)
+    {
+        <section class="home-top">
+            <h2>@Text["Shortcuts.Pinned"]</h2>
+            <partial name="Sections/_SharedList" model="Model.Pinned" />
+        </section>
+    }
     <div class="home-lists">
-        @if (Model.Favorites.Items.Count > 0)
+        @if (Model.Drafts.Items.Count > 0)
         {
             <section>
-                <h2>@Text["Shortcuts.Favorites"]</h2>
-                <partial name="Sections/_SharedList" model="Model.Favorites.Items" />
-                <partial name="Components/_Pager" model='new Pager(Model.Favorites.Page, Model.Favorites.HasMore, null, "f")' />
+                <h2>@Text["Pages.Drafts"]</h2>
+                <partial name="Pages/Draft/_DraftList" model="Model.Drafts.Items" />
+                <partial name="Components/_Pager" model='new Pager(Model.Drafts.Page, Model.Drafts.HasMore, null, "d")' />
             </section>
         }
         @if (Model.Recent.Count > 0)
         {
-            <section>
+            <section class="home-recent">
                 <h2>@Text["Shortcuts.Recent"]</h2>
                 <partial name="Sections/_SharedList" model="Model.Recent" />
+            </section>
+        }
+        @if (Model.Updated.Count > 0)
+        {
+            <section class="home-recent">
+                <h2>@Text["Pages.Updated"]</h2>
+                <partial name="Sections/_SharedList" model="Model.Updated" />
             </section>
         }
     </div>

@@ -35,6 +35,7 @@ builder.Services.AddRazorPages(options =>
         options.Conventions.AuthorizeFolder("/Templates", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Audit", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/RecycleBin", IdentityServices.AdminOnly);
+        options.Conventions.AuthorizeFolder("/Shortcuts/Pin", IdentityServices.AdminOnly);
         options.Conventions.AuthorizeFolder("/Spaces/Create", IdentityServices.CreateSpaces);
     })
     .AddMvcOptions(options =>

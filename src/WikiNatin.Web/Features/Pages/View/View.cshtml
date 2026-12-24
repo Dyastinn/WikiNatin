@@ -45,6 +45,10 @@
         <a wiki-button="Action" asp-page="/Pages/Edit/Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
     }
     <partial name="Shortcuts/_FavoriteButton" model="new FavoriteButton(Model.Details.Id, Model.IsFavorite)" />
+    @if (User.IsAdmin())
+    {
+        <partial name="Shortcuts/_PinButton" model="new PinButton(Model.Details.Id, Model.IsPinned)" />
+    }
     <a wiki-button="Action" asp-page="/Pages/History/History" asp-route-id="@Model.Details.Id"><wiki-icon name="History" />@Text["Pages.HistoryShort"]</a>
     <partial name="Sections/_ItemActions" model="new ItemActions(Model.Details.Id, Model.CanCopy, Model.Place.CanManage)" />
     <a wiki-button="Action" asp-page="/Export/Download/Download" asp-route-item="@Model.Details.Id"><wiki-icon name="Download" />@Text["Export.Title"]</a>

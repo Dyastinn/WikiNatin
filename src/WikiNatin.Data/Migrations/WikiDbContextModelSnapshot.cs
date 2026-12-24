@@ -655,6 +655,9 @@ namespace WikiNatin.Data.Migrations
                     b.HasIndex("AuthorId")
                         .HasDatabaseName("ix_page_revisions_author_id");
 
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_page_revisions_created_at");
+
                     b.HasIndex("NodeId", "Number")
                         .IsUnique()
                         .HasDatabaseName("ix_page_revisions_node_id_number");
@@ -758,6 +761,22 @@ namespace WikiNatin.Data.Migrations
                         .HasDatabaseName("ix_page_views_node_id");
 
                     b.ToTable("page_views", (string)null);
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.PinnedItem", b =>
+                {
+                    b.Property<long>("NodeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("node_id");
+
+                    b.Property<DateTimeOffset>("PinnedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("pinned_at");
+
+                    b.HasKey("NodeId")
+                        .HasName("pk_pinned_items");
+
+                    b.ToTable("pinned_items", (string)null);
                 });
 
             modelBuilder.Entity("WikiNatin.Data.RecycleBinSettings", b =>
@@ -1449,6 +1468,18 @@ namespace WikiNatin.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_page_views_users_user_id");
+
+                    b.Navigation("Node");
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.PinnedItem", b =>
+                {
+                    b.HasOne("WikiNatin.Data.Node", "Node")
+                        .WithOne()
+                        .HasForeignKey("WikiNatin.Data.PinnedItem", "NodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pinned_items_nodes_node_id");
 
                     b.Navigation("Node");
                 });

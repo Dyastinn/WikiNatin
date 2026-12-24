@@ -9,7 +9,7 @@ using WikiNatin.Web.Features.Shortcuts;
 
 namespace WikiNatin.IntegrationTests.Shortcuts;
 
-// Favorites and recently viewed pages on the home page. Cora has one role.
+// Favorites, recently viewed and pinned items on the home page. Cora has one role.
 //
 //   Network
 //     Wi-Fi      section
@@ -57,6 +57,13 @@ public class ShortcutsTests(PostgresFixture postgres) : IClassFixture<PostgresFi
 
         Assert.DoesNotContain("Favorites", home);
         Assert.DoesNotContain("Recently viewed", home);
+        Assert.DoesNotContain("Your drafts", home);
+        Assert.DoesNotContain("Pinned", home);
+        Assert.DoesNotContain("will be here", home); // It lists the updated pages.
+
+        await admin.SubmitFormAsync($"/spaces/delete/{space}");
+        home = await admin.GetStringAsync("/");
+        Assert.DoesNotContain("Recently updated", home);
         Assert.Contains("the pages you open will be here", home);
     }
 
@@ -93,6 +100,24 @@ public class ShortcutsTests(PostgresFixture postgres) : IClassFixture<PostgresFi
     }
 
     [Fact]
+    public async Task Favorites_come_first_and_a_long_list_is_split()
+    {
+        for (var number = 1; number <= 9; number++)
+        {
+            var page = await app.CreatePageAsync(space, $"Page {number}");
+            await SetAsync(admin, page, true);
+            await PinAsync(admin, page, true);
+        }
+
+        var home = await admin.GetStringAsync("/");
+        Assert.True(home.IndexOf(">Favorites<", StringComparison.Ordinal) < home.IndexOf(">Pinned<", StringComparison.Ordinal));
+        Assert.Equal(Enumerable.Range(1, 8).Select(number => $"Page {number}"), (await ReadListAsync(admin, "Favorites")).Titles);
+        Assert.Contains("href=\"?f=2\"", home);
+        var next = await admin.GetStringAsync("/?f=2");
+        Assert.Contains("Page 9", next[next.IndexOf(">Favorites<", StringComparison.Ordinal)..next.IndexOf(">Pinned<", StringComparison.Ordinal)]);
+    }
+
+    [Fact]
     public async Task Favorite_can_be_removed()
     {
         await SetAsync(admin, wifi, true);
@@ -123,8 +148,8 @@ public class ShortcutsTests(PostgresFixture postgres) : IClassFixture<PostgresFi
 
         var home = await cora.GetStringAsync("/");
 
-        Assert.DoesNotContain("Router", home);
-        Assert.DoesNotContain("Reset", home);
+        Assert.DoesNotContain("Favorites", home);
+        Assert.DoesNotContain("Recently viewed", home);
         Assert.Contains("Add to favorites", await cora.GetStringAsync($"/pages/{router}"));
     }
 
@@ -133,7 +158,7 @@ public class ShortcutsTests(PostgresFixture postgres) : IClassFixture<PostgresFi
     {
         await app.GiveAsync(role, AccessPlace.ForSpace(space), AccessLevel.View);
         await SetAsync(cora, reset, true); // Also opens the page.
-        Assert.Equal(2, Regex.Count(await cora.GetStringAsync("/"), ">Reset<"));
+        Assert.Equal(3, Regex.Count(await cora.GetStringAsync("/"), ">Reset<")); // Also as updated.
 
         await app.GiveAsync(role, AccessPlace.ForSpace(space), AccessLevel.None);
         Assert.DoesNotContain("Reset", await cora.GetStringAsync("/"));
@@ -188,6 +213,58 @@ public class ShortcutsTests(PostgresFixture postgres) : IClassFixture<PostgresFi
             Enumerable.Range(45, 8).Reverse().Select(number => $"Page {number}"),
             (await ReadListAsync(admin, "Recently viewed")).Titles);
     }
+
+    [Fact]
+    public async Task Admin_pins_items_for_everyone_who_can_view_them()
+    {
+        await app.GiveAsync(role, AccessPlace.ForNode(wifi), AccessLevel.View);
+        var pinned = await PinAsync(admin, wifi, true);
+        await PinAsync(admin, router, true);
+        await PinAsync(admin, wifi, true); // Twice changes nothing.
+
+        Assert.StartsWith($"/sections/{wifi}/", pinned.RequestMessage!.RequestUri!.AbsolutePath);
+        var html = await pinned.Content.ReadAsStringAsync();
+        Assert.Contains("Pinned to Home", html);
+        Assert.Contains("Unpin from Home", html);
+        Assert.Equal(["Wi-Fi", "Router"], (await ReadListAsync(admin, "Pinned")).Titles);
+        Assert.Equal(["Wi-Fi"], (await ReadListAsync(cora, "Pinned")).Titles);
+        Assert.DoesNotContain("Router", await cora.GetStringAsync("/"));
+
+        await admin.SubmitFormAsync($"/sections/delete/{wifi}");
+        Assert.DoesNotContain("Pinned", await cora.GetStringAsync("/"));
+
+        await PinAsync(admin, router, false);
+        Assert.DoesNotContain("Pinned", await admin.GetStringAsync("/"));
+    }
+
+    [Fact]
+    public async Task Only_an_admin_pins_and_only_what_exists()
+    {
+        await app.GiveAsync(role, AccessPlace.ForSpace(space), AccessLevel.Manage);
+        Assert.DoesNotContain("Pin to Home", await cora.GetStringAsync($"/pages/{reset}"));
+        Assert.Contains("Pin to Home", await admin.GetStringAsync($"/pages/{reset}"));
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await PinAsync(cora, reset, true)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await PinAsync(admin, 999, true)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"/pins/{reset}")).StatusCode);
+        Assert.Equal(0, await CountAsync(db => db.PinnedItems.CountAsync()));
+    }
+
+    [Fact]
+    public async Task Home_has_room_for_ten_pinned_items()
+    {
+        for (var number = 1; number <= 10; number++)
+        {
+            await PinAsync(admin, await app.CreatePageAsync(space, $"Page {number}"), true);
+        }
+
+        Assert.Contains("Not pinned", await (await PinAsync(admin, reset, true)).Content.ReadAsStringAsync());
+        Assert.Equal(10, (await ReadListAsync(admin, "Pinned")).Titles.Count());
+    }
+
+    private static async Task<HttpResponseMessage> PinAsync(HttpClient browser, long id, bool isPinned) =>
+        await browser.PostAsync($"/pins/{id}", new FormUrlEncodedContent(
+            await browser.AddTokenAsync("/account", [("IsPinned", isPinned ? "true" : "false")])));
 
     private static async Task<HttpResponseMessage> SetAsync(HttpClient browser, long id, bool isFavorite) =>
         await browser.PostAsync($"/favorites/{id}", new FormUrlEncodedContent(

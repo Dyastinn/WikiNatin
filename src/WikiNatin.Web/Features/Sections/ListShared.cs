@@ -7,7 +7,12 @@ namespace WikiNatin.Web.Features.Sections;
 public record ListSharedQuery(long UserId, int Page);
 
 // Above are the names of the space and sections it is in, from the top down.
-public record SharedItem(long Id, NodeKind Kind, string Title, bool IsPrivate, IReadOnlyList<string> Above);
+// LastEdit is only filled in for a list that shows it.
+public record SharedItem(
+    long Id, NodeKind Kind, string Title, bool IsPrivate, IReadOnlyList<string> Above, LastEdit? LastEdit = null);
+
+// By is null when it is from before accounts.
+public record LastEdit(DateTimeOffset At, Person? By);
 
 public class ListSharedHandler(WikiDbContext db, ListAboveHandler listAbove)
 {

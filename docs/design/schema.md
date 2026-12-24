@@ -23,6 +23,7 @@ erDiagram
     tags ||--o{ page_tags : "is on"
     users ||--o{ comments : "wrote"
     nodes ||--o{ favorites : "is one of"
+    nodes ||--o| pinned_items : "is on Home"
     users ||--o{ page_views : "opened"
     nodes ||--o{ page_views : "was opened"
     nodes |o--o{ page_drafts : "page or section"
@@ -178,6 +179,11 @@ erDiagram
         timestamptz added_at
     }
 
+    pinned_items {
+        bigint node_id PK "a section or page"
+        timestamptz pinned_at "also the order"
+    }
+
     page_views {
         bigint user_id PK
         bigint node_id PK "the page"
@@ -215,10 +221,11 @@ erDiagram
 - **tags** has each tag once, and `page_tags` says which pages have it. A tag that no page has is really deleted.
 - **page_templates** has the texts a new page can start from. An Admin makes them from pages.
 - **favorites** and **page_views** are the lists on someone's home page. Only they see them. Only the newest 50 views of each person are kept.
+- **pinned_items** has what an Admin put on Home for everyone who can view it.
 - A **file** is stored once, on disk, and `page_files` says which pages have it. Copying a page adds a row there, not a second file. A file without a page is the picture of a space or person, or an image in a text that isn't saved yet.
 - **file_limits** has one row: what an Admin set in Settings, Files.
 - A **grant** gives a role access to a space, section or page and what is in it ([permissions.md](permissions.md)). The functions `access_to_space`, `access_to_node` and `access_in_spaces` answer who can do what.
-- Apart from drafts, tags, templates, search records, old audit entries, favorites, views, accounts and grants, nothing is really deleted: `deleted_at` is filled in, and the app hides the row. Deleting a space or section also marks everything in it.
+- Apart from drafts, tags, templates, search records, old audit entries, favorites, pins, views, accounts and grants, nothing is really deleted right away: `deleted_at` is filled in, and the app hides the row until it expires in the recycle bin. Deleting a space or section also marks everything in it.
 - Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above.
 
 ## Rules and indexes

@@ -76,7 +76,7 @@ If a user can view Section A but not its space, the names of A's ancestors are s
 Showing content (needs view):
 
 - Space, section and page views
-- The home page lists (also favorites and recently viewed), sidebar tree, breadcrumbs and any other listing
+- The home page lists (also pinned, drafts, favorites, recently viewed and recently updated), sidebar tree, breadcrumbs and any other listing
 - Keyword search results and their snippets
 - Image and attachment downloads (served through the app, never as static files)
 - Revision history and old revisions
@@ -102,6 +102,7 @@ Every handler that changes something calls `RequireAccessHandler` first, and so 
 - Moving to a place the person can't view says the place is gone, like for one that doesn't exist.
 - Someone can always throw away their own draft.
 - A favorite needs view on the section or page.
+- Only an Admin pins to Home, and pinning gives nobody access.
 
 ## Testing
 

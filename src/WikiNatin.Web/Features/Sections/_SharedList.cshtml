@@ -14,6 +14,10 @@
                 <span class="row-text">
                     <span class="row-title">@item.Title@if (item.IsPrivate) {<partial name="Permissions/_PrivateIcon" />}</span>
                     <small>@string.Join(" › ", item.Above)</small>
+                    @if (item.LastEdit is not null)
+                    {
+                        <small><wiki-avatar person="item.LastEdit.By" />@if (item.LastEdit.By is not null) {<text>@item.LastEdit.By.Name · </text>}<wiki-time value="item.LastEdit.At" relative="true" /></small>
+                    }
                 </span>
             </a>
         </li>

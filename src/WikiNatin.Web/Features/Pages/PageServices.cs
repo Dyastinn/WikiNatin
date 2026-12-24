@@ -12,6 +12,8 @@ public static class PageServices
         .AddScoped<DeletePageHandler>()
         .AddScoped<ListRevisionsHandler>()
         .AddScoped<RestoreRevisionHandler>()
+        .AddScoped<ListUpdatedHandler>()
+        .AddScoped<ListDraftsHandler>()
         .AddScoped<GetDraftHandler>()
         .AddScoped<SaveDraftHandler>()
         .AddScoped<DeleteDraftHandler>();

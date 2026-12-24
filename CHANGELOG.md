@@ -16,7 +16,7 @@ The first version, on the way to 1.0:
 - A recycle bin for Admin, to bring back deleted spaces, sections and pages. After 90 days, or the time an Admin chooses, they are deleted for good.
 - Tags on pages, to find the ones about the same thing in every space.
 - Templates to start a new page from.
-- A home page with your favorites and the pages you opened last, next to a page with all spaces.
+- A home page with what an Admin pinned, your drafts and favorites, and the pages you opened or anyone changed last, next to a page with all spaces.
 - Accounts, roles, and access for each space, section and page.
 - Search that also finds misspelled words, Taglish short forms and words that mean the same.
 - Install, upgrade, backup and restore ([docs/install.md](docs/install.md)).

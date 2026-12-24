@@ -66,6 +66,12 @@
 <h2>@Text["Shortcuts.Favorites"]</h2>
 <partial name="Shortcuts/_FavoriteButton" model="new FavoriteButton(1, false)" />
 <partial name="Shortcuts/_FavoriteButton" model="new FavoriteButton(1, true)" />
+<partial name="Shortcuts/_PinButton" model="new PinButton(1, false)" />
+<partial name="Shortcuts/_PinButton" model="new PinButton(1, true)" />
+<hr>
+
+<h2>@Text["Pages.Drafts"]</h2>
+<partial name="Pages/Draft/_DraftList" model="Model.Drafts" />
 <hr>
 
 @{

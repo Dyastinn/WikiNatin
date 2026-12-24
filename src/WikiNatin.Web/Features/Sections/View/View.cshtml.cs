@@ -15,7 +15,8 @@ public class ViewModel(
     GetTreeHandler getTree,
     GetPlaceHandler getPlace,
     CanEditSomewhereHandler canEditSomewhere,
-    IsFavoriteHandler isFavorite) : PageModel
+    IsFavoriteHandler isFavorite,
+    IsPinnedHandler isPinned) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "p")]
     public int PageNumber { get; set; } = 1;
@@ -33,6 +34,9 @@ public class ViewModel(
     public bool CanCopy { get; private set; }
 
     public bool IsFavorite { get; private set; }
+
+    // Only filled in for an Admin, who can change it.
+    public bool IsPinned { get; private set; }
 
     // The sections above this one.
     public IReadOnlyList<PathSection> Path { get; private set; } = [];
@@ -55,6 +59,7 @@ public class ViewModel(
         Place = place;
         CanCopy = await canEditSomewhere.HandleAsync(new CanEditSomewhereQuery(userId), cancellationToken);
         IsFavorite = await isFavorite.HandleAsync(new IsFavoriteQuery(userId, id), cancellationToken);
+        IsPinned = User.IsAdmin() && await isPinned.HandleAsync(new IsPinnedQuery(id), cancellationToken);
         IsArranging &= place.CanEdit;
         Path = await getPath.HandleAsync(new GetPathQuery(section.ParentId, userId), cancellationToken);
         Children = await listChildren.HandleAsync(

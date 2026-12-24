@@ -111,4 +111,13 @@
   <data name="Pages.Version" xml:space="preserve">
     <value>Version {0}</value>
   </data>
+  <data name="Pages.DraftNoTitle" xml:space="preserve">
+    <value>New page without a title</value>
+  </data>
+  <data name="Pages.Drafts" xml:space="preserve">
+    <value>Your drafts</value>
+  </data>
+  <data name="Pages.Updated" xml:space="preserve">
+    <value>Recently updated</value>
+  </data>
 </root>

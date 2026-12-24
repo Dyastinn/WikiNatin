@@ -6,7 +6,7 @@ How a person moves through WikiNatin today. Update this file when a step adds or
 
 ```mermaid
 flowchart TD
-    Home["Home: favorites, recently viewed, shared with you"]
+    Home["Home: favorites, pinned, your drafts, recently viewed and updated, shared with you"]
     Spaces["Spaces: all of them"]
     NewSpace["New space"]
     Space["Space: its sections and pages"]
@@ -25,6 +25,7 @@ flowchart TD
 
     Home -->|Spaces| Spaces
     Home -->|Open a page| Page
+    Home -->|Open a draft| EditPage
     Spaces -->|New space| NewSpace
     NewSpace -->|Save| Space
     Spaces -->|Open a space| Space
@@ -116,7 +117,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Audit log, in Settings, for Admin | `/settings/audit`, with `?show=access`, `deleted`, `people`, `settings` or `exports`, `&q=` and `&p=` |
 | Access, needs manage | `/access?space={id}`, or `/access?item={id}` for a section or page |
 | Setup, only until the first account exists | `/setup` |
-| Home, with someone's favorites, what they opened last, and what is shared with them inside places they can't view | `/`, with `?f=` for more favorites and `?s=` for more shared items |
+| Home, with what is pinned, someone's drafts and favorites, what they opened last, what anyone changed last, and what is shared with them inside places they can't view | `/`, with `?d=` for more drafts, `?f=` for more favorites and `?s=` for more shared items |
 | Spaces someone can view | `/spaces`, with `?p=` for more |
 | All pages with a tag that someone can view, by space | `/tags/{id}/{slug}`, with `?p=` for more |
 | Tags that exist, while someone types one | `/tags/suggestions?q={text}` (only for `tags.js`) |
@@ -142,6 +143,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Add a comment | `/comments/new/{page id}` (receives the form under a page, and shows it again when the comment is refused) |
 | Delete a comment | `/comments/delete/{id}` |
 | Add a section or page to the favorites, or remove it | `/favorites/{id}` (only receives forms) |
+| Pin a section or page to Home, or unpin it, for Admin | `/pins/{id}` (only receives forms) |
 | Export | `/export?space={id}`, or `/export?item={id}` for a section or page, with `&format=html` or `markdown` to download it |
 | Edit page | `/pages/edit/{id}` |
 | Delete page | `/pages/delete/{id}` |

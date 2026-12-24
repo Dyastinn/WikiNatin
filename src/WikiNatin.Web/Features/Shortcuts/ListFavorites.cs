@@ -8,6 +8,9 @@ public record ListFavoritesQuery(long UserId, int Page);
 
 public class ListFavoritesHandler(WikiDbContext db, ListAboveHandler listAbove)
 {
+    // They are the first on Home, so a long list must not hide the rest.
+    private const int PageSize = 8;
+
     // By name. Leaves out what the user can't view anymore. It comes back when they can.
     public async Task<PagedList<SharedItem>> HandleAsync(ListFavoritesQuery query, CancellationToken cancellationToken)
     {
@@ -24,7 +27,7 @@ public class ListFavoritesHandler(WikiDbContext db, ListAboveHandler listAbove)
                 favorite.Node.IsPrivate,
                 Space = favorite.Node.Space.Name,
             })
-            .ToPagedListAsync(query.Page, cancellationToken);
+            .ToPagedListAsync(query.Page, cancellationToken, PageSize);
         var sections = await listAbove.HandleAsync(
             new ListAboveQuery([.. items.Items.Select(item => item.Id)]), cancellationToken);
         return new PagedList<SharedItem>(

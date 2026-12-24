@@ -134,6 +134,7 @@ Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before v1, 
 - [x] **78 Tags** (F-112): pages about the same thing are found together.
 - [x] **79 Recycle bin** (F-113): an Admin brings back what was deleted, until it expires.
 - [x] **80 Replies to comments** (F-114): a question and its answers stay together.
+- [x] **81 More on Home** (F-115): pinned items, your drafts, and what changed lately.
 
 ## Later (after v1)
 

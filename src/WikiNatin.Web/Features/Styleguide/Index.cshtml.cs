@@ -38,7 +38,13 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
 
     public CountedList Numbers { get; } = new CountedList<string>([], 5, 25, 230);
 
-    public IReadOnlyList<SharedItem> Shared { get; } = [new(4, NodeKind.Section, "Printers", false, ["Network", "Hardware"])];
+    public IReadOnlyList<SharedItem> Shared { get; } = [new(4, NodeKind.Section, "Printers", false, ["Network", "Hardware"], new LastEdit(DateTimeOffset.UnixEpoch, new Person(1, "Dyst")))];
+
+    public IReadOnlyList<DraftSummary> Drafts { get; } =
+    [
+        new(DraftPlace.ForPage(1), "Reset", ["Network", "Wi-Fi"], DateTimeOffset.UnixEpoch),
+        new(DraftPlace.ForNewPage(1, null), "", ["Network"], DateTimeOffset.UnixEpoch),
+    ];
 
     public TemplateChoice Templates { get; } = new(
         [new(1, "Guide", DateTimeOffset.UnixEpoch), new(2, "Problem", DateTimeOffset.UnixEpoch)],

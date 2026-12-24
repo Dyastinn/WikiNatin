@@ -7,5 +7,8 @@ public static class ShortcutServices
         .AddScoped<SetFavoriteHandler>()
         .AddScoped<ListFavoritesHandler>()
         .AddScoped<RecordViewHandler>()
-        .AddScoped<ListRecentHandler>();
+        .AddScoped<ListRecentHandler>()
+        .AddScoped<IsPinnedHandler>()
+        .AddScoped<SetPinHandler>()
+        .AddScoped<ListPinnedHandler>();
 }

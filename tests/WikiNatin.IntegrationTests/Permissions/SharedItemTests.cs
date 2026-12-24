@@ -63,7 +63,7 @@ public class SharedItemTests(PostgresFixture postgres) : IClassFixture<PostgresF
         Assert.Contains("Shared with you", home);
         Assert.Contains("Network › Hardware", WebUtility.HtmlDecode(home));
         Assert.DoesNotContain("Ask an Admin", home);
-        Assert.DoesNotContain("Paper", home); // It is in Printers.
+        Assert.DoesNotContain("Paper", GetShared(home)); // It is in Printers.
         AssertHidesTheRest(home);
 
         var link = Regex.Match(home, "href=\"(/sections/[^\"]+)\"").Groups[1].Value;
@@ -142,9 +142,9 @@ public class SharedItemTests(PostgresFixture postgres) : IClassFixture<PostgresF
             await app.GiveAsync(role, AccessPlace.ForNode(await app.CreatePageAsync(space, $"Note {number:00}", hardware)), AccessLevel.View);
         }
 
-        Assert.DoesNotContain("Note 50", await cora.GetStringAsync("/"));
+        Assert.DoesNotContain("Note 50", GetShared(await cora.GetStringAsync("/")));
         Assert.Contains("href=\"?s=2\"", await cora.GetStringAsync("/"));
-        Assert.Contains("Note 50", await cora.GetStringAsync("/?s=2"));
+        Assert.Contains("Note 50", GetShared(await cora.GetStringAsync("/?s=2")));
 
         await admin.SubmitFormAsync($"/sections/delete/{hardware}");
         Assert.DoesNotContain("Shared with you", await cora.GetStringAsync("/"));
@@ -164,6 +164,9 @@ public class SharedItemTests(PostgresFixture postgres) : IClassFixture<PostgresF
         await cora.SubmitFormAsync($"/sections/move/{page}?to={printers}");
         Assert.Contains("Toner", await cora.GetStringAsync($"/sections/{printers}"));
     }
+
+    // Without the other lists of the home page, such as the updated pages.
+    private static string GetShared(string home) => home[home.IndexOf("Shared with you", StringComparison.Ordinal)..];
 
     private static void AssertHidesTheRest(string html)
     {
