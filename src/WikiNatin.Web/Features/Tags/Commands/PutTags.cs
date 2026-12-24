@@ -8,7 +8,7 @@ public record PutTagsCommand(long PageId, IReadOnlyCollection<string> Names, lon
 
 // Changes the tags of a page that is in the database already. Whoever calls this checks access, and does it in the
 // transaction that saves the page.
-public class PutTagsHandler(WikiDbContext db)
+public class PutTagsHandler(WikiDbContext db, DeleteUnusedTagsHandler deleteUnusedTags)
 {
     public async Task HandleAsync(PutTagsCommand command, CancellationToken cancellationToken)
     {
@@ -22,9 +22,7 @@ public class PutTagsHandler(WikiDbContext db)
             return;
         }
 
-        // One after the other, so nobody removes a tag as unused while someone else adds it. The same lock as
-        // add_search_words in the migrations, because with two of them, two people could wait for each other forever.
-        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtext('search_words'))", cancellationToken);
+        await db.LockTagsAsync(cancellationToken);
 
         // A tag keeps the name it has. But when all its pages are hidden from this person, it gets theirs: seeing "Layoffs"
         // after typing "layoffs" would tell that there is such a page.
@@ -43,14 +41,9 @@ public class PutTagsHandler(WikiDbContext db)
             SELECT {command.PageId}, id FROM tags WHERE key IN (SELECT lower(name) FROM unnest({names}) AS name)
             ON CONFLICT DO NOTHING
             """, cancellationToken);
-        await db.Database.ExecuteSqlAsync($"""
-            DELETE FROM page_tags
-            WHERE node_id = {command.PageId}
-                AND tag_id NOT IN (SELECT id FROM tags WHERE key IN (SELECT lower(name) FROM unnest({names}) AS name))
-            """, cancellationToken);
-
-        // Deleted pages still count, because they can be restored.
-        await db.Database.ExecuteSqlAsync(
-            $"DELETE FROM tags WHERE NOT EXISTS (SELECT FROM page_tags WHERE tag_id = tags.id)", cancellationToken);
+        await db.PageTags
+            .Where(pageTag => pageTag.NodeId == command.PageId && !names.Any(name => name.ToLower() == pageTag.Tag.Key))
+            .ExecuteDeleteAsync(cancellationToken);
+        await deleteUnusedTags.HandleAsync(cancellationToken);
     }
 }

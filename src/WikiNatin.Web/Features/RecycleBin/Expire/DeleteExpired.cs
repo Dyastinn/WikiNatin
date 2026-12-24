@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Audit;
+using WikiNatin.Web.Features.Tags;
 
 namespace WikiNatin.Web.Features.RecycleBin;
 
@@ -11,7 +12,11 @@ public record DeleteExpiredCommand(long? UserId = null);
 // Really deletes what was in the bin for too long, with its versions, comments, tags, drafts and access. Its files go with
 // the next daily clean-up (DeleteUnusedFiles.cs), unless another page has them too.
 public class DeleteExpiredHandler(
-    WikiDbContext db, RecordAuditHandler recordAudit, IStringLocalizer text, ILogger<DeleteExpiredHandler> logger)
+    WikiDbContext db,
+    DeleteUnusedTagsHandler deleteUnusedTags,
+    RecordAuditHandler recordAudit,
+    IStringLocalizer text,
+    ILogger<DeleteExpiredHandler> logger)
 {
     public async Task HandleAsync(DeleteExpiredCommand command, CancellationToken cancellationToken)
     {
@@ -69,10 +74,7 @@ public class DeleteExpiredHandler(
             await db.Spaces.IgnoreQueryFilters().Where(space => space.Id == spaceId).ExecuteDeleteAsync(cancellationToken);
         }
 
-        // One at a time, as in PutTags.
-        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtext('search_words'))", cancellationToken);
-        await db.Database.ExecuteSqlAsync(
-            $"DELETE FROM tags WHERE NOT EXISTS (SELECT FROM page_tags WHERE tag_id = tags.id)", cancellationToken);
+        await deleteUnusedTags.HandleAsync(cancellationToken);
         await recordAudit.HandleAsync(
             new RecordAuditCommand(userId, AuditAction.ItemsExpired, space.Name, text["Audit.ItemCount", ids.Count]), cancellationToken);
         await transaction.CommitAsync(cancellationToken);

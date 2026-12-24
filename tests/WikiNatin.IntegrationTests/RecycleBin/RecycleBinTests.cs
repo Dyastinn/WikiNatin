@@ -68,6 +68,22 @@ public class RecycleBinTests(PostgresFixture postgres) : IClassFixture<PostgresF
     public async Task DisposeAsync() => await app.DisposeAsync();
 
     [Fact]
+    public async Task Tag_that_only_a_deleted_page_has_is_kept_for_it()
+    {
+        await admin.SubmitFormAsync($"/pages/edit/{reset}", ("Form.Title", "Reset"), ("RevisionNumber", "1"), ("TagNames", "VPN"));
+        await admin.SubmitFormAsync($"/pages/edit/{cables}",
+            ("Form.Title", "Cables"), ("RevisionNumber", "1"), ("TagNames", "Office"), ("TagNames", "Desk"));
+        await admin.SubmitFormAsync($"/pages/delete/{reset}");
+
+        // Takes a tag off another page, and then looks for unused tags.
+        await admin.SubmitFormAsync($"/pages/edit/{cables}", ("Form.Title", "Cables"), ("RevisionNumber", "2"), ("TagNames", "OFFICE"));
+
+        using var scope = app.Services.CreateScope();
+        var tags = scope.ServiceProvider.GetRequiredService<WikiDbContext>().Tags;
+        Assert.Equal(["Office", "VPN"], await tags.OrderBy(tag => tag.Name).Select(tag => tag.Name).ToListAsync());
+    }
+
+    [Fact]
     public async Task Page_comes_back_with_everything_it_had()
     {
         await admin.AttachAsync(reset, "plan.txt", "The plan"u8.ToArray());

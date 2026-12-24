@@ -13,19 +13,16 @@ public class ListSpaceChoicesHandler(WikiDbContext db)
 {
     // What the user can view, and what has a section they can view (D13).
     public Task<PagedList<SpaceChoice>> HandleAsync(ListSpaceChoicesQuery query, CancellationToken cancellationToken) =>
-        db.Database.SqlQuery<SpaceChoice>($"""
-            SELECT id, name
-            FROM spaces
-            WHERE deleted_at IS NULL
-                AND ({query.SpaceId}::bigint IS NULL OR id = {query.SpaceId})
-                AND (access_to_space({query.UserId}, id) > 0
-                    OR id IN (
-                        SELECT nodes.space_id
-                        FROM access_in_spaces({query.UserId}, {query.SpaceId}) AS access
-                        JOIN nodes ON nodes.id = access.node_id
-                        WHERE nodes.kind = {(int)NodeKind.Section}))
-            """)
+        db.Spaces
+            .Where(space => query.SpaceId == null || space.Id == query.SpaceId)
+            .Where(space => db.AccessToSpace(query.UserId, space.Id) != AccessLevel.None
+                || db.AccessInSpaces(query.UserId, query.SpaceId)
+                    .Join(db.Nodes, access => access.NodeId, node => node.Id, (_, node) => node)
+                    .Where(node => node.Kind == NodeKind.Section)
+                    .Select(node => node.SpaceId)
+                    .Contains(space.Id))
             .OrderBy(space => space.Name)
             .ThenBy(space => space.Id)
+            .Select(space => new SpaceChoice(space.Id, space.Name))
             .ToPagedListAsync(query.Page, cancellationToken);
 }
