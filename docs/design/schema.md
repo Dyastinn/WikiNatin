@@ -87,6 +87,11 @@ erDiagram
         int keep_years
     }
 
+    recycle_bin_settings {
+        int id PK "always 1"
+        int keep_days
+    }
+
     search_records {
         uuid id PK "random"
         varchar words "lowercase, up to 200 characters"
@@ -202,6 +207,7 @@ erDiagram
 - **page_search** has the words of that version and of the tags, ready to search. The database fills it in by itself when a version is saved or the tags change ([search.md](search.md)).
 - **search_words** lists every word of letters in pages, to find the ones that look like a misspelled word. The database adds to it when a version is saved.
 - **audit_entries** has who changed access, people and settings, and who deleted or exported something. **audit_settings** is one row, with how long that is kept.
+- **recycle_bin_settings** is one row, with after how many days deleted things are deleted for good.
 - **search_records** has what people searched for in the last year, never who.
 - **spelling_variants** has the groups of words that mean the same, which an Admin edits in Settings, Search.
 - A **draft** is text someone hasn't saved yet. Only they see it, and it is really deleted when they save the page.

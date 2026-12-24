@@ -16,6 +16,7 @@ public enum AuditAction
     SpaceRestored,
     SectionRestored,
     PageRestored,
+    ItemsExpired,
 
     UserCreated,
     UserChanged,
@@ -35,4 +36,5 @@ public enum AuditAction
     SearchesDeleted,
     AuditExported,
     AuditSettingsChanged,
+    RecycleBinSettingsChanged,
 }

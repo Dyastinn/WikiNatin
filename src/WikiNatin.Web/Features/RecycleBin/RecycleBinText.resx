@@ -15,11 +15,38 @@
   <data name="RecycleBin.DeletedAt" xml:space="preserve">
     <value>Deleted</value>
   </data>
+  <data name="RecycleBin.Days" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="RecycleBin.DeleteForGood" xml:space="preserve">
+    <value>Delete for good</value>
+  </data>
+  <data name="RecycleBin.ExpiresAt" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="RecycleBin.Expires" xml:space="preserve">
+    <value>Keeping deleted items for {0} days deletes {1} of them for good now. This can’t be undone.</value>
+  </data>
   <data name="RecycleBin.Inside" xml:space="preserve">
     <value>with {0} inside</value>
   </data>
+  <data name="RecycleBin.Keep" xml:space="preserve">
+    <value>Keep deleted items for</value>
+  </data>
+  <data name="RecycleBin.KeepDays" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="RecycleBin.KeepHint" xml:space="preserve">
+    <value>After that, they are deleted for good.</value>
+  </data>
+  <data name="RecycleBin.KeepSaved" xml:space="preserve">
+    <value>Recycle bin time saved</value>
+  </data>
   <data name="RecycleBin.Name" xml:space="preserve">
     <value>Name</value>
+  </data>
+  <data name="RecycleBin.OneExpires" xml:space="preserve">
+    <value>Keeping deleted items for {0} days deletes 1 of them for good now. This can’t be undone.</value>
   </data>
   <data name="RecycleBin.OneInside" xml:space="preserve">
     <value>with 1 inside</value>

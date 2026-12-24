@@ -24,6 +24,9 @@
   <data name="Audit.AuditSettingsChanged" xml:space="preserve">
     <value>Audit log time changed</value>
   </data>
+  <data name="Audit.RecycleBinSettingsChanged" xml:space="preserve">
+    <value>Recycle bin time changed</value>
+  </data>
   <data name="Audit.Change" xml:space="preserve">
     <value>{0}: {1} → {2}</value>
   </data>
@@ -203,6 +206,9 @@
   </data>
   <data name="Audit.PageRestored" xml:space="preserve">
     <value>Page restored</value>
+  </data>
+  <data name="Audit.ItemsExpired" xml:space="preserve">
+    <value>Deleted from the recycle bin</value>
   </data>
   <data name="Audit.SectionRestored" xml:space="preserve">
     <value>Section restored</value>

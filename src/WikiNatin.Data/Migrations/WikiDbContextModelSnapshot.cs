@@ -760,6 +760,32 @@ namespace WikiNatin.Data.Migrations
                     b.ToTable("page_views", (string)null);
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.RecycleBinSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<int>("KeepDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("keep_days");
+
+                    b.HasKey("Id")
+                        .HasName("pk_recycle_bin_settings");
+
+                    b.ToTable("recycle_bin_settings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_recycle_bin_settings_only_one", "id = 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            KeepDays = 90
+                        });
+                });
+
             modelBuilder.Entity("WikiNatin.Data.Role", b =>
                 {
                     b.Property<long>("Id")

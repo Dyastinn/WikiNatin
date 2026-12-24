@@ -14,6 +14,7 @@ public static class AuditGroups
                 AuditAction.SpaceDeleted, AuditAction.SectionDeleted, AuditAction.PageDeleted, AuditAction.FileDeleted,
                 AuditAction.CommentDeleted, AuditAction.TemplateDeleted, AuditAction.RoleDeleted, AuditAction.SearchesDeleted,
                 AuditAction.SpaceRestored, AuditAction.SectionRestored, AuditAction.PageRestored,
+                AuditAction.ItemsExpired,
             ],
             ["people"] =
             [
@@ -24,7 +25,7 @@ public static class AuditGroups
             ["settings"] =
             [
                 AuditAction.UploadLimitsChanged, AuditAction.WordListChanged, AuditAction.TemplateSaved,
-                AuditAction.AuditSettingsChanged,
+                AuditAction.AuditSettingsChanged, AuditAction.RecycleBinSettingsChanged,
             ],
             ["exports"] = [AuditAction.PagesExported, AuditAction.SearchesExported, AuditAction.AuditExported],
         };

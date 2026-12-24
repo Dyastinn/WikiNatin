@@ -13,7 +13,7 @@ The first version, on the way to 1.0:
 - Optional virus scan of uploads with ClamAV.
 - Export of a page, section or space, as PDF, HTML or Markdown.
 - Comments on pages, with replies.
-- A recycle bin for Admin, to bring back deleted spaces, sections and pages.
+- A recycle bin for Admin, to bring back deleted spaces, sections and pages. After 90 days, or the time an Admin chooses, they are deleted for good.
 - Tags on pages, to find the ones about the same thing in every space.
 - Templates to start a new page from.
 - A home page with your favorites and the pages you opened last, next to a page with all spaces.

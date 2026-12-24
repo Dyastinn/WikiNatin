@@ -6,8 +6,8 @@ namespace WikiNatin.Web.Features.Files;
 public record DeleteUnusedFilesCommand(DateTimeOffset UploadedBefore);
 
 // Really deletes files that someone added to a page and never saved, and pictures a space or person no longer has. A file
-// that was ever on a page stays, also when the page or the file on it is deleted, because older versions can still show
-// it (D8). So does a file in a draft.
+// that was ever on a page stays, also when the page is in the recycle bin or the file was taken off it, because older
+// versions can still show it (D8). It goes after the last page that had it is deleted for good. A file in a draft stays.
 public class DeleteUnusedFilesHandler(WikiDbContext db, FileStore store, ILogger<DeleteUnusedFilesHandler> logger)
 {
     private const int BatchSize = 100;

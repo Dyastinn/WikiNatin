@@ -12,6 +12,16 @@
 {
     <wiki-alert kind="Error">@Text["RecycleBin.PlaceIsDeleted"]</wiki-alert>
 }
+@if (Model.Asked is var (days, count))
+{
+    <wiki-alert kind="Error">@(count == 1 ? Text["RecycleBin.OneExpires", days] : Text["RecycleBin.Expires", days, count])</wiki-alert>
+    <form method="post" class="actions" asp-page="/RecycleBin/List/List" asp-page-handler="Keep">
+        <input type="hidden" name="days" value="@days">
+        <input type="hidden" name="confirmed" value="true">
+        <button wiki-button="Danger">@Text["RecycleBin.DeleteForGood"]</button>
+        <a wiki-button="Link" asp-page="/RecycleBin/List/List">@Text["App.Cancel"]</a>
+    </form>
+}
 <partial name="Components/_ListSearch" model='new ListSearch(Text["RecycleBin.Search"], Model.Words, Model.Items.Size)' />
 @if (Model.Items.Total > 0)
 {
@@ -21,6 +31,7 @@
                 <th scope="col">@Text["RecycleBin.Name"]</th>
                 <th scope="col">@Text["RecycleBin.Place"]</th>
                 <th scope="col">@Text["RecycleBin.DeletedAt"]</th>
+                <th scope="col">@Text["RecycleBin.ExpiresAt"]</th>
                 <th scope="col"><span class="visually-hidden">@Text["RecycleBin.Restore"]</span></th>
             </tr>
         </thead>
@@ -33,7 +44,8 @@
                         <span class="table-name">@item.Name@if (item.Inside > 0) {<small>@(item.Inside == 1 ? Text["RecycleBin.OneInside"] : Text["RecycleBin.Inside", item.Inside])</small>}</span>
                     </td>
                     <td>@string.Join(" › ", item.Above)</td>
-                    <td><wiki-time value="item.DeletedAt" /></td>
+                    <td data-label="@Text["RecycleBin.DeletedAt"]"><wiki-time value="item.DeletedAt" /></td>
+                    <td data-label="@Text["RecycleBin.ExpiresAt"]"><wiki-time value="item.DeletedAt.AddDays(Model.KeepDays)" day="true" /></td>
                     <td>
                         @if (item.RestoreFirst is null)
                         {
@@ -54,3 +66,15 @@
     </table>
 }
 <partial name="Components/_TablePager" model="new TablePager(Model.Items, Model.Words)" />
+
+<h2>@Text["RecycleBin.Keep"]</h2>
+<form method="post" class="row-form" asp-page="/RecycleBin/List/List" asp-page-handler="Keep">
+    <select name="days" class="field-input" aria-label="@Text["RecycleBin.Keep"]">
+        @foreach (var choice in SaveRecycleBinSettingsHandler.Choices)
+        {
+            <option value="@choice" selected="@(choice == (Model.Asked?.Days ?? Model.KeepDays))">@Text["RecycleBin.Days", choice]</option>
+        }
+    </select>
+    <button wiki-button="Secondary">@Text["App.Save"]</button>
+</form>
+<p class="page-note">@Text["RecycleBin.KeepHint"]</p>

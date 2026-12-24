@@ -20,6 +20,7 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public DbSet<SearchRecord> SearchRecords => Set<SearchRecord>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     public DbSet<AuditSettings> AuditSettings => Set<AuditSettings>();
+    public DbSet<RecycleBinSettings> RecycleBinSettings => Set<RecycleBinSettings>();
     public DbSet<StoredFile> Files => Set<StoredFile>();
     public DbSet<PageFile> PageFiles => Set<PageFile>();
     public DbSet<FileLimits> FileLimits => Set<FileLimits>();

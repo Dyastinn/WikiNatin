@@ -15,16 +15,14 @@ public record DeletedItem(
 
 public class ListDeletedHandler(WikiDbContext db, ListAboveHandler listAbove)
 {
-    // Only for an Admin: nobody else can see what is deleted. The last deleted first. What was deleted together has the
-    // same time, so only the section or space that someone deleted is listed, without everything in it.
+    // Only for an Admin: nobody else can see what is deleted. The last deleted first. Only the
+    // section or space that someone deleted is listed, without everything in it.
     public async Task<CountedList<DeletedItem>> HandleAsync(ListDeletedQuery query, CancellationToken cancellationToken)
     {
         var spaces = db.Spaces.IgnoreQueryFilters().Where(space => space.DeletedAt != null)
             .Select(space => new { space.Id, Kind = (NodeKind?)null, space.Name, SpaceId = space.Id, Space = space.Name, space.DeletedAt });
         var items = db.Nodes.IgnoreQueryFilters()
-            .Where(node => node.DeletedAt != null
-                && (node.Space.DeletedAt == null || node.Space.DeletedAt != node.DeletedAt)
-                && (node.ParentId == null || node.Parent!.DeletedAt == null || node.Parent.DeletedAt != node.DeletedAt))
+            .WhereDeletedByItself()
             .Select(node => new
             {
                 node.Id,

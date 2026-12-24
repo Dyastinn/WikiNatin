@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
+using WikiNatin.Web.Features.RecycleBin;
 
 namespace WikiNatin.IntegrationTests.RecycleBin;
 
@@ -222,6 +224,160 @@ public class RecycleBinTests(PostgresFixture postgres) : IClassFixture<PostgresF
         Assert.DoesNotContain("Cables", found);
         Assert.Equal(["Cables"], GetNames(await admin.GetStringAsync($"{Bin}?q=cab")));
         Assert.Contains("Nothing found", await admin.GetStringAsync($"{Bin}?q=zzz"));
+    }
+
+    [Fact]
+    public async Task Expired_page_is_gone_with_everything_it_had()
+    {
+        await admin.AttachAsync(reset, "plan.txt", "The plan"u8.ToArray());
+        await admin.AttachAsync(cables, "map.txt", "The map"u8.ToArray());
+        await admin.SubmitFormAsync($"/pages/edit/{reset}",
+            ("Form.Title", "Reset"), ("Form.Html", "<p>Hold the button</p>"), ("RevisionNumber", "2"), ("TagNames", "VPN"));
+        await PostAsync(admin, $"/comments/new/{reset}", ("Form.Text", "Thanks"));
+        var comment = await ReadAsync(db => db.Comments.Select(comment => comment.Id).SingleAsync());
+        await PostAsync(admin, $"/comments/new/{reset}?reply={comment}", ("Form.Text", "You're welcome"));
+        await admin.GetAsync($"/pages/{reset}");
+        await ReadAsync(async db =>
+        {
+            // Another page has the map too, as after a copy.
+            var map = await db.PageFiles.SingleAsync(file => file.NodeId == cables);
+            db.PageFiles.Add(new PageFile { NodeId = reset, FileId = map.FileId, AddedAt = map.AddedAt, AddedById = map.AddedById });
+            db.Grants.Add(new Grant { NodeId = reset, RoleId = await db.Roles.Select(role => role.Id).MaxAsync(), Level = AccessLevel.View });
+            db.PageDrafts.Add(new PageDraft
+            {
+                UserId = map.AddedById,
+                PageId = reset,
+                RevisionNumber = 3,
+                Title = "Reset",
+                Html = "<p>Wait</p>",
+                FileIds = [],
+                TagNames = [],
+                UpdatedAt = DateTimeOffset.UtcNow,
+            });
+            await db.SaveChangesAsync();
+            return await db.Files.ExecuteUpdateAsync(set => set.SetProperty(file => file.CreatedAt, file => file.CreatedAt.AddDays(-200)));
+        });
+        await admin.SubmitFormAsync($"/pages/delete/{reset}");
+
+        await SetDeletedAsync(reset, daysAgo: 89);
+        await ExpireAsync();
+        Assert.Equal(["Reset"], GetNames(await admin.GetStringAsync(Bin)));
+        Assert.Equal(2, await ReadAsync(db => db.Files.CountAsync()));
+
+        await SetDeletedAsync(reset, daysAgo: 91);
+        await ExpireAsync();
+
+        Assert.Empty(GetNames(await admin.GetStringAsync(Bin)));
+        Assert.Equal(HttpStatusCode.NotFound, (await RestoreAsync(admin, reset)).StatusCode);
+        Assert.Equal(
+            (false, 0, 0, 0, 0, 0, 0, 1),
+            await ReadAsync(async db => (
+                await db.Nodes.IgnoreQueryFilters().AnyAsync(node => node.Id == reset),
+                await db.PageRevisions.IgnoreQueryFilters().CountAsync(revision => revision.NodeId == reset),
+                await db.PageSearch.CountAsync(search => search.NodeId == reset),
+                await db.Comments.IgnoreQueryFilters().CountAsync(),
+                await db.Tags.CountAsync(),
+                await db.PageDrafts.CountAsync(),
+                await db.Grants.CountAsync(grant => grant.NodeId == reset),
+                await db.Files.CountAsync())));
+        Assert.Contains("map.txt", await cora.GetStringAsync($"/pages/{cables}"));
+        Assert.Contains("Router", await cora.GetStringAsync($"/sections/{office}"));
+        var entry = await ReadAsync(db => db.AuditEntries.SingleAsync(entry => entry.Action == AuditAction.ItemsExpired));
+        Assert.Equal((null, "Network", "Sections and pages: 1"), (entry.ActorId, entry.Subject, entry.Details));
+    }
+
+    [Fact]
+    public async Task Section_and_space_expire_with_everything_in_them()
+    {
+        await admin.SubmitFormAsync($"/pages/delete/{router}");
+        await admin.SubmitFormAsync($"/sections/delete/{wifi}");
+        await SetDeletedAsync(router, daysAgo: 100);
+        await ExpireAsync();
+        Assert.Equal(["Wi-Fi"], GetNames(await admin.GetStringAsync(Bin))); // Only the page was in there long enough.
+
+        await ReadAsync(db => db.Nodes.IgnoreQueryFilters().Where(node => node.DeletedAt != null)
+            .ExecuteUpdateAsync(set => set.SetProperty(node => node.DeletedAt, DateTimeOffset.UtcNow.AddDays(-91))));
+        await ExpireAsync();
+        Assert.Equal(
+            [vault, codes, cables], await ReadAsync(db => db.Nodes.IgnoreQueryFilters().OrderBy(node => node.Id).Select(node => node.Id).ToListAsync()));
+
+        await admin.SubmitFormAsync($"/spaces/delete/{network}");
+        var old = DateTimeOffset.UtcNow.AddDays(-91);
+        await ReadAsync(db => db.Nodes.IgnoreQueryFilters().ExecuteUpdateAsync(set => set.SetProperty(node => node.DeletedAt, old)));
+        await ReadAsync(db => db.Spaces.IgnoreQueryFilters().ExecuteUpdateAsync(set => set.SetProperty(space => space.DeletedAt, old)));
+        await ExpireAsync();
+
+        Assert.Equal(
+            (0, 0, 0),
+            await ReadAsync(async db => (
+                await db.Spaces.IgnoreQueryFilters().CountAsync(),
+                await db.Nodes.IgnoreQueryFilters().CountAsync(),
+                await db.Grants.CountAsync())));
+    }
+
+    [Fact]
+    public async Task Admin_chooses_the_days_and_a_shorter_time_asks_first()
+    {
+        await admin.SubmitFormAsync($"/pages/delete/{reset}");
+        await admin.SubmitFormAsync($"/sections/delete/{wifi}");
+        await admin.SubmitFormAsync($"/pages/delete/{cables}");
+        await SetDeletedAsync(reset, daysAgo: 20);
+        Assert.Contains("value=\"90\" selected", await admin.GetStringAsync(Bin));
+
+        // Nothing is that old, so there is nothing to ask.
+        await KeepAsync(admin, "30");
+        Assert.Equal(30, await GetDaysAsync());
+
+        var asked = WebUtility.HtmlDecode(await (await KeepAsync(admin, "7")).Content.ReadAsStringAsync());
+        Assert.Contains("deletes 1 of them for good", asked);
+        Assert.Contains("value=\"7\" selected", asked);
+        Assert.Equal(30, await GetDaysAsync());
+        Assert.Equal(3, GetNames(await admin.GetStringAsync(Bin)).Count);
+
+        await KeepAsync(admin, "7", confirmed: true);
+
+        Assert.Equal(7, await GetDaysAsync());
+        Assert.Equal(["Cables", "Wi-Fi"], GetNames(await admin.GetStringAsync(Bin)));
+        Assert.Equal(
+            [
+                (AuditAction.RecycleBinSettingsChanged, "Days: 90 → 30"),
+                (AuditAction.RecycleBinSettingsChanged, "Days: 30 → 7"),
+                (AuditAction.ItemsExpired, "Sections and pages: 1"),
+            ],
+            await ReadAsync(async db => (await db.AuditEntries.OrderBy(entry => entry.Id).ToListAsync())
+                .Where(entry => entry.Action is AuditAction.RecycleBinSettingsChanged or AuditAction.ItemsExpired && entry.ActorId != null)
+                .Select(entry => (entry.Action, entry.Details)).ToList()));
+    }
+
+    [Fact]
+    public async Task Other_days_and_other_people_are_refused()
+    {
+        foreach (var days in new[] { "0", "-1", "8", "x" })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, (await KeepAsync(admin, days, confirmed: true)).StatusCode);
+        }
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await KeepAsync(cora, "7", confirmed: true)).StatusCode);
+        Assert.Equal(90, await GetDaysAsync());
+    }
+
+    private static Task<HttpResponseMessage> KeepAsync(HttpClient browser, string days, bool confirmed = false) =>
+        PostAsync(browser, $"{Bin}?handler=Keep", ("days", days), ("confirmed", confirmed ? "true" : "false"));
+
+    private Task<int> GetDaysAsync() => ReadAsync(db => db.RecycleBinSettings.Select(settings => settings.KeepDays).SingleAsync());
+
+    private Task<int> SetDeletedAsync(long id, int daysAgo) => ReadAsync(db => db.Nodes.IgnoreQueryFilters()
+        .Where(node => node.Id == id)
+        .ExecuteUpdateAsync(set => set.SetProperty(node => node.DeletedAt, DateTimeOffset.UtcNow.AddDays(-daysAgo))));
+
+    // What the two workers do.
+    private async Task ExpireAsync()
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<DeleteExpiredHandler>()
+            .HandleAsync(new DeleteExpiredCommand(), CancellationToken.None);
+        await scope.ServiceProvider.GetRequiredService<DeleteUnusedFilesHandler>()
+            .HandleAsync(new DeleteUnusedFilesCommand(DateTimeOffset.UtcNow.AddDays(-7)), CancellationToken.None);
     }
 
     private static Task<HttpResponseMessage> RestoreAsync(HttpClient browser, long id, bool isSpace = false) =>
