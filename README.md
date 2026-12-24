@@ -42,7 +42,8 @@ You need the .NET 10 SDK and Docker. The tests start their own Postgres.
 ```bash
 docker compose up -d db
 dotnet run --project src/WikiNatin.Web
-dotnet test
+tests/run.sh        # the tests of what you changed
+tests/run.sh full   # all of them
 ```
 
 To test one feature, use the name of its folder in `tests/WikiNatin.IntegrationTests`, with a dot on both sides:

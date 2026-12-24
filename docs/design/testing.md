@@ -26,21 +26,35 @@ Pick the cheapest kind that can catch the bug. Never use EF Core's in-memory pro
 
 Docker has to be running. The tests start their own database, so your own data isn't touched.
 
-| What | Command |
-| --- | --- |
-| Everything | `dotnet test` |
-| One feature | `dotnet test tests/WikiNatin.IntegrationTests --filter .Roles.` |
-| One class | `dotnet test tests/WikiNatin.IntegrationTests --filter .CopyTests.` |
-| One test | `dotnet test tests/WikiNatin.IntegrationTests --filter Page_is_copied_with_only_its_newest_version` |
-| Only show which tests would run | add `--list-tests` |
+| What | Command | When |
+| --- | --- | --- |
+| What you changed since main | `tests/run.sh` | While working |
+| The same and the smoke tests | `tests/run.sh branch` | Before pushing a branch. CI does the same |
+| Only the smoke tests | `tests/run.sh smoke` | A quick look at the most important parts |
+| Everything | `tests/run.sh full`, or `dotnet test` | Before anything goes into main. CI does the same for main, and every night |
+| One feature | `dotnet test tests/WikiNatin.IntegrationTests --filter .Roles.` | |
+| One class | `dotnet test tests/WikiNatin.IntegrationTests --filter .CopyTests.` | |
+| One test | `dotnet test tests/WikiNatin.IntegrationTests --filter Page_is_copied_with_only_its_newest_version` | |
 
-While working, run only what the change affects:
+`tests/run.sh` needs Bash (on Windows, Git Bash or WSL). With `--list` it only shows what it would run. It picks:
 
-- the folder of each feature you changed
-- for shared code, such as permissions or `Shared/Components`, also the features that use it
-- `.App.` and the unit tests, which are quick and check every page, text and migration
+- the folder of each feature you changed, of the features that use it directly, and the test classes that name it or open one of its pages
+- for a file in `wwwroot`, the test classes that name it
+- `App`, `HiddenContentTests` and the unit tests for every change in a feature, because they look at every page
+- everything, when the change can reach every page: the database, `Infrastructure`, `Shared`, and what the tests share
+- nothing, when only documents changed
 
-Run everything before it goes into main: features use each other's code, so a change in one can break another. CI does that for each pull request and each push to main, not for other branches.
+It can miss a test: features also meet in the database, which it doesn't see. So the full run before main stays. After changing `Dockerfile`, `compose.yaml` or a script, also run `tests/install-test.sh`.
+
+### Why it is fast
+
+Starting the app takes longer than most tests. So a test with the usual settings gets an app that an earlier test is done with, with a new database and no files (`Setup/PostgresFixture.cs`). For the tests that means:
+
+- Anything the app keeps in its memory goes on to the next test. The app shouldn't keep data there anyway.
+- A test about how the app starts asks for a new one: `StartAppAsync(isNew: true)`. Tests about setup or with other settings get a new one by themselves.
+- `app.Errors` starts empty, so it doesn't have the errors from starting a reused app.
+
+To wait for something in the database, use `app.AssertIsWaitingAsync` and not a fixed time.
 
 ### One folder per feature
 

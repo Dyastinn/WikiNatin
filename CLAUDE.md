@@ -14,6 +14,13 @@ Read only what the task needs, not the whole docs/ folder.
 - Claude writes the code and the tests; I review.
 - Agile: build one feature at a time from docs/roadmap.md, in order. Each is finished end to end (page, data, tests) and usable before the next starts. Stop after each one so I can try it.
 - While working, run only the tests of the features the change affects. Run the full test suite before anything goes into main ("Running them" in docs/design/testing.md).
+- Test commands:
+  - `tests/run.sh`: while working. The tests of what changed since main, also what isn't committed. Add `--list` to only see which.
+  - `tests/run.sh branch`: before a branch is pushed. The same and the smoke tests, as CI does.
+  - `tests/run.sh smoke`: a quick look at the most important parts.
+  - `tests/run.sh full`: before anything goes into main. CI also runs it on main and every night.
+  - `dotnet test tests/WikiNatin.IntegrationTests --filter .Roles.`: one feature, by the name of its folder.
+  - `tests/install-test.sh`: after changing `Dockerfile`, `compose.yaml` or a script, and before a release.
 - Check the app itself before calling a step done, then tick it in the roadmap.
 - After each feature, say briefly what was built, what I should look at, and any decision or tradeoff worth knowing. No tutorials unless I ask.
 - Label confidence (high / medium / low) when a choice is uncertain.

@@ -1,16 +1,21 @@
 name: CI
 
-# Other branches run only the tests of what changed, by hand (docs/design/testing.md).
+# A branch runs the tests of what it changes and the smoke tests. Main runs everything, also every night, because features
+# use each other's code (docs/design/testing.md).
 on:
   push:
-    branches: [main]
   pull_request:
+  schedule:
+    - cron: "0 18 * * *" # 2:00 in Manila.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  test:
+  # Next to the tests, because it takes almost a minute.
+  format:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -18,11 +23,25 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet format --verify-no-changes
-      - run: dotnet build
-      - run: dotnet test --no-build
+
+  # A pull request from a branch here was already tested by its push. One from a fork runs everything.
+  test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    env:
+      TESTS: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && 'branch' || 'full' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Also main, to see what the branch changes.
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: tests/run.sh "$TESTS"
 
   # Installs, upgrades, backs up and restores with real containers.
   install:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
