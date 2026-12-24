@@ -18,18 +18,17 @@ It is in early development. Version 1.0 comes when the first team has worked wit
 
 ## Try it
 
-You need Docker and Git.
+You need Docker and Git, on Windows, a Mac or Linux.
 
 ```bash
 git clone https://github.com/Dyastinn/WikiNatin.git
 cd WikiNatin
-cp .env.example .env
 docker compose up -d --build --wait
 ```
 
 Then open <http://localhost:8090> and create the Admin account. Only your own computer can open it.
 
-Port 8090 in use? Add `WIKINATIN_PORT=127.0.0.1:9000` to `.env`, run the last command again, and open <http://localhost:9000>. [More about changing the address](docs/install.md#5-change-the-address).
+Port 8090 in use? Make a file `.env` with `WIKINATIN_PORT=127.0.0.1:9000` in it, run the last command again, and open <http://localhost:9000>. [More about changing the address](docs/install.md#5-change-the-address).
 
 ## Install it for your team
 
@@ -37,7 +36,7 @@ Follow [docs/install.md](docs/install.md). It covers HTTPS, which is built in, b
 
 ## Develop
 
-You need the .NET 10 SDK and Docker. The tests start their own Postgres.
+You need the .NET 10 SDK and Docker. The tests start their own Postgres. Before the first start, make a file `.env` with `POSTGRES_PASSWORD=change-me` in it, the password that `dotnet run` uses.
 
 ```bash
 docker compose up -d db

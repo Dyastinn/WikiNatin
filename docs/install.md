@@ -1,6 +1,6 @@
 # Install WikiNatin
 
-From an empty Linux server to a running wiki with HTTPS and daily backups. It takes about half an hour.
+From nothing to a running wiki with HTTPS and daily backups, on Linux, Windows or a Mac. The commands are the same everywhere. On Windows, type them in PowerShell.
 
 1. [What you need](#1-what-you-need)
 2. [Get WikiNatin](#2-get-wikinatin)
@@ -17,29 +17,23 @@ Only trying it out on your own computer? Do steps 1 to 3 and stop there.
 
 ## 1. What you need
 
-- A Linux server with 2 GB of memory and 10 GB of free disk space, plus room for uploads and backups. The first start builds the app and needs the internet.
-- [Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin. `docker compose version` has to answer.
-- Git.
-- A name for the wiki that leads to the server, such as `wiki.example.com`. Ask whoever manages your DNS.
+- **Docker.** On Windows and a Mac, install [Docker Desktop](https://docs.docker.com/get-started/get-docker/) and start it. On a Linux server, install [Docker Engine](https://docs.docker.com/engine/install/). `docker compose version` has to answer.
+- **[Git](https://git-scm.com/downloads).**
+- 2 GB of memory and 10 GB of free disk space, plus room for uploads and backups. The first start builds the app and needs the internet.
 
-Use a user that may run `docker`, not root.
+For a team, you also need:
+
+- **A computer that is always on.** We recommend a Linux server, also a virtual one on a Windows server. Docker Desktop doesn't run on Windows Server, only starts after someone signs in, and [isn't free for bigger companies](https://docs.docker.com/subscription/desktop-license/).
+- **A name for the wiki** that leads to that computer, such as `wiki.example.com`. Ask whoever manages your DNS.
 
 ## 2. Get WikiNatin
 
 ```bash
 git clone https://github.com/Dyastinn/WikiNatin.git
 cd WikiNatin
-cp .env.example .env
-chmod 600 .env
 ```
 
-Give the database a random password. Do this before the first start, because the database keeps the first password it gets:
-
-```bash
-sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
-```
-
-The other settings are explained in `.env`. If you want the uploads in a folder of your own, set `FILES_FOLDER` now.
+There is nothing to set up first. The database makes its own random password.
 
 ## 3. Start it and create the Admin
 
@@ -47,7 +41,7 @@ The other settings are explained in `.env`. If you want the uploads in a folder 
 docker compose up -d --build --wait
 ```
 
-The first time takes a few minutes. It ends with both containers "Healthy", and they start again by themselves after a reboot.
+The first time takes a few minutes. It ends with every container "Healthy", and they start again by themselves after a reboot.
 
 For now, only the machine itself can open it:
 
@@ -60,7 +54,15 @@ To use another port than 8090, see [step 5](#5-change-the-address).
 
 ## 4. HTTPS
 
-Without HTTPS, others on the network can read passwords and pages. WikiNatin comes with [Caddy](https://caddyserver.com), which takes care of it. Turn it on in `.env`, with your own name:
+Without HTTPS, others on the network can read passwords and pages. WikiNatin comes with [Caddy](https://caddyserver.com), which takes care of it.
+
+Settings are in a file named `.env`. Make it from the example, which explains each one:
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` in a text editor and add these lines, with your own name:
 
 ```
 COMPOSE_PROFILES=https
@@ -87,18 +89,14 @@ The connection is then encrypted, but browsers warn until each computer trusts C
 docker compose cp https:/data/caddy/pki/authorities/local/root.crt wikinatin-root.crt
 ```
 
-Install that file on each computer as a trusted root certificate. On Windows, open it and choose Install Certificate, Local Machine, "Trusted Root Certification Authorities". A company can do this for all computers at once with Group Policy.
+Install that file on each computer as a trusted root certificate. On Windows, open it and choose Install Certificate, Local Machine, "Trusted Root Certification Authorities". On a Mac, open it in Keychain Access and set it to "Always Trust". A company can do this for all computers at once with Group Policy.
 
 ### Your company has a certificate for the name
 
-Put it in a folder `certs`, with these names. The first file also needs any certificates in between. If the folder is already there and refuses the files, put `sudo` in front.
+Put these two files in the folder `certs`:
 
-```bash
-mkdir -p certs
-cp /path/to/cert.pem certs/cert.pem
-cp /path/to/key.pem certs/key.pem
-chmod 600 certs/key.pem
-```
+- `cert.pem`: the certificate, with any certificates in between after it.
+- `key.pem`: its key.
 
 Add to `.env`:
 
@@ -141,7 +139,7 @@ server {
 
 ## 5. Change the address
 
-You never have to: <http://localhost:8090> is fine for trying it out, and with HTTPS people use your own name. To change it anyway, change `.env` and run:
+You never have to: <http://localhost:8090> is fine for trying it out, and with HTTPS people use your own name. To change it anyway, change [`.env`](#4-https) and run:
 
 ```bash
 docker compose up -d --wait
@@ -220,33 +218,38 @@ Turn click tracking off in SendGrid, also for plain text emails. It would replac
 
 ## 8. Backups
 
+WikiNatin makes a backup every day by itself, while it keeps running. Each one is a file in the folder `backups`, such as `wikinatin-2026-12-22-180000.tar`, with everything: the database and the uploaded files. After 14 days it is deleted.
+
+**Copy that folder to another machine**, with the program you already use for backups. A backup on the same disk is lost together with the wiki.
+
+To make one now:
+
 ```bash
-./scripts/backup.sh
+docker compose run --rm backup now
 ```
 
-This saves everything, the database and the uploaded files, in one file such as `backups/wikinatin-2026-12-22-180000.tar`. The wiki keeps running. Backups older than 14 days are deleted; set `KEEP_DAYS` for another number.
-
-Run it every night, and copy the backups to another machine. A backup on the same disk is lost together with the wiki. Open the list of planned tasks with `crontab -e` and add, with your own folder and machine:
-
-```
-0 2 * * * cd /home/you/WikiNatin && ./scripts/backup.sh >> backups.log 2>&1 && rsync -a backups/ you@other-machine:wikinatin-backups/
-```
-
-For `rsync`, the server needs an SSH key that the other machine accepts. Look at `backups.log` now and then: a backup that failed says "The backup FAILED".
-
-A backup holds every page and the hashed passwords, so keep it as safe as the wiki. It doesn't hold `.env`.
+- To keep them in another folder or for another number of days, set `BACKUP_FOLDER` or `KEEP_DAYS` in `.env`.
+- When a backup fails, `docker compose ps` says that `backup` is unhealthy, and `docker compose logs backup` says why. Look at it now and then.
+- A backup holds every page and the hashed passwords, so keep it as safe as the wiki. It doesn't hold `.env`.
 
 ### Restore
 
-On a new machine, do steps 1 and 2, but don't start it. Then:
+On a new machine, do [step 2](#2-get-wikinatin), and put the backup in the folder `backups`. Then:
 
 ```bash
-./scripts/restore.sh /path/to/wikinatin-2026-12-22-180000.tar
+docker compose run --rm backup restore wikinatin-2026-12-22-180000.tar
+docker compose up -d --build --wait
 ```
 
-It starts the wiki with everything as it was at that moment, and everyone keeps their password. A backup of an older version is updated while it starts. A backup of a newer version doesn't work, so upgrade first.
+Everything is as it was at that moment, and everyone keeps their password. A backup of an older version is updated while it starts. A backup of a newer version doesn't work, so upgrade first.
 
-On a machine that already has a wiki, it refuses. To go back to a backup there, add `--replace`. What was added after the backup is then gone.
+On a machine that already has a wiki, stop it first, and add `--replace`. What was added after the backup is then gone.
+
+```bash
+docker compose stop app
+docker compose run --rm backup restore wikinatin-2026-12-22-180000.tar --replace
+docker compose up -d --build --wait
+```
 
 Try this once every few months on another computer. Only a backup you have restored is one you can trust.
 
@@ -255,7 +258,7 @@ Try this once every few months on another computer. Only a backup you have resto
 Read [CHANGELOG.md](../CHANGELOG.md) first, then:
 
 ```bash
-./scripts/backup.sh
+docker compose run --rm backup now
 git pull
 docker compose pull --ignore-buildable
 docker compose up -d --build --wait
@@ -267,11 +270,12 @@ If the new version doesn't work for you, go back. The number of the old version 
 
 ```bash
 git checkout 57078d7
-docker compose build
-./scripts/restore.sh backups/<the backup from before> --replace
+docker compose stop app
+docker compose run --rm backup restore wikinatin-2026-12-22-180000.tar --replace
+docker compose up -d --build --wait
 ```
 
-`git checkout main` brings you back to the newest version later.
+The file is the backup from before the upgrade. `git checkout main` brings you back to the newest version later.
 
 Don't change `postgres:18-trixie` in `compose.yaml`. A newer Postgres can't read the data of an older one, and another system can sort words differently, which damages the search.
 
@@ -281,7 +285,7 @@ Don't change `postgres:18-trixie` in `compose.yaml`. A newer Postgres can't read
 | --- | --- |
 | An error number | `docker compose logs app`, and look for that number |
 | "The database is not ready" | `docker compose ps` shows whether `db` is healthy, `docker compose logs db` says why not |
-| `db` says "password authentication failed" | `POSTGRES_PASSWORD` was changed after the first start. Put the first one back in `.env` |
+| `db` says "password authentication failed" | `POSTGRES_PASSWORD` in `.env` was added, changed or removed after the first start. Undo that |
 | Signing in brings you back to the sign-in page | You use another address than `PUBLIC_ADDRESS`, or `http://`. To change it, see [step 5](#5-change-the-address) |
 | The app doesn't start and says "PUBLIC_ADDRESS must be like…" | It needs `https://` and only the name |
 | The port is in use | For 8090, 80 or 443, choose [another port](#5-change-the-address). For 5433, set `POSTGRES_PORT=5434` in `.env` |
@@ -291,6 +295,7 @@ Don't change `postgres:18-trixie` in `compose.yaml`. A newer Postgres can't read
 | An Admin forgot their password | `docker compose exec app dotnet WikiNatin.Web.dll reset-password ana@example.com` gives a temporary one |
 | Nobody gets the email with the link | `docker compose exec app dotnet WikiNatin.Web.dll test-email you@example.com` says what is wrong. Someone gets 3 in an hour at most |
 | Uploads say that they can't be checked for viruses | `docker compose ps` shows whether `scan` is healthy. After a start it needs a minute. `docker compose logs scan` says more, and when it stops by itself, there is not enough memory |
-| Uploads fail with your own `FILES_FOLDER` | The app must own it: `sudo chown -R 1654 /srv/wikinatin/files` |
+| Uploads fail with your own `FILES_FOLDER` | On Linux, the app must own it: `sudo chown -R 1654 /srv/wikinatin/files` |
+| `backup` is unhealthy | `docker compose logs backup`. Often the disk is full |
 
 To report a bug, open an [issue](https://github.com/Dyastinn/WikiNatin/issues) with the version from Settings, About. Leave out names, addresses and page text.

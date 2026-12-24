@@ -1,3 +1,6 @@
+# So the data is found again when this folder has another name.
+name: wikinatin
+
 services:
   app:
     build:
@@ -7,7 +10,7 @@ services:
       # Only this machine can connect, because it is without HTTPS. Others come in through "https" below.
       - "${WIKINATIN_PORT:-127.0.0.1:8090}:8080"
     environment:
-      ConnectionStrings__Database: Host=db;GSS Encryption Mode=Disable;Database=wikinatin;Username=wikinatin;Password=${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+      ConnectionStrings__Database: Host=db;GSS Encryption Mode=Disable;Database=wikinatin;Username=wikinatin;Passfile=/password/pgpass
       PublicAddress: ${PUBLIC_ADDRESS:-}
       Logging__Console__FormatterName: ${LOG_FORMAT:-simple}
       Files__MaxMegabytes: ${MAX_FILE_MEGABYTES:-100}
@@ -21,6 +24,7 @@ services:
     volumes:
       # The volume "files", or your own folder. The z lets the app in on systems with SELinux.
       - ${FILES_FOLDER:-files}:/data/files:z
+      - password:/password:ro
     depends_on:
       db:
         condition: service_healthy
@@ -36,14 +40,39 @@ services:
     environment:
       POSTGRES_USER: wikinatin
       POSTGRES_DB: wikinatin
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    entrypoint: ["bash", "/start-db.sh"]
     volumes:
       - db-data:/var/lib/postgresql
+      - ./docker/start-db.sh:/start-db.sh:ro,z
+      - password:/password
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U wikinatin -d wikinatin"]
       interval: 5s
       timeout: 5s
       retries: 10
+    restart: unless-stopped
+
+  # Makes a backup each day, and restores one (docs/install.md).
+  backup:
+    image: postgres:18-trixie # The same as db.
+    init: true
+    environment:
+      KEEP_DAYS: ${KEEP_DAYS:-14}
+    entrypoint: ["bash", "/backup.sh"]
+    command: ["daily"]
+    volumes:
+      - ./docker/backup.sh:/backup.sh:ro,z
+      - ${BACKUP_FOLDER:-./backups}:/backups:z
+      - ${FILES_FOLDER:-files}:/data/files:z
+      - password:/password:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # Unhealthy after a backup that failed, until one works.
+      test: ["CMD", "test", "!", "-e", "/tmp/failed"]
+      interval: 5s
     restart: unless-stopped
 
   # HTTPS in front of the app. Runs only with COMPOSE_PROFILES=https in .env.
@@ -75,7 +104,7 @@ services:
 
   # Checks uploads for viruses. Runs only with "scan" in COMPOSE_PROFILES in .env. Other computers can't reach it.
   scan:
-    image: clamav/clamav:stable
+    image: clamav/clamav-debian:stable # The other one has no version for ARM, such as a Mac.
     profiles: [scan]
     environment:
       # Otherwise it would refuse, or skip, files that an Admin allows.
@@ -90,5 +119,6 @@ services:
 volumes:
   db-data:
   files:
+  password:
   caddy-data:
   clamav-data:

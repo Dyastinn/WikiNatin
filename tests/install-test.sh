@@ -24,9 +24,11 @@ step() { echo "== $*"; }
 copy_current() { (cd "$repo" && git ls-files -co --exclude-standard -z | xargs -0 tar -c --ignore-failed-read 2> /dev/null) | tar -C "$1" -x; }
 
 create_env() { # folder, port, port of the database
-    printf 'COMPOSE_PROJECT_NAME=wikinatin-test-%s-%s\nPOSTGRES_PASSWORD=%s\nWIKINATIN_PORT=%s\nPOSTGRES_PORT=%s\n' \
-        "$1" "$$" "$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')" "$2" "$3" > "$work/$1/.env"
+    printf 'COMPOSE_PROJECT_NAME=wikinatin-test-%s-%s\nWIKINATIN_PORT=%s\nPOSTGRES_PORT=%s\n' "$1" "$$" "$2" "$3" > "$work/$1/.env"
 }
+start() { (cd "$work/$1" && docker compose up -d --build --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "$2"; }; }
+backup() { (cd "$work/$1" && docker compose run --rm -T backup "${@:2}") > "$work/log" 2>&1; } # folder, then the command
+stop_app() { (cd "$work/$1" && docker compose stop app) > /dev/null 2>&1; }
 
 # Reads everything. "grep -q" stops at the first match, and then curl fails because nobody listens.
 shows() { grep "$1" > /dev/null; }
@@ -48,8 +50,15 @@ describe() {
     docker compose exec -T app sh -c 'cd /data/files && find . -type f -exec sha256sum {} + | sort')
 }
 
-mkdir "$work/one" "$work/two"
+step "Install guide has only commands that every system has"
+strange=$(awk '/^```bash$/ { inside = 1; next } /^```$/ { inside = 0 } inside && NF { print $1 }' README.md docs/install.md \
+    | sort -u | grep -vxE 'git|cd|cp|docker|ssh|dotnet|tests/run.sh' || true)
+[ -z "$strange" ] || fail "Windows or a Mac may not have: $strange"
+
+mkdir "$work/one" "$work/two" "$work/backups"
 create_env one 18090 15433
+# One has its own password, with every character that is special somewhere. Two gets a random one.
+printf "POSTGRES_PASSWORD='a:b\\\\c;d\"e\$f'\nBACKUP_FOLDER=%s\n" "$work/backups" >> "$work/one/.env"
 create_env two 18091 15434
 one=http://localhost:18090
 two=http://localhost:18091
@@ -61,7 +70,7 @@ else
     step "Install (no release yet, so no upgrade)"
     copy_current "$work/one"
 fi
-(cd "$work/one" && docker compose up -d --build --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "it does not start"; }
+start one "it does not start"
 
 send "$one/setup" --form-string "Form.Name=Ana" --form-string "Form.Email=ana@example.com" \
     --form-string "Form.Password=correct horse battery" --form-string "Form.RepeatPassword=correct horse battery"
@@ -79,24 +88,29 @@ if [ -n "$from" ]; then
     step "Upgrade to the current version"
     find "$work/one" -mindepth 1 -maxdepth 1 ! -name .env -exec rm -rf {} +
     copy_current "$work/one"
-    (cd "$work/one" && docker compose up -d --build --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "the upgrade does not start"; }
+    start one "the upgrade does not start"
     browser "$one/pages/1" | shows "Restart it with care" || fail "the page is gone, or the user was signed out"
     [ "$(browser "$one/files/1")" = "The plan" ] || fail "the file is gone"
 fi
 
 step "Back up"
-touch -d '30 days ago' "$work/wikinatin-2020-01-01-000000.tar" "$work/other.tar"
-mkdir "$work/backups"
-mv "$work"/*.tar "$work/backups"
-"$work/one/scripts/backup.sh" "$work/backups"
-backup=$(ls "$work"/backups/wikinatin-"$(date +%Y)"-*.tar)
-[ "$(stat -c %a "$backup")" = 600 ] || fail "others can read the backup"
+for _ in $(seq 30); do compgen -G "$work/backups/wikinatin-*.tar" > /dev/null && break; sleep 1; done
+compgen -G "$work/backups/wikinatin-*.tar" > /dev/null || fail "it makes no backup by itself"
+rm "$work"/backups/wikinatin-*.tar
+touch -d '30 days ago' "$work/backups/wikinatin-2020-01-01-000000.tar" "$work/backups/other.tar"
+backup one now || { cat "$work/log"; fail "backing up"; }
+backup=$(basename "$(ls "$work"/backups/wikinatin-"$(date -u +%Y)"-*.tar)")
+[ "$(stat -c '%a %u' "$work/backups/$backup")" = "600 $(id -u)" ] || fail "others can read the backup, or the owner can't"
 [ ! -e "$work/backups/wikinatin-2020-01-01-000000.tar" ] || fail "an old backup was kept"
 [ -e "$work/backups/other.tar" ] || fail "a file that isn't a backup was deleted"
 
 step "Restore on a clean machine"
 copy_current "$work/two"
-"$work/two/scripts/restore.sh" "$backup" > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "restoring"; }
+cp "$work/backups/$backup" "$work/two/backups/"
+if backup two restore; then fail "it restores without a file"; fi
+grep -q "  $backup" "$work/log" || { cat "$work/log"; fail "it does not list the backups"; }
+backup two restore "$backup" || { tail -n 30 "$work/log"; fail "restoring"; }
+start two "the restored wiki does not start"
 describe one > "$work/one.txt"
 describe two > "$work/two.txt"
 grep -q '^page_revisions|1$' "$work/one.txt" && grep -q ' \./' "$work/one.txt" || fail "nothing to compare"
@@ -106,18 +120,26 @@ send "$two/signin" --form-string "Form.Email=ana@example.com" --form-string "For
 browser "$two/pages/1" | shows "Restart it with care" || fail "the restored page"
 [ "$(browser "$two/files/1")" = "The plan" ] || fail "the restored file"
 browser "$two/search?q=restrat" | shows "Router" || fail "searching in the restored wiki"
+token=$(browser "$two/pages/new/1" | find_token)
+browser "$two/files/add?space=1" --form-string "__RequestVerificationToken=$token" -F "Upload=@$work/plan.txt" > /dev/null || fail "uploading in the restored wiki"
 
 step "Refuse to replace a wiki by accident"
-if "$work/two/scripts/restore.sh" "$backup" > "$work/log" 2>&1; then fail "it was replaced"; fi
-grep -q "add --replace" "$work/log" || fail "it does not say what to do"
+if backup two restore "$backup" --replace; then fail "it was replaced while the wiki was running"; fi
+grep -q "Stop it first" "$work/log" || { cat "$work/log"; fail "it does not say to stop the wiki"; }
 send "$two/spaces/new" --form-string "Form.Name=Too much"
-"$work/two/scripts/restore.sh" "$backup" --replace > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "replacing"; }
-describe two | diff "$work/one.txt" - || fail "the replaced wiki is different"
+stop_app two
+if backup two restore "$backup"; then fail "it was replaced"; fi
+grep -q "add --replace" "$work/log" || { cat "$work/log"; fail "it does not say what to do"; }
+backup two restore "$backup" --replace || { tail -n 30 "$work/log"; fail "replacing"; }
+start two "the replaced wiki does not start"
+describe two | grep -v ' \./' | diff <(grep -v ' \./' "$work/one.txt") - || fail "the replaced wiki is different"
 
 step "Refuse a broken backup, and keep the wiki"
-head -c 30000 "$backup" > "$work/broken.tar"
-if "$work/two/scripts/restore.sh" "$work/broken.tar" --replace > "$work/log" 2>&1; then fail "a broken backup was accepted"; fi
-describe two | diff "$work/one.txt" - || fail "a broken backup changed the wiki"
+head -c 30000 "$work/backups/$backup" > "$work/two/backups/broken.tar"
+stop_app two
+if backup two restore broken.tar --replace; then fail "a broken backup was accepted"; fi
+start two "the wiki does not start after a broken backup"
+describe two | grep -v ' \./' | diff <(grep -v ' \./' "$work/one.txt") - || fail "a broken backup changed the wiki"
 
 step "Turn on HTTPS"
 printf 'COMPOSE_PROFILES=https\nPUBLIC_ADDRESS=https://wiki.example.com:18443\nHTTPS_CERTIFICATE=internal\nHTTP_PORT=18080\nHTTPS_PORT=18443\n' >> "$work/two/.env"
@@ -165,8 +187,10 @@ if (cd "$work/two" && docker compose up -d --wait) > "$work/log" 2>&1; then fail
 
 step "Report a failed backup"
 (cd "$work/one" && docker compose stop db) > /dev/null 2>&1
-if "$work/one/scripts/backup.sh" "$work/backups" > "$work/log" 2>&1; then fail "it says a failed backup is fine"; fi
+if (cd "$work/one" && docker compose run --rm -T --no-deps backup now) > "$work/log" 2>&1; then fail "it says a failed backup is fine"; fi
 grep -q "The backup FAILED" "$work/log" || fail "it does not say that it failed"
 [ "$(find "$work/backups" -mindepth 1 | wc -l)" = 2 ] || fail "it left an unfinished backup"
+rm "$work/backups/$backup"
+if (cd "$work/one" && docker compose up -d --no-deps --force-recreate --wait backup) > "$work/log" 2>&1; then fail "the daily backup failed and looks healthy"; fi
 
 echo "Everything works."

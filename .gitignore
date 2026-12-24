@@ -9,9 +9,6 @@
 # dotenv files
 .env
 
-# Your own certificate for HTTPS
-/certs/
-
 # User-specific files
 *.rsuser
 *.suo
@@ -486,6 +483,3 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
-
-# Backups (scripts/backup.sh)
-backups/
