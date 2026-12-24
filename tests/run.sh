@@ -45,6 +45,16 @@ pick_naming() {
     pick_files "${files[@]}"
 }
 
+# The tables that the code in a folder uses, by db.PageTags or in SQL.
+list_tables() {
+    local all
+    all=$(grep -oE 'DbSet<[A-Za-z]+> [A-Za-z]+' src/WikiNatin.Data/WikiDbContext.cs | cut -d' ' -f2 | to_table | cat - <(printf 'roles\nuser_roles\n'))
+    { grep -rhoE '\bdb\.[A-Z][A-Za-z]+' "$1" --include='*.cs' | cut -d. -f2 | to_table
+      grep -rhoE '\b(FROM|JOIN|INTO|UPDATE) [a-z_]+' "$1" --include='*.cs' | cut -d' ' -f2; } | sort -u | grep -xF "$all" || true
+}
+
+to_table() { sed -E 's/([a-z])([A-Z])/\1_\2/g' | tr '[:upper:]' '[:lower:]'; }
+
 # The tests of a feature, of the features that use it, and every other test that names it or opens one of its pages.
 pick_feature() {
     local name=$1 user file texts tables names
@@ -55,11 +65,10 @@ pick_feature() {
     done < <(grep -rlE "Features\.$name\b|[\"/]$name/[A-Za-z_]" "$features" --include='*.cs' --include='*.cshtml' || true)
 
     # And of those that use the same tables. Not the ones almost every feature uses.
-    tables=$(grep -rhoE "\bdb\.[A-Z][A-Za-z]+" "$features/$name" --include='*.cs' | sort -u |
-        grep -vxE 'db\.(Database|Nodes|Spaces|Users|PageRevisions|Access[A-Za-z]*|Save[A-Za-z]*|Lock[A-Za-z]*|Add[A-Za-z]*|Entry|ChangeTracker)' | cut -d. -f2 | paste -sd'|' || true)
-    if [[ -n $tables ]]; then
-        # In SQL, PageTags is page_tags.
-        names=$(sed -E 's/([a-z])([A-Z])/\1_\2/g' <<< "$tables" | tr '[:upper:]' '[:lower:]')
+    names=$(list_tables "$features/$name" | grep -vxE 'nodes|spaces|users|page_revisions' | paste -sd'|' || true)
+    if [[ -n $names ]]; then
+        # In C#, page_tags is PageTags.
+        tables=$(sed -E 's/(^|_|\|)([a-z])/\1\u\2/g; s/_//g' <<< "$names")
         while IFS= read -r file; do
             user=${file#"$features"/}
             users+=("${user%%/*}")

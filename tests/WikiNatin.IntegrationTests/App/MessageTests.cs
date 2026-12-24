@@ -40,9 +40,10 @@ public class MessageTests(PostgresFixture postgres) : IClassFixture<PostgresFixt
     [Fact]
     public async Task Message_is_shown_only_once()
     {
-        await SubmitAsync("/spaces/new", ("Form.Name", "Network"));
+        var saved = await client.SubmitFormAsync("/spaces/new", ("Form.Name", "Network"));
+        Assert.Equal("Space created", GetMessage(await saved.Content.ReadAsStringAsync()));
 
-        Assert.Null(GetMessage(await client.GetStringAsync("/")));
+        Assert.Null(GetMessage(await client.GetStringAsync(saved.RequestMessage!.RequestUri)));
     }
 
     [Fact]
@@ -69,6 +70,8 @@ public class MessageTests(PostgresFixture postgres) : IClassFixture<PostgresFixt
     [InlineData("Nothing.Here%20/account")]
     [InlineData("Pages.Saved")]
     [InlineData("Pages.Saved%20account")]
+    [InlineData("Pages.Saved%20/%2500")]
+    [InlineData("Pages.Saved%20/account%25zz")]
     [InlineData("%20/account")]
     [InlineData("")]
     public async Task Cookie_that_someone_made_up_shows_nothing(string cookie)

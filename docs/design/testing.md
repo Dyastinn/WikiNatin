@@ -36,7 +36,7 @@ Docker has to be running. The tests start their own database, so your own data i
 | One class | `dotnet test tests/WikiNatin.IntegrationTests --filter .CopyTests.` | |
 | One test | `dotnet test tests/WikiNatin.IntegrationTests --filter Page_is_copied_with_only_its_newest_version` | |
 
-`tests/run.sh` needs Bash (on Windows, Git Bash or WSL). With `--list` it only shows what it would run. It picks:
+`tests/run.sh` needs Bash 4 and the GNU tools, as on Linux, WSL and Git Bash. A Mac needs newer ones than its own. With `--list` it only shows what it would run. It picks:
 
 - the folder of each feature you changed, of the features that use it directly or use the same tables, and the test classes that name it or open one of its pages
 - for a file in `wwwroot`, the test classes that name it

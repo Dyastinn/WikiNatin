@@ -26,6 +26,7 @@ public static class Messages
     {
         var parts = context.Request.Cookies[Cookie]?.Split(' ', 2);
         if (parts is not [var textName, ['/', ..] address]
+            || address.Contains("%00", StringComparison.Ordinal) // .NET refuses to read that.
             || PathString.FromUriComponent(address) != context.Request.PathBase + context.Request.Path)
         {
             return null;

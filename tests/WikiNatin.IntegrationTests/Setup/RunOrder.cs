@@ -51,7 +51,8 @@ public sealed class RunOrder : ITestCollectionOrderer, ITestCaseOrderer
         var type = GetClass(test);
 
         // A test with a name of its own has no class in it.
-        return type.Length > 0 && typeof(RunOrder).Assembly.GetType(type)?.GetMethod(name[(name.LastIndexOf('.') + 1)..]) is not null;
+        return type.Length > 0 && typeof(RunOrder).Assembly.GetType(type)?.GetMethods()
+            .Any(method => method.Name == name[(name.LastIndexOf('.') + 1)..]) == true;
     }
 
     private static string GetClass(string test)
