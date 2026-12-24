@@ -487,5 +487,5 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# Backups (backup.sh)
+# Backups (scripts/backup.sh)
 backups/

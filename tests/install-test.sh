@@ -88,7 +88,7 @@ step "Back up"
 touch -d '30 days ago' "$work/wikinatin-2020-01-01-000000.tar" "$work/other.tar"
 mkdir "$work/backups"
 mv "$work"/*.tar "$work/backups"
-"$work/one/backup.sh" "$work/backups"
+"$work/one/scripts/backup.sh" "$work/backups"
 backup=$(ls "$work"/backups/wikinatin-"$(date +%Y)"-*.tar)
 [ "$(stat -c %a "$backup")" = 600 ] || fail "others can read the backup"
 [ ! -e "$work/backups/wikinatin-2020-01-01-000000.tar" ] || fail "an old backup was kept"
@@ -96,7 +96,7 @@ backup=$(ls "$work"/backups/wikinatin-"$(date +%Y)"-*.tar)
 
 step "Restore on a clean machine"
 copy_current "$work/two"
-"$work/two/restore.sh" "$backup" > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "restoring"; }
+"$work/two/scripts/restore.sh" "$backup" > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "restoring"; }
 describe one > "$work/one.txt"
 describe two > "$work/two.txt"
 grep -q '^page_revisions|1$' "$work/one.txt" && grep -q ' \./' "$work/one.txt" || fail "nothing to compare"
@@ -108,15 +108,15 @@ browser "$two/pages/1" | shows "Restart it with care" || fail "the restored page
 browser "$two/search?q=restrat" | shows "Router" || fail "searching in the restored wiki"
 
 step "Refuse to replace a wiki by accident"
-if "$work/two/restore.sh" "$backup" > "$work/log" 2>&1; then fail "it was replaced"; fi
+if "$work/two/scripts/restore.sh" "$backup" > "$work/log" 2>&1; then fail "it was replaced"; fi
 grep -q "add --replace" "$work/log" || fail "it does not say what to do"
 send "$two/spaces/new" --form-string "Form.Name=Too much"
-"$work/two/restore.sh" "$backup" --replace > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "replacing"; }
+"$work/two/scripts/restore.sh" "$backup" --replace > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "replacing"; }
 describe two | diff "$work/one.txt" - || fail "the replaced wiki is different"
 
 step "Refuse a broken backup, and keep the wiki"
 head -c 30000 "$backup" > "$work/broken.tar"
-if "$work/two/restore.sh" "$work/broken.tar" --replace > "$work/log" 2>&1; then fail "a broken backup was accepted"; fi
+if "$work/two/scripts/restore.sh" "$work/broken.tar" --replace > "$work/log" 2>&1; then fail "a broken backup was accepted"; fi
 describe two | diff "$work/one.txt" - || fail "a broken backup changed the wiki"
 
 step "Turn on HTTPS"
@@ -165,7 +165,7 @@ if (cd "$work/two" && docker compose up -d --wait) > "$work/log" 2>&1; then fail
 
 step "Report a failed backup"
 (cd "$work/one" && docker compose stop db) > /dev/null 2>&1
-if "$work/one/backup.sh" "$work/backups" > "$work/log" 2>&1; then fail "it says a failed backup is fine"; fi
+if "$work/one/scripts/backup.sh" "$work/backups" > "$work/log" 2>&1; then fail "it says a failed backup is fine"; fi
 grep -q "The backup FAILED" "$work/log" || fail "it does not say that it failed"
 [ "$(find "$work/backups" -mindepth 1 | wc -l)" = 2 ] || fail "it left an unfinished backup"
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Saves the database and the uploaded files in one file with the date in its name:
-#   ./backup.sh [folder]
-# Without a folder, in "backups" next to this script. Deletes backups there that are older than KEEP_DAYS (14).
+#   ./scripts/backup.sh [folder]
+# Without a folder, in "backups" next to compose.yaml. Deletes backups there that are older than KEEP_DAYS (14).
 # WikiNatin keeps running. Restore with restore.sh. More in docs/install.md.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 folder=${1:-backups}
 keep_days=${KEEP_DAYS:-14}

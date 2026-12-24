@@ -47,7 +47,9 @@ tests/
     Spaces/, Pages/ …   one folder for each feature, named like it
     App/                what is about the whole app: headers, sign-in on every address, UI text
     Setup/              helpers: the app, the database, test users and content
-backup.sh, restore.sh   for who runs the server, see install.md
+scripts/                backup.sh and restore.sh, for who runs the server, see install.md
+docker/                 Dockerfile, and Caddyfile for HTTPS
+.config/                dotnet tools, spelling
 tools/
   tiptap/               script that packs Tiptap into one file, run only to update it
 ```

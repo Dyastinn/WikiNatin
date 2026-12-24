@@ -221,7 +221,7 @@ Turn click tracking off in SendGrid, also for plain text emails. It would replac
 ## 8. Backups
 
 ```bash
-./backup.sh
+./scripts/backup.sh
 ```
 
 This saves everything, the database and the uploaded files, in one file such as `backups/wikinatin-2026-12-22-180000.tar`. The wiki keeps running. Backups older than 14 days are deleted; set `KEEP_DAYS` for another number.
@@ -229,7 +229,7 @@ This saves everything, the database and the uploaded files, in one file such as 
 Run it every night, and copy the backups to another machine. A backup on the same disk is lost together with the wiki. Open the list of planned tasks with `crontab -e` and add, with your own folder and machine:
 
 ```
-0 2 * * * cd /home/you/WikiNatin && ./backup.sh >> backups.log 2>&1 && rsync -a backups/ you@other-machine:wikinatin-backups/
+0 2 * * * cd /home/you/WikiNatin && ./scripts/backup.sh >> backups.log 2>&1 && rsync -a backups/ you@other-machine:wikinatin-backups/
 ```
 
 For `rsync`, the server needs an SSH key that the other machine accepts. Look at `backups.log` now and then: a backup that failed says "The backup FAILED".
@@ -241,7 +241,7 @@ A backup holds every page and the hashed passwords, so keep it as safe as the wi
 On a new machine, do steps 1 and 2, but don't start it. Then:
 
 ```bash
-./restore.sh /path/to/wikinatin-2026-12-22-180000.tar
+./scripts/restore.sh /path/to/wikinatin-2026-12-22-180000.tar
 ```
 
 It starts the wiki with everything as it was at that moment, and everyone keeps their password. A backup of an older version is updated while it starts. A backup of a newer version doesn't work, so upgrade first.
@@ -255,7 +255,7 @@ Try this once every few months on another computer. Only a backup you have resto
 Read [CHANGELOG.md](../CHANGELOG.md) first, then:
 
 ```bash
-./backup.sh
+./scripts/backup.sh
 git pull
 docker compose pull --ignore-buildable
 docker compose up -d --build --wait
@@ -268,7 +268,7 @@ If the new version doesn't work for you, go back. The number of the old version 
 ```bash
 git checkout 57078d7
 docker compose build
-./restore.sh backups/<the backup from before> --replace
+./scripts/restore.sh backups/<the backup from before> --replace
 ```
 
 `git checkout main` brings you back to the newest version later.

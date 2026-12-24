@@ -44,7 +44,7 @@ Docker has to be running. The tests start their own database, so your own data i
 - everything, when the change can reach every page: the database, `Infrastructure`, `Shared`, and what the tests share
 - nothing, when only documents changed
 
-It leaves out features that only meet in the tables almost everything uses, such as `nodes` and `spaces`. So the full run before main stays. After changing `Dockerfile`, `compose.yaml` or a script, also run `tests/install-test.sh`.
+It leaves out features that only meet in the tables almost everything uses, such as `nodes` and `spaces`. So the full run before main stays. After changing `docker/`, `compose.yaml` or `scripts/`, also run `tests/install-test.sh`.
 
 ### Order
 

@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Puts a backup of backup.sh back:
-#   ./restore.sh backups/wikinatin-2026-12-22-180000.tar
+#   ./scripts/restore.sh backups/wikinatin-2026-12-22-180000.tar
 # With --replace after it, also when there is already a wiki here. That one is then gone, so back it up first.
 set -euo pipefail
 
 if [ $# -lt 1 ] || [ ! -f "$1" ]; then
-    echo "Use: ./restore.sh <backup file> [--replace]" >&2
+    echo "Use: ./scripts/restore.sh <backup file> [--replace]" >&2
     exit 1
 fi
 
 backup=$(realpath "$1")
 replace=${2:-}
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 work=$(mktemp -d)
 trap 'code=$?; rm -rf "$work"; [ $code -eq 0 ] || echo "Not restored." >&2' EXIT

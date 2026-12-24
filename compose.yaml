@@ -1,6 +1,8 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
     ports:
       # Only this machine can connect, because it is without HTTPS. Others come in through "https" below.
       - "${WIKINATIN_PORT:-127.0.0.1:8090}:8080"
@@ -55,7 +57,7 @@ services:
       PUBLIC_ADDRESS: ${PUBLIC_ADDRESS:-}
       HTTPS_CERTIFICATE: ${HTTPS_CERTIFICATE:-public}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro,z
       # Your own certificate, only read with HTTPS_CERTIFICATE=own.
       - ./certs:/certs:ro,z
       # The certificates Caddy gets or makes. Without them it would ask for new ones at every start.
