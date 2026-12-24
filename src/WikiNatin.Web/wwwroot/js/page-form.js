@@ -3,6 +3,7 @@
 const form = document.querySelector("[data-page-form]");
 const unsavedNote = form.querySelector("[data-unsaved-note]");
 const draftNote = form.querySelector("[data-draft-note]");
+const templateChoice = form.querySelector("[data-template-choice]");
 const draftDelay = 3000;
 
 let hasChanges = !unsavedNote.hidden;
@@ -57,6 +58,9 @@ form.addEventListener("change-beside", noteChange); // From attachments.js and t
 
 function noteChange() {
     hasChanges = true;
+    if (templateChoice) {
+        templateChoice.hidden = true; // A template never replaces what someone wrote.
+    }
     unsavedNote.hidden = !draftNote.hidden;
     planDraft();
 }

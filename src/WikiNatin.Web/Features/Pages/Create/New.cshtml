@@ -8,6 +8,9 @@
     var placeUrl = Model.SectionId is null
         ? Url.Page("/Spaces/View/View", new { id = Model.Place.SpaceId })!
         : Url.Page("/Sections/View/View", new { id = Model.SectionId })!;
+    var templateLinks = Model.Templates.ToDictionary(
+        template => template.Id,
+        template => Url.Page(null, new { section = Model.SectionId, below = Model.BelowId, template = template.Id })!);
     var place = new { section = Model.SectionId, below = Model.BelowId };
     var bar = new PageBar(
         Text["Pages.New"].Value, Model.Place.Name, placeUrl, placeUrl);
@@ -23,16 +26,10 @@
             var notice = new DraftNotice(Model.DraftSavedAt.Value, Url.Page(null, "DeleteDraft", place)!);
             <partial name="Pages/Draft/_DraftNotice" model="notice" />
         }
-        else
-        {
-            var links = Model.Templates.ToDictionary(
-                template => template.Id,
-                template => Url.Page(null, new { section = Model.SectionId, below = Model.BelowId, template = template.Id })!);
-            <partial name="Templates/Shared/Partials/_TemplateChoice" model="new TemplateChoice(Model.Templates, links, Model.TemplateId)" />
-        }
         <wiki-field for="Form.Title" label="@Text["Pages.Title"]" />
     </div>
     <partial name="Editor/_Editor" for="Form.Html" />
+    <partial name="Templates/Shared/Partials/_TemplateChoice" model="new TemplateChoice(Model.Templates, templateLinks, Model.TemplateId)" />
 </form>
 
 @section Actions {

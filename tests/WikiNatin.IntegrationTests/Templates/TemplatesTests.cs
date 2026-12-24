@@ -63,6 +63,21 @@ public class TemplatesTests(PostgresFixture postgres) : IClassFixture<PostgresFi
     }
 
     [Fact]
+    public async Task Templates_are_below_the_text_of_a_new_page_and_not_on_the_edit_page()
+    {
+        await using var app = await postgres.StartAppAsync();
+        var client = app.CreateClient();
+        var space = await app.CreateSpaceAsync("Network");
+        var page = await app.CreatePageAsync(space, "Guide");
+        await client.SubmitFormAsync($"/templates/new/{page}", ("Form.Name", "How-to"));
+
+        var html = await client.GetStringAsync($"/pages/new/{space}");
+
+        Assert.True(html.IndexOf("Start from", StringComparison.Ordinal) > html.IndexOf("name=\"Form.Html\"", StringComparison.Ordinal));
+        Assert.DoesNotContain("Start from", await client.GetStringAsync($"/pages/edit/{page}"));
+    }
+
+    [Fact]
     public async Task Draft_is_not_replaced_by_a_template()
     {
         await using var app = await postgres.StartAppAsync();

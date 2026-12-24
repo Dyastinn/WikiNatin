@@ -1078,7 +1078,7 @@ mark {
     overflow-wrap: anywhere;
 }
 
-/* Links to pick one of, such as the templates above a new page */
+/* Links to pick one of, such as the templates below a new page */
 .choices {
     align-items: center;
     margin: 0 0 var(--space-4);
@@ -2571,6 +2571,12 @@ mark {
 .page-form .editor-field > .field-error {
     width: auto;
     margin: 0 var(--side) var(--space-4);
+}
+
+.page-form .choices {
+    margin: 0;
+    padding: var(--space-4) var(--side);
+    border-top: 1px solid var(--color-border);
 }
 
 .is-full-screen {
