@@ -196,7 +196,7 @@ public class MoveTests(PostgresFixture postgres) : IClassFixture<PostgresFixture
         await db.Database.ExecuteSqlAsync($"UPDATE nodes SET deleted_at = now() WHERE id = {cables}");
 
         var moving = MoveAsync(about, cables);
-        Assert.NotSame(moving, await Task.WhenAny(moving, Task.Delay(500)));
+        await app.AssertIsWaitingAsync(moving);
         await deleting.CommitAsync();
 
         Assert.Equal(MoveItemResult.PlaceNotAllowed, await moving);

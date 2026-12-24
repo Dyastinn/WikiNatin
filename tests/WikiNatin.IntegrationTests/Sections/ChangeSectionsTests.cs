@@ -176,7 +176,7 @@ public class ChangeSectionsTests(PostgresFixture postgres) : IClassFixture<Postg
         await db.SaveChangesAsync();
 
         var deleting = DeleteSectionAsync(wifi);
-        await AssertIsWaitingAsync(deleting);
+        await app.AssertIsWaitingAsync(deleting);
         await adding.CommitAsync();
 
         Assert.NotNull(await deleting);
@@ -194,14 +194,11 @@ public class ChangeSectionsTests(PostgresFixture postgres) : IClassFixture<Postg
         await db.Database.ExecuteSqlAsync($"UPDATE nodes SET deleted_at = now() WHERE id = {wifi}");
 
         var saving = SavePageAsync(wifi);
-        await AssertIsWaitingAsync(saving);
+        await app.AssertIsWaitingAsync(saving);
         await deleting.CommitAsync();
 
         Assert.Equal(CreatePageStatus.PlaceNotFound, (await saving).Status);
     }
-
-    private static async Task AssertIsWaitingAsync(Task task) =>
-        Assert.NotSame(task, await Task.WhenAny(task, Task.Delay(500)));
 
     private async Task<DeletedSection?> DeleteSectionAsync(long id)
     {
