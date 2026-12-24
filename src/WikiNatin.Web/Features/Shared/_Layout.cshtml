@@ -61,8 +61,8 @@
                     <a wiki-nav-item="@isInSettings" asp-page="/Users/List/List"><wiki-icon name="Settings" />@Text["App.Settings"]</a>
                 }
             </nav>
-            <partial name="Search/Partials/_SearchBox" model="searchBox" />
-            <partial name="Accounts/Partials/_AccountMenu" />
+            <partial name="Search/Shared/Partials/_SearchBox" model="searchBox" />
+            <partial name="Accounts/Shared/Partials/_AccountMenu" />
         }
     </header>
     @if (hasSidebar)

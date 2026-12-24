@@ -15,13 +15,13 @@
         <wiki-alert kind="Error">@Text["Sections.PlaceGone"]</wiki-alert>
     }
 
-    <partial name="Sections/Partials/_PlacePath" model="Model" />
+    <partial name="Sections/Shared/Partials/_PlacePath" model="Model" />
 
     @if (choice.Space is null)
     {
         <hr>
         <input type="hidden" name="Form.Name" value="@Model.Form.Name">
-        <partial name="Sections/Partials/_PlaceList" model="Model" />
+        <partial name="Sections/Shared/Partials/_PlaceList" model="Model" />
         <div class="actions"><a wiki-button="Link" href="@Model.BackUrl">@Text["App.Cancel"]</a></div>
     }
     else
@@ -45,7 +45,7 @@
                 }
             </div>
         </form>
-        <partial name="Sections/Partials/_PlaceList" model="Model" />
+        <partial name="Sections/Shared/Partials/_PlaceList" model="Model" />
     }
 </div>
 <script type="module" src="~/js/place-name.js" asp-append-version="true"></script>

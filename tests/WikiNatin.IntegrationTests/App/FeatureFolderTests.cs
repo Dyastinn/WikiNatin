@@ -4,52 +4,43 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace WikiNatin.IntegrationTests.App;
 
+// The folders of a feature ("Slices and CQRS" in docs/design/architecture.md).
 public class FeatureFolderTests
 {
-    // Such as Sections/Queries/GetSection.cs. The query or command of one action is in the folder of that action.
     [Fact]
-    public async Task Shared_queries_and_commands_are_in_their_folders()
+    public async Task Every_file_is_in_the_right_folder()
     {
         await using var app = new TestApp();
         var webFolder = app.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath;
+        var features = Path.Combine(webFolder, "Features");
 
-        var files = Directory.GetDirectories(Path.Combine(webFolder, "Features"))
-            .SelectMany(feature => Directory.EnumerateFiles(feature, "*.cs")
-                .Concat(FindFiles(feature, "Queries"))
-                .Concat(FindFiles(feature, "Commands")))
-            .Select(file => (Path: file, Folder: Path.GetFileName(Path.GetDirectoryName(file)), Code: File.ReadAllText(file)))
+        // Such as Sections/Shared/Queries/GetSection.cs. The Shared of all features has folders of its own.
+        var files = Directory.EnumerateFiles(features, "*.cs*", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(features, file).Replace('\\', '/'))
+            .Where(file => file.Contains('/') && !file.StartsWith("Shared/"))
             .ToList();
 
-        Assert.Contains(files, file => file.Folder == "Queries");
-        Assert.Contains(files, file => file.Folder == "Commands");
-        Assert.All(files, file => Assert.True(IsInPlace(file.Folder, file.Code), $"{file.Path} is in the wrong folder"));
+        Assert.Contains(files, file => file.Contains("/Shared/Queries/"));
+        Assert.Contains(files, file => file.Contains("/Shared/Commands/"));
+        Assert.Contains(files, file => file.Contains("/Shared/Partials/"));
+        var misplaced = files.Where(file => !IsInPlace(file, File.ReadAllText(Path.Combine(features, file)))).ToList();
+        Assert.Empty(misplaced);
     }
 
-    [Fact]
-    public async Task Shared_partials_are_in_their_folder()
+    private static bool IsInPlace(string file, string code)
     {
-        await using var app = new TestApp();
-        var webFolder = app.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath;
-
-        // Shared has its own folders, and the layout.
-        var features = Directory.GetDirectories(Path.Combine(webFolder, "Features"))
-            .Where(feature => Path.GetFileName(feature) != "Shared")
-            .ToList();
-
-        Assert.NotEmpty(features.SelectMany(feature => FindFiles(feature, "Partials")));
-        Assert.Empty(features.SelectMany(feature => Directory.EnumerateFiles(feature, "_*.cshtml")));
+        var name = Path.GetFileName(file);
+        var isHandler = Regex.IsMatch(code, @"class \w+Handler\b");
+        return file.Split('/')[1..^1] switch
+        {
+            // The styleguide has no actions, so its page is here.
+            [] => name.EndsWith("Services.cs") || (Regex.IsMatch(name, @"\.cshtml(\.cs)?$") && !name.StartsWith('_')),
+            ["Shared"] => !isHandler && !name.EndsWith(".cshtml"),
+            ["Shared", "Queries"] => isHandler && !Regex.IsMatch(code, @"record \w+Command\b"),
+            ["Shared", "Commands"] => name.EndsWith(".cs") && !Regex.IsMatch(code, @"record \w+Query\b"),
+            ["Shared", "Partials"] => !isHandler,
+            ["Shared", ..] or ["Queries" or "Commands" or "Partials", ..] => false,
+            _ => true,
+        };
     }
-
-    private static IEnumerable<string> FindFiles(string feature, string folder)
-    {
-        var path = Path.Combine(feature, folder);
-        return Directory.Exists(path) ? Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories) : [];
-    }
-
-    private static bool IsInPlace(string? folder, string code) => folder switch
-    {
-        "Queries" => Regex.IsMatch(code, @"class \w+Handler\b") && !Regex.IsMatch(code, @"record \w+Command\b"),
-        "Commands" => !Regex.IsMatch(code, @"record \w+Query\b"),
-        _ => !Regex.IsMatch(code, @"class \w+Handler\b"),
-    };
 }

@@ -28,7 +28,7 @@ else
     {
         <section class="home-top">
             <h2>@Text["Shortcuts.Favorites"]</h2>
-            <partial name="Sections/Partials/_SharedList" model="Model.Favorites.Items" />
+            <partial name="Sections/Shared/Partials/_SharedList" model="Model.Favorites.Items" />
             <partial name="Components/_Pager" model='new Pager(Model.Favorites.Page, Model.Favorites.HasMore, null, "f")' />
         </section>
     }
@@ -36,7 +36,7 @@ else
     {
         <section class="home-top">
             <h2>@Text["Shortcuts.Pinned"]</h2>
-            <partial name="Sections/Partials/_SharedList" model="Model.Pinned" />
+            <partial name="Sections/Shared/Partials/_SharedList" model="Model.Pinned" />
         </section>
     }
     <div class="home-lists">
@@ -52,14 +52,14 @@ else
         {
             <section class="home-recent">
                 <h2>@Text["Shortcuts.Recent"]</h2>
-                <partial name="Sections/Partials/_SharedList" model="Model.Recent" />
+                <partial name="Sections/Shared/Partials/_SharedList" model="Model.Recent" />
             </section>
         }
         @if (Model.Updated.Count > 0)
         {
             <section class="home-recent">
                 <h2>@Text["Pages.Updated"]</h2>
-                <partial name="Sections/Partials/_SharedList" model="Model.Updated" />
+                <partial name="Sections/Shared/Partials/_SharedList" model="Model.Updated" />
             </section>
         }
     </div>
@@ -68,6 +68,6 @@ else
 @if (Model.Shared.Items.Count > 0)
 {
     <h2>@Text["Sections.Shared"]</h2>
-    <partial name="Sections/Partials/_SharedList" model="Model.Shared.Items" />
+    <partial name="Sections/Shared/Partials/_SharedList" model="Model.Shared.Items" />
     <partial name="Components/_Pager" model='new Pager(Model.Shared.Page, Model.Shared.HasMore, null, "s")' />
 }

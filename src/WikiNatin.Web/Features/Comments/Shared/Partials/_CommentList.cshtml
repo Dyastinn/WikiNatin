@@ -19,14 +19,14 @@
                 }
                 else
                 {
-                    <partial name="Comments/Partials/_CommentItem" model="Model.GetItem(thread.Comment)" />
+                    <partial name="Comments/Shared/Partials/_CommentItem" model="Model.GetItem(thread.Comment)" />
                 }
                 @if (thread.Replies.Count > 0)
                 {
                     <ul class="replies">
                         @foreach (var reply in thread.Replies)
                         {
-                            <li id="comment-@reply.Id"><partial name="Comments/Partials/_CommentItem" model="Model.GetItem(reply)" /></li>
+                            <li id="comment-@reply.Id"><partial name="Comments/Shared/Partials/_CommentItem" model="Model.GetItem(reply)" /></li>
                         }
                     </ul>
                 }

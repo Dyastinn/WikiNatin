@@ -49,10 +49,10 @@
 @{
     FileSummary[] files = [new(1, sample, 1_500_000, Model.SampleName, DateTimeOffset.UnixEpoch)];
 }
-<partial name="Tags/Partials/_TagList" model="new TagSummary[] { new(1, sample), new(2, Model.SampleName) }" />
-<partial name="Tags/Partials/_TagChoices" model="new TagChoices([sample, Model.SampleName])" />
-<partial name="Files/Partials/_FileList" model="files" />
-<partial name="Files/Partials/_FileChoices" model="new FileChoices(files, [1], [new(2, sample)])" />
+<partial name="Tags/Shared/Partials/_TagList" model="new TagSummary[] { new(1, sample), new(2, Model.SampleName) }" />
+<partial name="Tags/Shared/Partials/_TagChoices" model="new TagChoices([sample, Model.SampleName])" />
+<partial name="Files/Shared/Partials/_FileList" model="files" />
+<partial name="Files/Shared/Partials/_FileChoices" model="new FileChoices(files, [1], [new(2, sample)])" />
 <hr>
 
 <h2>@Text["Sections.Move"]</h2>
@@ -60,14 +60,14 @@
 <hr>
 
 <h2>@Text["Sections.Shared"]</h2>
-<partial name="Sections/Partials/_SharedList" model="Model.Shared" />
+<partial name="Sections/Shared/Partials/_SharedList" model="Model.Shared" />
 <hr>
 
 <h2>@Text["Shortcuts.Favorites"]</h2>
-<partial name="Shortcuts/Partials/_FavoriteButton" model="new FavoriteButton(1, false)" />
-<partial name="Shortcuts/Partials/_FavoriteButton" model="new FavoriteButton(1, true)" />
-<partial name="Shortcuts/Partials/_PinButton" model="new PinButton(1, false)" />
-<partial name="Shortcuts/Partials/_PinButton" model="new PinButton(1, true)" />
+<partial name="Shortcuts/Shared/Partials/_FavoriteButton" model="new FavoriteButton(1, false)" />
+<partial name="Shortcuts/Shared/Partials/_FavoriteButton" model="new FavoriteButton(1, true)" />
+<partial name="Shortcuts/Shared/Partials/_PinButton" model="new PinButton(1, false)" />
+<partial name="Shortcuts/Shared/Partials/_PinButton" model="new PinButton(1, true)" />
 <hr>
 
 <h2>@Text["Pages.Drafts"]</h2>
@@ -77,11 +77,11 @@
 @{
     var comment = new CommentSummary(1, sample, new(1, Model.SampleName), DateTimeOffset.UnixEpoch);
 }
-<partial name="Comments/Partials/_CommentList" model="new CommentList(1, new([new(1, comment, [comment]), new(2, null, [comment])], 1, false), 1, true)" />
+<partial name="Comments/Shared/Partials/_CommentList" model="new CommentList(1, new([new(1, comment, [comment]), new(2, null, [comment])], 1, false), 1, true)" />
 <hr>
 
 <h2>@Text["Templates.Title"]</h2>
-<partial name="Templates/Partials/_TemplateChoice" model="Model.Templates" />
+<partial name="Templates/Shared/Partials/_TemplateChoice" model="Model.Templates" />
 <hr>
 
 <h2>@Text["Styleguide.List"]</h2>
@@ -100,15 +100,15 @@
 </ul>
 <form class="row-form">
     <span class="row-form-name"><wiki-icon name="Shield" />@Text["Styleguide.Sample"]</span>
-    <partial name="Permissions/Partials/_LevelSelect" model="AccessLevel.Edit" />
+    <partial name="Permissions/Shared/Partials/_LevelSelect" model="AccessLevel.Edit" />
     <button type="button" wiki-button="Secondary">@Text["App.Save"]</button>
 </form>
-<partial name="Permissions/Partials/_LevelTable" model="levels" />
-<partial name="Permissions/Partials/_LevelHelp" />
+<partial name="Permissions/Shared/Partials/_LevelTable" model="levels" />
+<partial name="Permissions/Shared/Partials/_LevelHelp" />
 <ul class="hints">
     <li>@Text["Styleguide.Sample"]</li>
 </ul>
-<partial name="Permissions/Partials/_PrivateBadge" model="true" />
+<partial name="Permissions/Shared/Partials/_PrivateBadge" model="true" />
 <ul class="cards">
     @for (var color = 1; color <= 8; color++)
     {
@@ -146,13 +146,13 @@
 
 <h2>@Text["Styleguide.Field"]</h2>
 <div class="form">
-    <partial name="Search/Partials/_SearchBox" model="new SearchBox(new SearchPlace(1, Model.SampleName))" />
+    <partial name="Search/Shared/Partials/_SearchBox" model="new SearchBox(new SearchPlace(1, Model.SampleName))" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" />
     <wiki-field for="RequiredSample" label="@Text["Styleguide.Sample"]" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" hint="@Text["Styleguide.Sample"]" />
     <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" multiline="true" />
-    <partial name="Files/Partials/_PictureField" model="Model.Picture" />
-    <partial name="Roles/Partials/_RoleChecks" model="new RoleChecks([new(1, Model.SampleName, false), new(2, Model.SampleName, false)], [1])" />
+    <partial name="Files/Shared/Partials/_PictureField" model="Model.Picture" />
+    <partial name="Roles/Shared/Partials/_RoleChecks" model="new RoleChecks([new(1, Model.SampleName, false), new(2, Model.SampleName, false)], [1])" />
     <wiki-check for="IsChecked" label="@Text["Styleguide.Sample"]" />
 </div>
 

@@ -55,7 +55,7 @@
                 <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")" asp-route-search="@Model.SearchId">
                     <wiki-icon name="FileText" />
                     <span class="row-text">
-                        <span class="row-title"><wiki-highlight parts="item.TitleParts" />@if (item.IsPrivate) {<partial name="Permissions/Partials/_PrivateIcon" />}</span>
+                        <span class="row-title"><wiki-highlight parts="item.TitleParts" />@if (item.IsPrivate) {<partial name="Permissions/Shared/Partials/_PrivateIcon" />}</span>
                         <small>@string.Join(" › ", item.Above)</small>
                         @if (item.TagParts.Count > 0)
                         {

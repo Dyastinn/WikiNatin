@@ -18,7 +18,7 @@
         <hr>
         <form method="post" asp-page-handler="Profile" enctype="multipart/form-data" class="form">
             <wiki-field for="Profile.Name" label="@Text["Accounts.Name"]" autocomplete="name" />
-            <partial name="Files/Partials/_PictureField" model="Model.Picture" />
+            <partial name="Files/Shared/Partials/_PictureField" model="Model.Picture" />
             <div class="actions">
                 <button wiki-button="Primary">@Text["App.Save"]</button>
             </div>
