@@ -48,7 +48,10 @@ public sealed class RunOrder : ITestCollectionOrderer, ITestCaseOrderer
     private static bool Exists(string test)
     {
         var name = test.Split('(')[0];
-        return typeof(RunOrder).Assembly.GetType(GetClass(test))?.GetMethod(name[(name.LastIndexOf('.') + 1)..]) is not null;
+        var type = GetClass(test);
+
+        // A test with a name of its own has no class in it.
+        return type.Length > 0 && typeof(RunOrder).Assembly.GetType(type)?.GetMethod(name[(name.LastIndexOf('.') + 1)..]) is not null;
     }
 
     private static string GetClass(string test)

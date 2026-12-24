@@ -37,7 +37,20 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+      # The results of earlier runs, so what failed last goes first (tests/test.runsettings).
+      - uses: actions/cache/restore@v6
+        with:
+          path: tests/TestResults
+          key: test-results-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            test-results-${{ github.ref_name }}-
+            test-results-main-
       - run: tests/run.sh "$TESTS"
+      - uses: actions/cache/save@v6
+        if: always() # Also after a failure, because that is what the next run needs.
+        with:
+          path: tests/TestResults
+          key: test-results-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   # Installs, upgrades, backs up and restores with real containers.
   install:
