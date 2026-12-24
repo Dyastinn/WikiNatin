@@ -46,6 +46,10 @@ public class UsersTests(PostgresFixture postgres) : IClassFixture<PostgresFixtur
         Assert.Contains(">Benjie</a>", await client.GetStringAsync("/users"));
         Assert.False(await CanSignInAsync("ben@example.com", password));
         Assert.True(await CanSignInAsync("benjie@example.com", password));
+
+        // Nobody has the old email anymore, so someone else can get it.
+        await CreateAsync("Bea", "ben@example.com");
+        Assert.Contains(">Bea</a>", await client.GetStringAsync("/users"));
     }
 
     [Fact]

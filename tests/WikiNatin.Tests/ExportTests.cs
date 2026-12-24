@@ -65,5 +65,26 @@ public class ExportTests
     public void Links_go_from_one_file_to_the_other(string from, string to, string expected) =>
         Assert.Equal(expected, ExportTree.GetLink(from, to));
 
+    // Such as one from a page that this person can't open. Its address would lead nowhere, or show that it exists.
+    [Theory]
+    [InlineData(ExportFormat.Html)]
+    [InlineData(ExportFormat.Markdown)]
+    public void Only_images_in_the_zip_stay_in_the_text(ExportFormat format)
+    {
+        var used = new HashSet<long>();
+        var links = new ExportLinks(
+            new Dictionary<long, string>(), new Dictionary<long, string> { [1] = "files/1-map.png" }, "https://wiki.example.com");
+
+        var text = PageWriter.WritePage(
+            "Reset", "<p>a</p><img src=\"/files/1\" alt=\"Map\"><img src=\"/files/2\" alt=\"Secret\"><img alt=\"None\">", null, "reset", [],
+            "Attachments", new Dictionary<long, string>(), links, format, used);
+
+        Assert.Contains("files/1-map.png", text);
+        Assert.DoesNotContain("files/2", text);
+        Assert.DoesNotContain("Secret", text);
+        Assert.DoesNotContain("None", text);
+        Assert.Equal([1], used);
+    }
+
     private static string Write(string html) => MarkdownWriter.Write(new HtmlParser().ParseDocument(html).Body!);
 }
