@@ -128,7 +128,7 @@ public class ErrorPageTests(PostgresFixture postgres) : IClassFixture<PostgresFi
     [Fact]
     public async Task New_install_starts_without_errors_in_the_log()
     {
-        await using var app = await postgres.StartAppAsync();
+        await using var app = await postgres.StartAppAsync(isNew: true);
 
         await app.CreateClient().GetStringAsync("/");
 

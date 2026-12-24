@@ -1,18 +1,31 @@
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Files;
+using WikiNatin.Web.Features.RecycleBin;
 
 namespace WikiNatin.IntegrationTests;
 
 // The real app with its own database setting, so tests never touch a developer's database.
-// Without a connection string, the database is unreachable.
-public class TestApp(string? database = null, string environment = "Development", string? publicAddress = null, string? scanner = null)
+// Without a connection string, the database is unreachable. With idle, it doesn't stop when its test ends, but waits there
+// for the next one (PostgresFixture).
+public class TestApp(
+    string? database = null,
+    string environment = "Development",
+    string? publicAddress = null,
+    string? scanner = null,
+    ConcurrentBag<TestApp>? idle = null)
     : WebApplicationFactory<Program>
 {
     private const string Unreachable = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none";
+
+    // False while it waits for the next test.
+    private int isInUse = 1;
 
     public string? Database => database;
 
@@ -27,6 +40,9 @@ public class TestApp(string? database = null, string environment = "Development"
 
     // The user of that cookie. An Admin.
     public long AdminId { get; set; }
+
+    // For the test that takes it out of idle.
+    public void StartUsing() => Interlocked.Exchange(ref isInUse, 1);
 
     public HttpClient CreateSignedOutClient(bool followsRedirects = true)
     {
@@ -57,13 +73,37 @@ public class TestApp(string? database = null, string environment = "Development"
         builder.UseSetting("Files:Folder", FilesFolder);
         builder.UseSetting("Files:MaxMegabytes", "2");
         builder.UseSetting("Files:ScannerAddress", scanner);
+        if (idle is not null)
+        {
+            // They start after a minute. An app of one test never gets that old, but this one would change the data of
+            // whatever test has it then. Tests call the handlers instead.
+            builder.ConfigureTestServices(services =>
+            {
+                foreach (var worker in services.Where(service =>
+                    service.ImplementationType == typeof(FileCleanUpWorker) || service.ImplementationType == typeof(RecycleBinWorker)).ToList())
+                {
+                    services.Remove(worker);
+                }
+            });
+        }
     }
 
     // Every test has its own database. Connections kept open for it would add up to the limit of Postgres.
     // They are found by the same connection string as in the app.
     public override async ValueTask DisposeAsync()
     {
-        await base.DisposeAsync();
+        // Twice must not put it in idle twice, because then two tests get it.
+        if (Interlocked.Exchange(ref isInUse, 0) == 0)
+        {
+            return;
+        }
+
+        if (idle is null)
+        {
+            await base.DisposeAsync();
+            GC.SuppressFinalize(this);
+        }
+
         await using var connection = new NpgsqlConnection(DataServices.TurnOffJit(database ?? Unreachable));
         NpgsqlConnection.ClearPool(connection);
         if (Directory.Exists(FilesFolder))
@@ -71,6 +111,9 @@ public class TestApp(string? database = null, string environment = "Development"
             Directory.Delete(FilesFolder, recursive: true);
         }
 
-        GC.SuppressFinalize(this);
+        SignInCookie = null;
+        AdminId = 0;
+        Errors.Clear();
+        idle?.Add(this);
     }
 }
