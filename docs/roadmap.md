@@ -135,6 +135,7 @@ Features: [m10-everyday-use.md](features/m10-everyday-use.md). Built before v1, 
 - [x] **79 Recycle bin** (F-113): an Admin brings back what was deleted, until it expires.
 - [x] **80 Replies to comments** (F-114): a question and its answers stay together.
 - [x] **81 More on Home** (F-115): pinned items, your drafts, and what changed lately.
+- [x] **82 Forgot password** (F-116): someone who forgot their password gets a link by email.
 
 ## Later (after v1)
 
@@ -143,7 +144,7 @@ Not ordered yet; each becomes a milestone file with full features when it's chos
 - OIDC sign-in (company accounts)
 - Tagalog UI
 - Revision diffs
-- Email: password reset, notifications, watching a page
+- Emails about replies, and watching a page
 - Links between pages, with backlinks
 - Public spaces readable without sign-in
 - Import from BookStack

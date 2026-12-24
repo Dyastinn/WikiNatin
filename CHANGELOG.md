@@ -10,6 +10,7 @@ The first version, on the way to 1.0:
 - Dark mode: like your device, or as you choose in Account settings.
 - An audit log for Admin: who changed access, people and settings, and who deleted or exported something.
 - A record for Admin of what people search for and don't find, without names, kept for a year.
+- "Forgot password?" on the sign-in page, which emails a link. It needs a mail server or a service such as SendGrid.
 - Optional virus scan of uploads with ClamAV.
 - Export of a page, section or space, as PDF, HTML or Markdown.
 - Comments on pages, with replies.

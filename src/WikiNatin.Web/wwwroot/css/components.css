@@ -1725,6 +1725,13 @@ mark {
     border-top: 2px dotted var(--color-border);
 }
 
+/* Such as "Forgot password?": on the left, away from the buttons */
+.form .actions > a:not(.button) {
+    order: -1;
+    align-self: center;
+    margin-right: auto;
+}
+
 .field {
     display: grid;
     gap: 6px;

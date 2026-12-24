@@ -8,9 +8,10 @@ From an empty Linux server to a running wiki with HTTPS and daily backups. It ta
 4. [HTTPS](#4-https)
 5. [Change the address](#5-change-the-address)
 6. [Virus scan](#6-virus-scan)
-7. [Backups](#7-backups)
-8. [Upgrade](#8-upgrade)
-9. [When something is wrong](#9-when-something-is-wrong)
+7. [Email](#7-email)
+8. [Backups](#8-backups)
+9. [Upgrade](#9-upgrade)
+10. [When something is wrong](#10-when-something-is-wrong)
 
 Only trying it out on your own computer? Do steps 1 to 3 and stop there.
 
@@ -180,7 +181,44 @@ The first start downloads it and takes some minutes. The list of viruses updates
 
 To turn it off, take both out of `.env`, run `docker compose up -d --wait`, and then `docker compose rm -sf scan`.
 
-## 7. Backups
+## 7. Email
+
+Optional. With email, someone who forgot their password gets a link to choose a new one. Without it, the sign-in page tells them to ask an Admin.
+
+You need [HTTPS](#4-https) first, because the link has your `PUBLIC_ADDRESS` in it, and an account at a mail server or a mail service. Add to `.env`:
+
+```
+SMTP_HOST=smtp.example.com
+SMTP_USER=wiki@example.com
+SMTP_PASSWORD='your password'
+MAIL_FROM=wiki@example.com
+```
+
+Then start it and send yourself a test. When it fails, the answer says why:
+
+```bash
+docker compose up -d --wait
+docker compose exec app dotnet WikiNatin.Web.dll test-email you@example.com
+```
+
+- The port is 587. For another one, such as 465, add `SMTP_PORT=465`. The connection is always encrypted.
+- A mail server in your own network that can't encrypt needs `SMTP_SECURITY=none`, without a password.
+- Microsoft 365 turns signing in with a password off for this, unless its administrator allows "SMTP AUTH". Then use a service such as SendGrid.
+
+### SendGrid
+
+Make an API key that may only send mail, and verify the address of `MAIL_FROM` in SendGrid. The user name is really the word `apikey`:
+
+```
+SMTP_HOST=smtp.sendgrid.net
+SMTP_USER=apikey
+SMTP_PASSWORD='SG.your-api-key'
+MAIL_FROM=wiki@example.com
+```
+
+Turn click tracking off in SendGrid, also for plain text emails. It would replace the link with one that goes through SendGrid.
+
+## 8. Backups
 
 ```bash
 ./backup.sh
@@ -212,7 +250,7 @@ On a machine that already has a wiki, it refuses. To go back to a backup there, 
 
 Try this once every few months on another computer. Only a backup you have restored is one you can trust.
 
-## 8. Upgrade
+## 9. Upgrade
 
 Read [CHANGELOG.md](../CHANGELOG.md) first, then:
 
@@ -223,9 +261,9 @@ docker compose pull --ignore-buildable
 docker compose up -d --build --wait
 ```
 
-The `pull` line gets security fixes for Postgres and Caddy. The database is updated while it starts. Pages, files and accounts stay, and nobody is signed out. The version is at the bottom of every page.
+The `pull` line gets security fixes for Postgres and Caddy. The database is updated while it starts. Pages, files and accounts stay, and nobody is signed out. The version is in Settings, About.
 
-If the new version doesn't work for you, go back. The number of the old version was at the bottom of the page, such as `57078d7`:
+If the new version doesn't work for you, go back. The number of the old version was in Settings, About, such as `57078d7`:
 
 ```bash
 git checkout 57078d7
@@ -237,7 +275,7 @@ docker compose build
 
 Don't change `postgres:18-trixie` in `compose.yaml`. A newer Postgres can't read the data of an older one, and another system can sort words differently, which damages the search.
 
-## 9. When something is wrong
+## 10. When something is wrong
 
 | What you see | What to do |
 | --- | --- |
@@ -251,6 +289,7 @@ Don't change `postgres:18-trixie` in `compose.yaml`. A newer Postgres can't read
 | `https` is unhealthy | `docker compose logs https`. "File to import not found" means a wrong `HTTPS_CERTIFICATE`, "unrecognized global option" means that `PUBLIC_ADDRESS` is empty, and "no such file" means that `certs/` misses a file |
 | The browser says the connection isn't secure or fails | `docker compose logs https`. With `public`, the name must lead to this server, and the internet must reach ports 80 and 443. With `internal`, the computer must trust the [root certificate](#only-your-own-network-can-reach-it) |
 | An Admin forgot their password | `docker compose exec app dotnet WikiNatin.Web.dll reset-password ana@example.com` gives a temporary one |
+| Nobody gets the email with the link | `docker compose exec app dotnet WikiNatin.Web.dll test-email you@example.com` says what is wrong. Someone gets 3 in an hour at most |
 | Uploads say that they can't be checked for viruses | `docker compose ps` shows whether `scan` is healthy. After a start it needs a minute. `docker compose logs scan` says more, and when it stops by itself, there is not enough memory |
 | Uploads fail with your own `FILES_FOLDER` | The app must own it: `sudo chown -R 1654 /srv/wikinatin/files` |
 

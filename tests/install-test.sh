@@ -151,6 +151,14 @@ https_upload "$work/clean.txt" | shows "clean.txt" || fail "a clean file was ref
 [ "$(cd "$work/two" && docker compose exec -T db psql -U wikinatin -qAt -c "SELECT count(*) FROM files WHERE name = 'virus.txt'")" = 0 ] || fail "a virus was added"
 (cd "$work/two" && docker compose exec -T scan grep -Eq '^StreamMaxLength 100M' /etc/clamav/clamd.conf) || fail "the scanner has another size limit"
 
+step "Read the email settings"
+printf "SMTP_HOST=127.0.0.1\nSMTP_PORT=2525\nSMTP_USER=wiki\nSMTP_PASSWORD='a\$b'\nMAIL_FROM=wiki@example.com\n" >> "$work/two/.env"
+(cd "$work/two" && docker compose up -d --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "it does not start with email"; }
+[ "$(cd "$work/two" && docker compose exec -T app printenv Mail__Password)" = 'a$b' ] || fail "the email password arrives changed"
+# Nothing listens there, so it has to say that.
+(cd "$work/two" && docker compose exec -T app dotnet WikiNatin.Web.dll test-email ana@example.com) > "$work/log" 2>&1 && fail "test-email says it worked"
+grep -q "Could not send it" "$work/log" || { cat "$work/log"; fail "test-email does not say what is wrong"; }
+
 step "Refuse a wrong certificate setting"
 sed -i 's/^HTTPS_CERTIFICATE=.*/HTTPS_CERTIFICATE=wrong/' "$work/two/.env"
 if (cd "$work/two" && docker compose up -d --wait) > "$work/log" 2>&1; then fail "it starts with a wrong certificate setting"; fi

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Accounts;
 using WikiNatin.Web.Features.Audit;
@@ -54,6 +55,9 @@ builder.Services.AddLocalization();
 builder.Services.AddSingleton<IStringLocalizer, FeatureText>();
 builder.Services.AddWikiData();
 builder.Services.AddWikiIdentity();
+builder.Services.AddSingleton<IValidateOptions<MailSettings>, MailSettingsCheck>();
+builder.Services.AddOptions<MailSettings>().BindConfiguration("Mail").ValidateOnStart();
+builder.Services.AddSingleton<MailSender>();
 builder.Services.AddAccounts();
 builder.Services.AddUsers();
 builder.Services.AddRoles();

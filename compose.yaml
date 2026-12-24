@@ -10,6 +10,12 @@ services:
       Logging__Console__FormatterName: ${LOG_FORMAT:-simple}
       Files__MaxMegabytes: ${MAX_FILE_MEGABYTES:-100}
       Files__ScannerAddress: ${CLAMAV_ADDRESS:-}
+      Mail__Host: ${SMTP_HOST:-}
+      Mail__Port: ${SMTP_PORT:-587}
+      Mail__User: ${SMTP_USER:-}
+      Mail__Password: ${SMTP_PASSWORD:-}
+      Mail__From: ${MAIL_FROM:-}
+      Mail__Security: ${SMTP_SECURITY:-tls}
     volumes:
       # The volume "files", or your own folder. The z lets the app in on systems with SELinux.
       - ${FILES_FOLDER:-files}:/data/files:z

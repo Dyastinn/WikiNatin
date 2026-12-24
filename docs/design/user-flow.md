@@ -103,7 +103,8 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | --- | --- |
 | Sign in | `/signin`, with `?returnUrl=` for the page to go back to |
 | Sign out | `/signout` (only receives forms) |
-| Every page needs signing in, except sign-in and setup | |
+| Forgot password: asks for the email. The link in it leads to a form for a new password | `/forgot-password`, `/reset-password?user=&code=` |
+| Every page needs signing in, except these and setup | |
 | Users, in Settings, for who manages users | `/users`, `/users/new`, `/users/edit/{id}`, `/users/disable/{id}`, `/users/reset-password/{id}` |
 | Account settings: own name, picture, light or dark, and password | `/account`. With a temporary password, every other page leads here |
 | Roles, in Settings, for who manages users | `/roles`, `/roles/new`, `/roles/{id}`, `/roles/edit/{id}`, `/roles/delete/{id}` |

@@ -11,7 +11,7 @@ public static class PublicAddress
 
     public static WebApplication UsePublicAddress(this WebApplication app)
     {
-        var address = Read(app.Configuration[Setting]);
+        var address = Read(app.Configuration);
         if (address is not null)
         {
             // Always this address, whatever the request says, so nobody can make the app write links to another site.
@@ -38,8 +38,10 @@ public static class PublicAddress
         return app;
     }
 
-    private static Uri? Read(string? text)
+    // Null when it is not set.
+    public static Uri? Read(IConfiguration configuration)
     {
+        var text = configuration[Setting];
         if (string.IsNullOrWhiteSpace(text))
         {
             return null;

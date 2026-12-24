@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Accounts.BackToSignIn" xml:space="preserve">
+    <value>Back to sign in</value>
+  </data>
   <data name="Accounts.ChangePassword" xml:space="preserve">
     <value>Change password</value>
   </data>
@@ -26,6 +29,18 @@
   </data>
   <data name="Accounts.EmailWrong" xml:space="preserve">
     <value>Enter a valid email.</value>
+  </data>
+  <data name="Accounts.ForgotAskAdmin" xml:space="preserve">
+    <value>Ask an Admin of this wiki for a new password.</value>
+  </data>
+  <data name="Accounts.ForgotPassword" xml:space="preserve">
+    <value>Forgot password?</value>
+  </data>
+  <data name="Accounts.ForgotSend" xml:space="preserve">
+    <value>Send link</value>
+  </data>
+  <data name="Accounts.ForgotSent" xml:space="preserve">
+    <value>If this email has an account, a link to choose a new password is on its way. It works for 1 hour. Look in your spam too.</value>
   </data>
   <data name="Accounts.Name" xml:space="preserve">
     <value>Name</value>
@@ -74,6 +89,29 @@
   </data>
   <data name="Accounts.RepeatPassword" xml:space="preserve">
     <value>Confirm password</value>
+  </data>
+  <data name="Accounts.ResetAskAgain" xml:space="preserve">
+    <value>Get a new link</value>
+  </data>
+  <data name="Accounts.ResetExpired" xml:space="preserve">
+    <value>This link doesn’t work anymore. It works once, for 1 hour.</value>
+  </data>
+  <data name="Accounts.ResetMailSubject" xml:space="preserve">
+    <value>Choose a new password for WikiNatin</value>
+  </data>
+  <data name="Accounts.ResetMailText" xml:space="preserve">
+    <value>Hello {0},
+
+Someone asked for a new password for your account. Choose one here:
+
+{1}
+
+The link works once, for 1 hour.
+
+If this wasn’t you, you can ignore this email. Your password stays the same.</value>
+  </data>
+  <data name="Accounts.ResetTitle" xml:space="preserve">
+    <value>Choose a new password</value>
   </data>
   <data name="Accounts.Settings" xml:space="preserve">
     <value>Account settings</value>

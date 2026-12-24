@@ -26,11 +26,15 @@ src/
       Tags/             on a page, and all pages with one
       Shortcuts/        favorites, recently viewed, pinned items
       Search/           search box, results, words that mean the same, what people searched for
-      Accounts/         setup, sign-in, own name, picture and password
+      Accounts/         setup, sign-in, forgot password, own name, picture and password
       Users/, Roles/    managed by Admin, or a role that can
       Styleguide/       every component, in Development only
       Shared/           layout, components, editor
     Infrastructure/     what belongs to no feature
+      Identity/         sign-in cookie, who is signed in, password rules
+      Database/         migrations when the app starts, and whether it is ready
+      Http/             security headers, public address, error pages
+      Mail/             sends an email
     wwwroot/            CSS, scripts, icons, lib/
   WikiNatin.Data/       DbContext
     Content/            spaces, sections, pages, revisions, drafts, files, search
@@ -94,7 +98,7 @@ Readable:
 
 - One class per file, named after what it does. The small records and enums of a handler are in its file. `Program.cs` only lists what the app uses.
 - A page's code stays in the folder of its action, and moves to `Shared/` of the feature when a second action or another feature needs it, not before.
-- `Infrastructure/` holds what belongs to no feature, such as security headers and migrations. The home and error pages are directly in `Features/`.
+- `Infrastructure/` holds what belongs to no feature, in a folder for each subject. Like in a feature, the folders are not in the namespace. The home and error pages are directly in `Features/`.
 - The version number is in `Directory.Build.props`. The build adds the commit.
 - Comments say why, not what. Each feature keeps its UI text in its folder, such as `Features/Pages/PagesText.resx`, and names start with the feature (`Pages.New`). Text used by several features is in `Features/Shared/AppText.resx`.
 - `.editorconfig` sets the code style, and CI fails when the code doesn't follow it.
@@ -111,7 +115,9 @@ Scalable:
 
 `FileCleanUpWorker` deletes files that were never saved in a page and pictures no space or person has, once a day (F-75). `RecycleBinWorker` deletes what expired in the recycle bin, every hour (F-113).
 
-Email, if it comes, will run as a hosted `BackgroundService` reading a table in Postgres. That avoids adding Redis or a message broker, so the install needs no more containers.
+`ResetLinkWorker` emails the links for a forgotten password (F-116), with MailKit. What waits for it, and how many links someone got, is only in memory: after a restart people ask again, and a second copy of the app counts on its own.
+
+Emails that must not get lost, such as notifications, will wait in a table in Postgres instead. That avoids adding Redis or a message broker, so the install needs no more containers.
 
 ## Tech stack
 

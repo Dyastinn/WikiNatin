@@ -42,10 +42,14 @@ public static class IdentityServices
             .AddEntityFrameworkStores<WikiDbContext>()
             .AddPasswordValidator<CommonPasswordCheck>()
             .AddSignInManager()
+            .AddTokenProvider<DataProtectorTokenProvider<User>>(TokenOptions.DefaultProvider)
             .AddClaimsPrincipalFactory<UserClaimsFactory>();
 
         // What OWASP advises for PBKDF2 with SHA-512, which Identity uses. Its default is 100,000.
         services.Configure<PasswordHasherOptions>(options => options.IterationCount = 210_000);
+
+        // For the links to choose a new password (ResetLinks.cs).
+        services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(1));
 
         services.AddHttpContextAccessor();
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();

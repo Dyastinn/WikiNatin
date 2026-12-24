@@ -3,10 +3,11 @@
     <ProjectReference Include="..\WikiNatin.Data\WikiNatin.Data.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Infrastructure/Passwords/common-passwords.txt" />
+    <EmbeddedResource Include="Infrastructure/Identity/Passwords/common-passwords.txt" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="HtmlSanitizer" Version="11.0.103" />
+    <PackageReference Include="MailKit" Version="5.2.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

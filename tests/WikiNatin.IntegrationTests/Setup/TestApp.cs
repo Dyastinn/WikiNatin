@@ -19,6 +19,7 @@ public class TestApp(
     string environment = "Development",
     string? publicAddress = null,
     string? scanner = null,
+    int? mailPort = null,
     ConcurrentBag<TestApp>? idle = null)
     : WebApplicationFactory<Program>
 {
@@ -73,6 +74,14 @@ public class TestApp(
         builder.UseSetting("Files:Folder", FilesFolder);
         builder.UseSetting("Files:MaxMegabytes", "2");
         builder.UseSetting("Files:ScannerAddress", scanner);
+        if (mailPort is not null)
+        {
+            builder.UseSetting("Mail:Host", "127.0.0.1");
+            builder.UseSetting("Mail:Port", $"{mailPort}");
+            builder.UseSetting("Mail:From", "wiki@example.com");
+            builder.UseSetting("Mail:Security", "None");
+        }
+
         if (idle is not null)
         {
             // They start after a minute. An app of one test never gets that old, but this one would change the data of
