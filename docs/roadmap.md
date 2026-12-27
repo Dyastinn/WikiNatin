@@ -8,7 +8,6 @@ What is still to do. What changed is in the [changelog](../CHANGELOG.md).
   - People open it at its own address with HTTPS, and can sign in.
   - It starts by itself after the server restarts.
   - Daily backups are on and are copied to another computer, and one was restored somewhere else.
-- [ ] **Tests in a real browser** (Playwright) for what only a browser does: typing in the editor, pasting and dragging.
 
 ## Checklist for a release
 
@@ -30,6 +29,7 @@ What is still to do. What changed is in the [changelog](../CHANGELOG.md).
 
 In no order. A new idea goes here first.
 
+- Tests in a real browser (Playwright) for what only a browser does: typing in the editor, pasting and dragging
 - Sign in with a company account (OIDC)
 - The screens in Tagalog
 - What changed between two versions of a page

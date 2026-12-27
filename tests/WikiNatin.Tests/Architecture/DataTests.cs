@@ -19,6 +19,7 @@ public class DataTests
         "Features/RecycleBin/List/ListDeleted.cs",
         "Features/RecycleBin/Restore/Restore.cs",
         "Features/RecycleBin/Settings/SaveRecycleBinSettings.cs",
+        "Features/Sections/Move/MoveItem.cs",
         "Features/Spaces/Delete/DeleteSpace.cs",
         "Features/Spaces/Shared/Commands/SpaceSlugSaver.cs",
         "Features/Tags/Shared/Commands/DeleteUnusedTags.cs",

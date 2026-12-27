@@ -82,6 +82,7 @@ public class RestoreHandler(
             {
                 node.Kind,
                 node.Title,
+                node.DeletedAt,
                 Space = node.Space.Name,
                 IsPlaceDeleted = node.Space.DeletedAt != null || (node.Parent != null && node.Parent.DeletedAt != null),
             })
@@ -96,18 +97,10 @@ public class RestoreHandler(
             return RestoreResult.PlaceIsDeleted;
         }
 
-        var count = await db.Database.ExecuteSqlAsync($"""
-            WITH RECURSIVE restored AS (
-                SELECT id, deleted_at
-                FROM nodes
-                WHERE id = {command.Id}
-                UNION ALL
-                SELECT child.id, child.deleted_at
-                FROM nodes AS child
-                JOIN restored ON child.parent_id = restored.id AND child.deleted_at = restored.deleted_at
-            )
-            UPDATE nodes SET deleted_at = NULL WHERE id IN (SELECT id FROM restored)
-            """, cancellationToken);
+        var ids = db.NodeAndInside(command.Id).Select(node => node.NodeId);
+        var count = await db.Nodes.IgnoreQueryFilters()
+            .Where(node => ids.Contains(node.Id) && node.DeletedAt == item.DeletedAt)
+            .ExecuteUpdateAsync(set => set.SetProperty(node => node.DeletedAt, (DateTimeOffset?)null), cancellationToken);
         var isPage = item.Kind == NodeKind.Page;
         await recordAudit.HandleAsync(
             new RecordAuditCommand(

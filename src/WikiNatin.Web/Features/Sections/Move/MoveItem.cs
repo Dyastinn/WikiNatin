@@ -114,18 +114,14 @@ public class MoveItemHandler(
     }
 
     // Everything in it goes along, also what is deleted or hidden from the user, and drafts of new pages in it.
-    private Task ChangeSpaceAsync(long id, long spaceId, CancellationToken cancellationToken) =>
-        db.Database.ExecuteSqlAsync(
-            $"""
-            WITH RECURSIVE moved AS (
-                SELECT id FROM nodes WHERE id = {id}
-                UNION ALL
-                SELECT child.id FROM nodes AS child JOIN moved ON child.parent_id = moved.id
-            ),
-            drafts AS (
-                UPDATE page_drafts SET space_id = {spaceId} WHERE section_id IN (SELECT id FROM moved)
-            )
-            UPDATE nodes SET space_id = {spaceId} WHERE id IN (SELECT id FROM moved)
-            """,
-            cancellationToken);
+    private async Task ChangeSpaceAsync(long id, long spaceId, CancellationToken cancellationToken)
+    {
+        var ids = db.NodeAndInside(id).Select(node => node.NodeId);
+        await db.PageDrafts
+            .Where(draft => draft.SectionId != null && ids.Contains(draft.SectionId.Value))
+            .ExecuteUpdateAsync(set => set.SetProperty(draft => draft.SpaceId, spaceId), cancellationToken);
+        await db.Nodes.IgnoreQueryFilters()
+            .Where(node => ids.Contains(node.Id))
+            .ExecuteUpdateAsync(set => set.SetProperty(node => node.SpaceId, spaceId), cancellationToken);
+    }
 }

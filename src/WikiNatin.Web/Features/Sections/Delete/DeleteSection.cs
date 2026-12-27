@@ -35,20 +35,11 @@ public class DeleteSectionHandler(
         // Waits for pages and sections that are being added (HoldPlaceHandler), so they are deleted too.
         await db.LockTreeAsync(section.SpaceId, cancellationToken);
 
-        var deleted = await db.Database.ExecuteSqlAsync($"""
-            WITH RECURSIVE doomed AS (
-                SELECT id
-                FROM nodes
-                WHERE id = {command.Id} AND deleted_at IS NULL
-                UNION ALL
-                SELECT child.id
-                FROM nodes AS child
-                JOIN doomed ON child.parent_id = doomed.id
-                WHERE child.deleted_at IS NULL
-            )
-            UPDATE nodes SET deleted_at = {DateTimeOffset.UtcNow} WHERE id IN (SELECT id FROM doomed)
-            """, cancellationToken);
-
+        var ids = db.NodeAndInside(command.Id).Select(node => node.NodeId);
+        var deletedAt = DateTimeOffset.UtcNow;
+        var deleted = await db.Nodes
+            .Where(node => ids.Contains(node.Id))
+            .ExecuteUpdateAsync(set => set.SetProperty(node => node.DeletedAt, deletedAt), cancellationToken);
         if (deleted > 0)
         {
             await recordAudit.HandleAsync(

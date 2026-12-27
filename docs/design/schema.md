@@ -226,7 +226,7 @@ erDiagram
 - **file_limits** has one row: what an Admin set in Settings, Files.
 - A **grant** gives a role access to a space, section or page and what is in it ([permissions.md](permissions.md)). The functions `access_to_space`, `access_to_node` and `access_in_spaces` answer who can do what.
 - Apart from drafts, tags, templates, search records, old audit entries, favorites, pins, views, accounts and grants, nothing is really deleted right away: `deleted_at` is filled in, and the app hides the row until it expires in the recycle bin. Deleting a space or section also marks everything in it.
-- Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above.
+- Sections and pages share the `nodes` table because they form one tree. `parent_id` points to the section above. The function `node_and_inside` gives an item and everything in it, at every level, also what is deleted.
 
 ## Rules and indexes
 

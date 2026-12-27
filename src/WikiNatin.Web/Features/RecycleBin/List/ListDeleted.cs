@@ -86,19 +86,17 @@ public class ListDeletedHandler(WikiDbContext db, ListAboveHandler listAbove)
             ORDER BY item_id, steps_up DESC
             """).ToListAsync(cancellationToken)).ToDictionary(item => item.ItemId, item => item.Name);
 
+    // The time is compared in FILTER and not in the JOIN, because the JOIN is very slow right after a big delete.
     private async Task<Dictionary<(long Id, bool IsSpace), int>> CountInsideAsync(
         long[] ids, long[] spaceIds, CancellationToken cancellationToken) =>
         (await db.Database.SqlQuery<Inside>($"""
-            WITH RECURSIVE inside AS (
-                SELECT id AS item_id, id, deleted_at, 0 AS depth
-                FROM nodes
-                WHERE id = ANY ({ids})
-                UNION ALL
-                SELECT inside.item_id, child.id, child.deleted_at, inside.depth + 1
-                FROM nodes AS child
-                JOIN inside ON child.parent_id = inside.id AND child.deleted_at = inside.deleted_at
-            )
-            SELECT item_id, false AS is_space, count(*)::int AS count FROM inside WHERE depth > 0 GROUP BY item_id
+            SELECT item.id AS item_id, false AS is_space,
+                (count(*) FILTER (WHERE nodes.deleted_at = item.deleted_at))::int - 1 AS count
+            FROM nodes AS item
+            CROSS JOIN LATERAL node_and_inside(item.id) AS inside
+            JOIN nodes ON nodes.id = inside.node_id
+            WHERE item.id = ANY ({ids})
+            GROUP BY item.id
             UNION ALL
             SELECT spaces.id, true, count(*)::int
             FROM spaces

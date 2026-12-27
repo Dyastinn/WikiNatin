@@ -14,23 +14,15 @@ public class CountInsideHandler(WikiDbContext db)
     // Counts at every level below the space or section, without that itself.
     public Task<InsideCount> HandleAsync(CountInsideQuery query, CancellationToken cancellationToken) =>
         db.Database.SqlQuery<InsideCount>($"""
-            WITH RECURSIVE inside AS (
-                SELECT id, kind
-                FROM nodes
-                WHERE space_id = {query.SpaceId}
-                    AND parent_id IS NOT DISTINCT FROM {query.SectionId}
-                    AND deleted_at IS NULL
-                UNION ALL
-                SELECT child.id, child.kind
-                FROM nodes AS child
-                JOIN inside ON child.parent_id = inside.id
-                WHERE child.deleted_at IS NULL
-            )
             SELECT
                 (count(*) FILTER (WHERE kind = {(int)NodeKind.Page}))::int AS pages,
                 (count(*) FILTER (WHERE kind = {(int)NodeKind.Section}))::int AS sections,
                 (count(*) FILTER (WHERE access.node_id IS NULL))::int AS hidden
-            FROM inside
-            LEFT JOIN access_in_spaces({query.UserId}, {query.SpaceId}) AS access ON access.node_id = inside.id
+            FROM nodes
+            LEFT JOIN access_in_spaces({query.UserId}, {query.SpaceId}) AS access ON access.node_id = nodes.id
+            WHERE space_id = {query.SpaceId}
+                AND deleted_at IS NULL
+                AND ({query.SectionId}::bigint IS NULL
+                    OR (id <> {query.SectionId} AND id IN (SELECT node_id FROM node_and_inside({query.SectionId}))))
             """).SingleAsync(cancellationToken);
 }

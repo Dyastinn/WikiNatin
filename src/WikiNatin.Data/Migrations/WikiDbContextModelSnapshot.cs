@@ -495,6 +495,15 @@ namespace WikiNatin.Data.Migrations
                     b.ToTable((string)null);
                 });
 
+            modelBuilder.Entity("WikiNatin.Data.NodeInside", b =>
+                {
+                    b.Property<long>("NodeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("node_id");
+
+                    b.ToTable((string)null);
+                });
+
             modelBuilder.Entity("WikiNatin.Data.PageDraft", b =>
                 {
                     b.Property<long>("Id")

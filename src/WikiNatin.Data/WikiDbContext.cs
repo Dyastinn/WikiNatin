@@ -45,6 +45,9 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
     public IQueryable<NodeAccess> AccessInSpaces(long userId, long? spaceId) =>
         FromExpression(() => AccessInSpaces(userId, spaceId));
 
+    // A section or page and everything in it, at every level. Also what is deleted, and what someone can't view.
+    public IQueryable<NodeInside> NodeAndInside(long nodeId) => FromExpression(() => NodeAndInside(nodeId));
+
     // Each table is described in its own <Entity>Configuration class.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -59,6 +62,8 @@ public class WikiDbContext(DbContextOptions<WikiDbContext> options)
         modelBuilder.HasDbFunction(typeof(WikiDbContext).GetMethod(nameof(AccessToNode))!).HasName("access_to_node");
         modelBuilder.HasDbFunction(typeof(WikiDbContext).GetMethod(nameof(AccessInSpaces))!).HasName("access_in_spaces");
         modelBuilder.Entity<NodeAccess>().HasNoKey().ToTable((string?)null);
+        modelBuilder.HasDbFunction(typeof(WikiDbContext).GetMethod(nameof(NodeAndInside))!).HasName("node_and_inside");
+        modelBuilder.Entity<NodeInside>().HasNoKey().ToTable((string?)null);
 
         // Identity's own tables, with names like ours. It would call them AspNetUserRoles and so on.
         modelBuilder.Entity<IdentityUserRole<long>>().ToTable("user_roles");
