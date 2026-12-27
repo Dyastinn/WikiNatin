@@ -2,7 +2,7 @@
 
 WikiNatin is a modular monolith with vertical slices: one deployable app, with code grouped by feature instead of by layer.
 
-The install is one app container plus Postgres and the daily backup, Caddy when HTTPS is on (D18), and ClamAV when uploads are scanned.
+The install is one app container plus Postgres and the backup (daily when `DAILY_BACKUP=on`), Caddy when HTTPS is on (D18), and ClamAV when uploads are scanned.
 
 ## Project layout
 
@@ -48,7 +48,7 @@ tests/
     App/                what is about the whole app: headers, sign-in on every address, UI text
     Setup/              helpers: the app, the database, test users and content
 docker/                 Dockerfile, Caddyfile for HTTPS, the scripts that run in the containers (start of the database, backups), and package.sh for a release
-backups/, certs/        empty in Git: the daily backups, and your own certificate
+backups/, certs/        empty in Git: the backups, and your own certificate
 .config/                dotnet tools, spelling
 tools/
   tiptap/               script that packs Tiptap into one file, run only to update it

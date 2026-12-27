@@ -63,14 +63,14 @@ services:
       retries: 10
     restart: unless-stopped
 
-  # Makes a backup each day, unless DAILY_BACKUP=off is in .env, and restores one (docs/install.md).
+  # Makes a backup each day with DAILY_BACKUP=on in .env, and restores one (docs/install.md).
   backup:
     image: postgres:18-trixie # The same as db.
     init: true
     stop_signal: SIGTERM # The image asks for another one, which the script only notices after its wait.
     environment:
       KEEP_DAYS: ${KEEP_DAYS:-14}
-      DAILY_BACKUP: ${DAILY_BACKUP:-on}
+      DAILY_BACKUP: ${DAILY_BACKUP:-off}
     entrypoint: ["bash", "/backup.sh"]
     command: ["daily"]
     security_opt: ["no-new-privileges:true"]

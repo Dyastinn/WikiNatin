@@ -1,6 +1,6 @@
 # Install WikiNatin
 
-From nothing to a running wiki with HTTPS and daily backups, on Linux, Windows or a Mac. The commands are the same everywhere. On Windows, type them in PowerShell.
+From nothing to a running wiki with HTTPS and, if you want, daily backups, on Linux, Windows or a Mac. The commands are the same everywhere. On Windows, type them in PowerShell.
 
 1. [What you need](#1-what-you-need)
 2. [Get WikiNatin](#2-get-wikinatin)
@@ -223,11 +223,17 @@ Turn click tracking off in SendGrid, also for plain text emails. It would replac
 
 ## 8. Backups
 
-WikiNatin makes a backup every day by itself, while it keeps running. Each one is a file in the folder `backups`, such as `wikinatin-2026-12-22-180000.tar`, with everything: the database and the uploaded files. After 14 days it is deleted.
+**Daily backups are off until you turn them on.** Without them, a broken disk or a mistake can cost you the whole wiki. Unless something else already backs up the server, add this line to `.env`, and run `docker compose up -d --wait`:
+
+```
+DAILY_BACKUP=on
+```
+
+WikiNatin then makes a backup every day, while it keeps running. Each one is a file in the folder `backups`, such as `wikinatin-2026-12-22-180000.tar`, with everything: the database and the uploaded files. After 14 days it is deleted.
 
 **Copy that folder to another machine**, with the program you already use for backups. A backup on the same disk is lost together with the wiki.
 
-To make one now:
+To make one now, also with daily backups off:
 
 ```bash
 docker compose run --rm backup now
@@ -235,7 +241,7 @@ docker compose run --rm backup now
 
 - To keep them on another disk, make a folder **on that disk**, and put it in `.env`, such as `BACKUP_FOLDER=/mnt/backup/wikinatin`. Then run `docker compose up -d --wait`, and make a backup to see that it arrives there. Use a folder on the disk and not the disk itself (`/mnt/backup`): when the disk isn't connected, the folder is missing, and you get an error instead of a backup in the wrong place. Connect the disk and run `docker compose up -d --wait` again.
 - To keep them for another number of days, set `KEEP_DAYS` in `.env`.
-- To turn daily backups off, set `DAILY_BACKUP=off` in `.env` and run `docker compose up -d --wait`. Do this only when something else makes backups. The command above still makes one, such as before an upgrade. Backups that are there stay, until you make a new one.
+- To turn daily backups off again, remove the line `DAILY_BACKUP=on` and run `docker compose up -d --wait`. Backups that are there stay, until you make a new one.
 - When a backup fails, `docker compose ps` says that `backup` is unhealthy, and `docker compose logs backup` says why. Look at it now and then.
 - A backup holds every page and the hashed passwords, so keep it as safe as the wiki. It doesn't hold `.env`.
 

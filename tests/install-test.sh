@@ -58,7 +58,7 @@ strange=$(awk '/^```bash$/ { inside = 1; next } /^```$/ { inside = 0 } inside &&
 mkdir "$work/one" "$work/two" "$work/backups"
 create_env one 18090 15433
 # One has its own password, with every character that is special somewhere. Two gets a random one.
-printf "POSTGRES_PASSWORD='a:b\\\\c;d\"e\$f'\nBACKUP_FOLDER=%s\n" "$work/backups" >> "$work/one/.env"
+printf "POSTGRES_PASSWORD='a:b\\\\c;d\"e\$f'\nDAILY_BACKUP=on\nBACKUP_FOLDER=%s\n" "$work/backups" >> "$work/one/.env"
 create_env two 18091 15434
 one=http://localhost:18090
 two=http://localhost:18091
@@ -99,6 +99,7 @@ tar -C "$work" -xzf "$work/wikinatin.tar.gz"
 create_env wikinatin 18092 15435
 (cd "$work/wikinatin" && docker compose up -d --wait) > "$work/log" 2>&1 || { tail -n 30 "$work/log"; fail "the package does not start"; }
 curl -sSL --fail http://localhost:18092 | shows "Form.Name" || fail "the package does not show the setup"
+backup wikinatin now || { cat "$work/log"; fail "backing up the package"; }
 # An upgrade unpacks the new one over it.
 tar -C "$work" -xzf "$work/wikinatin.tar.gz"
 [ -f "$work/wikinatin/.env" ] && compgen -G "$work/wikinatin/backups/wikinatin-*.tar" > /dev/null || fail "unpacking again loses the settings or backups"
@@ -210,9 +211,8 @@ printf "SMTP_HOST=127.0.0.1\nSMTP_PORT=2525\nSMTP_USER=wiki\nSMTP_PASSWORD='a\$b
 (cd "$work/two" && docker compose exec -T app dotnet WikiNatin.Web.dll test-email ana@example.com) > "$work/log" 2>&1 && fail "test-email says it worked"
 grep -q "Could not send it" "$work/log" || { cat "$work/log"; fail "test-email does not say what is wrong"; }
 
-step "Turn the daily backups off"
+step "Make no daily backups without the setting"
 rm -f "$work"/two/backups/wikinatin-*.tar
-echo "DAILY_BACKUP=off" >> "$work/two/.env"
 start two "it does not start without daily backups"
 sleep 5 # With them on, one is there by now.
 (cd "$work/two" && docker compose logs backup) 2>&1 | shows "Daily backups are off" || fail "it does not say that they are off"
