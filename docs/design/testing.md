@@ -10,6 +10,7 @@ Every feature with logic ships with its tests in the same step. The goal is to c
 | Database | WikiNatin.IntegrationTests | Migrations, SQL, tree queries, permissions, search | xUnit + Testcontainers |
 | Page | WikiNatin.IntegrationTests | A real request through the app: status code, HTML, headers, redirects, saved data | `WebApplicationFactory`, plus Testcontainers once a page needs data |
 | Install | `tests/install-test.sh` | Installing, HTTPS, the virus scan, upgrading from the newest release, backing up and restoring, with real containers. Takes about four minutes and has its own job in CI. To upgrade from another version, put its tag or commit after it | bash, Docker Compose |
+| Install without Docker | `tests/install-without-docker-test.sh` | The commands of the guide itself, on a clean Ubuntu 24.04, or 26.04 with that after it. Takes about two minutes. 26.04 needs a computer with cgroup v2, as CI has | bash, systemd in a container |
 | Manual | "Done when" in the features file | What needs a real browser: typing in Tiptap, paste and drop, keyboard use, looks | A person |
 
 Pick the cheapest kind that can catch the bug. Never use EF Core's in-memory provider or SQLite in place of Postgres: they behave differently, so a passing test proves little.
@@ -44,7 +45,7 @@ Docker has to be running. The tests start their own database, so your own data i
 - everything, when the change can reach every page: the database, `Infrastructure`, `Shared`, and what the tests share
 - nothing, when only documents changed
 
-It leaves out features that only meet in the tables almost everything uses, such as `nodes` and `spaces`. So the full run before main stays. After changing `docker/` or `compose.yaml`, also run `tests/install-test.sh`.
+It leaves out features that only meet in the tables almost everything uses, such as `nodes` and `spaces`. So the full run before main stays. After changing `docker/` or `compose.yaml`, also run `tests/install-test.sh`, and after changing `linux/` or `docker/backup.sh`, `tests/install-without-docker-test.sh`.
 
 ### Order
 

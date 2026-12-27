@@ -1,6 +1,6 @@
 # Decisions
 
-Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026; D18 and D19 added Dec 23, 2026; D20 added Dec 24, 2026. Features depend on these answers; changing one means updating every file that uses it.
+Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026; D18 and D19 added Dec 23, 2026; D20 added Dec 24, 2026, and changed Dec 27, 2026. Features depend on these answers; changing one means updating every file that uses it.
 
 ## Product decisions
 
@@ -25,7 +25,7 @@ Confirmed Dec 16, 2026; D13 to D17 added Dec 22, 2026; D18 and D19 added Dec 23,
 | D17 | Which page does an uploaded file belong to? | To every page that has it (`page_files`), stored once. Who can view one of them can open it. Other wikis tie a file to the page it was uploaded to, and then images break in a copy or when the original is deleted. | Medium-high |
 | D18 | Who does the HTTPS? | Caddy, as an optional third container (`COMPOSE_PROFILES=https`), because installing a proxy by hand was the hardest step. Without it, the app is open only to its own machine, so nobody shares a wiki without HTTPS by accident. Your own proxy still works. | Medium-high |
 | D19 | Will there be AI search? | No, not in the near future. Keyword search does the work (D7). The plan for it was removed, so F-90 to F-98 and steps 58 to 65 are not used again. The database is plain Postgres, without pgvector. | High |
-| D20 | On which systems can it be installed? | On every one with Docker: Linux, Windows and macOS, with the same commands. So whatever runs on the machine itself is `docker compose`, `curl` or `tar`, and scripts run in a container. The database makes its own password, and the backup is a container that runs every day, because `cron` and bash are not on Windows. Each release has a ready-made image on GitHub (ghcr.io), for Intel and ARM, and a small package with `compose.yaml` and its settings, so nobody needs Git or has to build. The repository itself still builds the image. For a team, a Linux server is still the advice: Docker Desktop needs someone signed in. | High |
+| D20 | On which systems can it be installed? | On every one with Docker: Linux, Windows and macOS, with the same commands. Also on Ubuntu Server without Docker ([install-without-docker.md](install-without-docker.md)), because some companies don't allow Docker. That is the second choice: there, HTTPS is the job of who installs it. Only Ubuntu, because each system more needs its own guide and test. In Docker, whatever runs on the machine itself is `docker compose`, `curl` or `tar`, and scripts run in a container. The database makes its own password, and the daily backup, when it is on, runs in a container, because `cron` and bash are not on Windows. Each release has a ready-made image on GitHub (ghcr.io), for Intel and ARM, and a small package with `compose.yaml` and its settings, so nobody needs Git or has to build. The repository itself still builds the image. For a team, a Linux server is still the advice: Docker Desktop needs someone signed in. | High |
 
 ## Project decisions
 

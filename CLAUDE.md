@@ -21,6 +21,7 @@ Read only what the task needs, not the whole docs/ folder.
   - `tests/run.sh full`: before anything goes into main. CI also runs it on main and every night.
   - `dotnet test tests/WikiNatin.IntegrationTests --filter .Roles.`: one feature, by the name of its folder.
   - `tests/install-test.sh`: after changing `docker/` or `compose.yaml`, and before a release.
+  - `tests/install-without-docker-test.sh`: after changing `linux/`, `docker/backup.sh` or its guide, and before a release.
 - Check the app itself before calling a step done, then tick it in the roadmap.
 - After each feature, say briefly what was built, what I should look at, and any decision or tradeoff worth knowing. No tutorials unless I ask.
 - Label confidence (high / medium / low) when a choice is uncertain.

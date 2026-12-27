@@ -1,0 +1,12 @@
+# Off until you turn it on: sudo systemctl enable --now wikinatin-backup.timer
+[Unit]
+Description=Daily backup of WikiNatin
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=30min
+# A server that was off at that time catches up.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

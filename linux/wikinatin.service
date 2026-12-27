@@ -1,0 +1,33 @@
+# Runs WikiNatin without Docker (docs/install-without-docker.md). Your settings are in /etc/wikinatin.env, not here.
+[Unit]
+Description=WikiNatin
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=wikinatin
+EnvironmentFile=/etc/wikinatin.env
+WorkingDirectory=/opt/wikinatin
+ExecStart=/usr/bin/dotnet WikiNatin.Web.dll
+Restart=always
+RestartSec=5
+StateDirectory=wikinatin
+StateDirectoryMode=0750
+
+# Only the rights it needs, so someone who breaks into the app can do little on the server. It can write only in
+# /var/lib/wikinatin and in a /tmp of its own.
+UMask=0077
+CapabilityBoundingSet=
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

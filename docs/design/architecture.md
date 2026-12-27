@@ -2,7 +2,7 @@
 
 WikiNatin is a modular monolith with vertical slices: one deployable app, with code grouped by feature instead of by layer.
 
-The install is one app container plus Postgres and the backup (daily when `DAILY_BACKUP=on`), Caddy when HTTPS is on (D18), and ClamAV when uploads are scanned.
+The install is one app container plus Postgres and the backup (daily when `DAILY_BACKUP=on`), Caddy when HTTPS is on (D18), and ClamAV when uploads are scanned. On Ubuntu it also installs without Docker, as a systemd service with Ubuntu's own .NET and Postgres (D20).
 
 ## Project layout
 
@@ -42,12 +42,14 @@ src/
     Migrations/         tables and SQL functions
 tests/
   install-test.sh       install, upgrade, back up and restore
+  install-without-docker-test.sh  the same on a clean Ubuntu, with the commands of the guide
   WikiNatin.Tests/      unit tests
   WikiNatin.IntegrationTests/   Testcontainers + real Postgres
     Spaces/, Pages/ …   one folder for each feature, named like it
     App/                what is about the whole app: headers, sign-in on every address, UI text
     Setup/              helpers: the app, the database, test users and content
 docker/                 Dockerfile, Caddyfile for HTTPS, the scripts that run in the containers (start of the database, backups), and package.sh for a release
+linux/                  the service, settings, command and package for a server without Docker
 backups/, certs/        empty in Git: the backups, and your own certificate
 .config/                dotnet tools, spelling
 tools/
@@ -129,7 +131,7 @@ WikiNatin runs on .NET 10 with Razor Pages, PostgreSQL and EF Core.
 | --- | --- | --- |
 | Runtime | .NET 10 (LTS, C# 14) | Every package we need already supports it; supported until Nov 2028. One planned upgrade to .NET 12 LTS after it ships in Nov 2027 |
 | Web | ASP.NET Core Razor Pages + htmx | Server-rendered like BookStack; htmx (one file kept in the repo) for partial updates such as the sidebar tree |
-| Database | PostgreSQL 18 (image `postgres:18-trixie`) | One database for pages and search |
+| Database | PostgreSQL 18 (image `postgres:18-trixie`), or 16 and newer without Docker | One database for pages and search |
 | Data access | EF Core (Npgsql) + raw SQL + Postgres functions where needed | See the rule below |
 | Migrations | EF Core migrations | Schema and SQL functions versioned together |
 | Editor | Tiptap (pre-bundled ES module committed to `wwwroot/lib/`), stored as sanitized HTML | Rich editing without building an editor, and without a JavaScript build |

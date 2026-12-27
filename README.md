@@ -35,6 +35,8 @@ Port 8090 in use? Make a file `.env` with `WIKINATIN_PORT=127.0.0.1:9000` in it,
 
 Follow [docs/install.md](docs/install.md). It covers HTTPS, which is built in, backups and upgrades, and what to do when something is wrong.
 
+Docker not allowed? On Ubuntu Server it also [installs without it](docs/install-without-docker.md).
+
 ## Develop
 
 You need Git, the .NET 10 SDK and Docker. The tests start their own Postgres. Before the first start, make a file `.env` with `POSTGRES_PASSWORD=change-me` in it, the password that `dotnet run` uses.

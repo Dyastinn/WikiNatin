@@ -12,6 +12,7 @@ The first version, on the way to 1.0:
 - A record for Admin of what people search for and don't find, without names, kept for a year.
 - "Forgot password?" on the sign-in page, which emails a link. It needs a mail server or a service such as SendGrid.
 - Installs with the same few commands on Linux, Windows and a Mac, without settings to fill in first. Nothing is built: it downloads a ready-made image, for Intel and ARM.
+- Installs on Ubuntu Server without Docker too, as a normal service.
 - A backup every day if you turn it on with `DAILY_BACKUP=on` in `.env`, one command to make one now, and one to restore it.
 - Optional virus scan of uploads with ClamAV.
 - Export of a page, section or space, as PDF, HTML or Markdown.

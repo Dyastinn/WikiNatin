@@ -110,6 +110,7 @@ Features: [m8-v1-release.md](features/m8-v1-release.md)
 - [x] **53 Backup and restore** (F-80, F-81): a backup restores onto a clean machine.
 - [x] **54 Upgrade** (F-82): a new image updates an existing install and keeps its data.
 - [x] **55 Install guide and README** (F-83, F-84): someone else can install WikiNatin by following the guide.
+- [x] **83 Install without Docker** (F-89): WikiNatin runs on Ubuntu Server as a normal service.
 - [ ] **57 First real install and content** (F-88): WikiNatin is completely installed on the first team's server, with their first pages in it, and **v1 ships**.
 
 ## Milestone 10: everyday use

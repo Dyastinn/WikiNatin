@@ -3,14 +3,29 @@
 #   docker compose run --rm backup now
 #   docker compose run --rm backup restore <file in the backups folder> [--replace]
 # With "daily" it keeps running and makes a backup each day. More in docs/install.md.
+# Without Docker, linux/wikinatin runs the same script, so a backup of one can be restored in the other.
 set -euo pipefail
 
-export PGHOST=db PGUSER=wikinatin
-export PGPASSFILE=/tmp/pgpass
-install -m 600 /password/pgpass "$PGPASSFILE" # pg_dump refuses one that others can read.
-
-files=/data/files
-folder=/backups
+export PGUSER=wikinatin
+if [ -e /password/pgpass ]; then # In Docker.
+    export PGHOST=db PGPASSFILE=/tmp/pgpass
+    install -m 600 /password/pgpass "$PGPASSFILE" # pg_dump refuses one that others can read.
+    files=/data/files
+    folder=/backups
+    how="docker compose run --rm backup restore <file> [--replace]"
+    start="docker compose up -d --build --wait"
+    like= # Like the image makes them.
+else # As the user of the app, with the settings of /etc/wikinatin.env.
+    files=$Files__Folder
+    folder=${BACKUP_FOLDER:-/var/lib/wikinatin/backups}
+    how="sudo wikinatin restore <file> [--replace]"
+    start="sudo systemctl start wikinatin"
+    # The same as in docs/install-without-docker.md, so names keep their order.
+    like="TEMPLATE template0 ENCODING 'UTF8' LOCALE 'C.UTF-8' LOCALE_PROVIDER icu ICU_LOCALE 'en-US'"
+    [ -n "${BACKUP_FOLDER:-}" ] || mkdir -p "$folder" # Not your own: with its disk not connected, that is on the wrong disk.
+    mkdir -p "$files"
+fi
+[ -d "$folder" ] || { echo "The backup folder does not exist: $folder" >&2; exit 1; }
 failed=/tmp/failed # The health check of the container looks at this.
 
 sql() { psql -v ON_ERROR_STOP=1 -qAt "$@"; }
@@ -60,7 +75,7 @@ restore() {
     name=$(basename "${1:-}")
     backup=$folder/$name
     if [ -z "$name" ] || [ ! -f "$backup" ]; then
-        echo "Use: docker compose run --rm backup restore <file> [--replace]"
+        echo "Use: $how"
         echo "The file has to be in the backups folder. These are there:"
         backups -printf '  %f\n' | sort
         exit 1
@@ -85,13 +100,14 @@ restore() {
     fi
 
     # Next to the old database, so that one is still there when something goes wrong.
-    sql -d postgres -c 'DROP DATABASE IF EXISTS wikinatin_restore' -c 'CREATE DATABASE wikinatin_restore'
+    sql -d postgres -c 'DROP DATABASE IF EXISTS wikinatin_restore' -c "CREATE DATABASE wikinatin_restore $like"
     pg_restore -d wikinatin_restore --exit-on-error "$work/database.dump"
 
-    chown 1654:1654 "$files" 2> /dev/null || true # The user of the app, also when the volume is new.
     tar -C "$files" --numeric-owner -xf "$work/files.tar"
+    # For the user of the app in Docker, also when the backup comes from a server without it. Not every disk can do this.
+    [ "$(id -u)" != 0 ] || chown -R 1654:1654 "$files" 2> /dev/null || true
     sql -d postgres -c 'DROP DATABASE wikinatin WITH (FORCE)' -c 'ALTER DATABASE wikinatin_restore RENAME TO wikinatin'
-    echo "Restored $name. Now start the wiki: docker compose up -d --build --wait"
+    echo "Restored $name. Now start the wiki: $start"
 }
 
 case "${1:-}" in
