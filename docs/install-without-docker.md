@@ -1,4 +1,4 @@
-# Install WikiNatin without Docker
+# Install WikiNatin on Ubuntu without Docker
 
 For an Ubuntu server where Docker isn't allowed or wanted. **With Docker it is less work**, because HTTPS, backups and the database are ready-made there: see [install.md](install.md).
 
@@ -21,7 +21,7 @@ Without Docker, some things are your own job: HTTPS, keeping Ubuntu up to date, 
 - 2 GB of memory and 10 GB of free disk space, plus room for uploads and backups.
 - For a team, a name that leads to the server, such as `wiki.example.com`.
 
-Another Linux with systemd, ASP.NET Core 10 and Postgres 16 or newer should work too, but we don't test it. For Windows Server, use Docker in a virtual Linux machine.
+Another Linux with systemd, ASP.NET Core 10 and Postgres 16 or newer should work too, but we don't test it. For Windows, see [install-on-windows.md](install-on-windows.md).
 
 ## 2. Install .NET and Postgres
 
@@ -140,7 +140,7 @@ sudo systemctl start wikinatin
 
 When there is already a wiki, add `--replace`. What was added after the backup is then gone.
 
-A backup made with Docker works here, and the other way around, unless its Postgres is newer than yours. The Docker install and Ubuntu 26.04 have Postgres 18, and Ubuntu 24.04 has 16.
+A backup made with Docker or on Windows works here, and the other way around, unless its Postgres is newer than yours. The Docker install and Ubuntu 26.04 have Postgres 18, and Ubuntu 24.04 has 16.
 
 ## 9. Upgrade
 

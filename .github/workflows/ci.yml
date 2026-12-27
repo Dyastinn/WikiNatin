@@ -77,3 +77,19 @@ jobs:
         with:
           global-json-file: global.json
       - run: tests/install-without-docker-test.sh ${{ matrix.ubuntu }}
+
+  # Installs on Windows Server without Docker, with the commands of the guide.
+  install-on-windows:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # The Postgres of this image, with the password it comes with.
+      - run: Get-Service postgresql-x64-* | Set-Service -StartupType Automatic -PassThru | Start-Service
+      - run: tests/install-on-windows-test.ps1
+        shell: powershell
+        env:
+          PGPASSWORD: root

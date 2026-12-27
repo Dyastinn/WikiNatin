@@ -1,0 +1,181 @@
+# Install WikiNatin on Windows without Docker
+
+For a Windows Server where Docker isn't allowed or wanted. WikiNatin then runs as a normal Windows service. **With Docker on a Linux server it is less work**, because HTTPS, backups and the database are ready-made there: see [install.md](install.md).
+
+Without Docker, some things are your own job: HTTPS, updating .NET, Postgres and Caddy, and turning on backups.
+
+1. [What you need](#1-what-you-need)
+2. [Install .NET and Postgres](#2-install-net-and-postgres)
+3. [Install WikiNatin](#3-install-wikinatin)
+4. [Create the Admin](#4-create-the-admin)
+5. [HTTPS](#5-https)
+6. [Other settings](#6-other-settings)
+7. [Backups](#7-backups)
+8. [Upgrade](#8-upgrade)
+9. [When something is wrong](#9-when-something-is-wrong)
+
+Every command here is for **PowerShell, opened with "Run as administrator"**.
+
+## 1. What you need
+
+- **Windows Server 2025 or 2022**, on Intel or AMD. We test 2025. Windows 11 works for trying it out.
+- 4 GB of memory and 10 GB of free disk space, plus room for uploads and backups.
+- For a team, a name that leads to the server, such as `wiki.example.com`.
+
+## 2. Install .NET and Postgres
+
+Download and install these two:
+
+- **ASP.NET Core Runtime 10**, for Windows x64, from [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/10.0). It is on the right side of that page, under "Run apps".
+- **PostgreSQL 18**, from [postgresql.org](https://www.postgresql.org/download/windows/). 16 and 17 work too. Keep the port and everything it suggests, and remember the password you choose. You don't need the Stack Builder at the end.
+
+Open a new PowerShell after that, so it knows them.
+
+## 3. Install WikiNatin
+
+```powershell
+cd ~
+curl.exe -fLO https://github.com/Dyastinn/WikiNatin/releases/latest/download/wikinatin-windows.zip
+Expand-Archive wikinatin-windows.zip 'C:\Program Files' -Force
+cd 'C:\Program Files\WikiNatin\windows'
+.\wikinatin install
+```
+
+It asks for the Postgres password you chose, only to make a database and a user for the wiki. It doesn't keep it. The service gets its own Windows user with few rights, and starts again by itself after a reboot.
+
+The app is in `C:\Program Files\WikiNatin`. Your settings, the uploads and the backups are in `C:\ProgramData\WikiNatin`, which only administrators and the service can open.
+
+## 4. Create the Admin
+
+For now, only the server itself can open the wiki. Open <http://localhost:8090> on the server.
+
+It asks for a name, email and password. That account becomes Admin. **Do this before step 5: whoever opens it first becomes Admin.**
+
+## 5. HTTPS
+
+Without HTTPS, others on the network can read passwords and pages. A proxy in front of WikiNatin takes care of it. This is with [Caddy](https://caddyserver.com), which gets and renews the certificate by itself:
+
+```powershell
+New-Item 'C:\Program Files\Caddy', C:\ProgramData\Caddy -ItemType Directory -Force
+curl.exe -fLo 'C:\Program Files\Caddy\caddy.exe' 'https://caddyserver.com/api/download?os=windows&arch=amd64'
+```
+
+Ports 80 and 443 have to be free. `Get-NetTCPConnection -LocalPort 80,443 -State Listen` shows whether something uses them. Often that is IIS. If you don't need it, turn it off with `Stop-Service W3SVC` and `Set-Service W3SVC -StartupType Disabled`. If you do, let IIS or your other proxy send the requests to `http://127.0.0.1:8090` instead of using Caddy.
+
+Open Notepad with "Run as administrator", and make the file `C:\Program Files\Caddy\Caddyfile`, without `.txt` after it, with your own name:
+
+```
+{
+	storage file_system C:/ProgramData/Caddy
+}
+
+wiki.example.com {
+	reverse_proxy 127.0.0.1:8090
+}
+```
+
+- **The internet can reach the server** on ports 80 and 443: there is nothing more to set.
+- **Only your own network can reach it:** add the line `tls internal` above `reverse_proxy`. Browsers warn until each computer trusts Caddy's [root certificate](install.md#only-your-own-network-can-reach-it), which is `C:\ProgramData\Caddy\pki\authorities\local\root.crt`.
+- **Your company has a certificate:** put `cert.pem` and `key.pem` in `C:\ProgramData\Caddy`, and add the line `tls C:/ProgramData/Caddy/cert.pem C:/ProgramData/Caddy/key.pem` there.
+
+Then add the address to `C:\ProgramData\WikiNatin\wikinatin.ini`:
+
+```
+PublicAddress=https://wiki.example.com
+```
+
+Caddy also becomes a service, with its own Windows user:
+
+```powershell
+New-Service caddy -BinaryPathName '"C:\Program Files\Caddy\caddy.exe" run --config "C:\Program Files\Caddy\Caddyfile"' -StartupType Automatic
+sc.exe config caddy obj= 'NT SERVICE\caddy'
+icacls.exe C:\ProgramData\Caddy /inheritance:r /grant '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' 'NT SERVICE\caddy:(OI)(CI)M'
+New-NetFirewallRule -DisplayName 'WikiNatin HTTPS' -Direction Inbound -Protocol TCP -LocalPort 80,443 -Action Allow
+Start-Service caddy
+Restart-Service WikiNatin
+```
+
+Open your address and sign in. From now on, signing in works only through that address.
+
+## 6. Other settings
+
+All of them are in `C:\ProgramData\WikiNatin\wikinatin.ini`, with what they do. After a change, run `Restart-Service WikiNatin`.
+
+They have other names than in `.env` of the Docker install. Some messages of the app use the Docker names:
+
+| On Windows | With Docker |
+| --- | --- |
+| `PublicAddress` | `PUBLIC_ADDRESS` |
+| `Files:MaxMegabytes` | `MAX_FILE_MEGABYTES` |
+| `Files:ScannerAddress` | `CLAMAV_ADDRESS` |
+| `Mail:Host`, `Mail:Port`, `Mail:User`, `Mail:Password` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` |
+| `Mail:From`, `Mail:Security` | `MAIL_FROM`, `SMTP_SECURITY` |
+
+What to fill in for [email](install.md#7-email) is the same, but without `'` around a password. To test it, run `.\wikinatin test-email you@example.com` in `C:\Program Files\WikiNatin\windows`.
+
+## 7. Backups
+
+**Daily backups are off until you turn them on.** Without them, a broken disk or a mistake can cost you the whole wiki. Unless something else already backs up the server:
+
+```powershell
+cd 'C:\Program Files\WikiNatin\windows'
+.\wikinatin daily-backup on
+```
+
+Each backup is a file in `C:\ProgramData\WikiNatin\backups` with everything: the database and the uploaded files. After 14 days it is deleted. **Copy that folder to another machine.** To choose another folder or number of days, see `wikinatin.ini`.
+
+To make one now, also with daily backups off:
+
+```powershell
+.\wikinatin backup
+```
+
+"WikiNatin backup" in the Task Scheduler says whether the last one worked: `0x0` is good. Look at it now and then. A backup holds every page and the hashed passwords, so keep it as safe as the wiki. It doesn't hold `wikinatin.ini`.
+
+### Restore
+
+On a new server, do steps 2 and 3, and put the backup in `C:\ProgramData\WikiNatin\backups`. Then:
+
+```
+Stop-Service WikiNatin
+.\wikinatin restore wikinatin-2026-12-22-180000.tar
+Start-Service WikiNatin
+```
+
+When there is already a wiki, add `--replace`. What was added after the backup is then gone.
+
+A backup made with Docker or on Ubuntu works here, and the other way around, unless its Postgres is newer than yours. The Docker install has Postgres 18.
+
+## 8. Upgrade
+
+Read [CHANGELOG.md](../CHANGELOG.md) first. Then:
+
+```powershell
+cd 'C:\Program Files\WikiNatin\windows'
+.\wikinatin backup
+cd ~
+curl.exe -fLO https://github.com/Dyastinn/WikiNatin/releases/latest/download/wikinatin-windows.zip
+Stop-Service WikiNatin
+Remove-Item 'C:\Program Files\WikiNatin' -Recurse
+Expand-Archive wikinatin-windows.zip 'C:\Program Files' -Force
+Start-Service WikiNatin
+```
+
+Pages, files, accounts and settings stay, and the database is updated while it starts.
+
+Windows doesn't update the rest by itself. Now and then, install the newest .NET 10 and the newest version of the same Postgres, such as 18.2 over 18.1, and download Caddy again.
+
+## 9. When something is wrong
+
+| What you see | What to do |
+| --- | --- |
+| An error number, or it doesn't start | Event Viewer, Windows Logs, Application, source "WikiNatin.Web" or ".NET Runtime" |
+| "Open PowerShell with Run as administrator" | Do that, and run the command again |
+| "The database is not ready" | In Services, see whether "postgresql" runs |
+| Signing in brings you back to the sign-in page | You use another address than `PublicAddress`, or `http://` |
+| The browser says the connection fails | `Get-Service caddy` shows whether it runs. If not, run `cd 'C:\Program Files\Caddy'` and `.\caddy.exe run` to see why. Often [another program uses port 80](#5-https) |
+| 502 from Caddy | `Get-Service WikiNatin` shows whether it runs |
+| Port 8090 is in use | Change it in `wikinatin.ini` and in the Caddyfile |
+| An Admin forgot their password | `.\wikinatin reset-password ana@example.com` gives a temporary one |
+
+To report a bug, open an [issue](https://github.com/Dyastinn/WikiNatin/issues) with the version from Settings, About. Leave out names, addresses and page text.

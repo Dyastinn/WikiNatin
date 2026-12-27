@@ -13,7 +13,7 @@ From nothing to a running wiki with HTTPS and, if you want, daily backups, on Li
 9. [Upgrade](#9-upgrade)
 10. [When something is wrong](#10-when-something-is-wrong)
 
-Docker not allowed on your server? On Ubuntu it also [installs without it](install-without-docker.md), with a bit more work.
+Docker not allowed on your server? It also installs without it, with a bit more work: on [Ubuntu Server](install-without-docker.md) and [Windows Server](install-on-windows.md).
 
 Only trying it out on your own computer? Do steps 1 to 3 and stop there.
 

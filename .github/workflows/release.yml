@@ -1,7 +1,7 @@
 name: Release
 
-# A tag such as v0.1.0 publishes that version: the image, and the packages that docs/install.md
-# and docs/install-without-docker.md download.
+# A tag such as v0.1.0 publishes that version: the image, and the packages that docs/install.md,
+# docs/install-without-docker.md and docs/install-on-windows.md download.
 on:
   push:
     tags: ["v*"]
@@ -31,8 +31,22 @@ jobs:
       - run: tests/install-without-docker-test.sh 24.04
       - run: tests/install-without-docker-test.sh 26.04
 
+  check-windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # The Postgres of this image, with the password it comes with.
+      - run: Get-Service postgresql-x64-* | Set-Service -StartupType Automatic -PassThru | Start-Service
+      - run: tests/install-on-windows-test.ps1
+        shell: powershell
+        env:
+          PGPASSWORD: root
+
   publish:
-    needs: check
+    needs: [check, check-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write # The release.
@@ -61,7 +75,8 @@ jobs:
         run: |
           docker/package.sh "$IMAGE" .
           linux/package.sh .
+          pwsh windows/package.ps1 .
           awk -v version="${TAG#v}" '/^## / { inside = ($2 == version); next } inside' CHANGELOG.md > notes.md
           prerelease=()
           [[ $TAG != *-* ]] || prerelease=(--prerelease)
-          gh release create "$TAG" wikinatin.tar.gz wikinatin-linux.tar.gz --verify-tag --title "WikiNatin ${TAG#v}" --notes-file notes.md "${prerelease[@]}"
+          gh release create "$TAG" wikinatin.tar.gz wikinatin-linux.tar.gz wikinatin-windows.zip --verify-tag --title "WikiNatin ${TAG#v}" --notes-file notes.md "${prerelease[@]}"

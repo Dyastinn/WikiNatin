@@ -95,7 +95,7 @@ pick_changed() {
         case "$file" in
             tests/*Tests.cs)
                 if [[ -f $file ]]; then pick_files "$file"; fi ;;
-            tests/run.sh | tests/install-*test.sh) ;;
+            tests/run.sh | tests/install-*) ;;
             "$features"/Shared/* | tests/* | *.csproj | *.props | *.targets | *.config | *.json | *.sln*)
                 mode=full ;;
             "$features"/*/*)
@@ -108,7 +108,7 @@ pick_changed() {
             # The tables, what every page uses, and anything this script doesn't know.
             src/*)
                 mode=full ;;
-            *) ;; # Such as docs. The install tests are for Docker, linux/ and the scripts.
+            *) ;; # Such as docs. The install tests are for Docker, linux/, windows/ and the scripts.
         esac
         if [[ $mode == full ]]; then
             echo "Everything can be affected by $file."

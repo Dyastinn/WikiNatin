@@ -22,6 +22,10 @@ using WikiNatin.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Configuration.AddSettingsFile();
+// Only does something when Windows started it as a service (docs/install-on-windows.md).
+builder.Services.AddWindowsService(options => options.ServiceName = "WikiNatin");
+
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 builder.Services.AddRazorPages(options =>

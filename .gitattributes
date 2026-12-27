@@ -1,3 +1,5 @@
 # The same files on every system. On Windows, Git would otherwise change the line endings, and then the scripts and
 # settings that run in the containers don't work.
 * text=auto eol=lf
+# Windows itself reads these.
+*.cmd eol=crlf
