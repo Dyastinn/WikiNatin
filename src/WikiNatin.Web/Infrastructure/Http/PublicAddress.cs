@@ -1,11 +1,12 @@
 using System.Net;
 using Microsoft.AspNetCore.CookiePolicy;
+using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.AspNetCore.HttpOverrides;
 
 namespace WikiNatin.Web.Infrastructure;
 
 // The address people type in their browser, such as https://wiki.example.com (PUBLIC_ADDRESS in .env). The proxy in
-// front of the app does the HTTPS, so the app itself only sees HTTP and has to be told.
+// front of the app does the HTTPS, so the app itself only sees HTTP and has to be told. IIS is the exception (BehindProxy).
 public static class PublicAddress
 {
     private const string Setting = "PublicAddress";
@@ -16,13 +17,20 @@ public static class PublicAddress
         var address = Read(app.Configuration);
         if (address is not null)
         {
-            app.UseForwardedHeaders(ReadVisitor());
+            if (app.Configuration.GetValue("BehindProxy", defaultValue: true))
+            {
+                app.UseForwardedHeaders(ReadVisitor());
+            }
+            else
+            {
+                app.UseHttps(address);
+            }
 
             // Always this address, whatever the request says, so nobody can make the app write links to another site.
             app.Use((context, next) =>
             {
                 context.Request.Scheme = address.Scheme;
-                context.Request.Host = HostString.FromUriComponent(address);
+                context.Request.Host = new HostString(address.Authority);
                 context.Response.Headers.StrictTransportSecurity = OneYear;
                 return next(context);
             });
@@ -41,6 +49,24 @@ public static class PublicAddress
         });
         return app;
     }
+
+    // Without a proxy, as in IIS, the app sees the HTTPS itself. It then sends http:// on, which a proxy does otherwise. It
+    // also believes nobody about who the visitor is: anyone could make that up, to keep trying passwords.
+    private static void UseHttps(this WebApplication app, Uri address) => app.Use((context, next) =>
+    {
+        if (context.Request.IsHttps)
+        {
+            return next(context);
+        }
+
+        var request = context.Request;
+        context.Response.Redirect(
+            UriHelper.BuildAbsolute(
+                address.Scheme, new HostString(address.Authority), request.PathBase, request.Path, request.QueryString),
+            permanent: false,
+            preserveMethod: true);
+        return Task.CompletedTask;
+    });
 
     // The proxy also says who the visitor is, to count sign-in tries (AddressLimit.cs). Only the last address counts:
     // the proxy wrote that one, and anything before it can be made up. Only from this machine or its private network.

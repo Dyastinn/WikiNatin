@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Http.Features;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Options;
 
 namespace WikiNatin.Web.Features.Files;
@@ -13,12 +12,9 @@ public static class FileServices
     {
         services.AddOptions<FileSettings>().BindConfiguration("Files").ValidateDataAnnotations().ValidateOnStart();
 
-        // Bigger requests are cut off while they arrive, before anything is kept.
+        // For the whole request, see UseUploadLimit.
         services.AddOptions<FormOptions>().Configure<IOptions<FileSettings>>((form, files) =>
             form.MultipartBodyLengthLimit = files.Value.MaxMegabytes * FileSize.Megabyte + FormBytes);
-        services.AddOptions<KestrelServerOptions>().Configure<IOptions<FileSettings>>((server, files) =>
-            server.Limits.MaxRequestBodySize = Math.Max(
-                server.Limits.MaxRequestBodySize ?? 0, files.Value.MaxMegabytes * FileSize.Megabyte + FormBytes));
 
         return services
             .AddSingleton<FileStore>()
@@ -37,5 +33,23 @@ public static class FileServices
             .AddScoped<SaveUploadLimitsHandler>()
             .AddScoped<DeleteUnusedFilesHandler>()
             .AddHostedService<FileCleanUpWorker>();
+    }
+
+    // Bigger requests are cut off while they arrive, before anything is kept. Set on each request, because that is the same
+    // for every web server. The limit that the server has by itself stays when it is higher.
+    public static WebApplication UseUploadLimit(this WebApplication app)
+    {
+        var limit = app.Services.GetRequiredService<IOptions<FileSettings>>().Value.MaxMegabytes * FileSize.Megabyte + FormBytes;
+        app.Use((context, next) =>
+        {
+            var request = context.Features.Get<IHttpMaxRequestBodySizeFeature>();
+            if (request is { IsReadOnly: false } && request.MaxRequestBodySize < limit)
+            {
+                request.MaxRequestBodySize = limit;
+            }
+
+            return next(context);
+        });
+        return app;
     }
 }

@@ -91,6 +91,39 @@ public class PublicAddressTests(PostgresFixture postgres) : IClassFixture<Postgr
         Assert.Equal(HttpStatusCode.TooManyRequests, last);
     }
 
+    // In IIS, which does the HTTPS itself. The address of the test is in the network of the office, like a colleague's.
+    [Fact]
+    public async Task Without_a_proxy_nobody_can_choose_their_address()
+    {
+        await using var app = await postgres.StartAppAsync(publicAddress: Address, isBehindProxy: false);
+        var client = app.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new(Address) });
+        client.DefaultRequestHeaders.Remove("Cookie");
+        HttpStatusCode last = default;
+
+        for (var attempt = 1; attempt <= 21; attempt++)
+        {
+            client.DefaultRequestHeaders.Remove("X-Forwarded-For");
+            client.DefaultRequestHeaders.Add("X-Forwarded-For", $"203.0.113.{attempt}");
+            last = (await client.SubmitFormAsync("/signin", ("Form.Email", "nobody@example.com"), ("Form.Password", "wrong"))).StatusCode;
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, last);
+    }
+
+    [Theory]
+    [InlineData("/pages/5?q=a%20b", $"{Address}/pages/5?q=a%20b")]
+    [InlineData("//evil.example.org/x", $"{Address}//evil.example.org/x")]
+    public async Task Without_a_proxy_http_goes_to_the_https_address(string path, string expected)
+    {
+        await using var app = await postgres.StartAppAsync(publicAddress: Address, isBehindProxy: false);
+        var client = app.CreateSignedOutClient(followsRedirects: false);
+
+        var response = await client.GetAsync($"http://evil.example.org{path}");
+
+        Assert.Equal(HttpStatusCode.TemporaryRedirect, response.StatusCode);
+        Assert.Equal(expected, response.Headers.Location!.OriginalString);
+    }
+
     [Theory]
     [InlineData("http://wiki.example.com")]
     [InlineData("wiki.example.com")]

@@ -1,6 +1,9 @@
 # Installs WikiNatin on this computer with the commands of docs/install-on-windows.md itself, so the guide can't go out of
 # date. ONLY FOR A COMPUTER TO THROW AWAY, such as in CI: it installs services and doesn't clean up. .NET 10 and Postgres
 # are already there. PGPASSWORD is the password of the Postgres user "postgres".
+#   tests/install-on-windows-test.ps1          as a service
+#   tests/install-on-windows-test.ps1 -iis     in IIS
+param([switch] $iis)
 $ErrorActionPreference = 'Stop'
 if (-not $env:CI) { throw 'This changes the computer it runs on. It is only for CI.' }
 
@@ -9,6 +12,7 @@ $packages = Join-Path $env:TEMP 'wikinatin-package'
 $wiki = 'http://localhost:8090'
 $data = 'C:\ProgramData\WikiNatin'
 $cookies = Join-Path $env:TEMP 'wikinatin-cookies.txt'
+$account = if ($iis) { 'IIS APPPOOL\WikiNatin' } else { 'NT SERVICE\WikiNatin' }
 $guide = Get-Content (Join-Path $repo 'docs\install-on-windows.md') -Encoding UTF8
 
 function Step([string] $text) { Write-Host "== $text" }
@@ -17,13 +21,14 @@ function Step([string] $text) { Write-Host "== $text" }
 function Assert-Worked([string] $what) { if ($LASTEXITCODE -ne 0) { throw "FAILED: $what" } }
 function Assert([bool] $isTrue, [string] $what) { if (-not $isTrue) { throw "FAILED: $what" } }
 
-# The blocks with commands in one step of the guide. They download the package that was made here, not the last release.
+# The blocks with commands in one step of the guide, without those for the other way to run it. They download the package that was made here, not the last release.
 function Get-Commands([int] $number) {
     $inStep = $false
     $block = $null
     foreach ($line in $guide) {
         if ($line.StartsWith('## ')) { $inStep = $line.StartsWith("## $number. ") }
-        elseif ($inStep -and $line -eq '```powershell') { $block = @() }
+        if ($line.StartsWith('#')) { $isOther = $line -eq $(if ($iis) { '### As a service' } else { '### In IIS' }) }
+        elseif ($inStep -and -not $isOther -and $line -eq '```powershell') { $block = @() }
         elseif ($line -eq '```' -and $null -ne $block) { , $block; $block = $null }
         elseif ($null -ne $block) { $block += $line -replace 'https://github\.com/\S*/', "file:///$($packages.Replace('\', '/'))/" }
     }
@@ -42,7 +47,10 @@ function Wait-Wiki([string] $address, [string] $what) {
         if ((& curl.exe -sk "$address/health") -eq 'Healthy') { $global:LASTEXITCODE = 0; return }
         Start-Sleep 1
     }
-    Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2 } -MaxEvents 10 -ErrorAction SilentlyContinue | Format-List TimeCreated, ProviderName, Message | Out-Host
+    & curl.exe -ski "$address/health" | Select-Object -First 30 | Out-Host
+    if ($iis) { Get-ChildItem IIS:\AppPools, IIS:\Sites | Format-Table Name, State -AutoSize | Out-Host }
+    Get-WinEvent -FilterHashtable @{ LogName = 'Application', 'System'; Level = 1, 2, 3; StartTime = (Get-Date).AddMinutes(-15) } -MaxEvents 40 -ErrorAction SilentlyContinue |
+        Where-Object ProviderName -NotLike '*Security-SPP' | Select-Object -First 10 | Format-List TimeCreated, ProviderName, Message | Out-Host
     throw "FAILED: $what"
 }
 function Open-Page([string] $address) {
@@ -67,11 +75,28 @@ Step 'Make the package'
 New-Item $packages -ItemType Directory -Force | Out-Null
 & (Join-Path $repo 'windows\package.ps1') $packages | Select-Object -Last 1
 
+if ($iis) {
+    Step 'Turn on IIS by the guide'
+    foreach ($block in Get-Commands 2) { Invoke-Commands $block }
+    $bundle = Join-Path $env:TEMP 'hosting-bundle.exe'
+    & curl.exe -sSfLo $bundle 'https://aka.ms/dotnet/10.0/dotnet-hosting-win.exe'
+    Assert-Worked 'downloading the Hosting Bundle'
+    $setup = Start-Process $bundle '/install', '/quiet', '/norestart' -Wait -PassThru
+    Assert ($setup.ExitCode -in 0, 3010) "installing the Hosting Bundle ($($setup.ExitCode))"
+    # Another site of the company, which has to keep working.
+    Import-Module WebAdministration
+    Set-Content 'C:\inetpub\wwwroot\other.txt' 'The other site'
+    Start-Service W3SVC
+    if ((Get-WebsiteState 'Default Web Site').Value -ne 'Started') { Start-Website 'Default Web Site' }
+}
+function Assert-OtherSite { Assert (-not $iis -or ((& curl.exe -s http://127.0.0.1/other.txt) -eq 'The other site')) 'the other site in IIS is away' }
+
 Step 'Install by the guide'
 # As if another user made the folder first, to keep rights to it.
 New-Item $data -ItemType Directory | Out-Null
 & icacls.exe $data /grant '*S-1-5-32-545:(OI)(CI)F' | Out-Null
-Invoke-Commands (Get-Commands 3)
+foreach ($block in Get-Commands 3) { Invoke-Commands $block }
+Assert-OtherSite
 $env:PGPASSWORD = '' # From here on, it needs only its own settings.
 Wait-Wiki $wiki 'it does not start'
 $token = Get-Token "$wiki/setup"
@@ -97,21 +122,43 @@ Assert-Worked 'saving a page'
 Assert ((Open-Page "$wiki/files/1") -eq 'The plan') 'the file was not saved'
 
 Step 'Give it only the rights it needs'
-Assert ((Get-CimInstance Win32_Service -Filter "Name='WikiNatin'").StartName -eq 'NT SERVICE\WikiNatin') "it doesn't run as its own user"
-Assert (-not (Get-NetTCPConnection -LocalPort 8090 -State Listen | Where-Object LocalAddress -NE '127.0.0.1')) 'it is open to other computers'
+if ($iis) {
+    $owners = Get-CimInstance Win32_Process -Filter "Name='w3wp.exe'" | Where-Object CommandLine -Like '*"WikiNatin"*' | Invoke-CimMethod -MethodName GetOwner
+    Assert (@($owners).Count -eq 1 -and $owners.User -eq 'WikiNatin' -and $owners.Domain -eq 'IIS APPPOOL') "it doesn't run once, as its own user"
+}
+else { Assert ((Get-CimInstance Win32_Service -Filter "Name='WikiNatin'").StartName -eq $account) "it doesn't run as its own user" }
+# IIS listens for everyone, and then refuses who comes in through another address.
+$address = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -NE '127.0.0.1' | Select-Object -First 1).IPAddress
+$answer = (& curl.exe -s -m 10 -H 'Host: localhost:8090' "http://${address}:8090/health") -join "`n"
+Assert ($answer -ne 'Healthy') 'it is open to other computers'
 foreach ($path in $data, "$data\wikinatin.ini", "$data\files", "$data\backups") {
-    $others = (Get-Acl $path).Access.IdentityReference.Value | Where-Object { $_ -notin 'NT AUTHORITY\SYSTEM', 'BUILTIN\Administrators', 'NT SERVICE\WikiNatin' }
+    $others = (Get-Acl $path).Access.IdentityReference.Value | Where-Object { $_ -notin 'NT AUTHORITY\SYSTEM', 'BUILTIN\Administrators', $account }
     Assert (-not $others) "$path is open to $others"
 }
-Assert ('NT SERVICE\WikiNatin' -notin (Get-Acl "$data\backups").Access.IdentityReference.Value) 'the service can read the backups'
+Assert ($account -notin (Get-Acl "$data\backups").Access.IdentityReference.Value) 'the service can read the backups'
 
-foreach ($path in 'C:\Program Files\WikiNatin\WikiNatin.Web.exe', 'C:\Program Files\WikiNatin\windows\wikinatin.ps1') {
+foreach ($path in 'C:\Program Files\WikiNatin\WikiNatin.Web.exe', 'C:\Program Files\WikiNatin\web.config', 'C:\Program Files\WikiNatin\windows\wikinatin.ps1') {
     $writers = (Get-Acl $path).Access | Where-Object { "$($_.FileSystemRights)" -match 'Write|Modify|FullControl' } | ForEach-Object { $_.IdentityReference.Value }
     Assert (-not ($writers | Where-Object { $_ -notin 'NT AUTHORITY\SYSTEM', 'BUILTIN\Administrators', 'NT SERVICE\TrustedInstaller' })) "others can change $path"
 }
 
 Step 'Search in every language'
 Assert ((Invoke-Sql "SELECT show_trgm(chr(241) || chr(241)) <> '{}'") -eq 't') 'words with other letters than a to z are not compared'
+
+Step 'Answer like everywhere else'
+$token = Get-Token "$wiki/spaces/new"
+& curl.exe -sS --fail -L -b $cookies -c $cookies -o NUL "$wiki/spaces/new" --form-string "__RequestVerificationToken=$token" --form-string 'Form.Name=Bin'
+Assert-Worked 'creating a space named Bin'
+Assert ((Open-Page "$wiki/spaces/2/bin") -match '>Bin</h1>') 'IIS hides a page with a name of its own'
+$missing = (& curl.exe -sS -i -b $cookies "$wiki/pages/999") -join "`n"
+Assert ($missing -match '^HTTP/1.1 404' -and $missing -match 'stylesheet') 'a missing page does not show our own page'
+Assert ($missing -notmatch '(?m)^(Server|X-Powered-By):') 'it says which server it is'
+# More than the 30 MB that a server allows by itself. The app's own limit is 100 MB.
+$big = Join-Path $env:TEMP 'big.txt'
+[IO.File]::WriteAllBytes($big, (New-Object byte[] (40MB)))
+$token = Get-Token "$wiki/pages/new/1"
+$status = & curl.exe -sS -b $cookies -c $cookies -o NUL -w '%{http_code}' "$wiki/files/add?space=1" --form-string "__RequestVerificationToken=$token" -F "Upload=@$big"
+Assert ($status -notin '413', '404', '500', '000') "a file of 40 MB gets $status from the server"
 
 Step 'Back up and restore'
 foreach ($block in Get-Commands 7) { Invoke-Commands $block }
@@ -124,13 +171,13 @@ Assert (@(Get-ChildItem "$data\backups\wikinatin-*.tar").Count -eq 2) 'the daily
 Invoke-Sql "UPDATE users SET name = 'Someone else'"
 .\wikinatin restore $backup --replace
 Assert ($LASTEXITCODE -ne 0) 'it restored while the wiki was running'
-Stop-Service WikiNatin
+Invoke-Commands '.\wikinatin stop'
 Get-ChildItem "$data\files" | Remove-Item -Recurse
 .\wikinatin restore $backup
 Assert ($LASTEXITCODE -ne 0) 'it replaced a wiki without --replace'
 .\wikinatin restore $backup --replace
 Assert-Worked 'restoring'
-Start-Service WikiNatin
+Invoke-Commands '.\wikinatin start'
 Wait-Wiki $wiki 'the restored wiki does not start'
 Assert ((Invoke-Sql 'SELECT name FROM users') -eq 'Ana') 'the restored wiki is different'
 Assert ((Open-Page "$wiki/files/1") -eq 'The plan') 'the restored file is missing'
@@ -150,20 +197,63 @@ Assert ("$answer" -match 'Temporary password') 'resetting a password'
 
 Step 'HTTPS by the guide'
 $blocks = Get-Commands 5
-Invoke-Commands $blocks[0]
-# IIS of this image has port 80.
-if (Get-Service W3SVC -ErrorAction SilentlyContinue) { Stop-Service W3SVC -Force }
-[IO.File]::WriteAllText('C:\Program Files\Caddy\Caddyfile', "{`n`tstorage file_system C:/ProgramData/Caddy`n}`n`nlocalhost {`n`ttls internal`n`treverse_proxy 127.0.0.1:8090`n}`n")
 Add-Content "$data\wikinatin.ini" 'PublicAddress=https://localhost'
-Invoke-Commands $blocks[1]
+if ($iis) {
+    $certificate = New-SelfSignedCertificate -DnsName localhost -CertStoreLocation Cert:\LocalMachine\My
+    Invoke-Commands $blocks[0]
+    Invoke-Commands ($blocks[1] -replace 'wiki\.example\.com', 'localhost' -replace 'THUMBPRINT', $certificate.Thumbprint)
+}
+else {
+    Invoke-Commands $blocks[0]
+    # IIS of this image has port 80.
+    if (Get-Service W3SVC -ErrorAction SilentlyContinue) { Stop-Service W3SVC -Force }
+    [IO.File]::WriteAllText('C:\Program Files\Caddy\Caddyfile', "{`n`tstorage file_system C:/ProgramData/Caddy`n}`n`nlocalhost {`n`ttls internal`n`treverse_proxy 127.0.0.1:8090`n}`n")
+    Invoke-Commands $blocks[1]
+}
 Wait-Wiki 'https://localhost' 'HTTPS does not answer'
+Assert ($iis -or (Test-Path 'C:\ProgramData\Caddy\pki\authorities\local\root.crt')) 'the root certificate is somewhere else'
 Assert ((Open-Page 'https://localhost/') -match 'type="password"') 'the sign-in page over HTTPS'
-Assert (Test-Path 'C:\ProgramData\Caddy\pki\authorities\local\root.crt') 'the root certificate is somewhere else'
+if ($iis) {
+    Assert ((& curl.exe -s -o NUL -w '%{redirect_url}' 'http://localhost/pages/1?a=b') -eq 'https://localhost/pages/1?a=b') 'http does not go on to https'
+    # Nobody can choose who they are, to keep trying passwords.
+    $tries = Join-Path $env:TEMP 'wikinatin-tries.txt'
+    foreach ($try in 1..21) {
+        $token = [regex]::Match(((& curl.exe -sSk -b $tries -c $tries https://localhost/signin) -join "`n"), '__RequestVerificationToken"[^>]* value="([^"]*)').Groups[1].Value
+        $status = & curl.exe -sSk -b $tries -c $tries -o NUL -w '%{http_code}' https://localhost/signin -H "X-Forwarded-For: 203.0.113.$try" `
+            --form-string "__RequestVerificationToken=$token" --form-string 'Form.Email=nobody@example.com' --form-string 'Form.Password=wrong'
+    }
+    Assert ($status -eq '429') "with a made-up address, try 21 gets $status"
+    & curl.exe -sk -o NUL 'https://localhost/reset-password?user=1&code=NotForTheLog'
+    & netsh.exe http flush logbuffer | Out-Null
+    $id = (Get-Website WikiNatin).id
+    $log = Get-Content "C:\inetpub\logs\LogFiles\W3SVC$id\*.log"
+    Assert (($log -match '/reset-password').Count -gt 0) 'IIS keeps no log'
+    Assert (-not ($log -match 'NotForTheLog')) 'IIS logs the code to choose a new password'
+    Assert-OtherSite
+}
 
 Step 'Start again by itself'
-Assert ((Get-Service WikiNatin).StartType -eq 'Automatic') 'it does not start after a reboot'
-Stop-Process -Name WikiNatin.Web -Force
-Wait-Wiki $wiki 'it does not start again after it stopped'
+if ($iis) {
+    # Not by asking it something, because that also starts it. Its connection to the database shows that it runs.
+    $connections = "SELECT count(*) FROM pg_stat_activity WHERE usename = 'wikinatin' AND pid <> pg_backend_pid()"
+    function Stop-Worker { Get-CimInstance Win32_Process -Filter "Name='w3wp.exe'" | Where-Object CommandLine -Like '*"WikiNatin"*' | ForEach-Object { Stop-Process $_.ProcessId -Force } }
+    $restarts = @{ 'a crash' = { Stop-Worker }; 'a restart of IIS' = { Restart-Service W3SVC -Force } }
+    foreach ($name in $restarts.Keys) {
+        & $restarts[$name]
+        Start-Sleep 5
+        foreach ($try in 1..60) { if ((Invoke-Sql $connections) -ne '0') { break }; Start-Sleep 1 }
+        Assert ((Invoke-Sql $connections) -ne '0') "it does not start by itself after $name"
+        Wait-Wiki 'https://localhost' "it does not answer after $name"
+    }
+    $pool = Get-Item IIS:\AppPools\WikiNatin
+    Assert ($pool.autoStart -and $pool.startMode -eq 'AlwaysRunning' -and $pool.processModel.idleTimeout -eq 0) 'the pool can sleep'
+    Assert ($pool.recycling.disallowOverlappingRotation -and $pool.recycling.periodicRestart.time -eq 0) 'the pool can run two copies'
+}
+else {
+    Assert ((Get-Service WikiNatin).StartType -eq 'Automatic') 'it does not start after a reboot'
+    Stop-Process -Name WikiNatin.Web -Force
+    Wait-Wiki $wiki 'it does not start again after it stopped'
+}
 
 $global:LASTEXITCODE = 0
 Write-Host 'Everything works.'

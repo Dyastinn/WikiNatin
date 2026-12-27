@@ -23,7 +23,8 @@ public class TestApp(
     string? publicAddress = null,
     string? scanner = null,
     int? mailPort = null,
-    ConcurrentBag<TestApp>? idle = null)
+    ConcurrentBag<TestApp>? idle = null,
+    bool isBehindProxy = true)
     : WebApplicationFactory<Program>
 {
     private const string Unreachable = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none";
@@ -84,6 +85,7 @@ public class TestApp(
         builder.ConfigureLogging(logging => logging.AddProvider(new ErrorCollector(Errors)));
         builder.UseSetting("ConnectionStrings:Database", database ?? Unreachable);
         builder.UseSetting("PublicAddress", publicAddress);
+        builder.UseSetting("BehindProxy", $"{isBehindProxy}");
         builder.UseSetting("Files:Folder", FilesFolder);
         builder.UseSetting("Files:MaxMegabytes", "2");
         builder.UseSetting("Files:ScannerAddress", scanner);

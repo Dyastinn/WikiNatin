@@ -12,7 +12,7 @@ Every feature with logic ships with its tests in the same step. The goal is to c
 | Page | WikiNatin.IntegrationTests | A real request through the app: status code, HTML, headers, redirects, saved data | `WebApplicationFactory`, plus Testcontainers once a page needs data |
 | Install | `tests/install-test.sh` | Installing, HTTPS, the virus scan, upgrading from the newest release, backing up and restoring, with real containers. Takes about four minutes and has its own job in CI. To upgrade from another version, put its tag or commit after it | bash, Docker Compose |
 | Install without Docker | `tests/install-without-docker-test.sh` | The commands of the guide itself, on a clean Ubuntu 24.04, or 26.04 with that after it. Takes about two minutes. 26.04 needs a computer with cgroup v2, as CI has | bash, systemd in a container |
-| Install on Windows | `tests/install-on-windows-test.ps1` | The commands of the guide itself, on Windows Server. Only in CI, because it changes the computer it runs on | PowerShell |
+| Install on Windows | `tests/install-on-windows-test.ps1` | The commands of the guide itself, on Windows Server: as a service, and in IIS with `-iis`. Only in CI, because it changes the computer it runs on | PowerShell |
 | Manual | A browser | What needs a real browser: typing in Tiptap, paste and drop, keyboard use, looks | A person |
 
 Pick the cheapest kind that can catch the bug. Never use EF Core's in-memory provider or SQLite in place of Postgres: they behave differently, so a passing test proves little.

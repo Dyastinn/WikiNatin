@@ -4,7 +4,7 @@ WikiNatin is a modular monolith with vertical slices: one app, with its code gro
 
 One app, one copy of it, one Postgres database (D21, D22). Losing what the app keeps in memory must be harmless.
 
-The install is one app container plus Postgres and the backup (daily when `DAILY_BACKUP=on`), Caddy when HTTPS is on (D18), and ClamAV when uploads are scanned. Without Docker, it installs as a service on Ubuntu Server and Windows Server (D20).
+The install is one app container plus Postgres and the backup (daily when `DAILY_BACKUP=on`), Caddy when HTTPS is on (D18), and ClamAV when uploads are scanned. Without Docker, it installs as a service on Ubuntu Server and Windows Server, or in IIS (D20).
 
 ## Project layout
 

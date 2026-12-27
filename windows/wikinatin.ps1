@@ -7,12 +7,14 @@ $program = Join-Path $app 'WikiNatin.Web.exe'
 $data = Join-Path $env:ProgramData 'WikiNatin'
 $settings = Join-Path $data 'wikinatin.ini'
 $service = 'WikiNatin'
-$account = "NT SERVICE\$service"
+$site = 'WikiNatin' # The name in IIS, of the site and of its application pool.
 $task = 'WikiNatin backup'
 
 $usage = @'
 Use, as administrator:
-  .\wikinatin install
+  .\wikinatin install        as a Windows service
+  .\wikinatin install iis    as a site in IIS
+  .\wikinatin start|stop|restart
   .\wikinatin backup
   .\wikinatin daily-backup on|off
   .\wikinatin restore <file in the backups folder> [--replace]
@@ -54,12 +56,12 @@ function Use-Database {
     $env:PGPASSWORD = $parts['Password']
 }
 
-# Only for administrators and Windows itself, and with the second one also for the service.
-function Protect-Item([string] $path, [string] $right) {
+# Only for administrators and Windows itself, and with the last two also for the user that runs the wiki.
+function Protect-Item([string] $path, [string] $account, [string] $right) {
     $inherit = if (Test-Path $path -PathType Container) { '(OI)(CI)' } else { '' }
     # The numbers are the same in every language: SYSTEM and Administrators.
     $arguments = @($path, '/inheritance:r', '/grant:r', "*S-1-5-18:${inherit}F", "*S-1-5-32-544:${inherit}F")
-    if ($right) { $arguments += "${account}:${inherit}$right" }
+    if ($account) { $arguments += "${account}:${inherit}$right" }
     Invoke-Program 'icacls.exe' ($arguments + '/q') | Out-Null
 }
 
@@ -76,9 +78,89 @@ function New-Database([string] $name) {
         "CREATE DATABASE $name OWNER wikinatin TEMPLATE template0 ENCODING 'UTF8' LOCALE 'en-US' LOCALE_PROVIDER icu ICU_LOCALE 'en-US'")
 }
 
-function Install-Wiki {
-    if (Get-Service $service -ErrorAction SilentlyContinue) { throw 'WikiNatin is already installed. To upgrade, see docs/install-on-windows.md.' }
+# True when the wiki is a site in IIS, and false when it is a service.
+function Test-Iis {
+    if (Get-Service $service -ErrorAction SilentlyContinue) { return $false }
+    if (-not (Get-Module WebAdministration -ListAvailable)) { return $false }
+    Import-Module WebAdministration
+    Test-Path "IIS:\AppPools\$site"
+}
+
+function Test-Running {
+    if (Test-Iis) { (Get-WebAppPoolState $site).Value -ne 'Stopped' } else { (Get-Service $service).Status -ne 'Stopped' }
+}
+
+function Start-Wiki {
+    if (Test-Iis) { if (-not (Test-Running)) { Start-WebAppPool $site } } else { Start-Service $service }
+}
+
+function Stop-Wiki {
+    if (-not (Test-Iis)) { Stop-Service $service; return }
+    if (Test-Running) { Stop-WebAppPool $site }
+    # IIS doesn't wait for it by itself, and until then its files are in use.
+    foreach ($try in 1..120) {
+        if (-not (Test-Running)) { return }
+        Start-Sleep 1
+    }
+    throw 'IIS did not stop the wiki in 2 minutes.'
+}
+
+function Install-Service {
+    New-Service $service -BinaryPathName "`"$program`" --SettingsFile=`"$settings`"" -DisplayName 'WikiNatin' `
+        -Description 'The wiki of your team.' -StartupType Automatic | Out-Null
+    Invoke-Program 'sc.exe' @('config', $service, 'obj=', "NT SERVICE\$service") | Out-Null
+    Invoke-Program 'sc.exe' @('failure', $service, 'reset=', '86400', 'actions=', 'restart/5000') | Out-Null
+    # For its errors. The service itself may not add this.
+    if (-not [Diagnostics.EventLog]::SourceExists('WikiNatin.Web')) { New-EventLog -LogName Application -Source 'WikiNatin.Web' }
+}
+
+function Assert-Iis {
+    if (-not (Get-Module WebAdministration -ListAvailable) -or -not (Test-Path "$env:SystemRoot\System32\inetsrv\warmup.dll")) {
+        throw 'IIS or its Application Initialization is not installed. See step 2 of docs/install-on-windows.md.'
+    }
+    if (-not (Test-Path "$env:ProgramFiles\IIS\Asp.Net Core Module\V2\aspnetcorev2.dll")) {
+        throw 'The ASP.NET Core 10 Hosting Bundle is not installed, or it was installed before IIS. Install it (again).'
+    }
+    Import-Module WebAdministration
+    if (Test-Path "IIS:\Sites\$site") { throw "IIS already has a site named $site." }
+}
+
+# The settings that make IIS run the wiki all the time, because it also works when nobody has it open, and never twice.
+function Install-Pool {
+    $pool = "IIS:\AppPools\$site"
+    New-WebAppPool $site | Out-Null
+    Set-ItemProperty $pool managedRuntimeVersion ''
+    Set-ItemProperty $pool startMode AlwaysRunning
+    Set-ItemProperty $pool processModel.idleTimeout ([TimeSpan]::Zero)
+    Set-ItemProperty $pool recycling.periodicRestart.time ([TimeSpan]::Zero)
+    Set-ItemProperty $pool recycling.disallowOverlappingRotation $true
+    Add-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Name '.' -Value @{ name = 'SettingsFile'; value = $settings } `
+        -Filter "system.applicationHost/applicationPools/add[@name='$site']/environmentVariables"
+    # Windows knows the user of a new pool only after a moment.
+    foreach ($try in 1..30) {
+        try { (New-Object Security.Principal.NTAccount "IIS AppPool\$site").Translate([Security.Principal.SecurityIdentifier]) | Out-Null; return }
+        catch { Start-Sleep 1 }
+    }
+    throw 'IIS did not make the user of the application pool.'
+}
+
+function Install-Site {
+    # Without an id, this fails on a server that has no site yet.
+    $id = 1 + (Get-ChildItem IIS:\Sites | Measure-Object id -Maximum).Maximum
+    New-Website $site -Id $id -PhysicalPath $app -ApplicationPool $site -IPAddress 127.0.0.1 -Port 8090 | Out-Null
+    New-WebBinding $site -Protocol http -IPAddress '[::1]' -Port 8090 # Most programs try this one first for "localhost".
+    Set-ItemProperty "IIS:\Sites\$site" applicationDefaults.preloadEnabled $true
+    # Not what is after the ? of an address: words people search for, and the codes to choose a new password.
+    Set-ItemProperty "IIS:\Sites\$site" logFile.logExtFileFlags `
+        'Date,Time,ClientIP,ServerIP,ServerPort,Method,UriStem,HttpStatus,HttpSubStatus,Win32Status,TimeTaken,UserAgent'
+}
+
+function Install-Wiki([string] $kind) {
+    if ($kind -and $kind -ne 'iis') { throw $usage }
+    $usesIis = $kind -eq 'iis'
+    if ((Get-Service $service -ErrorAction SilentlyContinue) -or (Test-Iis)) { throw 'WikiNatin is already installed. To upgrade, see docs/install-on-windows.md.' }
     if (-not ((& dotnet --list-runtimes) -match '^Microsoft\.AspNetCore\.App 10\.')) { throw 'The ASP.NET Core 10 Runtime is not installed. Install it first.' }
+    if ($usesIis) { Assert-Iis }
     $psql = Get-Postgres 'psql'
 
     $env:PGHOST = 'localhost'
@@ -88,27 +170,24 @@ function Install-Wiki {
         $env:PGPASSWORD = (New-Object Net.NetworkCredential('', $typed)).Password
     }
 
-    # First Windows, then the database. The service exists before the rights, because Windows makes its user with it.
-    New-Service $service -BinaryPathName "`"$program`" --SettingsFile=`"$settings`"" -DisplayName 'WikiNatin' `
-        -Description 'The wiki of your team.' -StartupType Automatic | Out-Null
+    # First Windows, then the database. The service or pool exists before the rights, because Windows makes its user with it.
     try {
-        Invoke-Program 'sc.exe' @('config', $service, 'obj=', $account) | Out-Null
-        Invoke-Program 'sc.exe' @('failure', $service, 'reset=', '86400', 'actions=', 'restart/5000') | Out-Null
-        # For its errors. The service itself may not add this.
-        if (-not [Diagnostics.EventLog]::SourceExists('WikiNatin.Web')) { New-EventLog -LogName Application -Source 'WikiNatin.Web' }
+        if ($usesIis) { Install-Pool } else { Install-Service }
+        $account = if ($usesIis) { "IIS AppPool\$site" } else { "NT SERVICE\$service" }
 
         New-Item $data -ItemType Directory -Force | Out-Null
         # Every user of Windows can make this folder first, and would keep rights to it.
         Invoke-Program 'icacls.exe' @($data, '/setowner', '*S-1-5-32-544', '/t', '/q') | Out-Null
         Invoke-Program 'icacls.exe' @($data, '/reset', '/t', '/q') | Out-Null
-        Protect-Item $data 'RX'
+        Protect-Item $data $account 'RX'
         New-Item (Join-Path $data 'files'), (Join-Path $data 'backups') -ItemType Directory -Force | Out-Null
-        Protect-Item (Join-Path $data 'files') 'M'
+        Protect-Item (Join-Path $data 'files') $account 'M'
         Protect-Item (Join-Path $data 'backups')
 
         $password = New-Password
         $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'wikinatin.ini'))
         $text = $text.Replace(';Password=', ";Password=$password").Replace('C:\ProgramData\WikiNatin', $data)
+        if ($usesIis) { $text = $text.Replace('; BehindProxy=false', 'BehindProxy=false') }
         [IO.File]::WriteAllText($settings, $text)
 
         # Through the input, so the password is not in a command others can see.
@@ -117,13 +196,14 @@ function Install-Wiki {
         "DROP ROLE IF EXISTS wikinatin; CREATE ROLE wikinatin LOGIN CREATEDB PASSWORD '$password';" | & $psql -X -q -w -v ON_ERROR_STOP=1 -d postgres
         if ($LASTEXITCODE -ne 0) { throw 'Postgres did not make the user. The line above says why.' }
         New-Database 'wikinatin'
+        if ($usesIis) { Install-Site }
     }
     catch {
-        & sc.exe delete $service | Out-Null
+        if ($usesIis) { if (Test-Path "IIS:\AppPools\$site") { Remove-WebAppPool $site } } else { & sc.exe delete $service | Out-Null }
         throw
     }
 
-    Start-Service $service
+    Start-Wiki
     Write-Host 'Installed. Now open http://localhost:8090 on this server and create the Admin.'
 }
 
@@ -174,7 +254,7 @@ function Restore-Wiki([string] $name, [bool] $replaces) {
         throw "The file has to be in $folder. These are there: $((Get-ChildItem $folder -File -Filter '*.tar').Name -join ', ')"
     }
     # It would keep working with the old database, and save files in between.
-    if ((Get-Service $service).Status -ne 'Stopped') { throw 'The wiki is running. Stop it first: Stop-Service WikiNatin' }
+    if (Test-Running) { throw 'The wiki is running. Stop it first: .\wikinatin stop' }
 
     Use-Database
     $psql = Get-Postgres 'psql'
@@ -207,7 +287,7 @@ function Restore-Wiki([string] $name, [bool] $replaces) {
         Remove-Item $work -Recurse -Force
     }
 
-    Write-Host "Restored $(Split-Path $backup -Leaf). Now start the wiki: Start-Service WikiNatin"
+    Write-Host "Restored $(Split-Path $backup -Leaf). Now start the wiki: .\wikinatin start"
 }
 
 function Set-DailyBackup([string] $value) {
@@ -237,7 +317,10 @@ try {
     if (-not $user.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw "Open PowerShell with ""Run as administrator"".`n$usage" }
 
     switch ($args[0]) {
-        'install' { Install-Wiki }
+        'install' { Install-Wiki $args[1] }
+        'start' { Start-Wiki }
+        'stop' { Stop-Wiki }
+        'restart' { Stop-Wiki; Start-Wiki }
         'backup' { Backup-Wiki }
         'daily-backup' { Set-DailyBackup $args[1] }
         'restore' { Restore-Wiki $args[1] ($args[2] -eq '--replace') }

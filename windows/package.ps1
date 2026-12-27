@@ -13,6 +13,8 @@ try {
     Remove-Item (Join-Path $folder 'appsettings.Development.json'), (Join-Path $folder '*.pdb')
     New-Item (Join-Path $folder 'windows') -ItemType Directory | Out-Null
     Copy-Item (Join-Path $repo 'LICENSE') $folder
+    # Instead of the one that .NET makes.
+    Copy-Item (Join-Path $PSScriptRoot 'web.config') $folder -Force
     foreach ($name in 'wikinatin.cmd', 'wikinatin.ps1', 'wikinatin.ini') { Copy-Item (Join-Path $PSScriptRoot $name) (Join-Path $folder 'windows') }
     Compress-Archive $folder (Join-Path $output 'wikinatin-windows.zip') -Force
 }

@@ -81,6 +81,9 @@ jobs:
   # Installs on Windows Server without Docker, with the commands of the guide.
   install-on-windows:
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        kind: ["", "-iis"] # As a service, and in IIS.
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,7 +92,7 @@ jobs:
           global-json-file: global.json
       # The Postgres of this image, with the password it comes with.
       - run: Get-Service postgresql-x64-* | Set-Service -StartupType Automatic -PassThru | Start-Service
-      - run: tests/install-on-windows-test.ps1
+      - run: tests/install-on-windows-test.ps1 ${{ matrix.kind }}
         shell: powershell
         env:
           PGPASSWORD: root

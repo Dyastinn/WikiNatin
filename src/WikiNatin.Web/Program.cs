@@ -95,6 +95,7 @@ if (ServerCommands.IsCommand(args))
 app.UseFailedPage();
 app.UseSecurityHeaders();
 app.UsePublicAddress();
+app.UseUploadLimit();
 app.UseStatusPages();
 app.UseStaticFiles(new StaticFileOptions
 {

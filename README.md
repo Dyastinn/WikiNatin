@@ -35,7 +35,7 @@ Port 8090 in use? Make a file `.env` with `WIKINATIN_PORT=127.0.0.1:9000` in it,
 
 Follow [docs/install.md](docs/install.md). It covers HTTPS, which is built in, backups and upgrades, and what to do when something is wrong.
 
-Docker not allowed? It also installs without it, on [Ubuntu Server](docs/install-without-docker.md) and [Windows Server](docs/install-on-windows.md).
+Docker not allowed? It also installs without it, on [Ubuntu Server](docs/install-without-docker.md) and [Windows Server](docs/install-on-windows.md), there also in IIS.
 
 ## Develop
 
