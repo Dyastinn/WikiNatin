@@ -44,7 +44,7 @@ else
         {
             <section>
                 <h2>@Text["Pages.Drafts"]</h2>
-                <partial name="Pages/Draft/_DraftList" model="Model.Drafts.Items" />
+                <partial name="Pages/Shared/Partials/_DraftList" model="Model.Drafts.Items" />
                 <partial name="Components/_Pager" model='new Pager(Model.Drafts.Page, Model.Drafts.HasMore, null, "d")' />
             </section>
         }

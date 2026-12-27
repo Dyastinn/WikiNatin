@@ -1,29 +1,11 @@
 using System.Reflection;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Razor.Hosting;
-using WikiNatin.Data;
 
-namespace WikiNatin.Tests;
+namespace WikiNatin.Tests.Architecture;
 
-public class ArchitectureTests
+// The shape of classes and pages ("Slices and CQRS" in docs/design/architecture.md).
+public class ClassTests
 {
-    [Fact]
-    public void Pages_use_handlers_and_never_the_database_directly()
-    {
-        var pages = typeof(Program).Assembly.GetTypes()
-            .Where(type => type.IsSubclassOf(typeof(PageModel)))
-            .ToList();
-
-        var pagesWithDatabase = pages
-            .Where(page => page.GetConstructors()
-                .SelectMany(constructor => constructor.GetParameters())
-                .Any(parameter => parameter.ParameterType == typeof(WikiDbContext)))
-            .Select(page => page.FullName);
-
-        Assert.NotEmpty(pages);
-        Assert.Empty(pagesWithDatabase);
-    }
-
     [Fact]
     public void A_feature_only_gets_handlers_of_other_features()
     {

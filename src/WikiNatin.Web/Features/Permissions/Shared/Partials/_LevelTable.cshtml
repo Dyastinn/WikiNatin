@@ -30,8 +30,7 @@
                 </th>
                 @foreach (var level in levels)
                 {
-                    <td><label class="level"><input type="radio" name="@field" value="@level" checked="@(level == row.Level)"
-                        aria-label="@row.Name: @Text[$"Permissions.{level}"]"></label></td>
+                    <td><label class="level"><input type="radio" name="@field" value="@level" checked="@(level == row.Level)" aria-label="@row.Name: @Text[$"Permissions.{level}"]"></label></td>
                 }
             </tr>
         }

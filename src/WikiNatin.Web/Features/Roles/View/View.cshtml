@@ -39,12 +39,10 @@
             <fieldset class="checks">
                 <legend>@Text["Roles.CanAlso"]</legend>
                 <div>
-                    <label class="check"><input type="checkbox" name="CanCreateSpaces" value="true"
-                        checked="@Model.Details.CanCreateSpaces">@Text["Roles.CreateSpaces"]</label>
+                    <label class="check"><input type="checkbox" name="CanCreateSpaces" value="true" checked="@Model.Details.CanCreateSpaces">@Text["Roles.CreateSpaces"]</label>
                 </div>
                 <div>
-                    <label class="check"><input type="checkbox" name="CanManageUsers" value="true"
-                        checked="@Model.Details.CanManageUsers" aria-describedby="manage-users-note">@Text["Roles.ManageUsers"]</label>
+                    <label class="check"><input type="checkbox" name="CanManageUsers" value="true" checked="@Model.Details.CanManageUsers" aria-describedby="manage-users-note">@Text["Roles.ManageUsers"]</label>
                     <p class="check-note" id="manage-users-note">@Text["Roles.ManageUsersNote"]</p>
                 </div>
             </fieldset>
