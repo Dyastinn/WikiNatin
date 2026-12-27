@@ -70,8 +70,12 @@ public class ListSearchesHandler(WikiDbContext db)
             [.. found.Items.Select(group =>
             {
                 var page = pages.GetValueOrDefault(group.Words);
-                var outcome = group.Opened > 0 ? SearchOutcome.Opened
-                    : group.Found > 0 ? SearchOutcome.NotOpened : SearchOutcome.Nothing;
+                var outcome = (group.Opened, group.Found) switch
+                {
+                    ( > 0, _) => SearchOutcome.Opened,
+                    (_, > 0) => SearchOutcome.NotOpened,
+                    _ => SearchOutcome.Nothing,
+                };
                 return new SearchSummary(group.Words, group.Times, group.LastOn, outcome, page?.Id, page?.Title);
             })],
             found.Page,

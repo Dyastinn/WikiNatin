@@ -12,7 +12,9 @@
         <span class="search-place" title="@Model.Place.SpaceName">
             <input type="hidden" name="space" value="@Model.Place.SpaceId">
             <span>@Model.Place.SpaceName</span>
-            <a asp-page="/Search/Results/Results" asp-route-q="@Model.Words" asp-route-space="" title="@Text["Search.Everywhere"]" aria-label="@Text["Search.Everywhere"]" data-leave-place="@(hasResults ? null : everywhere.Value)"><wiki-icon name="X" /></a>
+            <a asp-page="/Search/Results/Results" asp-route-q="@Model.Words" asp-route-space=""
+                title="@Text["Search.Everywhere"]" aria-label="@Text["Search.Everywhere"]"
+                data-leave-place="@(hasResults ? null : everywhere.Value)"><wiki-icon name="X" /></a>
         </span>
     }
     <input class="search-words" type="search" name="q" value="@Model.Words" maxlength="@SearchPagesHandler.MaxLength" placeholder="@everywhere" aria-label="@label">

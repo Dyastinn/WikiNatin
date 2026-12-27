@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Sections;

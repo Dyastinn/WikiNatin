@@ -45,43 +45,17 @@ public partial class SaveVariantsHandler(
     // Replaces the whole list. Searches use it right away.
     public async Task<SaveVariantsResult> HandleAsync(SaveVariantsCommand command, CancellationToken cancellationToken)
     {
-        var groups = new List<SpellingVariant>();
-        foreach (var line in (command.Text ?? "").Split(LineEnds, StringSplitOptions.RemoveEmptyEntries))
+        var (groups, problem) = Read(command.Text ?? "");
+        if (problem is not null)
         {
-            string[] words = [.. line
-                .Normalize(NormalizationForm.FormC)
-                .ToLowerInvariant()
-                .Split(Separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Distinct()];
-            if (words.Length == 0)
-            {
-                continue;
-            }
-
-            if (words.FirstOrDefault(word => !Word().IsMatch(word)) is { } wrong)
-            {
-                return new SaveVariantsResult(SaveVariantsStatus.WordNotValid, wrong);
-            }
-
-            if (words.Length is 1 or > MaxWords)
-            {
-                return new SaveVariantsResult(
-                    words.Length == 1 ? SaveVariantsStatus.OneWord : SaveVariantsStatus.TooManyWords, line.Trim());
-            }
-
-            groups.Add(new SpellingVariant { Words = words });
-        }
-
-        if (groups.Count > MaxGroups)
-        {
-            return new SaveVariantsResult(SaveVariantsStatus.TooManyGroups);
+            return problem;
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         // Two Admins who save at once wait for each other here, so the second one sees what the first one saved.
         await db.Database.ExecuteSqlAsync($"LOCK TABLE spelling_variants IN SHARE ROW EXCLUSIVE MODE", cancellationToken);
-        if ((await getVariants.HandleAsync(new GetVariantsQuery(), cancellationToken)).Version != command.Version)
+        if ((await getVariants.HandleAsync(cancellationToken)).Version != command.Version)
         {
             return new SaveVariantsResult(SaveVariantsStatus.Conflict);
         }
@@ -94,6 +68,48 @@ public partial class SaveVariantsHandler(
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("User {UserId} saved {Count} groups of spelling variants.", command.UserId, groups.Count);
         return new SaveVariantsResult(SaveVariantsStatus.Saved);
+    }
+
+    // Every line is a group of words. With a problem, the groups can't be used.
+    private static (List<SpellingVariant> Groups, SaveVariantsResult? Problem) Read(string text)
+    {
+        var groups = new List<SpellingVariant>();
+        foreach (var line in text.Split(LineEnds, StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] words = [.. line
+                .Normalize(NormalizationForm.FormC)
+                .ToLowerInvariant()
+                .Split(Separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct()];
+            if (words.Length == 0)
+            {
+                continue;
+            }
+
+            if (FindProblem(line, words) is { } problem)
+            {
+                return ([], problem);
+            }
+
+            groups.Add(new SpellingVariant { Words = words });
+        }
+
+        return groups.Count > MaxGroups ? ([], new SaveVariantsResult(SaveVariantsStatus.TooManyGroups)) : (groups, null);
+    }
+
+    private static SaveVariantsResult? FindProblem(string line, string[] words)
+    {
+        if (words.FirstOrDefault(word => !Word().IsMatch(word)) is { } wrong)
+        {
+            return new SaveVariantsResult(SaveVariantsStatus.WordNotValid, wrong);
+        }
+
+        return words.Length switch
+        {
+            1 => new SaveVariantsResult(SaveVariantsStatus.OneWord, line.Trim()),
+            > MaxWords => new SaveVariantsResult(SaveVariantsStatus.TooManyWords, line.Trim()),
+            _ => null,
+        };
     }
 
     // Letters and numbers, or letters with hyphens between them. Postgres keeps those as one word.

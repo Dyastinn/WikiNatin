@@ -1,4 +1,5 @@
 @using WikiNatin.Web.Features.Accounts
+@using WikiNatin.Web.Features.Navigation
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Infrastructure
 @{
@@ -14,7 +15,7 @@
     var hasActions = IsSectionDefined("Actions");
     var searchBox = new SearchBox(
         ViewData[SearchPlace.Key] as SearchPlace, page == "/Search/Results/Results" ? Context.Request.Query["q"].ToString() : null);
-    var sidebarName = isInSettings ? Text["App.Settings"] : Text["Sections.Tree"];
+    var sidebarName = isInSettings ? Text["App.Settings"] : Text["Navigation.Sidebar"];
 }
 <!DOCTYPE html>
 <html lang="en" data-theme="@(Theme.Read(Context.Request) ?? "device")">
@@ -23,9 +24,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@ViewData["Title"] - @Text["App.Name"]</title>
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    @* In this order: with equal rules, the last one counts. *@
     <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/icons.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/forms.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/prose.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/editor.css" asp-append-version="true">
     <script type="module" src="~/js/local-time.js" asp-append-version="true"></script>
     <script type="module" src="~/js/message.js" asp-append-version="true"></script>
     @if (User.Identity!.IsAuthenticated)

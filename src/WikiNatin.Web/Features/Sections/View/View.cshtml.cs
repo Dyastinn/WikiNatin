@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Shortcuts;
@@ -47,7 +48,7 @@ public class ViewModel(
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
-        var userId = User.GetUserId()!.Value;
+        var userId = User.GetUserId();
         var section = await getSection.HandleAsync(new GetSectionQuery(id, userId), cancellationToken);
         var place = await getPlace.HandleAsync(new GetPlaceQuery(userId, AccessPlace.ForNode(id)), cancellationToken);
         if (section is null || place is null)

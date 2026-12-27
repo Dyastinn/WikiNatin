@@ -1,6 +1,7 @@
-@model IReadOnlyList<Pages.PageHeading>
+@using WikiNatin.Web.Features.Navigation
+@model IReadOnlyList<PageHeading>
 
-<ul class="contents" aria-label="@Text["Pages.Contents"]">
+<ul class="contents" aria-label="@Text["Navigation.Headings"]">
     @foreach (var heading in Model)
     {
         <li class="contents-@heading.Level"><a href="#@heading.Id">@heading.Text</a></li>

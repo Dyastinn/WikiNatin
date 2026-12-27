@@ -3,6 +3,7 @@
 @using WikiNatin.Web.Features.Files
 @using WikiNatin.Web.Features.Sections
 @using WikiNatin.Data
+@using WikiNatin.Web.Features.Navigation
 @using WikiNatin.Web.Features.Permissions
 @using WikiNatin.Web.Features.Roles
 @using WikiNatin.Web.Features.Search
@@ -30,7 +31,7 @@
 <hr>
 
 <h2>@Text["Styleguide.Tree"]</h2>
-<partial name="Sections/Tree/_Tree" model='new Sidebar(Text["Styleguide.Sample"].Value, AccessLevel.View, Model.Tree, 2, Model.Headings)' />
+<partial name="Navigation/Shared/Partials/_Tree" model='new Sidebar(Text["Styleguide.Sample"].Value, AccessLevel.View, Model.Tree, 2, Model.Headings)' />
 <hr>
 
 <h2>@Text["Styleguide.Icon"]</h2>
@@ -56,7 +57,9 @@
 <hr>
 
 <h2>@Text["Sections.Move"]</h2>
-<partial name="Sections/Move/_MoveChanges" model="new MoveChanges([new(1, sample, 3, AccessLevel.None, AccessLevel.View), new(2, sample, 1, AccessLevel.Edit, AccessLevel.View)])" />
+<partial name="Sections/Move/_MoveChanges"
+    model="new MoveChanges([new(1, sample, 3, AccessLevel.None, AccessLevel.View), new(2, sample, 1, AccessLevel.Edit, AccessLevel.View)])"
+    />
 <hr>
 
 <h2>@Text["Sections.Delete"]</h2>
@@ -64,7 +67,7 @@
 <hr>
 
 <h2>@Text["Sections.Shared"]</h2>
-<partial name="Sections/Shared/Partials/_SharedList" model="Model.Shared" />
+<partial name="Navigation/Shared/Partials/_ItemList" model="Model.Listed" />
 <hr>
 
 <h2>@Text["Shortcuts.Favorites"]</h2>

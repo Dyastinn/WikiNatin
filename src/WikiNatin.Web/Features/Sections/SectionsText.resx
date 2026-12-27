@@ -102,9 +102,6 @@
   <data name="Sections.Gains" xml:space="preserve">
     <value>Gains access</value>
   </data>
-  <data name="Sections.Inside" xml:space="preserve">
-    <value>Inside {0}</value>
-  </data>
   <data name="Sections.Items" xml:space="preserve">
     <value>{0} items</value>
   </data>
@@ -165,9 +162,6 @@
   <data name="Sections.PageBelow" xml:space="preserve">
     <value>New page below</value>
   </data>
-  <data name="Sections.Path" xml:space="preserve">
-    <value>Path</value>
-  </data>
   <data name="Sections.PlaceGone" xml:space="preserve">
     <value>That section was moved or deleted. Choose another one.</value>
   </data>
@@ -188,14 +182,5 @@
   </data>
   <data name="Sections.Shared" xml:space="preserve">
     <value>Shared with you</value>
-  </data>
-  <data name="Sections.Tree" xml:space="preserve">
-    <value>Contents</value>
-  </data>
-  <data name="Sections.TreeEmpty" xml:space="preserve">
-    <value>Empty</value>
-  </data>
-  <data name="Sections.TreeMore" xml:space="preserve">
-    <value>More…</value>
   </data>
 </root>

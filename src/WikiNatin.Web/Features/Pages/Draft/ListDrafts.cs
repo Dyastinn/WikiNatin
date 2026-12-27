@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
-using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Pages;
@@ -32,37 +32,38 @@ public class ListDraftsHandler(WikiDbContext db, ListAboveHandler listAbove)
                         : db.AccessToSpace(query.UserId, draft.SpaceId!.Value) >= AccessLevel.Edit))
             .OrderByDescending(draft => draft.UpdatedAt)
             .ThenByDescending(draft => draft.Id)
-            .Select(draft => new
-            {
+            .Select(draft => new Found(
                 draft.PageId,
                 draft.SpaceId,
                 draft.SectionId,
                 draft.Title,
                 draft.UpdatedAt,
-
-                // The page, or the section of a new one. A new page at the top of a space has only the space.
-                Item = db.Nodes
-                    .Where(node => node.Id == (draft.PageId ?? draft.SectionId))
-                    .Select(node => new { node.Title, Space = node.Space.Name })
-                    .FirstOrDefault(),
-                Space = db.Spaces.Where(space => space.Id == draft.SpaceId).Select(space => space.Name).FirstOrDefault(),
-            })
+                db.Nodes.Where(node => node.Id == (draft.PageId ?? draft.SectionId)).Select(node => node.Title).FirstOrDefault(),
+                db.Nodes.Where(node => node.Id == draft.PageId).Select(node => node.Space.Name).FirstOrDefault()
+                    ?? db.Spaces.Where(space => space.Id == draft.SpaceId).Select(space => space.Name).First()))
             .ToPagedListAsync(query.Page, cancellationToken, PageSize);
         var above = await listAbove.HandleAsync(
             new ListAboveQuery([.. drafts.Items.Select(draft => draft.PageId ?? draft.SectionId).OfType<long>()]), cancellationToken);
         return new PagedList<DraftSummary>(
-            [.. drafts.Items.Select(draft => draft.PageId is not null
-                ? new DraftSummary(
-                    DraftPlace.ForPage(draft.PageId.Value),
-                    draft.Title.Length == 0 ? draft.Item!.Title : draft.Title,
-                    [draft.Item!.Space, .. above[draft.PageId.Value]],
-                    draft.UpdatedAt)
-                : new DraftSummary(
-                    DraftPlace.ForNewPage(draft.SpaceId!.Value, draft.SectionId),
-                    draft.Title,
-                    draft.SectionId is null ? [draft.Space!] : [draft.Space!, .. above[draft.SectionId.Value], draft.Item!.Title],
-                    draft.UpdatedAt))],
-            drafts.Page,
-            drafts.HasMore);
+            [.. drafts.Items.Select(draft => Describe(draft, above))], drafts.Page, drafts.HasMore);
     }
+
+    private static DraftSummary Describe(Found draft, ILookup<long, string> above)
+    {
+        if (draft.PageId is { } pageId)
+        {
+            var title = draft.Title.Length == 0 ? draft.ItemTitle! : draft.Title;
+            return new DraftSummary(DraftPlace.ForPage(pageId), title, [draft.SpaceName, .. above[pageId]], draft.UpdatedAt);
+        }
+
+        IReadOnlyList<string> place = draft.SectionId is { } sectionId
+            ? [draft.SpaceName, .. above[sectionId], draft.ItemTitle!]
+            : [draft.SpaceName];
+        return new DraftSummary(
+            DraftPlace.ForNewPage(draft.SpaceId!.Value, draft.SectionId), draft.Title, place, draft.UpdatedAt);
+    }
+
+    // ItemTitle is the title of the page, or of the section of a new one. A new page at the top of a space has none.
+    private record Found(
+        long? PageId, long? SpaceId, long? SectionId, string Title, DateTimeOffset UpdatedAt, string? ItemTitle, string SpaceName);
 }

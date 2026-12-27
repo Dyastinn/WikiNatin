@@ -19,7 +19,7 @@ public class DeleteModel(
     // What is deleted together with the space.
     public InsideCount Inside { get; private set; } = null!;
 
-    private long UserId => User.GetUserId()!.Value;
+    private long UserId => User.GetUserId();
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {

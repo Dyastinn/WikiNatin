@@ -1,5 +1,6 @@
 @page "/pages/{id:long}/{slug?}"
 @using WikiNatin.Web.Features.Comments
+@using WikiNatin.Web.Features.Navigation
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Features.Sections
 @using WikiNatin.Web.Features.Shortcuts
@@ -12,7 +13,7 @@
 }
 
 <article class="page">
-    <partial name="Sections/Shared/Partials/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
+    <partial name="Navigation/Shared/Partials/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
     <h1 class="page-title">@Model.Details.Title</h1>
     <partial name="Permissions/Shared/Partials/_PrivateBadge" model="Model.Place.IsPrivate" />
     @if (Model.Tags.Count > 0)
@@ -24,8 +25,8 @@
     {
         @* On small screens, where the tree with the headings is closed. *@
         <details class="contents-box">
-            <summary>@Text["Pages.Contents"]</summary>
-            <partial name="Pages/View/_Contents" model="Model.Contents.Headings" />
+            <summary>@Text["Navigation.Headings"]</summary>
+            <partial name="Navigation/Shared/Partials/_Headings" model="Model.Contents.Headings" />
         </details>
         <script type="module" src="~/js/contents.js" asp-append-version="true"></script>
     }
@@ -36,7 +37,7 @@
         @* On screens without room for the panel at the right. *@
         <section class="page-files"><partial name="Files/Shared/Partials/_FileList" model="Model.Files" /></section>
     }
-    <partial name="Comments/Shared/Partials/_CommentList" model="new CommentList(Model.Details.Id, Model.Comments, User.GetUserId()!.Value, Model.Place.CanManage)" />
+    <partial name="Comments/Shared/Partials/_CommentList" model="new CommentList(Model.Details.Id, Model.Comments, User.GetUserId(), Model.Place.CanManage)" />
 </article>
 
 @section Actions {
@@ -68,5 +69,7 @@
 }
 
 @section Sidebar {
-    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Place.SpaceLevel, Model.Tree, Model.Details.Id, Model.Contents.Headings)" />
+    <partial name="Navigation/Shared/Partials/_Tree"
+        model="new Sidebar(Model.Details.SpaceName, Model.Place.SpaceLevel, Model.Tree, Model.Details.Id, Model.Contents.Headings)"
+        />
 }

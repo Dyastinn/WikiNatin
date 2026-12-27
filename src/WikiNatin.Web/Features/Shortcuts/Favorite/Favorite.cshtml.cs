@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using WikiNatin.Data;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
 
@@ -17,10 +16,8 @@ public class FavoriteModel(SetFavoriteHandler setFavorite) : PageModel
     public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken)
     {
         var place = await setFavorite.HandleAsync(
-            new SetFavoriteCommand(User.GetUserId()!.Value, id, IsFavorite), cancellationToken);
+            new SetFavoriteCommand(User.GetUserId(), id, IsFavorite), cancellationToken);
         this.ShowMessage(IsFavorite ? "Shortcuts.Added" : "Shortcuts.Removed");
-        return place.Kind == NodeKind.Page
-            ? RedirectToPage("/Pages/View/View", new { id, slug = Slug.From(place.Name, "page") })
-            : RedirectToPage("/Sections/View/View", new { id, slug = Slug.From(place.Name, "section") });
+        return this.RedirectToItem(id, place);
     }
 }

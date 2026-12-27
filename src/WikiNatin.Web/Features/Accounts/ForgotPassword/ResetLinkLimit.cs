@@ -1,6 +1,6 @@
 namespace WikiNatin.Web.Features.Accounts;
 
-// So nobody can fill the mailbox of someone else. Each copy of the app counts on its own.
+// So nobody can fill the mailbox of someone else. Only in memory, so a restart starts again.
 public class ResetLinkLimit
 {
     private const int MaxInTime = 3;

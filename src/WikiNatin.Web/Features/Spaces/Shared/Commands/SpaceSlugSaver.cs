@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Shared;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Spaces;
 
@@ -29,8 +29,7 @@ public class SpaceSlugSaver(WikiDbContext db)
                 await db.SaveChangesAsync(cancellationToken);
                 return;
             }
-            catch (DbUpdateException error) when (attempt < MaxAttempts
-                && error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            catch (DbUpdateException error) when (attempt < MaxAttempts && error.IsDuplicate())
             {
                 // Someone took the slug between the check and the save. Look again.
             }

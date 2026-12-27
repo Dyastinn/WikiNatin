@@ -57,27 +57,7 @@ public class CreatePageHandler(
         await requireAccess.HandleAsync(
             new RequireAccessQuery(command.UserId, AccessPlace.ForNew(command.SpaceId, command.SectionId), AccessLevel.Edit), cancellationToken);
 
-        var title = command.Title.Trim();
-        var now = DateTimeOffset.UtcNow;
-        var node = new Node
-        {
-            SpaceId = command.SpaceId,
-            ParentId = command.SectionId,
-            Kind = NodeKind.Page,
-            Title = title,
-            Position = position.Value,
-            CreatedAt = now,
-            CreatedById = command.UserId,
-        };
-        node.Revisions.Add(new PageRevision
-        {
-            Number = 1,
-            Title = title,
-            Html = content.Html,
-            PlainText = content.PlainText,
-            CreatedAt = now,
-            AuthorId = command.UserId,
-        });
+        var node = CreateNode(command, position.Value, content);
         db.Nodes.Add(node);
         if (!await putFiles.HandleAsync(
             new PutFilesCommand(node, content.ImageIds, command.NewFileIds ?? [], command.UserId), cancellationToken))
@@ -90,5 +70,32 @@ public class CreatePageHandler(
         await transaction.CommitAsync(cancellationToken);
 
         return new CreatePageResult(CreatePageStatus.Created, node.Id);
+    }
+
+    // The page with its first version.
+    private static Node CreateNode(CreatePageCommand command, int position, PageContent content)
+    {
+        var title = command.Title.Trim();
+        var now = DateTimeOffset.UtcNow;
+        var node = new Node
+        {
+            SpaceId = command.SpaceId,
+            ParentId = command.SectionId,
+            Kind = NodeKind.Page,
+            Title = title,
+            Position = position,
+            CreatedAt = now,
+            CreatedById = command.UserId,
+        };
+        node.Revisions.Add(new PageRevision
+        {
+            Number = 1,
+            Title = title,
+            Html = content.Html,
+            PlainText = content.PlainText,
+            CreatedAt = now,
+            AuthorId = command.UserId,
+        });
+        return node;
     }
 }

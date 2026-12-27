@@ -15,8 +15,6 @@ public class MoveModel(
     CountInsideHandler countInside,
     MoveItemHandler moveItem) : ChoosePlaceModel(getItem, getPlaceChoice, getPlace)
 {
-    private readonly GetItemHandler getItem = getItem;
-
     // The changes in access the person saw before pressing the button.
     [BindProperty]
     public string? SeenChanges { get; set; }
@@ -62,7 +60,7 @@ public class MoveModel(
         }
 
         // Where it is now, to go back to that list.
-        var item = await getItem.HandleAsync(new GetItemQuery(id, UserId), cancellationToken);
+        var item = await FindItemAsync(id, cancellationToken);
         if (item is null)
         {
             return NotFound();

@@ -30,7 +30,9 @@
                 <a asp-page="/Files/Download/Download" asp-route-id="@file.Id" title="@file.Name" download>@file.Name</a>
                 <small>@FileSize.Format(file.Size)</small>
                 @* Ticked, the file is crossed out until the page is saved, and a click brings it back. *@
-                <label class="file-remove" title="@Text["Files.RemoveName", file.Name]"><input type="checkbox" form="page-form" name="RemovedFileIds" value="@file.Id" checked="@Model.RemovedIds.Contains(file.Id)" aria-label="@Text["Files.RemoveName", file.Name]"><wiki-icon name="X" /><wiki-icon name="Undo2" /></label>
+                <label class="file-remove" title="@Text["Files.RemoveName", file.Name]"><input type="checkbox"
+                    form="page-form" name="RemovedFileIds" value="@file.Id" checked="@Model.RemovedIds.Contains(file.Id)"
+                    aria-label="@Text["Files.RemoveName", file.Name]"><wiki-icon name="X" /><wiki-icon name="Undo2" /></label>
             </li>
         }
         @foreach (var file in Model.NewFiles)

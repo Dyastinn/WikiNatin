@@ -39,30 +39,15 @@ public class StoreFileHandler(
 
     public async Task<StoreFileResult> HandleAsync(StoreFileCommand command, CancellationToken cancellationToken)
     {
-        var size = command.Content.Length;
         var name = FileName.Clean(command.Name);
         var extension = FileName.GetExtension(name);
-        if (size == 0)
+        if (FindProblem(command, extension) is { } wrong)
         {
-            return new StoreFileResult(StoreFileStatus.Empty);
+            return new StoreFileResult(wrong);
         }
 
-        if (size > command.Limits.MaxBytes)
-        {
-            return new StoreFileResult(StoreFileStatus.TooBig);
-        }
-
-        if (!command.Limits.Types.Contains(extension))
-        {
-            return new StoreFileResult(StoreFileStatus.TypeNotAllowed);
-        }
-
-        if (command.MaxSide is not null && !FileType.IsImage(extension))
-        {
-            return new StoreFileResult(StoreFileStatus.NotAnImage);
-        }
-
-        if (await GetNotSavedSizeAsync(command.UserId, cancellationToken) + size > MaxNotSavedBytes)
+        var notSaved = await db.NotSavedYet(command.UserId).SumAsync(file => file.Size, cancellationToken);
+        if (notSaved + command.Content.Length > MaxNotSavedBytes)
         {
             return new StoreFileResult(StoreFileStatus.TooManyNotSaved);
         }
@@ -80,38 +65,32 @@ public class StoreFileHandler(
             return new StoreFileResult(problem.Value);
         }
 
-        size = content.Length;
-        if (command.MaxSide is not null)
-        {
-            (name, extension) = ("picture.webp", "webp");
-        }
-
-        var key = await store.SaveAsync(content, cancellationToken);
-        try
-        {
-            var file = new StoredFile
-            {
-                Name = name,
-                StorageKey = key,
-                ContentType = FileType.GetContentType(extension),
-                Size = size,
-                CreatedAt = DateTimeOffset.UtcNow,
-                CreatedById = command.UserId,
-            };
-            db.Files.Add(file);
-            await db.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("User {UserId} added file {FileId} of {Size} bytes.", command.UserId, file.Id, size);
-            return new StoreFileResult(StoreFileStatus.Stored, file.Id);
-        }
-        catch
-        {
-            store.Delete(key);
-            throw;
-        }
+        // Making an image smaller also makes it a WebP image.
+        return command.MaxSide is null
+            ? await SaveAsync(command.UserId, name, extension, content, cancellationToken)
+            : await SaveAsync(command.UserId, "picture.webp", "webp", content, cancellationToken);
     }
 
-    private async Task<long> GetNotSavedSizeAsync(long userId, CancellationToken cancellationToken) =>
-        await db.NotSavedYet(userId).SumAsync(file => file.Size, cancellationToken);
+    // What can be seen without reading the content.
+    private static StoreFileStatus? FindProblem(StoreFileCommand command, string extension)
+    {
+        if (command.Content.Length == 0)
+        {
+            return StoreFileStatus.Empty;
+        }
+
+        if (command.Content.Length > command.Limits.MaxBytes)
+        {
+            return StoreFileStatus.TooBig;
+        }
+
+        if (!command.Limits.Types.Contains(extension))
+        {
+            return StoreFileStatus.TypeNotAllowed;
+        }
+
+        return command.MaxSide is not null && !FileType.IsImage(extension) ? StoreFileStatus.NotAnImage : null;
+    }
 
     // The content to keep: an image is saved again, anything else stays as it is.
     private static async Task<(StoreFileStatus? Problem, Stream Content)> CheckContentAsync(
@@ -137,5 +116,32 @@ public class StoreFileHandler(
         var length = await content.ReadAtLeastAsync(start, start.Length, throwOnEndOfStream: false, cancellationToken);
         content.Position = 0;
         return (FileType.Matches(extension, start.AsSpan(0, length)) ? null : StoreFileStatus.WrongContent, content);
+    }
+
+    private async Task<StoreFileResult> SaveAsync(
+        long userId, string name, string extension, Stream content, CancellationToken cancellationToken)
+    {
+        var key = await store.SaveAsync(content, cancellationToken);
+        try
+        {
+            var file = new StoredFile
+            {
+                Name = name,
+                StorageKey = key,
+                ContentType = FileType.GetContentType(extension),
+                Size = content.Length,
+                CreatedAt = DateTimeOffset.UtcNow,
+                CreatedById = userId,
+            };
+            db.Files.Add(file);
+            await db.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("User {UserId} added file {FileId} of {Size} bytes.", userId, file.Id, file.Size);
+            return new StoreFileResult(StoreFileStatus.Stored, file.Id);
+        }
+        catch
+        {
+            store.Delete(key);
+            throw;
+        }
     }
 }

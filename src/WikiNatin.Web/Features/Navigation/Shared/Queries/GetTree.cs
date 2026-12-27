@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Shared;
 
-namespace WikiNatin.Web.Features.Sections;
+namespace WikiNatin.Web.Features.Navigation;
 
 // Path is where the reader is: the current section and all above it. PageId is the current page.
 // AlsoOpen are other sections to show opened. Those in another space, or deleted, are ignored.

@@ -1,11 +1,9 @@
 using System.Text.RegularExpressions;
 using AngleSharp.Html.Parser;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Pages;
-
-// Level is 1 for the biggest headings of the page, whatever size they have.
-public record PageHeading(string Id, string Text, int Level);
 
 // The headings of a page, and its HTML where each of them has the id that the links go to.
 public partial record PageContents(string Html, IReadOnlyList<PageHeading> Headings)

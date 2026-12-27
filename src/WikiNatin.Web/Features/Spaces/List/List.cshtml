@@ -1,4 +1,5 @@
 @page "/spaces"
+@using WikiNatin.Web.Features.Navigation
 @using WikiNatin.Web.Infrastructure
 @model ListModel
 @{
@@ -31,18 +32,18 @@
                     <p>@space.Description</p>
                 }
                 <small>
-                    @if (space.LastSave is null)
+                    @if (space.LastEdit is null)
                     {
                         @Text["Spaces.NoPages"]
                     }
                     else
                     {
-                        if (space.LastSave.By is null)
+                        if (space.LastEdit.By is null)
                         {
                             <wiki-icon name="Pencil" />
                         }
-                        <wiki-avatar person="space.LastSave.By" />
-                        <span>@if (space.LastSave.By is not null) {<text>@space.LastSave.By.Name · </text>}@Text["App.Updated"] <wiki-time value="space.LastSave.At" relative="true" /></span>
+                        <wiki-avatar person="space.LastEdit.By" />
+                        <span>@if (space.LastEdit.By is not null) {<text>@space.LastEdit.By.Name · </text>}@Text["App.Updated"] <wiki-time value="space.LastEdit.At" relative="true" /></span>
                     }
                 </small>
             </div>

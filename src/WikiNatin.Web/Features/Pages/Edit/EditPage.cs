@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Tags;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -67,7 +67,14 @@ public class EditPageHandler(
             return EditPageResult.TagsRefused;
         }
 
-        // Everything is saved, or nothing.
+        return await SaveAsync(node, newest + 1, content, tags, command, cancellationToken);
+    }
+
+    // Everything is saved, or nothing. Without tags, the page keeps the ones it has.
+    private async Task<EditPageResult> SaveAsync(
+        Node node, int number, PageContent content, IReadOnlyList<string>? tags, EditPageCommand command,
+        CancellationToken cancellationToken)
+    {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (command.RemovedFileIds is { Count: > 0 } removed)
         {
@@ -83,7 +90,7 @@ public class EditPageHandler(
         node.Title = command.Title.Trim();
         node.Revisions.Add(new PageRevision
         {
-            Number = newest + 1,
+            Number = number,
             Title = node.Title,
             Html = content.Html,
             PlainText = content.PlainText,
@@ -102,8 +109,7 @@ public class EditPageHandler(
             await transaction.CommitAsync(cancellationToken);
             return EditPageResult.Saved;
         }
-        catch (DbUpdateException error) when (
-            error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException error) when (error.IsDuplicate())
         {
             // Someone saved this revision number between the check and the save.
             return EditPageResult.Conflict;

@@ -7,7 +7,8 @@
     {
         var place = draft.Place;
         <li>
-            <a class="row-link" href="@(place.PageId is null ? Url.Page("/Pages/Create/New", new { spaceId = place.SpaceId, section = place.SectionId }) : Url.Page("/Pages/Edit/Edit", new { id = place.PageId }))">
+            <a class="row-link"
+                href="@(place.PageId is null ? Url.Page("/Pages/Create/New", new { spaceId = place.SpaceId, section = place.SectionId }) : Url.Page("/Pages/Edit/Edit", new { id = place.PageId }))">
                 <wiki-icon name="Pencil" />
                 <span class="row-text">
                     <span class="row-title">@(draft.Title.Length == 0 ? Text["Pages.DraftNoTitle"].Value : draft.Title)</span>

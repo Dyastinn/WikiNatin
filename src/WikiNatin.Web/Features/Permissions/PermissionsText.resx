@@ -45,9 +45,6 @@
   <data name="Permissions.Level" xml:space="preserve">
     <value>Level</value>
   </data>
-  <data name="Permissions.Limited" xml:space="preserve">
-    <value>Limited</value>
-  </data>
   <data name="Permissions.Manage" xml:space="preserve">
     <value>Manage</value>
   </data>

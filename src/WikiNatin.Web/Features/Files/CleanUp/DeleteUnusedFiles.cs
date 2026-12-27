@@ -24,6 +24,7 @@ public class DeleteUnusedFilesHandler(WikiDbContext db, FileStore store, ILogger
         }
         while (deleted == BatchSize);
 
+        logger.LogInformation("Deleted {Count} uploaded files that nothing uses.", total);
         return total;
     }
 

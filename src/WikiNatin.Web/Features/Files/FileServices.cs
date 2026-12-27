@@ -17,7 +17,8 @@ public static class FileServices
         services.AddOptions<FormOptions>().Configure<IOptions<FileSettings>>((form, files) =>
             form.MultipartBodyLengthLimit = files.Value.MaxMegabytes * FileSize.Megabyte + FormBytes);
         services.AddOptions<KestrelServerOptions>().Configure<IOptions<FileSettings>>((server, files) =>
-            server.Limits.MaxRequestBodySize = Math.Max(server.Limits.MaxRequestBodySize ?? 0, files.Value.MaxMegabytes * FileSize.Megabyte + FormBytes));
+            server.Limits.MaxRequestBodySize = Math.Max(
+                server.Limits.MaxRequestBodySize ?? 0, files.Value.MaxMegabytes * FileSize.Megabyte + FormBytes));
 
         return services
             .AddSingleton<FileStore>()

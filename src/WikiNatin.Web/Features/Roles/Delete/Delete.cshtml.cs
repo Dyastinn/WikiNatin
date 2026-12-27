@@ -28,7 +28,7 @@ public class DeleteModel(GetRoleHandler getRole, DeleteRoleHandler deleteRole) :
 
     public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken)
     {
-        switch (await deleteRole.HandleAsync(new DeleteRoleCommand(id, User.GetUserId()!.Value), cancellationToken))
+        switch (await deleteRole.HandleAsync(new DeleteRoleCommand(id, User.GetUserId()), cancellationToken))
         {
             case DeleteRoleResult.NotFound:
                 return NotFound();

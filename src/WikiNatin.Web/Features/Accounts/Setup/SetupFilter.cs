@@ -4,7 +4,8 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Accounts;
 
-// Runs before every page, except the one for errors, which would otherwise lead back to a failing page. Until the first account exists, every page leads to setup. After that, setup is gone.
+// Until the first account exists, every page leads to setup. After that, setup is gone. Runs before every page, except the
+// one for errors, which would otherwise lead back to a failing page.
 public class SetupFilter(DatabaseStatus database, SetupState state, IsSetUpHandler isSetUp) : IAsyncResourceFilter
 {
     public async Task OnResourceExecutionAsync(ResourceExecutingContext context, ResourceExecutionDelegate next)

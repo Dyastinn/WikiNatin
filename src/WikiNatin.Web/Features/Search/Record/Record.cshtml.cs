@@ -31,7 +31,7 @@ public class RecordModel(
 
     public CountedList<SearchSummary> Searches { get; private set; } = null!;
 
-    private long UserId => User.GetUserId()!.Value;
+    private long UserId => User.GetUserId();
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {

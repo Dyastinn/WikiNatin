@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using WikiNatin.Data;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
 
@@ -17,10 +16,13 @@ public class PinModel(SetPinHandler setPin) : PageModel
     public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken)
     {
         var (place, isSaved) = await setPin.HandleAsync(
-            new SetPinCommand(User.GetUserId()!.Value, id, IsPinned), cancellationToken);
-        this.ShowMessage(!isSaved ? "Shortcuts.TooManyPinned" : IsPinned ? "Shortcuts.PinAdded" : "Shortcuts.PinRemoved");
-        return place.Kind == NodeKind.Page
-            ? RedirectToPage("/Pages/View/View", new { id, slug = Slug.From(place.Name, "page") })
-            : RedirectToPage("/Sections/View/View", new { id, slug = Slug.From(place.Name, "section") });
+            new SetPinCommand(User.GetUserId(), id, IsPinned), cancellationToken);
+        this.ShowMessage((isSaved, IsPinned) switch
+        {
+            (false, _) => "Shortcuts.TooManyPinned",
+            (true, true) => "Shortcuts.PinAdded",
+            (true, false) => "Shortcuts.PinRemoved",
+        });
+        return this.RedirectToItem(id, place);
     }
 }

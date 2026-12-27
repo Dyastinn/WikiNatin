@@ -22,10 +22,8 @@ public record CopyItemResult(CopyItemStatus Status, long CopyId = 0);
 public class CopyItemHandler(
     WikiDbContext db,
     RequireAccessHandler requireAccess,
-    GetPlaceHandler getPlace,
     GetItemHandler getItem,
-    HoldPlaceHandler holdPlace,
-    GetPathHandler getPath,
+    HoldDestinationHandler holdDestination,
     ILogger<CopyItemHandler> logger)
 {
     public async Task<CopyItemResult> HandleAsync(CopyItemCommand command, CancellationToken cancellationToken)
@@ -38,32 +36,21 @@ public class CopyItemHandler(
             return new CopyItemResult(CopyItemStatus.ItemNotFound);
         }
 
-        var section = command.SectionId is null
-            ? null
-            : await getItem.HandleAsync(new GetItemQuery(command.SectionId.Value, command.UserId), cancellationToken);
-        if (command.SectionId is not null && section is null)
-        {
-            return new CopyItemResult(CopyItemStatus.PlaceNotAllowed);
-        }
-
-        var spaceId = section?.SpaceId ?? command.SpaceId ?? item.SpaceId;
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var position = await holdPlace.HandleAsync(
-            new HoldPlaceCommand(spaceId, command.SectionId), cancellationToken);
-        var place = await getPlace.HandleAsync(
-            new GetPlaceQuery(command.UserId, AccessPlace.ForNew(spaceId, command.SectionId)), cancellationToken);
-        var path = await getPath.HandleAsync(new GetPathQuery(command.SectionId, command.UserId), cancellationToken);
-        if (position is null || place is null || path.Any(above => above.Id == command.Id))
+        var destination = await holdDestination.HandleAsync(
+            new HoldDestinationCommand(item, command.SectionId, command.SpaceId, command.UserId, IsMove: false),
+            cancellationToken);
+        if (destination is null)
         {
             return new CopyItemResult(CopyItemStatus.PlaceNotAllowed);
         }
 
-        if (!place.CanEdit)
+        if (!destination.Place.CanEdit)
         {
             throw new NoAccessException(canView: true);
         }
 
-        var copyId = await CopyAsync(command, spaceId, position.Value, cancellationToken);
+        var copyId = await CopyAsync(command, destination, cancellationToken);
         if (copyId is null)
         {
             return new CopyItemResult(CopyItemStatus.ItemNotFound); // Deleted at this very moment.
@@ -71,14 +58,14 @@ public class CopyItemHandler(
 
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("User {UserId} copied item {NodeId} to item {CopyId} in space {SpaceId}, section {SectionId}.",
-            command.UserId, command.Id, copyId, spaceId, command.SectionId);
+            command.UserId, command.Id, copyId, destination.SpaceId, destination.SectionId);
         return new CopyItemResult(CopyItemStatus.Copied, copyId.Value);
     }
 
     // In one step, so it is a copy of one moment, also of a section with thousands of pages.
     // Private items inside are left out: the copy gets the access of its new place, which would open them to others.
     private async Task<long?> CopyAsync(
-        CopyItemCommand command, long spaceId, int position, CancellationToken cancellationToken)
+        CopyItemCommand command, Destination destination, CancellationToken cancellationToken)
     {
         var name = command.Name.Trim();
         var now = DateTimeOffset.UtcNow;
@@ -100,11 +87,11 @@ public class CopyItemHandler(
                 INSERT INTO nodes (id, space_id, parent_id, kind, title, position, is_private, created_at, created_by_id)
                 SELECT
                     item.new_id,
-                    {spaceId},
-                    CASE WHEN item.id = {command.Id} THEN {command.SectionId}::bigint ELSE above.new_id END,
+                    {destination.SpaceId},
+                    CASE WHEN item.id = {command.Id} THEN {destination.SectionId}::bigint ELSE above.new_id END,
                     item.kind,
                     CASE WHEN item.id = {command.Id} THEN {name} ELSE item.title END,
-                    CASE WHEN item.id = {command.Id} THEN {position} ELSE item.position END,
+                    CASE WHEN item.id = {command.Id} THEN {destination.Position} ELSE item.position END,
                     FALSE,
                     {now},
                     {command.UserId}

@@ -34,7 +34,7 @@ public class ResultsModel(
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
-        var userId = User.GetUserId()!.Value;
+        var userId = User.GetUserId();
         if (SpaceId is not null)
         {
             Place = await getPlace.HandleAsync(new GetSearchPlaceQuery(userId, SpaceId.Value), cancellationToken);

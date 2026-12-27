@@ -38,12 +38,16 @@ public abstract class ChoosePlaceModel(
     // Someone else deleted or moved the section in the meantime.
     public bool IsPlaceGone { get; private set; }
 
-    protected long UserId => User.GetUserId()!.Value;
+    protected long UserId => User.GetUserId();
+
+    // Null when there is no such item, or the user can't view it.
+    protected Task<ItemDetails?> FindItemAsync(long id, CancellationToken cancellationToken) =>
+        getItem.HandleAsync(new GetItemQuery(id, UserId), cancellationToken);
 
     // False when the item or the place can't be shown.
     protected async Task<bool> LoadAsync(long id, CancellationToken cancellationToken)
     {
-        var item = await getItem.HandleAsync(new GetItemQuery(id, UserId), cancellationToken);
+        var item = await FindItemAsync(id, cancellationToken);
         var choice = item is null
             ? null
             : await getPlaceChoice.HandleAsync(
@@ -69,10 +73,11 @@ public abstract class ChoosePlaceModel(
     }
 
     // The item, or the list it is in while arranging. Home when the user can't open that.
-    protected async Task<string> GetBackUrlAsync(ItemDetails item, CancellationToken cancellationToken)
-    {
-        var place = IsArranging ? AccessPlace.ForNew(item.SpaceId, item.SectionId) : AccessPlace.ForNode(item.Id);
-        return Url.GetPlaceUrl(
-            await getPlace.HandleAsync(new GetPlaceQuery(UserId, place), cancellationToken), IsArranging);
-    }
+    protected Task<string> GetBackUrlAsync(ItemDetails item, CancellationToken cancellationToken) => IsArranging
+        ? GetUrlAsync(AccessPlace.ForNew(item.SpaceId, item.SectionId), cancellationToken, isArranging: true)
+        : GetUrlAsync(AccessPlace.ForNode(item.Id), cancellationToken);
+
+    protected async Task<string> GetUrlAsync(
+        AccessPlace place, CancellationToken cancellationToken, bool isArranging = false) =>
+        Url.GetPlaceUrl(await getPlace.HandleAsync(new GetPlaceQuery(UserId, place), cancellationToken), isArranging);
 }

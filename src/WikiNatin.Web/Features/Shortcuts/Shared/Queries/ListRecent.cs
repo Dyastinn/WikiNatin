@@ -1,17 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
-using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Navigation;
 
 namespace WikiNatin.Web.Features.Shortcuts;
 
 public record ListRecentQuery(long UserId);
 
-public class ListRecentHandler(WikiDbContext db, ListAboveHandler listAbove)
+public class ListRecentHandler(WikiDbContext db, AddPlacesHandler addPlaces)
 {
     private const int MaxShown = 8;
 
     // The pages the user opened last, the newest first. Leaves out what they can't view anymore.
-    public async Task<IReadOnlyList<SharedItem>> HandleAsync(ListRecentQuery query, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ListedItem>> HandleAsync(ListRecentQuery query, CancellationToken cancellationToken)
     {
         var visible = db.AccessInSpaces(query.UserId, null).Select(access => access.NodeId);
         var items = await db.PageViews
@@ -19,17 +19,10 @@ public class ListRecentHandler(WikiDbContext db, ListAboveHandler listAbove)
             .OrderByDescending(view => view.ViewedAt)
             .ThenByDescending(view => view.NodeId)
             .Take(MaxShown)
-            .Select(view => new
-            {
-                view.Node.Id,
-                view.Node.Kind,
-                view.Node.Title,
-                view.Node.IsPrivate,
-                Space = view.Node.Space.Name,
-            })
+            .Select(view => new FoundItem(
+                view.Node.Id, view.Node.Kind, view.Node.Title, view.Node.IsPrivate, view.Node.Space.Name))
             .ToListAsync(cancellationToken);
-        var sections = await listAbove.HandleAsync(new ListAboveQuery([.. items.Select(item => item.Id)]), cancellationToken);
-        return [.. items.Select(item => new SharedItem(
-            item.Id, item.Kind, item.Title, item.IsPrivate, [item.Space, .. sections[item.Id]]))];
+
+        return await addPlaces.HandleAsync(new AddPlacesQuery(items), cancellationToken);
     }
 }

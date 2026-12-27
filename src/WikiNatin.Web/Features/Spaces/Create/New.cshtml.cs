@@ -28,14 +28,9 @@ public class NewModel(CreateSpaceHandler createSpace, GetUploadLimitsHandler get
             return await OnGetAsync(cancellationToken);
         }
 
-        await using var content = Form.Picture?.OpenReadStream();
+        await using var picture = NewPicture.Open(Form.Picture);
         var result = await createSpace.HandleAsync(
-            new CreateSpaceCommand(
-                Form.Name!,
-                Form.Description,
-                User.GetUserId()!.Value,
-                content is null ? null : new NewPicture(Form.Picture!.FileName, content)),
-            cancellationToken);
+            new CreateSpaceCommand(Form.Name!, Form.Description, User.GetUserId(), picture), cancellationToken);
         if (result.PictureProblem is not null)
         {
             await OnGetAsync(cancellationToken);

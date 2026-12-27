@@ -11,7 +11,7 @@ public enum LimitedAction
 }
 
 // So one computer can't try passwords on many accounts, or keep the server busy with hashing them. An office can share
-// one address, so signing in counts only wrong tries. Each copy of the app counts on its own.
+// one address, so signing in counts only wrong tries. Only in memory, so a restart starts again.
 public class AddressLimit(TimeProvider clock)
 {
     public const int MaxTries = 20;

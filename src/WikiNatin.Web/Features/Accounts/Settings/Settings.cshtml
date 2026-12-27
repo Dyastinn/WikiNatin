@@ -40,7 +40,8 @@
     <h2>@Text["Accounts.ChangePassword"]</h2>
     <form method="post" asp-page-handler="Password" class="form">
         <wiki-field for="Form.CurrentPassword" label="@Text["Accounts.CurrentPassword"]" autocomplete="current-password" />
-        <wiki-field for="Form.NewPassword" label="@Text["Accounts.NewPassword"]" hint="@Text["Accounts.PasswordHint", IdentityServices.PasswordMinLength]" autocomplete="new-password" />
+        <wiki-field for="Form.NewPassword" label="@Text["Accounts.NewPassword"]"
+            hint="@Text["Accounts.PasswordHint", IdentityServices.PasswordMinLength]" autocomplete="new-password" />
         <wiki-field for="Form.RepeatPassword" label="@Text["Accounts.RepeatPassword"]" autocomplete="new-password" />
         <div class="actions">
             <button wiki-button="Primary">@Text["Accounts.ChangePassword"]</button>

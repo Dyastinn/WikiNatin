@@ -8,5 +8,5 @@ namespace WikiNatin.Web.Features.Tags;
 public class SuggestModel(SuggestTagsHandler suggestTags) : PageModel
 {
     public async Task<IActionResult> OnGetAsync(string? q, CancellationToken cancellationToken) =>
-        new JsonResult(await suggestTags.HandleAsync(new SuggestTagsQuery(User.GetUserId()!.Value, q), cancellationToken));
+        new JsonResult(await suggestTags.HandleAsync(new SuggestTagsQuery(User.GetUserId(), q), cancellationToken));
 }

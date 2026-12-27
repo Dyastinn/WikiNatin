@@ -17,7 +17,7 @@ public class SaveModel(GetPageTextHandler getText, SaveTemplateHandler saveTempl
 
     public string PageTitle { get; private set; } = "";
 
-    private long UserId => User.GetUserId()!.Value;
+    private long UserId => User.GetUserId();
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {

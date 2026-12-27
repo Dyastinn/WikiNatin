@@ -1,4 +1,5 @@
 @page "/sections/{id:long}/{slug?}"
+@using WikiNatin.Web.Features.Navigation
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Features.Shortcuts
 @using WikiNatin.Web.Infrastructure
@@ -9,7 +10,7 @@
     var list = new ChildrenList(Model.Section.SpaceId, Model.Section.Id, Model.Children, Model.IsArranging, Model.Place.CanEdit);
 }
 
-<partial name="Sections/Shared/Partials/_PathTrail" model="new PathTrail(Model.Section.SpaceId, Model.Section.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
+<partial name="Navigation/Shared/Partials/_PathTrail" model="new PathTrail(Model.Section.SpaceId, Model.Section.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
 <h1 class="page-title">@Model.Section.Title</h1>
 <partial name="Permissions/Shared/Partials/_PrivateBadge" model="Model.Place.IsPrivate" />
 <hr>
@@ -37,5 +38,5 @@
 }
 
 @section Sidebar {
-    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Section.SpaceName, Model.Place.SpaceLevel, Model.Tree, Model.Section.Id)" />
+    <partial name="Navigation/Shared/Partials/_Tree" model="new Sidebar(Model.Section.SpaceName, Model.Place.SpaceLevel, Model.Tree, Model.Section.Id)" />
 }

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
 
-namespace WikiNatin.Web.Features.Sections;
+namespace WikiNatin.Web.Features.Navigation;
 
 public record ListAboveQuery(IReadOnlyCollection<long> ItemIds);
 

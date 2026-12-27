@@ -8,7 +8,7 @@ const blue = "#1868db";
 const soft = "#f0f0f1";
 const pageWidth = 515; // A4 without the margins, in points.
 
-// The same as in components.css.
+// The same as in prose.css.
 const callouts = {
     info: { color: blue, fill: "#eff6ff", icon: "info" },
     tip: { color: "#166534", fill: "#f0fdf4", icon: "lightbulb" },

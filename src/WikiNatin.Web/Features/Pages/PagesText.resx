@@ -18,9 +18,6 @@
   <data name="Pages.ContentRefused" xml:space="preserve">
     <value>This content is nested too deeply to be saved.</value>
   </data>
-  <data name="Pages.Contents" xml:space="preserve">
-    <value>On this page</value>
-  </data>
   <data name="Pages.ContentTooLong" xml:space="preserve">
     <value>The content is too long.</value>
   </data>

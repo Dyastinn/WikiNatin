@@ -5,6 +5,7 @@ public static class SectionServices
     public static IServiceCollection AddSections(this IServiceCollection services) => services
         .AddScoped<CheckPlaceHandler>()
         .AddScoped<HoldPlaceHandler>()
+        .AddScoped<HoldDestinationHandler>()
         .AddScoped<CreateSectionHandler>()
         .AddScoped<RenameSectionHandler>()
         .AddScoped<ReorderItemHandler>()
@@ -19,9 +20,6 @@ public static class SectionServices
         .AddScoped<ListInsideHandler>()
         .AddScoped<DeleteSectionHandler>()
         .AddScoped<GetSectionHandler>()
-        .AddScoped<GetPathHandler>()
         .AddScoped<ListChildrenHandler>()
-        .AddScoped<ListAboveHandler>()
-        .AddScoped<ListSharedHandler>()
-        .AddScoped<GetTreeHandler>();
+        .AddScoped<ListSharedHandler>();
 }

@@ -39,10 +39,12 @@
             <fieldset class="checks">
                 <legend>@Text["Roles.CanAlso"]</legend>
                 <div>
-                    <label class="check"><input type="checkbox" name="CanCreateSpaces" value="true" checked="@Model.Details.CanCreateSpaces">@Text["Roles.CreateSpaces"]</label>
+                    <label class="check"><input type="checkbox" name="CanCreateSpaces" value="true"
+                        checked="@Model.Details.CanCreateSpaces">@Text["Roles.CreateSpaces"]</label>
                 </div>
                 <div>
-                    <label class="check"><input type="checkbox" name="CanManageUsers" value="true" checked="@Model.Details.CanManageUsers" aria-describedby="manage-users-note">@Text["Roles.ManageUsers"]</label>
+                    <label class="check"><input type="checkbox" name="CanManageUsers" value="true"
+                        checked="@Model.Details.CanManageUsers" aria-describedby="manage-users-note">@Text["Roles.ManageUsers"]</label>
                     <p class="check-note" id="manage-users-note">@Text["Roles.ManageUsersNote"]</p>
                 </div>
             </fieldset>
@@ -112,7 +114,8 @@
 
     <h2 id="add">@Text["Roles.AddMember"]</h2>
     <form method="get" action="#add" role="search" class="list-search">
-        <input type="search" name="add" value="@Model.AddWords" maxlength="@LikePatterns.MaxLength" class="field-input" placeholder="@Text["Users.Search"]" aria-label="@Text["Users.Search"]">
+        <input type="search" name="add" value="@Model.AddWords" maxlength="@LikePatterns.MaxLength" class="field-input"
+            placeholder="@Text["Users.Search"]" aria-label="@Text["Users.Search"]">
         <button wiki-button="Secondary"><wiki-icon name="Search" />@Text["App.Search"]</button>
     </form>
     @if (Model.OtherUsers is { Items.Count: 0 })

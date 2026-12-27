@@ -16,7 +16,7 @@ public class RenameModel(
     [BindProperty]
     public SectionForm Form { get; set; } = new();
 
-    private long UserId => User.GetUserId()!.Value;
+    private long UserId => User.GetUserId();
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {

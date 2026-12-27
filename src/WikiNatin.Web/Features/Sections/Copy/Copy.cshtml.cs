@@ -12,8 +12,6 @@ public class CopyModel(
     GetPlaceChoiceHandler getPlaceChoice,
     CopyItemHandler copyItem) : ChoosePlaceModel(getItem, getPlaceChoice, getPlace)
 {
-    private readonly GetPlaceHandler getPlace = getPlace;
-
     [BindProperty]
     public SectionForm Form { get; set; } = new();
 
@@ -60,8 +58,7 @@ public class CopyModel(
         }
 
         this.ShowMessage("Sections.Copied");
-        return LocalRedirect(Url.GetPlaceUrl(await getPlace.HandleAsync(
-            new GetPlaceQuery(UserId, AccessPlace.ForNode(result.CopyId)), cancellationToken)));
+        return LocalRedirect(await GetUrlAsync(AccessPlace.ForNode(result.CopyId), cancellationToken));
     }
 
     private async Task<IActionResult> ShowAsync(long id, CancellationToken cancellationToken)

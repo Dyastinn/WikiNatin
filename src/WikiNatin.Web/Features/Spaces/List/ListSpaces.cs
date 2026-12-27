@@ -1,15 +1,13 @@
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Spaces;
 
 public record ListSpacesQuery(long UserId, int Page);
 
-// The newest save of a page. By is null when it is from before accounts.
-public record LastSave(DateTimeOffset At, Person? By);
-
-// LastSave is null when the space has no pages the user can view.
-public record SpaceCard(long Id, string Name, string Slug, string? Description, long? PictureId, LastSave? LastSave)
+// LastEdit is null when the space has no pages the user can view.
+public record SpaceCard(long Id, string Name, string Slug, string? Description, long? PictureId, LastEdit? LastEdit)
 {
     // Shown without a picture. The cover color, 1 to 8 (components.css). It comes from the id, so a space always keeps its color.
     public long Color => Id % 8 + 1;
@@ -35,7 +33,7 @@ public class ListSpacesHandler(WikiDbContext db)
                     .Where(revision => revision.Node.SpaceId == space.Id && visible.Contains(revision.NodeId))
                     .OrderByDescending(revision => revision.CreatedAt)
                     .ThenByDescending(revision => revision.Id)
-                    .Select(revision => new LastSave(
+                    .Select(revision => new LastEdit(
                         revision.CreatedAt,
                         revision.Author == null ? null : new Person(revision.Author.Id, revision.Author.Name, revision.Author.PictureId)))
                     .FirstOrDefault()))

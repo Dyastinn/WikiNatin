@@ -62,8 +62,7 @@ public static class IdentityServices
             .AddPolicy(CreateSpaces, policy => policy.RequireAssertion(context => context.User.CanCreateSpaces()))
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
-        // The keys that protect the sign-in cookie. In the database, so an update of the app or a second copy of
-        // it doesn't sign everyone out.
+        // The keys that protect the sign-in cookie. In the database, so an update of the app doesn't sign everyone out.
         services.AddDataProtection().SetApplicationName("WikiNatin").PersistKeysToDbContext<WikiDbContext>();
 
         // It would read the keys while the app starts, before a new install has the table. Now the first request does.

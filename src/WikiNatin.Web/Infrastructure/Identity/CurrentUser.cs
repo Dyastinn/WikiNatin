@@ -6,8 +6,12 @@ namespace WikiNatin.Web.Infrastructure;
 
 public static class CurrentUser
 {
+    // Every page needs signing in, so there always is one. For the few that don't, use FindUserId.
+    public static long GetUserId(this ClaimsPrincipal user) =>
+        user.FindUserId() ?? throw new InvalidOperationException("Nobody is signed in.");
+
     // Null when nobody is signed in.
-    public static long? GetUserId(this ClaimsPrincipal user) =>
+    public static long? FindUserId(this ClaimsPrincipal user) =>
         long.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), CultureInfo.InvariantCulture, out var id) ? id : null;
 
     public static bool MustChangePassword(this ClaimsPrincipal user) => user.HasClaim(UserClaimsFactory.MustChangePassword, "true");

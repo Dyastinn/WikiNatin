@@ -1,24 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Sections;
 
 public record ListSharedQuery(long UserId, int Page);
 
-// Above are the names of the space and sections it is in, from the top down.
-// LastEdit is only filled in for a list that shows it.
-public record SharedItem(
-    long Id, NodeKind Kind, string Title, bool IsPrivate, IReadOnlyList<string> Above, LastEdit? LastEdit = null);
-
-// By is null when it is from before accounts.
-public record LastEdit(DateTimeOffset At, Person? By);
-
-public class ListSharedHandler(WikiDbContext db, ListAboveHandler listAbove)
+public class ListSharedHandler(WikiDbContext db, AddPlacesHandler addPlaces)
 {
     // The sections and pages the user can view without being able to view what they are in. No list shows them there,
     // so this is the way in (D13).
-    public async Task<PagedList<SharedItem>> HandleAsync(ListSharedQuery query, CancellationToken cancellationToken)
+    public async Task<PagedList<ListedItem>> HandleAsync(ListSharedQuery query, CancellationToken cancellationToken)
     {
         // Works out once what the user can view. LINQ would ask again for every row.
         var items = await db.Database.SqlQuery<Shared>($"""
@@ -37,13 +30,12 @@ public class ListSharedHandler(WikiDbContext db, ListAboveHandler listAbove)
             .ThenBy(item => item.Title)
             .ThenBy(item => item.Id)
             .ToPagedListAsync(query.Page, cancellationToken);
-        var sections = await listAbove.HandleAsync(
-            new ListAboveQuery([.. items.Items.Select(item => item.Id)]), cancellationToken);
-        return new PagedList<SharedItem>(
-            [.. items.Items.Select(item => new SharedItem(
-                item.Id, item.Kind, item.Title, item.IsPrivate, [item.Space, .. sections[item.Id]]))],
-            items.Page,
-            items.HasMore);
+        var listed = await addPlaces.HandleAsync(
+            new AddPlacesQuery([.. items.Items.Select(item => new FoundItem(
+                item.Id, item.Kind, item.Title, item.IsPrivate, item.Space))]),
+            cancellationToken);
+
+        return new PagedList<ListedItem>(listed, items.Page, items.HasMore);
     }
 
     private record Shared(long Id, NodeKind Kind, string Title, bool IsPrivate, string Space);

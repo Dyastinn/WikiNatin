@@ -20,7 +20,7 @@ public class RevisionModel(
 
     public bool HasConflict { get; private set; }
 
-    private long UserId => User.GetUserId()!.Value;
+    private long UserId => User.GetUserId();
 
     public async Task<IActionResult> OnGetAsync(long id, int number, CancellationToken cancellationToken)
     {

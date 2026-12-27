@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Pages;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
@@ -30,7 +31,8 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
 
     // An open section with the current page in it, and a closed section.
     public TreeLevel Tree { get; } = new(1, null, [
-        new TreeItem(1, NodeKind.Section, "Wi-Fi", true, AccessLevel.Manage, new TreeLevel(1, 1, [new TreeItem(2, NodeKind.Page, "Reset", false, AccessLevel.Manage)], true)),
+        new TreeItem(1, NodeKind.Section, "Wi-Fi", true, AccessLevel.Manage, new TreeLevel(
+            1, 1, [new TreeItem(2, NodeKind.Page, "Reset", false, AccessLevel.Manage)], true)),
         new TreeItem(3, NodeKind.Section, "Zones", false, AccessLevel.Manage),
     ], false);
 
@@ -44,7 +46,11 @@ public class IndexModel(IWebHostEnvironment environment) : PageModel
 
     public CountedList Numbers { get; } = new CountedList<string>([], 5, 25, 230);
 
-    public IReadOnlyList<SharedItem> Shared { get; } = [new(4, NodeKind.Section, "Printers", false, ["Network", "Hardware"], new LastEdit(DateTimeOffset.UnixEpoch, new Person(1, "Dyst")))];
+    public IReadOnlyList<ListedItem> Listed { get; } =
+    [
+        new(4, NodeKind.Section, "Printers", false, ["Network", "Hardware"],
+            new LastEdit(DateTimeOffset.UnixEpoch, new Person(1, "Ana"))),
+    ];
 
     public IReadOnlyList<DraftSummary> Drafts { get; } =
     [

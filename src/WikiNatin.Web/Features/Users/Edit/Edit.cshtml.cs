@@ -65,7 +65,7 @@ public class EditModel(
             return Page();
         }
 
-        var command = new EditUserCommand(id, Form.Name!, Form.Email!, RoleIds, User.GetUserId()!.Value, RemovePicture);
+        var command = new EditUserCommand(id, Form.Name!, Form.Email!, RoleIds, User.GetUserId(), RemovePicture);
         switch (await editUser.HandleAsync(command, cancellationToken))
         {
             case EditUserResult.NotFound:

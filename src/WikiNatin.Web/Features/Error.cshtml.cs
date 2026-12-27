@@ -50,7 +50,7 @@ public class ErrorModel(ILogger<ErrorModel> logger) : PageModel
             // The error itself is in the line before this one. No address, because people can put anything in it.
             Reference = HttpContext.TraceIdentifier;
             logger.LogError("Error {Reference}: {Error} on {Page}, item {Id}, for user {UserId}.",
-                Reference, failed.Error.GetType().Name, failed.RouteValues?["page"], failed.RouteValues?["id"], User.GetUserId());
+                Reference, failed.Error.GetType().Name, failed.RouteValues?["page"], failed.RouteValues?["id"], User.FindUserId());
         }
     }
 }

@@ -18,7 +18,7 @@ public class NewModel(CreateRoleHandler createRole, IStringLocalizer text) : Pag
             return Page();
         }
 
-        var id = await createRole.HandleAsync(new CreateRoleCommand(Form.Name!, Form.Description, User.GetUserId()!.Value));
+        var id = await createRole.HandleAsync(new CreateRoleCommand(Form.Name!, Form.Description, User.GetUserId()));
         if (id is null)
         {
             ModelState.AddModelError("Form.Name", text["Roles.NameTaken"]);

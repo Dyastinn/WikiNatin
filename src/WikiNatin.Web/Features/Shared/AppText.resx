@@ -36,6 +36,9 @@
   <data name="App.Edit" xml:space="preserve">
     <value>Edit</value>
   </data>
+  <data name="App.Limited" xml:space="preserve">
+    <value>Limited</value>
+  </data>
   <data name="App.Loading" xml:space="preserve">
     <value>Loading…</value>
   </data>

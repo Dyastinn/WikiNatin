@@ -42,14 +42,9 @@ public class SettingsModel(
             return Page();
         }
 
-        await using var content = form.Picture?.OpenReadStream();
+        await using var picture = NewPicture.Open(form.Picture);
         var problem = await changeProfile.HandleAsync(
-            new ChangeProfileCommand(
-                User.GetUserId()!.Value,
-                form.Name!,
-                content is null ? null : new NewPicture(form.Picture!.FileName, content),
-                form.RemovePicture),
-            cancellationToken);
+            new ChangeProfileCommand(User.GetUserId(), form.Name!, picture, form.RemovePicture), cancellationToken);
         if (problem is not null)
         {
             ModelState.AddModelError("Profile.Picture", UploadErrors.Get(text, problem.Value, Picture.Limits));
@@ -78,7 +73,7 @@ public class SettingsModel(
 
         var wasTemporary = User.MustChangePassword(); // Changing it also updates User.
         var result = await changePassword.HandleAsync(
-            new ChangePasswordCommand(User.GetUserId()!.Value, form.CurrentPassword!, form.NewPassword!));
+            new ChangePasswordCommand(User.GetUserId(), form.CurrentPassword!, form.NewPassword!));
         switch (result)
         {
             case ChangePasswordResult.WrongPassword:

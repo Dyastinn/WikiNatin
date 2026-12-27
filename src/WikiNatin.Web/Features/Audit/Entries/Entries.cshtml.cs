@@ -33,7 +33,7 @@ public class EntriesModel(
 
     public int KeepYears { get; private set; }
 
-    private long UserId => User.GetUserId()!.Value;
+    private long UserId => User.GetUserId();
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -46,7 +46,7 @@ public class EntriesModel(
 
     public async Task<IActionResult> OnGetExportAsync(CancellationToken cancellationToken)
     {
-        var csv = await exportAudit.HandleAsync(new ExportAuditQuery(), cancellationToken);
+        var csv = await exportAudit.HandleAsync(cancellationToken);
         await recordAudit.HandleAsync(new RecordAuditCommand(UserId, AuditAction.AuditExported, ""), cancellationToken);
         Response.Headers.CacheControl = "private, no-store";
         return File(csv, CsvFile.ContentType, $"audit-log-{DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.csv");

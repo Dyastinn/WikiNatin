@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using WikiNatin.Data;
-using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Search;
@@ -38,35 +38,22 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
 
     // The pages with all the words, in their newest title or text. "Words in quotes" must follow each other, -word
     // leaves pages out, and "or" finds either. A word in the title counts more than any number in the text, with
-    // tags in between, and a word as it was typed more than one that looks like it. When no page has all of them, the pages with most of them.
+    // tags in between, and a word as it was typed more than one that looks like it. When no page has all of them, the
+    // pages with most of them.
     public async Task<SearchResults> HandleAsync(SearchPagesQuery query, CancellationToken cancellationToken)
     {
         var page = Math.Clamp(query.Page, 1, LastPage);
-        List<Hit> hits = [];
-        List<Found> found = [];
-        var hasAll = true;
+        Matches? matches;
         try
         {
-            var words = await readWords.ReadAsync(Clean(query.Text), cancellationToken);
-            if (words is not null)
-            {
-                hits = await FindAllAsync(query, words, page, cancellationToken);
-                if (hits.Count == 0 && page == 1 && words.Pieces.Count > 1)
-                {
-                    hits = await FindMostAsync(query, words, cancellationToken);
-                    hasAll = false;
-                }
-
-                found = await ReadAsync(hits, hasAll ? words.All : string.Join(" | ", words.Pieces), cancellationToken);
-            }
+            matches = await FindAsync(query, page, cancellationToken);
         }
         catch (PostgresException error) when (error.SqlState == PostgresErrorCodes.ProgramLimitExceeded)
         {
-            hits = []; // Such as 200 dashes: each one says to leave out what is after it.
-            found = [];
+            matches = null; // Such as 200 dashes: each one says to leave out what is after it.
         }
 
-        if (found.Count == 0)
+        if (matches is null or { Pages.Count: 0 })
         {
             // Too far, for example in an old link. The first page again.
             return page > 1
@@ -74,20 +61,45 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
                 : new SearchResults(new CountedList<SearchResult>([], 1, PageSize, 0), HasAllWords: true);
         }
 
-        var sections = await listAbove.HandleAsync(new ListAboveQuery([.. found.Select(item => item.Id)]), cancellationToken);
-        var results = new CountedList<SearchResult>(
-            [.. found.Select(item => new SearchResult(
-                item.Id,
-                item.Title,
-                item.IsPrivate,
-                [item.Space, .. sections[item.Id]],
-                Headline.Read(item.MarkedTitle),
-                ReadTags(item.MarkedTags),
-                Headline.Read(item.Snippet)))],
-            page,
-            PageSize,
-            hits[0].Total);
-        return new SearchResults(results, hasAll);
+        var sections = await listAbove.HandleAsync(
+            new ListAboveQuery([.. matches.Pages.Select(item => item.Id)]), cancellationToken);
+        var results = matches.Pages.Select(item => new SearchResult(
+            item.Id,
+            item.Title,
+            item.IsPrivate,
+            [item.Space, .. sections[item.Id]],
+            Headline.Read(item.MarkedTitle),
+            ReadTags(item.MarkedTags),
+            Headline.Read(item.Snippet)));
+        return new SearchResults(
+            new CountedList<SearchResult>([.. results], page, PageSize, matches.Total), matches.HasAllWords);
+    }
+
+    // Null when nothing was found.
+    private async Task<Matches?> FindAsync(SearchPagesQuery query, int page, CancellationToken cancellationToken)
+    {
+        var words = await readWords.ReadAsync(Clean(query.Text), cancellationToken);
+        if (words is null)
+        {
+            return null;
+        }
+
+        var hits = await FindAllAsync(query, words, page, cancellationToken);
+        if (hits.Count > 0)
+        {
+            return new Matches(await ReadAsync(hits, words.All, cancellationToken), hits[0].Total, HasAllWords: true);
+        }
+
+        if (page > 1 || words.Pieces.Count == 1)
+        {
+            return null;
+        }
+
+        hits = await FindMostAsync(query, words, cancellationToken);
+        return hits.Count == 0
+            ? null
+            : new Matches(
+                await ReadAsync(hits, string.Join(" | ", words.Pieces), cancellationToken), hits[0].Total, HasAllWords: false);
     }
 
     // Leaves out what the user can't view before counting, so not even the number says that it exists.
@@ -146,7 +158,7 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
 
     // Marking the words is slow, so that is only done for the results on this page.
     private async Task<List<Found>> ReadAsync(List<Hit> hits, string words, CancellationToken cancellationToken) =>
-        hits.Count == 0 ? [] : await db.Database.SqlQuery<Found>($"""
+        await db.Database.SqlQuery<Found>($"""
             SELECT nodes.id, nodes.title, nodes.is_private, spaces.name AS space,
                 ts_headline('simple', translate(nodes.title, {Headline.Real}, {Headline.Hidden}), {words}::tsquery,
                     {Headline.TitleOptions}) AS marked_title,
@@ -179,21 +191,15 @@ public partial class SearchPagesHandler(WikiDbContext db, SearchWordsReader read
         return parts.Any(part => part.IsMatch) ? parts : [];
     }
 
-    // Postgres refuses a null character and half of an emoji, which cutting could leave. Slashes and < >
-    // become spaces, as in the pages (page_search_words in the migrations).
-    private static string Clean(string? text)
-    {
-        var clean = Separators().Replace(text ?? "", " ").Trim();
-        if (clean.Length <= MaxLength)
-        {
-            return clean;
-        }
-
-        return clean[..(char.IsHighSurrogate(clean[MaxLength - 1]) ? MaxLength - 1 : MaxLength)];
-    }
+    // Postgres refuses a null character. Slashes and < > become spaces, as in the pages (page_search_words in the
+    // migrations).
+    private static string Clean(string? text) => ShortText.Cut(Separators().Replace(text ?? "", " ").Trim(), MaxLength);
 
     [GeneratedRegex(@"[\0/\\<>]")]
     private static partial Regex Separators();
+
+    // Pages are the results on one page of the list, and Total is how many there are in all of it.
+    private record Matches(List<Found> Pages, int Total, bool HasAllWords);
 
     private record Hit(long Id, int Total);
 

@@ -38,7 +38,7 @@ public class EditModel(GetRoleHandler getRole, EditRoleHandler editRole, IString
             return Page();
         }
 
-        var command = new EditRoleCommand(Id, Form.Name!, Form.Description, User.GetUserId()!.Value);
+        var command = new EditRoleCommand(Id, Form.Name!, Form.Description, User.GetUserId());
         switch (await editRole.HandleAsync(command, cancellationToken))
         {
             case EditRoleResult.NotFound:

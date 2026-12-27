@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
@@ -30,7 +31,7 @@ public class NewModel(
 
     public async Task<IActionResult> OnGetAsync(long spaceId, CancellationToken cancellationToken)
     {
-        var userId = User.GetUserId()!.Value;
+        var userId = User.GetUserId();
         var place = await requireAccess.HandleAsync(
             new RequireAccessQuery(userId, AccessPlace.ForNew(spaceId, SectionId), AccessLevel.Edit), cancellationToken);
         if (place.SpaceId != spaceId || place.Kind == NodeKind.Page)
@@ -51,7 +52,7 @@ public class NewModel(
         }
 
         var id = await createSection.HandleAsync(
-            new CreateSectionCommand(spaceId, SectionId, Form.Name!, User.GetUserId()!.Value, BelowId), cancellationToken);
+            new CreateSectionCommand(spaceId, SectionId, Form.Name!, User.GetUserId(), BelowId), cancellationToken);
         if (id is null)
         {
             return NotFound();

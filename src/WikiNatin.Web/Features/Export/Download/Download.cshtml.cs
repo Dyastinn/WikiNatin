@@ -32,7 +32,7 @@ public class DownloadModel(
             return NotFound();
         }
 
-        var userId = User.GetUserId()!.Value;
+        var userId = User.GetUserId();
         Place = await requireAccess.HandleAsync(new RequireAccessQuery(userId, place, AccessLevel.View), cancellationToken);
         if (format is not ("html" or "markdown"))
         {
@@ -63,7 +63,7 @@ public class DownloadModel(
             return NotFound();
         }
 
-        var userId = User.GetUserId()!.Value;
+        var userId = User.GetUserId();
         Place = await requireAccess.HandleAsync(new RequireAccessQuery(userId, place, AccessLevel.View), cancellationToken);
         var content = await getPdfContent.HandleAsync(new GetPdfContentQuery(userId, place), cancellationToken);
         if (content is null)

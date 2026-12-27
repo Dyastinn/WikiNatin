@@ -156,7 +156,7 @@ function start(field) {
     const editor = new Editor({
         element: field.querySelector(".editor-content"),
         content: textarea.value,
-        injectCSS: false, // Our security policy blocks it. The styles are in components.css.
+        injectCSS: false, // Our security policy blocks it. The styles are in editor.css.
         extensions: [
             StarterKit.configure({
                 heading: false,

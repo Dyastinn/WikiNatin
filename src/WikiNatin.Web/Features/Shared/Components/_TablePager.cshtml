@@ -50,7 +50,8 @@
                 }
                 else
                 {
-                    <a class="page-number" href="@Model.GetLink(number.Value)" aria-label="@Text["App.PageNumber", number]" aria-current="@(number == list.Page ? "page" : null)">@number</a>
+                    <a class="page-number" href="@Model.GetLink(number.Value)" aria-label="@Text["App.PageNumber", number]"
+                        aria-current="@(number == list.Page ? "page" : null)">@number</a>
                 }
             }
             @if (list.Page < list.PageCount)

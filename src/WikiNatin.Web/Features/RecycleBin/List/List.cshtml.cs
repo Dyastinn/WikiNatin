@@ -40,7 +40,7 @@ public class ListModel(
     public async Task<IActionResult> OnPostKeepAsync(int days, bool confirmed, CancellationToken cancellationToken)
     {
         var result = await saveSettings.HandleAsync(
-            new SaveRecycleBinSettingsCommand(days, confirmed, User.GetUserId()!.Value), cancellationToken);
+            new SaveRecycleBinSettingsCommand(days, confirmed, User.GetUserId()), cancellationToken);
         if (result is null)
         {
             return BadRequest();
@@ -59,7 +59,7 @@ public class ListModel(
 
     public async Task<IActionResult> OnPostRestoreAsync(long id, bool isSpace, CancellationToken cancellationToken)
     {
-        var result = await restore.HandleAsync(new RestoreCommand(id, isSpace, User.GetUserId()!.Value), cancellationToken);
+        var result = await restore.HandleAsync(new RestoreCommand(id, isSpace, User.GetUserId()), cancellationToken);
         switch (result)
         {
             case RestoreResult.NotFound:

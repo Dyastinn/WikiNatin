@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Tags;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Pages;
 
@@ -69,8 +69,7 @@ public class SaveDraftHandler(
             db.PageDrafts.Add(draft);
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException error) when (
-            error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException error) when (error.IsDuplicate())
         {
             // Another tab made the draft in between.
             await UpdateAsync(draft, command, cancellationToken);

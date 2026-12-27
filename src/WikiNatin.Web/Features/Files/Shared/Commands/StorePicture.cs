@@ -1,7 +1,13 @@
 namespace WikiNatin.Web.Features.Files;
 
 // A picture someone chose for a space, or for themselves.
-public record NewPicture(string FileName, Stream Content);
+public sealed record NewPicture(string FileName, Stream Content) : IAsyncDisposable
+{
+    // From the field of a form. Null when the person chose none.
+    public static NewPicture? Open(IFormFile? file) => file is null ? null : new NewPicture(file.FileName, file.OpenReadStream());
+
+    public ValueTask DisposeAsync() => Content.DisposeAsync();
+}
 
 // MaxSide is how many pixels wide and high it can be. A bigger one is made smaller.
 public record StorePictureCommand(NewPicture Picture, long UserId, int MaxSide);

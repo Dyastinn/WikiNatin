@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Pages;
 using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
@@ -35,19 +36,19 @@ public class IndexModel(
     public bool IsReady { get; private set; }
 
     // What the user can open inside something they can't open.
-    public PagedList<SharedItem> Shared { get; private set; } = null!;
+    public PagedList<ListedItem> Shared { get; private set; } = null!;
 
-    public PagedList<SharedItem> Favorites { get; private set; } = null!;
+    public PagedList<ListedItem> Favorites { get; private set; } = null!;
 
     // The pages the user opened last.
-    public IReadOnlyList<SharedItem> Recent { get; private set; } = [];
+    public IReadOnlyList<ListedItem> Recent { get; private set; } = [];
 
-    public IReadOnlyList<SharedItem> Pinned { get; private set; } = [];
+    public IReadOnlyList<ListedItem> Pinned { get; private set; } = [];
 
     public PagedList<DraftSummary> Drafts { get; private set; } = null!;
 
     // The pages that anyone saved last.
-    public IReadOnlyList<SharedItem> Updated { get; private set; } = [];
+    public IReadOnlyList<ListedItem> Updated { get; private set; } = [];
 
     public bool IsEmpty => Pinned.Count + Drafts.Items.Count + Favorites.Items.Count + Recent.Count + Updated.Count == 0;
 
@@ -56,7 +57,7 @@ public class IndexModel(
         IsReady = await database.IsReadyAsync(cancellationToken);
         if (IsReady)
         {
-            var userId = User.GetUserId()!.Value;
+            var userId = User.GetUserId();
             Shared = await listShared.HandleAsync(new ListSharedQuery(userId, SharedPageNumber), cancellationToken);
             Favorites = await listFavorites.HandleAsync(new ListFavoritesQuery(userId, FavoritesPageNumber), cancellationToken);
             Pinned = await listPinned.HandleAsync(new ListPinnedQuery(userId), cancellationToken);

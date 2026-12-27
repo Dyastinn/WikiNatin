@@ -71,19 +71,18 @@ public class ExportTests
     [InlineData(ExportFormat.Markdown)]
     public void Only_images_in_the_zip_stay_in_the_text(ExportFormat format)
     {
-        var used = new HashSet<long>();
         var links = new ExportLinks(
             new Dictionary<long, string>(), new Dictionary<long, string> { [1] = "files/1-map.png" }, "https://wiki.example.com");
 
-        var text = PageWriter.WritePage(
-            "Reset", "<p>a</p><img src=\"/files/1\" alt=\"Map\"><img src=\"/files/2\" alt=\"Secret\"><img alt=\"None\">", null, "reset", [],
-            "Attachments", new Dictionary<long, string>(), links, format, used);
+        var writer = new PageWriter(format, links, "Attachments");
+        var text = writer.WritePage(new ExportedPage(
+            "Reset", "<p>a</p><img src=\"/files/1\" alt=\"Map\"><img src=\"/files/2\" alt=\"Secret\"><img alt=\"None\">", "reset", null, []));
 
         Assert.Contains("files/1-map.png", text);
         Assert.DoesNotContain("files/2", text);
         Assert.DoesNotContain("Secret", text);
         Assert.DoesNotContain("None", text);
-        Assert.Equal([1], used);
+        Assert.Equal([1], writer.UsedImages);
     }
 
     private static string Write(string html) => MarkdownWriter.Write(new HtmlParser().ParseDocument(html).Body!);

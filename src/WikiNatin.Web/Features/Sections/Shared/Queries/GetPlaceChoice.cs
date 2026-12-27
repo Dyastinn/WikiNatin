@@ -1,4 +1,5 @@
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Shared;
 

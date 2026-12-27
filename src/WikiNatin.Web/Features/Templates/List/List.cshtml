@@ -17,7 +17,8 @@
         <form method="post" class="row-form" asp-page="/Templates/List/List" asp-route-id="@template.Id">
             <span class="row-form-name"><wiki-icon name="LayoutTemplate" />@template.Name</span>
             <small><wiki-time value="template.UpdatedAt" relative="true" /></small>
-            <button wiki-button="Link" data-confirm="@Text["Templates.DeleteQuestion", template.Name]" aria-label="@Text["Templates.DeleteNamed", template.Name]">@Text["App.Delete"]</button>
+            <button wiki-button="Link" data-confirm="@Text["Templates.DeleteQuestion", template.Name]"
+                aria-label="@Text["Templates.DeleteNamed", template.Name]">@Text["App.Delete"]</button>
         </form>
     }
 </div>

@@ -21,7 +21,7 @@ public class VariantsModel(
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        var list = await getVariants.HandleAsync(new GetVariantsQuery(), cancellationToken);
+        var list = await getVariants.HandleAsync(cancellationToken);
         Form = new VariantsForm { Groups = list.Text };
         Version = list.Version;
     }
@@ -34,12 +34,12 @@ public class VariantsModel(
         }
 
         var result = await saveVariants.HandleAsync(
-            new SaveVariantsCommand(Form.Groups, Version, User.GetUserId()!.Value), cancellationToken);
+            new SaveVariantsCommand(Form.Groups, Version, User.GetUserId()), cancellationToken);
         if (result.Status == SaveVariantsStatus.Conflict)
         {
             // Keeps what they wrote. They have now been told, so saving again replaces the newest list.
             HasConflict = true;
-            Version = (await getVariants.HandleAsync(new GetVariantsQuery(), cancellationToken)).Version;
+            Version = (await getVariants.HandleAsync(cancellationToken)).Version;
             ModelState.Remove(nameof(Version)); // Otherwise the form shows the old one again.
             return Page();
         }

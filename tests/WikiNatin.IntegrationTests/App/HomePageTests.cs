@@ -28,6 +28,7 @@ public class HomePageTests(PostgresFixture postgres) : IClassFixture<PostgresFix
     [InlineData("/css/tokens.css")]
     [InlineData("/css/base.css")]
     [InlineData("/css/components.css")]
+    [InlineData("/css/editor.css")]
     [InlineData("/fonts/inter/InterVariable.woff2")]
     [InlineData("/favicon.svg")]
     [InlineData("/icons/library.svg")]

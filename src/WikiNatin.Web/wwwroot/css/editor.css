@@ -1,0 +1,982 @@
+/* Writing a page: the form fills the content area like a sheet of paper */
+
+.content:has(> .page-form) {
+    padding: 0;
+}
+
+.page-form {
+    --side: max(var(--space-6), (100% - var(--page-width)) / 2);
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    border-radius: inherit;
+    background: var(--color-bg);
+}
+
+.page-bar {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--bar-height);
+    padding: 0 var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+    border-radius: inherit;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    background: var(--color-bg);
+}
+
+.page-bar-place {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-2);
+    min-width: 0;
+    margin-right: auto;
+    line-height: 1.35;
+}
+
+.page-bar-place > * {
+    overflow: hidden;
+    font-size: var(--text-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.page-bar-place a {
+    grid-column: 1 / -1;
+    color: var(--color-muted);
+    text-decoration: none;
+}
+
+.page-bar-place a:hover {
+    color: var(--color-accent);
+}
+
+.page-bar-note {
+    color: var(--color-muted);
+}
+
+.page-bar .button {
+    flex: none;
+}
+
+.page-form-title {
+    padding: var(--space-6) var(--side) 0;
+}
+
+.page-form-title .panel {
+    margin-bottom: var(--space-4);
+}
+
+.page-form-title .alert {
+    margin-top: 0;
+}
+
+.page-form-title label {
+    color: var(--color-muted);
+}
+
+.page-form-title .field {
+    gap: 0;
+}
+
+.page-form-title .field-input {
+    padding: var(--space-1) 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: var(--text-page);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.015em;
+}
+
+.page-form-title .field-input:focus-visible {
+    outline: 0;
+    box-shadow: 0 2px 0 var(--color-accent);
+}
+
+/* Editor */
+
+/* min-width keeps a long line of code from stretching the editor past the window. */
+.editor-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.editor {
+    min-width: 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+}
+
+.editor-tools {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 6px;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--color-bg);
+}
+
+.editor-group {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+}
+
+.editor-group + .editor-group {
+    border-left: 1px solid var(--color-border);
+}
+
+.editor-tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 2.3em;
+    height: 2.3em;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-text);
+    font-size: var(--text-body);
+    cursor: pointer;
+}
+
+.editor-tool .icon-chevron-down {
+    width: 12px;
+    height: 12px;
+}
+
+.editor-tool:hover,
+.editor-tool[aria-pressed="true"],
+.menu[open] > .editor-tool,
+.menu-item:hover {
+    background: var(--color-bg-active);
+}
+
+.editor-tool[aria-pressed="true"],
+.menu-item[aria-pressed="true"] {
+    color: var(--color-accent);
+}
+
+.editor-tool:disabled,
+.menu-item:disabled {
+    background: none;
+    opacity: 0.35;
+    cursor: default;
+}
+
+.editor-contents {
+    max-width: min(90vw, 26rem);
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.editor-contents .contents-2 {
+    padding-left: 24px;
+}
+
+.editor-contents .contents-3 {
+    padding-left: 38px;
+}
+
+.editor-contents p {
+    margin: 0;
+    padding: 6px 10px;
+    color: var(--color-muted);
+}
+
+/* The colors to choose from. A bar under the icon shows the color where the cursor is. */
+.editor-colors {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-1);
+}
+
+.editor-colors .menu-item:not([data-color]) {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+.editor-color {
+    display: grid;
+    place-items: center;
+    min-height: 2.3em;
+    padding: 0;
+    font-weight: var(--weight-bold);
+}
+
+.editor-color[data-command="textColor"],
+.editor-color[data-command="textColor"][aria-pressed="true"] {
+    color: var(--text-color);
+}
+
+.editor-color[data-command="highlight"],
+.editor-color[data-command="highlight"]:hover,
+.editor-color[data-command="highlight"][aria-pressed="true"] {
+    background: var(--mark-color);
+    color: var(--color-text);
+}
+
+.editor-color:hover,
+.editor-color[aria-pressed="true"] {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+.editor-tool[data-color] {
+    box-shadow: inset 0 -3px var(--text-color);
+}
+
+.editor-tool[data-color][data-shows="highlight"] {
+    box-shadow: inset 0 -3px var(--mark-color);
+}
+
+.editor-select {
+    height: 2.3em;
+    padding: 0 var(--space-1);
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.editor-select:hover {
+    background: var(--color-bg-active);
+}
+
+/* The first three lines are needed by Tiptap. */
+.editor-content .ProseMirror {
+    position: relative;
+    white-space: pre-wrap;
+    font-variant-ligatures: none;
+    min-height: 240px;
+    padding: var(--space-4);
+    outline: 0;
+}
+
+.editor-content .ProseMirror > * + * {
+    margin-top: var(--space-4);
+}
+
+.editor-content .ProseMirror pre {
+    white-space: pre;
+}
+
+.editor-content .is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--color-muted);
+    pointer-events: none;
+}
+
+.editor-content .picture {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+}
+
+/* A chosen size is on the box around it. */
+.editor-content .picture[style*="width"] img {
+    width: 100%;
+}
+
+.editor-content .picture.ProseMirror-selectednode img {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* Drag it to make the picture bigger or smaller. */
+.picture-corner {
+    position: absolute;
+    right: -8px;
+    bottom: -8px;
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-bg);
+    border-radius: 50%;
+    background: var(--color-accent);
+    cursor: nwse-resize;
+    touch-action: none;
+}
+
+/* Easier to hit than it looks. */
+.picture-corner::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+}
+
+.picture:hover .picture-corner,
+.picture.ProseMirror-selectednode .picture-corner {
+    display: block;
+}
+
+.editor-note {
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-info-bg);
+    text-align: center;
+}
+
+.editor-note.is-error {
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
+}
+
+.editor-content .selectedCell {
+    background: var(--color-info-bg);
+}
+
+/* In a page form the editor has no box of its own, and its text lines up with the title. */
+
+.page-form .editor-field {
+    flex: 1;
+}
+
+.page-form .editor {
+    border: 0;
+}
+
+.page-form .editor-tools {
+    top: var(--bar-height);
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+}
+
+.page-form .ProseMirror {
+    min-height: 55vh;
+    padding: var(--space-6) var(--side);
+}
+
+.page-form .loading {
+    min-height: 55vh;
+}
+
+.page-form .editor-failed {
+    padding: 0 var(--side);
+}
+
+.page-form .editor-field > .field-error {
+    width: auto;
+    margin: 0 var(--side) var(--space-4);
+}
+
+.is-full-screen {
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    overflow-y: auto;
+    border-radius: 0;
+    background: var(--color-bg);
+}
+
+body:has(.is-full-screen) {
+    overflow: hidden;
+}
+
+.editor-tools[inert] {
+    opacity: 0.5;
+}
+
+/* Something is on its way. It waits a moment before it shows, so fast loading doesn't make it flash. */
+
+.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 240px;
+    color: var(--color-muted);
+    animation: appear 0.2s 0.2s backwards;
+}
+
+.spinner {
+    width: 1.4em;
+    height: 1.4em;
+    border: 2px solid var(--color-border-strong);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+/* For people who set their device to show less movement */
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 4s;
+    }
+}
+
+/* Says that something worked. It slides in at the top, near the Save button, and goes away by itself. */
+
+.message {
+    position: fixed;
+    z-index: 20;
+    top: var(--space-2);
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--space-4));
+    padding: 6px 6px 6px var(--space-6);
+    border-radius: var(--radius);
+    background: var(--color-success-text);
+    color: var(--color-bg);
+    font-size: 1.15em;
+    font-weight: var(--weight-bold);
+    box-shadow: var(--shadow-raised);
+    transform: translateX(-50%);
+    animation:
+        message-in 0.35s ease-out,
+        message-out 0.4s 5s forwards;
+    pointer-events: none;
+}
+
+/* Only the X can be clicked. The rest lets clicks through to what is under it. */
+.message-close {
+    display: grid;
+    place-items: center;
+    width: 2.2em;
+    height: 2.2em;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.message-close:hover {
+    background: rgb(255 255 255 / 20%);
+}
+
+.message-close:focus-visible {
+    outline-color: currentColor;
+    outline-offset: -2px;
+}
+
+/* It doesn't go away while someone is about to close it. */
+.message:hover,
+.message:focus-within {
+    animation-play-state: paused;
+}
+
+@keyframes message-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -150%);
+    }
+}
+
+@keyframes message-out {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .message {
+        animation: message-out 0.4s 5s forwards;
+    }
+}
+
+/* A round button at the bottom right, only there after scrolling down. Pointing at it opens it up to show its text. */
+
+.back-to-top {
+    position: fixed;
+    z-index: 4;
+    right: var(--space-6);
+    bottom: var(--space-6);
+    display: grid;
+    grid-template-columns: auto 0fr;
+    align-items: center;
+    min-width: 48px;
+    height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font: inherit;
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    box-shadow: var(--shadow-raised);
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: 0.2s;
+}
+
+.back-to-top.is-shown {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+}
+
+.back-to-top .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.back-to-top > span:last-child {
+    overflow: hidden;
+}
+
+.back-to-top > span > span {
+    padding-left: var(--space-2);
+}
+
+.back-to-top:focus-visible {
+    grid-template-columns: auto 1fr;
+}
+
+/* Not on touch screens, where a tap would leave it open. */
+@media (hover: hover) {
+    .back-to-top:hover {
+        grid-template-columns: auto 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .back-to-top {
+        transition: none;
+    }
+}
+
+/* A button that opens a short list */
+
+.menu {
+    position: relative;
+}
+
+.menu > summary {
+    list-style: none;
+}
+
+.menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.menu-items {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 6px);
+    right: 0;
+    display: grid;
+    min-width: 200px;
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-raised);
+}
+
+.menu-item {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.menu-items form {
+    display: grid;
+}
+
+.menu-items a.menu-item {
+    font-weight: inherit;
+}
+
+.dialog {
+    width: max(26vw, min(420px, calc(100vw - 2 * var(--space-4))));
+    max-width: none;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    color: inherit;
+    box-shadow: var(--shadow-raised);
+}
+
+/* Grows with the window. On small screens it uses the full width. */
+.dialog-wide {
+    width: max(80vw, min(680px, calc(100vw - 2 * var(--space-4))));
+    max-width: none;
+}
+
+.dialog::backdrop {
+    background: var(--color-behind);
+}
+
+.dialog label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+}
+
+.dialog .actions {
+    margin-bottom: 0;
+}
+
+/* Keyboard shortcuts */
+
+.dialog h3 {
+    margin: var(--space-4) 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+}
+
+.shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(max(240px, 15vw), 100%), 1fr));
+    column-gap: var(--space-6);
+    margin: var(--space-2) 0 var(--space-4);
+}
+
+.shortcuts > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: 5px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.shortcuts dd {
+    display: flex;
+    flex: none;
+    gap: var(--space-1);
+    margin: 0;
+}
+
+kbd {
+    min-width: 24px;
+    padding: 1px 6px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 4px;
+    background: var(--color-bg-soft);
+    font: inherit;
+    font-size: 0.86em;
+    text-align: center;
+}
+
+/* Read by screen readers, not shown */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* No room for actions next to the content: the panel slides in when the button in the top bar opens it. */
+@media (max-width: 1080px) {
+    .page-actions {
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: min(85vw, 320px);
+        height: 100dvh;
+        max-height: none;
+        padding: var(--space-4) var(--space-2);
+        background: var(--color-bg);
+        box-shadow: var(--shadow-raised);
+    }
+
+    .page-actions:not(:popover-open) {
+        display: none;
+    }
+
+    .page-actions::backdrop {
+        background: var(--color-behind);
+    }
+
+    .panel-files {
+        display: none;
+    }
+
+    .page-files {
+        display: block;
+    }
+
+    .shell:has(.page-actions .button) .topbar > [popovertarget="actions"] {
+        display: inline-flex;
+        order: 1; /* After the account. */
+    }
+
+    /* Room for the search box. The name is in the title of the menu. */
+    .account-name {
+        display: none;
+    }
+}
+
+/* Phones and narrow windows */
+@media (max-width: 768px) {
+    /* The sidebar slides over the page when the button in the top bar opens it. */
+    .shell:has(> .sidebar) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sidebar + .content {
+        margin-left: var(--space-2);
+    }
+
+    .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(85vw, 400px);
+        height: 100dvh;
+        max-height: none;
+        padding: var(--space-4) var(--space-2);
+        background: var(--color-bg);
+        box-shadow: var(--shadow-raised);
+    }
+
+    .sidebar:not(:popover-open) {
+        display: none;
+    }
+
+    .sidebar::backdrop {
+        background: var(--color-behind);
+    }
+
+    .tree .contents {
+        display: none;
+    }
+
+    .contents-box {
+        display: block;
+    }
+
+    .topbar > .button[popovertarget="sidebar"] {
+        display: inline-flex;
+    }
+
+    /* The picture is enough. */
+    .account-menu > summary .icon {
+        display: none;
+    }
+
+    /* A row of its own, under the menu. */
+    .search {
+        order: 2;
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    /* One row that scrolls sideways, so the tools don't cover the text. */
+    .editor-tools {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    /* A scrolling row would cut off a menu, so menus open at the bottom of the screen. */
+    .menu-items {
+        position: fixed;
+        inset: auto var(--space-2) var(--space-2);
+    }
+
+    /* The note goes under the text, instead of next to it. */
+    .rows li > .row-link {
+        flex-wrap: wrap;
+        row-gap: 0;
+    }
+
+    .rows .row-preview {
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+
+    .rows .row-snippet {
+        -webkit-line-clamp: 5;
+        line-clamp: 5;
+    }
+
+    .row-text {
+        flex-basis: 60%;
+    }
+
+    .row-link > small {
+        flex-basis: 100%;
+        padding-left: calc(1.15em + var(--space-2));
+    }
+
+    .page-bar {
+        padding: 0 var(--space-4);
+    }
+
+    /* Only room for the heading, with the note under it. */
+    .page-bar-place {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .page-bar-place a {
+        display: none;
+    }
+}
+
+/* No room for the word "Actions" next to the picture of the account. */
+@media (max-width: 360px) {
+    .topbar > [popovertarget="actions"] span:not(.icon) {
+        display: none;
+    }
+}
+
+/* The menu goes on a second row, so the actions and the account go next to the name. */
+@media (max-width: 480px) {
+    .nav {
+        order: 1;
+        flex-basis: 100%;
+        gap: 0;
+    }
+
+    .nav-item {
+        padding-inline: 8px;
+    }
+
+    .nav-item[aria-current]::before {
+        inset-inline: 8px;
+    }
+
+    .shell:has(.page-actions .button) .account-menu {
+        margin-left: 0;
+    }
+
+    .shell:has(.page-actions .button) .topbar > [popovertarget="actions"] {
+        order: 0;
+        margin-left: auto;
+    }
+}
+
+/* Touch screens: easy to tap, and 16px text stops iPhones from zooming in on a field. */
+@media (pointer: coarse) {
+    .tags {
+        gap: var(--space-2);
+    }
+
+    .tag {
+        min-height: 36px;
+    }
+
+    .tag button {
+        width: 36px;
+        height: 34px;
+    }
+
+    .row-form a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .page-number {
+        min-width: 44px;
+        padding-block: 11px;
+    }
+
+    .button,
+    .nav-item,
+    .field-input,
+    .search {
+        min-height: 44px;
+    }
+
+    .search-place a {
+        width: 44px;
+    }
+
+    .check,
+    .rows li > a,
+    .tag-box [role="option"],
+    .menu-item,
+    .contents a,
+    .contents-box summary,
+    .editor-select {
+        min-height: 44px;
+    }
+
+    .contents-box summary {
+        padding-block: 11px;
+    }
+
+    .contents-box {
+        padding-block: 0;
+    }
+
+    .tree {
+        --arrow: 44px;
+    }
+
+    .tree-link {
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .tree-link .icon {
+        margin-top: 0;
+    }
+
+    .tree summary {
+        height: 44px;
+    }
+
+    .editor-tool {
+        min-width: 44px;
+        height: 44px;
+    }
+
+    .file-remove,
+    .row-grip,
+    .row-more {
+        width: 44px;
+        height: 44px;
+    }
+
+    .message-close {
+        width: 44px;
+        height: 44px;
+    }
+
+    .field-input,
+    .editor-select {
+        font-size: 16px;
+    }
+}

@@ -14,5 +14,5 @@ public class ListModel(ListSpacesHandler listSpaces) : PageModel
     public PagedList<SpaceCard> Spaces { get; private set; } = null!;
 
     public async Task OnGetAsync(CancellationToken cancellationToken) =>
-        Spaces = await listSpaces.HandleAsync(new ListSpacesQuery(User.GetUserId()!.Value, PageNumber), cancellationToken);
+        Spaces = await listSpaces.HandleAsync(new ListSpacesQuery(User.GetUserId(), PageNumber), cancellationToken);
 }

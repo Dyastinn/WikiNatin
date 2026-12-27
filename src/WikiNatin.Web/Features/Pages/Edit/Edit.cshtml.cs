@@ -21,24 +21,12 @@ public class EditModel(
     FindNewFilesHandler findNewFiles,
     GetUploadLimitsHandler getLimits,
     ListPageTagsHandler listTags,
-    IStringLocalizer text) : PageModel
+    IStringLocalizer text)
+    : WritePageModel(saveDraft, deleteDraft, findNewFiles, getLimits, text)
 {
-    [BindProperty]
-    public PageForm Form { get; set; } = new();
-
     // The revision the person started from, sent back with the form to notice other people's saves.
     [BindProperty]
     public int RevisionNumber { get; set; }
-
-    // Attachments to add: uploaded, and not saved with a page yet.
-    [BindProperty]
-    public List<long> NewFileIds { get; set; } = [];
-
-    // All tags the page will have.
-    [BindProperty]
-    public List<string?> TagNames { get; set; } = [];
-
-    public IReadOnlyList<NewFile> NewFiles { get; private set; } = [];
 
     // Attachments to take off the page.
     [BindProperty]
@@ -50,14 +38,6 @@ public class EditModel(
 
     public bool HasConflict { get; private set; }
 
-    public UploadLimits Limits { get; private set; } = null!;
-
-    // Set when the form shows a draft.
-    public DateTimeOffset? DraftSavedAt { get; private set; }
-
-    // Every page needs signing in, so there always is one.
-    private long UserId => User.GetUserId()!.Value;
-
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
         var result = await ShowAsync(id, cancellationToken);
@@ -65,7 +45,8 @@ public class EditModel(
         {
             Form = new PageForm { Title = Current.Title, Html = Current.Html };
             RevisionNumber = Current.RevisionNumber;
-            TagNames = [.. (await listTags.HandleAsync(new ListPageTagsQuery([id], UserId), cancellationToken))[id].Select(tag => tag.Name)];
+            var tags = await listTags.HandleAsync(new ListPageTagsQuery([id], UserId), cancellationToken);
+            TagNames = [.. tags[id].Select(tag => tag.Name)];
             await ShowDraftAsync(id, cancellationToken);
         }
 
@@ -85,19 +66,18 @@ public class EditModel(
         switch (result)
         {
             case EditPageResult.Saved:
-                await deleteDraft.HandleAsync(new DeleteDraftCommand(UserId, DraftPlace.ForPage(id)));
+                await DeleteDraftAsync(DraftPlace.ForPage(id));
                 this.ShowMessage("Pages.Saved");
                 return RedirectToPage("/Pages/View/View", new { id });
             case EditPageResult.TooManyFiles:
                 await ShowAsync(id, cancellationToken);
-                ModelState.AddModelError("Form.Html", text["Files.TooMany", Limits.MaxFiles]);
+                AddTooManyFilesError();
                 return Page();
             case EditPageResult.TagsRefused:
-                ModelState.AddModelError(
-                    "Form.Html", text["Tags.Refused", ReadTagNamesHandler.MaxOnPage, ReadTagNamesHandler.MaxLength]);
+                AddTagsError();
                 return await ShowAsync(id, cancellationToken);
             case EditPageResult.ContentRefused:
-                ModelState.AddModelError("Form.Html", text["Pages.ContentRefused"]);
+                AddContentError();
                 return await ShowAsync(id, cancellationToken);
             case EditPageResult.Conflict:
                 return await ShowConflictAsync(id, cancellationToken);
@@ -107,26 +87,12 @@ public class EditModel(
     }
 
     // Sent by page-form.js while someone writes.
-    public async Task<IActionResult> OnPostDraftAsync(long id, CancellationToken cancellationToken)
-    {
-        if (!PageForm.IsValidDraft(ModelState, Form.Title))
-        {
-            return BadRequest();
-        }
-
-        var result = await saveDraft.HandleAsync(
-            new SaveDraftCommand(UserId, DraftPlace.ForPage(id), RevisionNumber, Form.Title, Form.Html, NewFileIds, TagNames), cancellationToken);
-        return result switch
-        {
-            SaveDraftResult.Saved => new NoContentResult(),
-            SaveDraftResult.ContentRefused => BadRequest(),
-            _ => NotFound(),
-        };
-    }
+    public Task<IActionResult> OnPostDraftAsync(long id, CancellationToken cancellationToken) =>
+        SaveDraftAsync(DraftPlace.ForPage(id), RevisionNumber, cancellationToken);
 
     public async Task<IActionResult> OnPostDeleteDraftAsync(long id)
     {
-        await deleteDraft.HandleAsync(new DeleteDraftCommand(UserId, DraftPlace.ForPage(id)));
+        await DeleteDraftAsync(DraftPlace.ForPage(id));
         this.ShowMessage("Pages.DraftDeleted");
         return RedirectToPage(new { id });
     }
@@ -136,11 +102,9 @@ public class EditModel(
         var draft = await getDraft.HandleAsync(new GetDraftQuery(UserId, DraftPlace.ForPage(id)), cancellationToken);
         if (draft is not null)
         {
-            Form = new PageForm { Title = draft.Title, Html = draft.Html };
-            TagNames = [.. draft.TagNames];
-            DraftSavedAt = draft.UpdatedAt;
+            ShowDraft(draft);
             HasConflict = draft.RevisionNumber < Current.RevisionNumber;
-            NewFiles = await findNewFiles.HandleAsync(new FindNewFilesQuery(UserId, draft.FileIds), cancellationToken);
+            await LoadFilesAsync(cancellationToken);
         }
     }
 
@@ -170,8 +134,7 @@ public class EditModel(
 
         Current = current;
         Files = await listFiles.HandleAsync(new ListFilesQuery(id, UserId), cancellationToken);
-        NewFiles = await findNewFiles.HandleAsync(new FindNewFilesQuery(UserId, NewFileIds), cancellationToken);
-        Limits = await getLimits.HandleAsync(cancellationToken);
+        await LoadFilesAsync(cancellationToken);
         return Page();
     }
 }

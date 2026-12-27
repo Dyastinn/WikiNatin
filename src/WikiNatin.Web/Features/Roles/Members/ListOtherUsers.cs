@@ -13,7 +13,8 @@ public class ListOtherUsersHandler(WikiDbContext db)
 {
     private const int Limit = 10;
 
-    // Who can be added to the role, found by a part of their name or email. Leaves out disabled users, and those that only Admin can change.
+    // Who can be added to the role, found by a part of their name or email. Leaves out disabled users, and those that only
+    // Admin can change.
     public async Task<OtherUsers> HandleAsync(
         ListOtherUsersQuery query, CancellationToken cancellationToken)
     {

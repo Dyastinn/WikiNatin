@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Permissions;
+using WikiNatin.Web.Features.Sections;
 
 namespace WikiNatin.IntegrationTests.Permissions;
 

@@ -16,7 +16,7 @@ public class HistoryModel(GetPageHandler getPage, ListRevisionsHandler listRevis
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
-        var current = await getPage.HandleAsync(new GetPageQuery(id, User.GetUserId()!.Value), cancellationToken);
+        var current = await getPage.HandleAsync(new GetPageQuery(id, User.GetUserId()), cancellationToken);
         if (current is null)
         {
             return NotFound();

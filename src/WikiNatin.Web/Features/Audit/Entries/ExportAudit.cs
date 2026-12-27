@@ -4,12 +4,10 @@ using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Audit;
 
-public record ExportAuditQuery;
-
 public class ExportAuditHandler(ListAuditHandler listAudit, IStringLocalizer text)
 {
     // The whole log as a CSV file. Only for an Admin.
-    public async Task<byte[]> HandleAsync(ExportAuditQuery query, CancellationToken cancellationToken)
+    public async Task<byte[]> HandleAsync(CancellationToken cancellationToken)
     {
         var entries = await listAudit.HandleAsync(new ListAuditQuery(null, null, 1, CsvFile.MaxRows), cancellationToken);
         string[] names =

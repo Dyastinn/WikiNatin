@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using WikiNatin.Web.Features.Sections;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
 
@@ -22,7 +22,7 @@ public class ViewModel(GetTagHandler getTag, ListTaggedPagesHandler listPages, L
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
-        var userId = User.GetUserId()!.Value;
+        var userId = User.GetUserId();
         var details = await getTag.HandleAsync(new GetTagQuery(id, userId), cancellationToken);
         if (details is null)
         {

@@ -22,7 +22,7 @@ public class DisableModel(DisableUserHandler disableUser) : PageModel
         }
 
         var result = await disableUser.HandleAsync(
-            new DisableUserCommand(id, IsDisabled, User.GetUserId()!.Value), cancellationToken);
+            new DisableUserCommand(id, IsDisabled, User.GetUserId()), cancellationToken);
         switch (result)
         {
             case DisableUserResult.NotFound:

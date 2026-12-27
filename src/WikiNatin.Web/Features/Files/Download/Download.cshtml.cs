@@ -9,7 +9,7 @@ public class DownloadModel(GetFileHandler getFile, FileStore store, ILogger<Down
 {
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
-        var file = await getFile.HandleAsync(new GetFileQuery(id, User.GetUserId()!.Value), cancellationToken);
+        var file = await getFile.HandleAsync(new GetFileQuery(id, User.GetUserId()), cancellationToken);
         if (file is null)
         {
             return NotFound();

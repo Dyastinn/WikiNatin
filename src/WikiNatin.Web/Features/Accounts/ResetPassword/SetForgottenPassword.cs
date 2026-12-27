@@ -44,11 +44,18 @@ public class SetForgottenPasswordHandler(
         if (!result.Succeeded)
         {
             var codes = result.Errors.Select(error => error.Code).ToList();
-            return codes.Contains(CommonPasswordCheck.ErrorCode) ? SetForgottenPasswordResult.TooCommon
+            if (codes.Contains(CommonPasswordCheck.ErrorCode))
+            {
+                return SetForgottenPasswordResult.TooCommon;
+            }
 
-                // The link was used twice at the same moment, and the other one was first.
-                : codes.Contains(nameof(IdentityErrorDescriber.ConcurrencyFailure)) ? SetForgottenPasswordResult.LinkExpired
-                : throw new InvalidOperationException(string.Join(", ", codes));
+            // The link was used twice at the same moment, and the other one was first.
+            if (codes.Contains(nameof(IdentityErrorDescriber.ConcurrencyFailure)))
+            {
+                return SetForgottenPasswordResult.LinkExpired;
+            }
+
+            throw new InvalidOperationException(string.Join(", ", codes));
         }
 
         await recordAudit.HandleAsync(new RecordAuditCommand(user.Id, AuditAction.PasswordReset, user.Name), cancellationToken);

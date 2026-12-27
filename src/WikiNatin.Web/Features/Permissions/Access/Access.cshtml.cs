@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Roles;
-using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Infrastructure;
 
@@ -41,8 +41,7 @@ public class AccessModel(
 
     public bool WouldLoseAccess { get; private set; }
 
-    // Every page needs signing in, so there always is one.
-    private long UserId => User.GetUserId()!.Value;
+    private long UserId => User.GetUserId();
 
     private AccessPlace? Place => (SpaceId, ItemId) switch
     {

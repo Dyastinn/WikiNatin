@@ -1,6 +1,7 @@
 @page "/sections/tree/{id:long}"
+@using WikiNatin.Web.Features.Navigation
 @model TreeModel
 @{
     Layout = null;
 }
-<partial name="Sections/Tree/_TreeLevel" model="new TreeBranch(Model.Level, null, true)" />
+<partial name="Navigation/Shared/Partials/_TreeLevel" model="new TreeBranch(Model.Level, null, true)" />

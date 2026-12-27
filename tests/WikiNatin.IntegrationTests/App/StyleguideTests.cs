@@ -24,7 +24,7 @@ public class StyleguideTests(PostgresFixture postgres) : IClassFixture<PostgresF
     {
         await using var app = await postgres.StartAppAsync();
         var client = app.CreateClient();
-        var css = await client.GetStringAsync("/css/components.css");
+        var css = await client.GetStringAsync("/css/icons.css");
 
         var shown = Regex.Matches(await client.GetStringAsync("/styleguide"), "class=\"icon (icon-[a-z0-9-]+)\"");
         Assert.NotEmpty(shown);
@@ -41,11 +41,10 @@ public class StyleguideTests(PostgresFixture postgres) : IClassFixture<PostgresF
     {
         await using var app = await postgres.StartAppAsync();
         var client = app.CreateClient();
-        var css = await client.GetStringAsync("/css/components.css");
+        var css = await client.GetStringAsync("/css/prose.css");
         var tokens = await client.GetStringAsync("/css/tokens.css");
-        var export = PageWriter.WritePage(
-            "", "", null, "", [], "", new Dictionary<long, string>(),
-            new(new Dictionary<long, string>(), new Dictionary<long, string>(), ""), ExportFormat.Html, new HashSet<long>());
+        var links = new ExportLinks(new Dictionary<long, string>(), new Dictionary<long, string>(), "");
+        var export = new PageWriter(ExportFormat.Html, links, "").WritePage(new ExportedPage("", "", "", null, []));
 
         Assert.All(TextColors.Names, color =>
         {

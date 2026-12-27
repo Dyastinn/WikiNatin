@@ -21,7 +21,8 @@ public class NewModel(
     GetTemplateHandler getTemplate,
     FindNewFilesHandler findNewFiles,
     GetUploadLimitsHandler getLimits,
-    IStringLocalizer text) : PageModel
+    IStringLocalizer text)
+    : WritePageModel(saveDraft, deleteDraft, findNewFiles, getLimits, text)
 {
     // The section to create it in, as ?section=5. Without it, the top level of the space.
     [BindProperty(SupportsGet = true, Name = "section")]
@@ -35,32 +36,11 @@ public class NewModel(
     [BindProperty(SupportsGet = true, Name = "template")]
     public long? TemplateId { get; set; }
 
-    [BindProperty]
-    public PageForm Form { get; set; } = new();
-
-    // Attachments to add: uploaded, and not saved with a page yet.
-    [BindProperty]
-    public List<long> NewFileIds { get; set; } = [];
-
-    // All tags the page will have.
-    [BindProperty]
-    public List<string?> TagNames { get; set; } = [];
-
-    public IReadOnlyList<NewFile> NewFiles { get; private set; } = [];
-
     // The section or space to create it in.
     public PlaceDetails Place { get; private set; } = null!;
 
     // Only filled when there is no draft, because choosing one would replace that.
     public IReadOnlyList<TemplateSummary> Templates { get; private set; } = [];
-
-    public UploadLimits Limits { get; private set; } = null!;
-
-    // Set when the form shows a draft.
-    public DateTimeOffset? DraftSavedAt { get; private set; }
-
-    // Every page needs signing in, so there always is one.
-    private long UserId => User.GetUserId()!.Value;
 
     public async Task<IActionResult> OnGetAsync(long spaceId, CancellationToken cancellationToken)
     {
@@ -68,14 +48,11 @@ public class NewModel(
             new GetDraftQuery(UserId, DraftPlace.ForNewPage(spaceId, SectionId)), cancellationToken);
         if (draft is not null)
         {
-            Form = new PageForm { Title = draft.Title, Html = draft.Html };
-            DraftSavedAt = draft.UpdatedAt;
-            NewFileIds = [.. draft.FileIds];
-            TagNames = [.. draft.TagNames];
+            ShowDraft(draft);
         }
         else
         {
-            Templates = await listTemplates.HandleAsync(new ListTemplatesQuery(), cancellationToken);
+            Templates = await listTemplates.HandleAsync(cancellationToken);
             Form.Html = TemplateId is null
                 ? null
                 : await getTemplate.HandleAsync(new GetTemplateQuery(TemplateId.Value), cancellationToken);
@@ -97,20 +74,18 @@ public class NewModel(
         switch (result.Status)
         {
             case CreatePageStatus.Created:
-                await deleteDraft.HandleAsync(
-                    new DeleteDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId)));
+                await DeleteDraftAsync(DraftPlace.ForNewPage(spaceId, SectionId));
                 this.ShowMessage("Pages.Created");
                 return RedirectToPage("/Pages/View/View", new { id = result.PageId });
             case CreatePageStatus.TooManyFiles:
                 await ShowAsync(spaceId, cancellationToken);
-                ModelState.AddModelError("Form.Html", text["Files.TooMany", Limits.MaxFiles]);
+                AddTooManyFilesError();
                 return Page();
             case CreatePageStatus.TagsRefused:
-                ModelState.AddModelError(
-                    "Form.Html", text["Tags.Refused", ReadTagNamesHandler.MaxOnPage, ReadTagNamesHandler.MaxLength]);
+                AddTagsError();
                 return await ShowAsync(spaceId, cancellationToken);
             case CreatePageStatus.ContentRefused:
-                ModelState.AddModelError("Form.Html", text["Pages.ContentRefused"]);
+                AddContentError();
                 return await ShowAsync(spaceId, cancellationToken);
             default:
                 return NotFound();
@@ -118,27 +93,12 @@ public class NewModel(
     }
 
     // Sent by page-form.js while someone writes.
-    public async Task<IActionResult> OnPostDraftAsync(long spaceId, CancellationToken cancellationToken)
-    {
-        if (!PageForm.IsValidDraft(ModelState, Form.Title))
-        {
-            return BadRequest();
-        }
-
-        var result = await saveDraft.HandleAsync(
-            new SaveDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId), 0, Form.Title, Form.Html, NewFileIds, TagNames),
-            cancellationToken);
-        return result switch
-        {
-            SaveDraftResult.Saved => new NoContentResult(),
-            SaveDraftResult.ContentRefused => BadRequest(),
-            _ => NotFound(),
-        };
-    }
+    public Task<IActionResult> OnPostDraftAsync(long spaceId, CancellationToken cancellationToken) =>
+        SaveDraftAsync(DraftPlace.ForNewPage(spaceId, SectionId), revisionNumber: 0, cancellationToken);
 
     public async Task<IActionResult> OnPostDeleteDraftAsync(long spaceId)
     {
-        await deleteDraft.HandleAsync(new DeleteDraftCommand(UserId, DraftPlace.ForNewPage(spaceId, SectionId)));
+        await DeleteDraftAsync(DraftPlace.ForNewPage(spaceId, SectionId));
         this.ShowMessage("Pages.DraftDeleted");
         return RedirectToPage(new { spaceId, section = SectionId, below = BelowId });
     }
@@ -153,8 +113,7 @@ public class NewModel(
         }
 
         Place = place;
-        NewFiles = await findNewFiles.HandleAsync(new FindNewFilesQuery(UserId, NewFileIds), cancellationToken);
-        Limits = await getLimits.HandleAsync(cancellationToken);
+        await LoadFilesAsync(cancellationToken);
         return Page();
     }
 }

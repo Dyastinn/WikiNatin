@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace WikiNatin.Web.Infrastructure;
 
@@ -23,8 +22,7 @@ public static class IdentitySaver
                 ? false
                 : throw new InvalidOperationException(string.Join(", ", codes)); // The form has the same rules.
         }
-        catch (DbUpdateException error)
-            when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException error) when (error.IsDuplicate())
         {
             return false;
         }

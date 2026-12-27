@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace WikiNatin.Web.Features.Sections;
+namespace WikiNatin.Web.Features.Navigation;
 
 // The sections a person has open in the sidebar. sidebar.js keeps them in a cookie, so the next page can
 // come from the server with the same sections open.

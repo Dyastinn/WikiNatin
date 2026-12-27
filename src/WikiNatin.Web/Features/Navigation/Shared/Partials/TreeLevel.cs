@@ -1,6 +1,6 @@
 using WikiNatin.Data;
 
-namespace WikiNatin.Web.Features.Sections;
+namespace WikiNatin.Web.Features.Navigation;
 
 // What is directly in a space or section, as shown in the sidebar (_TreeLevel.cshtml).
 public record TreeLevel(long SpaceId, long? SectionId, IReadOnlyList<TreeItem> Items, bool HasMore);

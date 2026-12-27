@@ -42,7 +42,7 @@ public class LimitsModel(
         }
 
         var command = new SaveUploadLimitsCommand(
-            Form.MaxMegabytes!.Value, Form.MaxFiles!.Value, Form.Types!, User.GetUserId()!.Value);
+            Form.MaxMegabytes!.Value, Form.MaxFiles!.Value, Form.Types!, User.GetUserId());
         switch (await saveLimits.HandleAsync(command, cancellationToken))
         {
             case SaveUploadLimitsResult.SizeNotAllowed:

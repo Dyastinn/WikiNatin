@@ -24,7 +24,7 @@ public class EditModel(
 
     public PictureField Picture { get; private set; } = null!;
 
-    private long UserId => User.GetUserId()!.Value;
+    private long UserId => User.GetUserId();
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
@@ -45,16 +45,9 @@ public class EditModel(
             return await LoadAsync(cancellationToken) is null ? NotFound() : Page();
         }
 
-        await using var content = Form.Picture?.OpenReadStream();
+        await using var picture = NewPicture.Open(Form.Picture);
         var result = await editSpace.HandleAsync(
-            new EditSpaceCommand(
-                Id,
-                Form.Name!,
-                Form.Description,
-                UserId,
-                content is null ? null : new NewPicture(Form.Picture!.FileName, content),
-                Form.RemovePicture),
-            cancellationToken);
+            new EditSpaceCommand(Id, Form.Name!, Form.Description, UserId, picture, Form.RemovePicture), cancellationToken);
         if (result.PictureProblem is not null && await LoadAsync(cancellationToken) is not null)
         {
             ModelState.AddModelError("Form.Picture", UploadErrors.Get(text, result.PictureProblem.Value, Picture.Limits));

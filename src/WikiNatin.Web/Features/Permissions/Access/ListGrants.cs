@@ -11,7 +11,8 @@ public class ListGrantsHandler(WikiDbContext db)
 {
     private const int Limit = 500; // The same as in ListRoleChoices.cs.
 
-    // Only what was given on the place itself, not what comes from above.
+    // Only what was given on the place itself, not what comes from above. Checks nothing: the page already checked that
+    // the user can manage the place.
     public async Task<IReadOnlyList<GrantSummary>> HandleAsync(
         ListGrantsQuery query, CancellationToken cancellationToken) =>
         await db.Grants

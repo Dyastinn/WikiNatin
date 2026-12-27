@@ -22,7 +22,7 @@ public class DeleteModel(
 
     public InsideList Items { get; private set; } = null!;
 
-    private long UserId => User.GetUserId()!.Value;
+    private long UserId => User.GetUserId();
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {

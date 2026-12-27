@@ -20,7 +20,7 @@ public class ResetPasswordModel(ResetPasswordHandler resetPassword) : PageModel
         }
 
         var result = await resetPassword.HandleAsync(
-            new ResetPasswordCommand(id, User.GetUserId()!.Value), cancellationToken);
+            new ResetPasswordCommand(id, User.GetUserId()), cancellationToken);
         if (result.IsRefused)
         {
             return Forbid();

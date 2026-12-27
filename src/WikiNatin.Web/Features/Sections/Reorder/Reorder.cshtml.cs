@@ -29,7 +29,7 @@ public class ReorderModel(ReorderItemHandler reorderItem) : PageModel
             return BadRequest();
         }
 
-        var item = await reorderItem.HandleAsync(new ReorderItemCommand(id, To, User.GetUserId()!.Value, NeighborId), cancellationToken);
+        var item = await reorderItem.HandleAsync(new ReorderItemCommand(id, To, User.GetUserId(), NeighborId), cancellationToken);
         if (item is null)
         {
             return NotFound();

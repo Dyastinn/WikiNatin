@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Search;
 
@@ -28,15 +29,9 @@ public partial class RecordSearchHandler(WikiDbContext db)
         return id;
     }
 
-    // One way to write it, so the same searches are counted together. Postgres refuses a null character and half of an
-    // emoji, which cutting could leave.
-    private static string Clean(string words)
-    {
-        var clean = Spaces().Replace(words, " ").Trim().ToLowerInvariant();
-        return clean.Length <= MaxLength
-            ? clean
-            : clean[..(char.IsHighSurrogate(clean[MaxLength - 1]) ? MaxLength - 1 : MaxLength)];
-    }
+    // One way to write it, so the same searches are counted together. Postgres refuses a null character.
+    private static string Clean(string words) =>
+        ShortText.Cut(Spaces().Replace(words, " ").Trim().ToLowerInvariant(), MaxLength);
 
     [GeneratedRegex(@"[\0\s]+")]
     private static partial Regex Spaces();

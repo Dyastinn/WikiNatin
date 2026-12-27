@@ -1,4 +1,5 @@
 @page "/spaces/{id:long}/{slug?}"
+@using WikiNatin.Web.Features.Navigation
 @using WikiNatin.Web.Features.Search
 @using WikiNatin.Web.Features.Sections
 @model Spaces.ViewModel
@@ -33,5 +34,5 @@
 }
 
 @section Sidebar {
-    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Space.Name, Model.Place.Level, Model.Tree, null)" />
+    <partial name="Navigation/Shared/Partials/_Tree" model="new Sidebar(Model.Space.Name, Model.Place.Level, Model.Tree, null)" />
 }

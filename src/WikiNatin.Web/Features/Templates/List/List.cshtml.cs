@@ -11,12 +11,12 @@ public class ListModel(ListTemplatesHandler listTemplates, DeleteTemplateHandler
     public IReadOnlyList<TemplateSummary> Templates { get; private set; } = [];
 
     public async Task OnGetAsync(CancellationToken cancellationToken) =>
-        Templates = await listTemplates.HandleAsync(new ListTemplatesQuery(), cancellationToken);
+        Templates = await listTemplates.HandleAsync(cancellationToken);
 
     // Deletes the one in ?id=5.
     public async Task<IActionResult> OnPostAsync(long id, CancellationToken cancellationToken)
     {
-        if (!await deleteTemplate.HandleAsync(new DeleteTemplateCommand(id, User.GetUserId()!.Value), cancellationToken))
+        if (!await deleteTemplate.HandleAsync(new DeleteTemplateCommand(id, User.GetUserId()), cancellationToken))
         {
             return NotFound();
         }

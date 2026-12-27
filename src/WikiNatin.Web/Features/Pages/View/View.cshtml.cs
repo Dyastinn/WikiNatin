@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WikiNatin.Web.Features.Comments;
 using WikiNatin.Web.Features.Files;
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Permissions;
 using WikiNatin.Web.Features.Search;
-using WikiNatin.Web.Features.Sections;
 using WikiNatin.Web.Features.Shared;
 using WikiNatin.Web.Features.Shortcuts;
 using WikiNatin.Web.Features.Tags;
@@ -58,7 +58,7 @@ public class ViewModel(
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
-        var userId = User.GetUserId()!.Value;
+        var userId = User.GetUserId();
         var details = await getPage.HandleAsync(new GetPageQuery(id, userId), cancellationToken);
         var place = await getPlace.HandleAsync(new GetPlaceQuery(userId, AccessPlace.ForNode(id)), cancellationToken);
         if (details is null || place is null)

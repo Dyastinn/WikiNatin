@@ -7,8 +7,8 @@ using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Files;
 
-// Receives a picture from the editor (editor-images.js) or an attachment (attachments.js), and answers with its address. ?item=5 is the page being edited.
-// For a new page, ?space=1 is where it goes, or &section=2 in it.
+// Receives a picture from the editor (editor-images.js) or an attachment (attachments.js), and answers with its address.
+// ?item=5 is the page being edited. For a new page, ?space=1 is where it goes, or &section=2 in it.
 public class AddModel(
     RequireAccessHandler requireAccess,
     GetUploadLimitsHandler getLimits,
@@ -28,7 +28,7 @@ public class AddModel(
             return BadRequest();
         }
 
-        var userId = User.GetUserId()!.Value;
+        var userId = User.GetUserId();
         var place = await requireAccess.HandleAsync(
             new RequireAccessQuery(
                 userId, item is null ? AccessPlace.ForNew(space!.Value, section) : AccessPlace.ForNode(item.Value), AccessLevel.Edit),

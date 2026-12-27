@@ -5,7 +5,9 @@ namespace WikiNatin.Web.Features.Pages;
 
 public record GetDraftQuery(long UserId, DraftPlace Place);
 
-public record DraftDetails(int RevisionNumber, string Title, string Html, IReadOnlyList<long> FileIds, IReadOnlyList<string> TagNames, DateTimeOffset UpdatedAt);
+public record DraftDetails(
+    int RevisionNumber, string Title, string Html, IReadOnlyList<long> FileIds, IReadOnlyList<string> TagNames,
+    DateTimeOffset UpdatedAt);
 
 public class GetDraftHandler(WikiDbContext db)
 {

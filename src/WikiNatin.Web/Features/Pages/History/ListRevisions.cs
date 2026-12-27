@@ -9,7 +9,7 @@ public record RevisionSummary(int Number, string Title, DateTimeOffset CreatedAt
 
 public class ListRevisionsHandler(WikiDbContext db)
 {
-    // Newest first.
+    // Newest first. Checks nothing: whoever calls it already opened the page with GetPageHandler.
     public Task<PagedList<RevisionSummary>> HandleAsync(ListRevisionsQuery query, CancellationToken cancellationToken) =>
         db.PageRevisions
             .Where(revision => revision.NodeId == query.PageId)

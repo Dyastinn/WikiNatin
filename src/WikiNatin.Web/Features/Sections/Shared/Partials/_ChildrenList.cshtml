@@ -39,14 +39,15 @@
             <li data-item="@child.Id" data-fixed="@(child.Level == AccessLevel.Manage ? "false" : "true")">
                 @if (Model.IsArranging)
                 {
-                    <button type="button" class="row-grip" id="grip-@child.Id" data-grip title="@Text["Sections.Drag"]" aria-label="@Text["Sections.DragItem", child.Title]"><wiki-icon name="GripVertical" /></button>
+                    <button type="button" class="row-grip" id="grip-@child.Id" data-grip title="@Text["Sections.Drag"]"
+                        aria-label="@Text["Sections.DragItem", child.Title]"><wiki-icon name="GripVertical" /></button>
                 }
                 @if (child.Kind == NodeKind.Section)
                 {
                     <a class="row-link" asp-page="/Sections/View/View" asp-route-id="@child.Id" asp-route-slug="@Slug.From(child.Title, "section")">
                         <wiki-icon name="Folder" />
-                        <span class="row-text"><span class="row-title">@child.Title@if (child.IsPrivate) {<partial name="Permissions/Shared/Partials/_PrivateIcon" />}</span></span>
-                        <small>@(child.ItemCount switch { 0 => Text["Sections.TreeEmpty"], 1 => Text["Sections.OneItem"], _ => Text["Sections.Items", child.ItemCount] })</small>
+                        <span class="row-text"><span class="row-title">@child.Title@if (child.IsPrivate) {<partial name="Components/_PrivateIcon" />}</span></span>
+                        <small>@(child.ItemCount switch { 0 => Text["Navigation.Empty"], 1 => Text["Sections.OneItem"], _ => Text["Sections.Items", child.ItemCount] })</small>
                     </a>
                 }
                 else
@@ -54,7 +55,7 @@
                     <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@child.Id" asp-route-slug="@Slug.From(child.Title, "page")">
                         <wiki-icon name="FileText" />
                         <span class="row-text">
-                            <span class="row-title">@child.Title@if (child.IsPrivate) {<partial name="Permissions/Shared/Partials/_PrivateIcon" />}</span>
+                            <span class="row-title">@child.Title@if (child.IsPrivate) {<partial name="Components/_PrivateIcon" />}</span>
                             @if (!string.IsNullOrEmpty(child.Preview))
                             {
                                 <small class="row-preview">@child.Preview</small>
@@ -69,10 +70,13 @@
                 @if (Model.IsArranging)
                 {
                     <details class="menu">
-                        <summary class="row-more" title="@Text["Sections.More"]" aria-label="@Text["Sections.MoreFor", child.Title]"><wiki-icon name="EllipsisVertical" /></summary>
+                        <summary class="row-more" title="@Text["Sections.More"]"
+                            aria-label="@Text["Sections.MoreFor", child.Title]"><wiki-icon name="EllipsisVertical" /></summary>
                         <div class="menu-items">
-                            <a class="menu-item" asp-page="/Pages/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId" asp-route-below="@child.Id">@Text["Sections.PageBelow"]</a>
-                            <a class="menu-item" asp-page="/Sections/Create/New" asp-route-spaceId="@Model.SpaceId" asp-route-section="@Model.SectionId" asp-route-below="@child.Id">@Text["Sections.SectionBelow"]</a>
+                            <a class="menu-item" asp-page="/Pages/Create/New" asp-route-spaceId="@Model.SpaceId"
+                                asp-route-section="@Model.SectionId" asp-route-below="@child.Id">@Text["Sections.PageBelow"]</a>
+                            <a class="menu-item" asp-page="/Sections/Create/New" asp-route-spaceId="@Model.SpaceId"
+                                asp-route-section="@Model.SectionId" asp-route-below="@child.Id">@Text["Sections.SectionBelow"]</a>
                             <form method="post" action="@reorderUrl" asp-antiforgery="true" hx-post="@reorderUrl">
                                 <button class="menu-item" name="To" value="Up" disabled="@isFirst">@Text["Sections.MoveUp"]</button>
                                 <button class="menu-item" name="To" value="Down" disabled="@isLast">@Text["Sections.MoveDown"]</button>

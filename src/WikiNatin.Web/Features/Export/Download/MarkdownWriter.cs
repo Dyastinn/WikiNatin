@@ -144,9 +144,13 @@ public static partial class MarkdownWriter
     private static string Surround(string text, string mark)
     {
         var words = text.Trim();
-        return words.Length == 0
-            ? text
-            : $"{text[..text.IndexOf(words, StringComparison.Ordinal)]}{mark}{words}{mark}{text[(text.IndexOf(words, StringComparison.Ordinal) + words.Length)..]}";
+        if (words.Length == 0)
+        {
+            return text;
+        }
+
+        var start = text.IndexOf(words, StringComparison.Ordinal);
+        return $"{text[..start]}{mark}{words}{mark}{text[(start + words.Length)..]}";
     }
 
     private static string GetInlineCode(string code)

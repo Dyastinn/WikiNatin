@@ -1,7 +1,7 @@
 @page "/access"
 @using WikiNatin.Data
+@using WikiNatin.Web.Features.Navigation
 @using WikiNatin.Web.Features.Search
-@using WikiNatin.Web.Features.Sections
 @model Permissions.AccessModel
 @{
     ViewData["Title"] = Text["Permissions.Title"].Value;
@@ -25,7 +25,7 @@
 }
 
 <div class="page">
-    <partial name="Sections/Shared/Partials/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Details.CanViewSpace, Model.Path)" />
+    <partial name="Navigation/Shared/Partials/_PathTrail" model="new PathTrail(Model.Details.SpaceId, Model.Details.SpaceName, Model.Details.CanViewSpace, Model.Path)" />
     <h1 class="page-title">@Text["Permissions.Question", Model.Details.Name]</h1>
     <hr>
 
@@ -73,7 +73,8 @@
                         <p class="check-note" id="same-note">@Text["Permissions.SameNote", above]</p>
                     </div>
                     <div>
-                        <label class="check"><input type="radio" name="isPrivate" value="true" checked="@isPrivate" aria-describedby="no-access-note">@Text["Permissions.NoAccess"]</label>
+                        <label class="check"><input type="radio" name="isPrivate" value="true" checked="@isPrivate"
+                            aria-describedby="no-access-note">@Text["Permissions.NoAccess"]</label>
                         <p class="check-note" id="no-access-note">@Text["Permissions.NoAccessNote"]</p>
                     </div>
                 </fieldset>
@@ -92,5 +93,5 @@
 }
 
 @section Sidebar {
-    <partial name="Sections/Tree/_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Details.SpaceLevel, Model.Tree, Model.ItemId)" />
+    <partial name="Navigation/Shared/Partials/_Tree" model="new Sidebar(Model.Details.SpaceName, Model.Details.SpaceLevel, Model.Tree, Model.ItemId)" />
 }

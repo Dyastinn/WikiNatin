@@ -1,3 +1,4 @@
+using WikiNatin.Web.Features.Navigation;
 using WikiNatin.Web.Features.Pages;
 
 namespace WikiNatin.Tests;

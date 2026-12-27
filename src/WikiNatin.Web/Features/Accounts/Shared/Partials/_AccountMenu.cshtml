@@ -1,6 +1,6 @@
 @using WikiNatin.Web.Infrastructure
 @{
-    var me = new Person(User.GetUserId()!.Value, User.GetDisplayName()!, User.GetPictureId());
+    var me = new Person(User.GetUserId(), User.GetDisplayName()!, User.GetPictureId());
 }
 
 <details class="menu account-menu">

@@ -4,14 +4,20 @@ using System.Text;
 using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
+using WikiNatin.Data;
 
 namespace WikiNatin.Web.Features.Export;
 
 // Where things are in the zip, by id. Site is our own address, because people also paste whole links.
 public record ExportLinks(IReadOnlyDictionary<long, string> Pages, IReadOnlyDictionary<long, string> Files, string Site);
 
-// Writes one file of the zip.
-public static partial class PageWriter
+// One page of the zip. Path is where it is in there. Tags is a line to show under the title.
+public record ExportedPage(string Title, string Html, string Path, string? Tags, IReadOnlyList<ExportedFile> Attachments);
+
+public record ExportedFile(long Id, string Name);
+
+// Writes the text of the files in one zip. AttachmentsTitle is the heading above the attachments of a page.
+public partial class PageWriter(ExportFormat format, ExportLinks links, string attachmentsTitle)
 {
     // Dark or light like the computer, and it needs no other file. The colors are the ones in tokens.css.
     private const string Style =
@@ -29,26 +35,40 @@ public static partial class PageWriter
         + "[data-color=pink]{--t:light-dark(#b01e63,#f9a8d4);--m:light-dark(#fbcfe8,#6b2149)}"
         + "[data-color=gray]{--t:light-dark(#565e6c,#b4bac5);--m:light-dark(#e2e4e8,#434956)}";
 
-    // Tags is a line to show under the title. The images in the text that are in the zip are added to usedFiles.
-    public static string WritePage(
-        string title, string html, string? tags, string path, IReadOnlyList<long> attachments, string attachmentsTitle,
-        IReadOnlyDictionary<long, string> names, ExportLinks links, ExportFormat format, ISet<long> usedFiles)
+    // The images in the texts that were written so far, of those in the zip.
+    public HashSet<long> UsedImages { get; } = [];
+
+    public string WritePage(ExportedPage page)
     {
-        var body = new HtmlParser().ParseDocument(html).Body!;
+        var body = new HtmlParser().ParseDocument(page.Html).Body!;
+        ChangeImages(body, page.Path);
+        ChangeLinks(body, page.Path);
+        var list = WriteList(
+            page.Attachments.Select(file => (file.Name, (string?)ExportTree.GetLink(page.Path, links.Files[file.Id]), 0)));
+        return format == ExportFormat.Markdown ? WriteMarkdown(page, body, list) : WriteHtml(page, body, list);
+    }
+
+    // Leads every image to its file in the zip. Takes out the ones that aren't in there.
+    private void ChangeImages(IElement body, string path)
+    {
         foreach (var image in body.QuerySelectorAll("img"))
         {
             var id = GetId(FileAddress(), image.GetAttribute("src"));
             if (id is not null && links.Files.TryGetValue(id.Value, out var file))
             {
                 image.SetAttribute("src", ExportTree.GetLink(path, file));
-                usedFiles.Add(id.Value);
+                UsedImages.Add(id.Value);
             }
             else
             {
                 image.Remove();
             }
         }
+    }
 
+    // Leads every link to a page of the wiki to its file in the zip, or else to the wiki.
+    private void ChangeLinks(IElement body, string path)
+    {
         foreach (var link in body.QuerySelectorAll("a[href]"))
         {
             var address = link.GetAttribute("href")!;
@@ -63,38 +83,40 @@ public static partial class PageWriter
             }
             else if (address.StartsWith('/') && !address.StartsWith("//", StringComparison.Ordinal))
             {
-                // It isn't in the zip, so it leads to the wiki.
                 link.SetAttribute("href", links.Site + address);
             }
         }
+    }
 
-        var list = attachments.Select(id => (names[id], (string?)ExportTree.GetLink(path, links.Files[id]), 0)).ToList();
-        if (format == ExportFormat.Markdown)
-        {
-            var line = tags is null ? "" : $"{MarkdownWriter.Escape(tags)}\n\n";
-            var text = $"# {MarkdownWriter.Escape(title)}\n\n{line}{MarkdownWriter.Write(body)}\n";
-            return list.Count == 0 ? text : $"{text}\n## {MarkdownWriter.Escape(attachmentsTitle)}\n\n{WriteList(list, format)}";
-        }
+    private string WriteMarkdown(ExportedPage page, IElement body, string attachments)
+    {
+        var tags = page.Tags is null ? "" : $"{MarkdownWriter.Escape(page.Tags)}\n\n";
+        var text = $"# {MarkdownWriter.Escape(page.Title)}\n\n{tags}{MarkdownWriter.Write(body)}\n";
+        return page.Attachments.Count == 0
+            ? text
+            : $"{text}\n## {MarkdownWriter.Escape(attachmentsTitle)}\n\n{attachments}";
+    }
 
-        var content = tags is null ? body.InnerHtml : $"<p><small>{WebUtility.HtmlEncode(tags)}</small></p>\n{body.InnerHtml}";
-        return WriteDocument(title, list.Count == 0
-            ? content
-            : $"{content}\n<h2>{WebUtility.HtmlEncode(attachmentsTitle)}</h2>\n{WriteList(list, format)}");
+    private string WriteHtml(ExportedPage page, IElement body, string attachments)
+    {
+        var tags = page.Tags is null ? "" : $"<p><small>{WebUtility.HtmlEncode(page.Tags)}</small></p>\n";
+        var text = $"{tags}{body.InnerHtml}";
+        return WriteDocument(page.Title, page.Attachments.Count == 0
+            ? text
+            : $"{text}\n<h2>{WebUtility.HtmlEncode(attachmentsTitle)}</h2>\n{attachments}");
     }
 
     // The list of all pages. A section has no link.
-    public static string WriteIndex(string title, IReadOnlyList<ExportEntry> entries, ExportFormat format)
+    public string WriteIndex(string title, IReadOnlyList<ExportEntry> entries)
     {
-        var list = WriteList(
-            entries.Select(entry => (
-                entry.Item.Title,
-                entry.Item.Kind == Data.NodeKind.Page ? ExportTree.GetLink("", entry.Path) : null,
-                entry.Depth)),
-            format);
+        var list = WriteList(entries.Select(entry => (
+            entry.Item.Title,
+            entry.Item.Kind == NodeKind.Page ? ExportTree.GetLink("", entry.Path) : null,
+            entry.Depth)));
         return format == ExportFormat.Markdown ? $"# {MarkdownWriter.Escape(title)}\n\n{list}" : WriteDocument(title, list);
     }
 
-    private static string WriteList(IEnumerable<(string Text, string? Link, int Depth)> items, ExportFormat format)
+    private string WriteList(IEnumerable<(string Text, string? Link, int Depth)> items)
     {
         var text = new StringBuilder();
         foreach (var (name, link, depth) in items)

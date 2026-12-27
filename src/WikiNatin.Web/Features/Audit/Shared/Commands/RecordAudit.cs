@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
+using WikiNatin.Web.Features.Shared;
 
 namespace WikiNatin.Web.Features.Audit;
 
@@ -30,9 +31,6 @@ public class RecordAuditHandler(WikiDbContext db)
         await db.AuditEntries.Where(entry => entry.At < now.AddYears(-years)).ExecuteDeleteAsync(cancellationToken);
     }
 
-    // Postgres refuses half of an emoji, which cutting could leave.
     private static string Cut(string text, int length) =>
-        text.Length <= length
-            ? text
-            : text[..(char.IsHighSurrogate(text[length - 2]) ? length - 2 : length - 1)] + "…";
+        text.Length <= length ? text : ShortText.Cut(text, length - 1) + "…";
 }

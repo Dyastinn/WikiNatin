@@ -17,7 +17,7 @@ public class NoAccessFilter(ILogger<NoAccessFilter> logger) : IExceptionFilter
         if (problem.CanView)
         {
             logger.LogWarning("User {UserId} was refused on {Page}, item {Id}.",
-                context.HttpContext.User.GetUserId(), context.RouteData.Values["page"], context.RouteData.Values["id"]);
+                context.HttpContext.User.FindUserId(), context.RouteData.Values["page"], context.RouteData.Values["id"]);
         }
 
         context.Result = problem.CanView ? new ForbidResult() : new NotFoundResult();

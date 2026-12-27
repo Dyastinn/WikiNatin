@@ -30,7 +30,7 @@ public class NewModel(
         }
 
         var result = await createUser.HandleAsync(
-            new CreateUserCommand(Form.Name!, Form.Email!, RoleIds, User.GetUserId()!.Value), cancellationToken);
+            new CreateUserCommand(Form.Name!, Form.Email!, RoleIds, User.GetUserId()), cancellationToken);
         if (result.IsRefused)
         {
             return Forbid();

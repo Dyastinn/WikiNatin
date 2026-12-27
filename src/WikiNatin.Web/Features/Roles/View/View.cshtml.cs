@@ -47,7 +47,7 @@ public class ViewModel(
 
     public bool IsLastAdmin { get; private set; }
 
-    private long UserId => User.GetUserId()!.Value;
+    private long UserId => User.GetUserId();
 
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {

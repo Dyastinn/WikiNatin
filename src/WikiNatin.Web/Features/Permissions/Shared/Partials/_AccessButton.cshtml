@@ -3,5 +3,6 @@
 
 @if (Model.CanManage)
 {
-    <a wiki-button="Action" asp-page="/Permissions/Access/Access" asp-route-space="@Model.Place.SpaceId" asp-route-item="@Model.Place.NodeId"><wiki-icon name="Lock" />@Text["Permissions.Title"]</a>
+    <a wiki-button="Action" asp-page="/Permissions/Access/Access" asp-route-space="@Model.Place.SpaceId"
+        asp-route-item="@Model.Place.NodeId"><wiki-icon name="Lock" />@Text["Permissions.Title"]</a>
 }

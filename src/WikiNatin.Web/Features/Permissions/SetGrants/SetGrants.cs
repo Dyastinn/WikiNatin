@@ -95,7 +95,7 @@ public class SetGrantsHandler(
         var changes = LevelDifference.Describe(levelsBefore, levels, names, text).ToList();
         if (before.IsPrivate != after.IsPrivate)
         {
-            changes.Add(LevelDifference.Describe(text["Permissions.Limited"], before.IsPrivate, after.IsPrivate, text));
+            changes.Add(LevelDifference.Describe(text["App.Limited"], before.IsPrivate, after.IsPrivate, text));
         }
 
         if (changes.Count > 0)
