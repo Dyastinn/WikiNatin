@@ -59,9 +59,9 @@ public sealed class FakeMailServer : IAsyncDisposable
                 }
             }
         }
-        catch (Exception stopped) when (stopped is SocketException or ObjectDisposedException)
+        catch (Exception stopped) when (stopped is SocketException or ObjectDisposedException or InvalidOperationException)
         {
-            // The test is done.
+            // The test is done. It is InvalidOperationException when it stops between two emails.
         }
     }
 
