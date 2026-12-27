@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Accounts;
 
 [AllowAnonymous]
-public class SignInModel(SignInHandler signIn, AddressLimit limit, DatabaseStatus database) : PageModel
+public class SignInModel(
+    SignInHandler signIn, AddressLimit limit, DatabaseStatus database, IOptions<CompanyLoginSettings> companyLogin) : PageModel
 {
     [BindProperty]
     public SignInForm Form { get; set; } = new();
@@ -14,6 +16,8 @@ public class SignInModel(SignInHandler signIn, AddressLimit limit, DatabaseStatu
     // The page someone wanted to open.
     [BindProperty(SupportsGet = true)]
     public string? ReturnUrl { get; set; }
+
+    public CompanyLoginSettings CompanyLogin => companyLogin.Value;
 
     public bool IsRefused { get; private set; }
 

@@ -11,6 +11,7 @@ namespace WikiNatin.Web.Features.Accounts;
 public class SettingsModel(
     ChangeProfileHandler changeProfile,
     ChangePasswordHandler changePassword,
+    HasPasswordHandler hasPassword,
     GetUploadLimitsHandler getLimits,
     IStringLocalizer text) : PageModel
 {
@@ -20,10 +21,12 @@ public class SettingsModel(
 
     public PictureField Picture { get; private set; } = null!;
 
+    public bool HasPassword { get; private set; }
+
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         Profile = new ProfileForm { Name = User.GetDisplayName() };
-        await LoadPictureAsync(cancellationToken);
+        await LoadAsync(cancellationToken);
     }
 
     // Each form is checked on its own, so an empty password doesn't stop a new name.
@@ -36,7 +39,7 @@ public class SettingsModel(
         }
 
         Profile = form;
-        await LoadPictureAsync(cancellationToken);
+        await LoadAsync(cancellationToken);
         if (!ModelState.IsValid)
         {
             return Page();
@@ -94,6 +97,10 @@ public class SettingsModel(
         }
     }
 
-    private async Task LoadPictureAsync(CancellationToken cancellationToken) => Picture = new PictureField(
-        await getLimits.HandleAsync(cancellationToken), User.GetPictureId(), nameof(Profile), IsPerson: true);
+    private async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        HasPassword = await hasPassword.HandleAsync(new HasPasswordQuery(User.GetUserId()), cancellationToken);
+        Picture = new PictureField(
+            await getLimits.HandleAsync(cancellationToken), User.GetPictureId(), nameof(Profile), IsPerson: true);
+    }
 }

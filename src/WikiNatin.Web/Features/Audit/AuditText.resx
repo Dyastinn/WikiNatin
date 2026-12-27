@@ -36,6 +36,12 @@
   <data name="Audit.CommentDeleted" xml:space="preserve">
     <value>Comment deleted</value>
   </data>
+  <data name="Audit.CompanyLoginConnected" xml:space="preserve">
+    <value>Company account connected</value>
+  </data>
+  <data name="Audit.CompanyLoginDisconnected" xml:space="preserve">
+    <value>Company account disconnected</value>
+  </data>
   <data name="Audit.Details" xml:space="preserve">
     <value>Details</value>
   </data>

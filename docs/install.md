@@ -223,6 +223,10 @@ MAIL_FROM=wiki@example.com
 
 Turn click tracking off in SendGrid, also for plain text emails. It would replace the link with one that goes through SendGrid.
 
+### Company account
+
+People can also sign in with the account they have at work, such as Microsoft or Google: see [company-login.md](company-login.md).
+
 ## 8. Backups
 
 **Daily backups are off until you turn them on.** Without them, a broken disk or a mistake can cost you the whole wiki. Unless something else already backs up the server, add this line to `.env`, and run `docker compose up -d --wait`:

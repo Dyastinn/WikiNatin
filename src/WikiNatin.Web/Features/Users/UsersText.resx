@@ -27,6 +27,9 @@
   <data name="Users.Disabled" xml:space="preserve">
     <value>Disabled</value>
   </data>
+  <data name="Users.Disconnect" xml:space="preserve">
+    <value>Disconnect company account</value>
+  </data>
   <data name="Users.Email" xml:space="preserve">
     <value>Email</value>
   </data>
@@ -48,6 +51,9 @@
   <data name="Users.GivePassword" xml:space="preserve">
     <value>Give this to {0}:</value>
   </data>
+  <data name="Users.HasCompanyLogin" xml:space="preserve">
+    <value>Signs in with a company account</value>
+  </data>
   <data name="Users.LastAdmin" xml:space="preserve">
     <value>This is the last Admin. Make someone else Admin first.</value>
   </data>
@@ -59,6 +65,9 @@
   </data>
   <data name="Users.New" xml:space="preserve">
     <value>New user</value>
+  </data>
+  <data name="Users.NoPasswordNeeded" xml:space="preserve">
+    <value>They can also sign in with {0}. Then they don’t need this password, and it stops working.</value>
   </data>
   <data name="Users.PasswordReset" xml:space="preserve">
     <value>Password reset</value>
@@ -89,6 +98,9 @@
   </data>
   <data name="Users.WasDisabled" xml:space="preserve">
     <value>User disabled</value>
+  </data>
+  <data name="Users.WasDisconnected" xml:space="preserve">
+    <value>The company account is disconnected.</value>
   </data>
   <data name="Users.WasEnabled" xml:space="preserve">
     <value>User enabled</value>

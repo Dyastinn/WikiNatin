@@ -13,6 +13,11 @@
         <p><span class="badge badge-off">@Text["Users.Disabled"]</span></p>
     }
 
+    @if (Model.Details.HasCompanyLogin)
+    {
+        <p class="page-note">@Text["Users.HasCompanyLogin"]</p>
+    }
+
     @if (Model.IsLastAdmin)
     {
         <wiki-alert kind="Error">@Text["Users.LastAdmin"]</wiki-alert>
@@ -34,6 +39,12 @@
 </div>
 
 @section Actions {
+    @if (Model.Details.HasCompanyLogin)
+    {
+        <form method="post" action="@Url.Page("/Users/Disconnect/Disconnect", new { id = Model.Details.Id })" asp-antiforgery="true">
+            <button wiki-button="Action"><wiki-icon name="X" />@Text["Users.Disconnect"]</button>
+        </form>
+    }
     @if (!Model.IsSelf)
     {
         <form method="post" action="@Url.Page("/Users/ResetPassword/ResetPassword", new { id = Model.Details.Id })" asp-antiforgery="true">

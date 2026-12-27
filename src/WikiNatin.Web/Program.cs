@@ -60,6 +60,7 @@ builder.Services.AddLocalization();
 builder.Services.AddSingleton<IStringLocalizer, FeatureText>();
 builder.Services.AddWikiData();
 builder.Services.AddWikiIdentity();
+builder.Services.AddCompanyLogin(builder.Configuration);
 builder.Services.AddSingleton<IValidateOptions<MailSettings>, MailSettingsCheck>();
 builder.Services.AddOptions<MailSettings>().BindConfiguration("Mail").ValidateOnStart();
 builder.Services.AddSingleton<MailSender>();

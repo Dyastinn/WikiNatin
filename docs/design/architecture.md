@@ -29,12 +29,12 @@ src/
       Tags/             on a page, and all pages with one
       Shortcuts/        favorites, recently viewed, pinned items
       Search/           search box, results, words that mean the same, what people searched for
-      Accounts/         setup, sign-in, forgot password, own name, picture and password
+      Accounts/         setup, sign-in, company login, forgot password, own name, picture and password
       Users/, Roles/    managed by Admin, or a role that can
       Styleguide/       every component, in Development only
       Shared/           layout, components, editor
     Infrastructure/     what belongs to no feature
-      Identity/         sign-in cookie, who is signed in, password rules
+      Identity/         sign-in cookie, who is signed in, password rules, company login
       Database/         migrations when the app starts, and whether it is ready
       Http/             security headers, public address, error pages
       Mail/             sends an email
@@ -160,7 +160,7 @@ WikiNatin runs on .NET 10 with Razor Pages, PostgreSQL and EF Core.
 | Migrations | EF Core migrations | Schema and SQL functions versioned together |
 | Editor | Tiptap (pre-bundled ES module committed to `wwwroot/lib/`), stored as sanitized HTML | Rich editing without building an editor, and without a JavaScript build |
 | Styling | Our own CSS, in a file for each subject | No Node or build step; see [ui.md](ui.md) |
-| Auth | ASP.NET Core Identity (local accounts), OIDC later | Built-in accounts first; company sign-in later |
+| Auth | ASP.NET Core Identity, and OpenID Connect for a company account | Works without anything else; a company can use its own login (D23) |
 | UI text | ASP.NET Core localization (.resx), English first | One file per feature; a Tagalog UI later means one more file next to each, such as `PagesText.tl.resx` |
 | Keyword search | Postgres full-text search + pg\_trgm | Handles Taglish, misspellings and short forms; see [search.md](search.md) |
 | Deployment | Docker Compose: app + Postgres, with volumes, and optionally Caddy for HTTPS and ClamAV for uploads | One-server install |

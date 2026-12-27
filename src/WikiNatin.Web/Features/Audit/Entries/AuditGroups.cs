@@ -19,8 +19,8 @@ public static class AuditGroups
             ["people"] =
             [
                 AuditAction.UserCreated, AuditAction.UserChanged, AuditAction.UserDisabled, AuditAction.UserEnabled,
-                AuditAction.PasswordReset, AuditAction.UserRolesChanged, AuditAction.RoleCreated, AuditAction.RoleChanged,
-                AuditAction.RoleDeleted,
+                AuditAction.PasswordReset, AuditAction.CompanyLoginConnected, AuditAction.CompanyLoginDisconnected,
+                AuditAction.UserRolesChanged, AuditAction.RoleCreated, AuditAction.RoleChanged, AuditAction.RoleDeleted,
             ],
             ["settings"] =
             [

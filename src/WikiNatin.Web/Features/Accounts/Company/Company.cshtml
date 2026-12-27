@@ -1,0 +1,11 @@
+@page "/signin/company"
+@model CompanyModel
+@{
+    ViewData["Title"] = Text["Accounts.SignIn"].Value;
+}
+
+<div class="page">
+    <h1>@Text["Accounts.SignIn"]</h1>
+    <wiki-alert kind="Error">@Model.Problem</wiki-alert>
+    <p><a asp-page="/Accounts/SignIn/SignIn">@Text["Accounts.BackToSignIn"]</a></p>
+</div>

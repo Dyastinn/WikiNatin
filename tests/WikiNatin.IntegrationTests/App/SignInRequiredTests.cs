@@ -7,7 +7,7 @@ namespace WikiNatin.IntegrationTests.App;
 
 public class SignInRequiredTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {
-    private static readonly string[] Open = ["/error", "/forgot-password", "/health", "/reset-password", "/setup", "/signin"];
+    private static readonly string[] Open = ["/error", "/forgot-password", "/health", "/reset-password", "/setup", "/signin", "/signin/company"];
 
     // Finds the addresses in the app itself, so a new page is covered without writing a test.
     [Fact]

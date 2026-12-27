@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -11,6 +12,7 @@ using Npgsql;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Files;
 using WikiNatin.Web.Features.RecycleBin;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.IntegrationTests;
 
@@ -24,7 +26,8 @@ public class TestApp(
     string? scanner = null,
     int? mailPort = null,
     ConcurrentBag<TestApp>? idle = null,
-    bool isBehindProxy = true)
+    bool isBehindProxy = true,
+    FakeCompany? company = null)
     : WebApplicationFactory<Program>
 {
     private const string Unreachable = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none";
@@ -95,6 +98,16 @@ public class TestApp(
             builder.UseSetting("Mail:Port", $"{mailPort}");
             builder.UseSetting("Mail:From", "wiki@example.com");
             builder.UseSetting("Mail:Security", "None");
+        }
+
+        if (company is not null)
+        {
+            builder.UseSetting("CompanyLogin:Name", "Example Co");
+            builder.UseSetting("CompanyLogin:Authority", FakeCompany.Authority);
+            builder.UseSetting("CompanyLogin:ClientId", FakeCompany.ClientId);
+            builder.UseSetting("CompanyLogin:ClientSecret", FakeCompany.ClientSecret);
+            builder.ConfigureTestServices(services =>
+                services.Configure<OpenIdConnectOptions>(CompanyLogin.Scheme, options => options.BackchannelHttpHandler = company));
         }
 
         builder.ConfigureTestServices(services => services.AddSingleton<IStartupFilter>(new VisitorFilter(this)));

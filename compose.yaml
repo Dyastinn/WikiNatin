@@ -21,6 +21,10 @@ services:
       Mail__Password: ${SMTP_PASSWORD:-}
       Mail__From: ${MAIL_FROM:-}
       Mail__Security: ${SMTP_SECURITY:-tls}
+      CompanyLogin__Name: ${OIDC_NAME:-your company account}
+      CompanyLogin__Authority: ${OIDC_AUTHORITY:-}
+      CompanyLogin__ClientId: ${OIDC_CLIENT_ID:-}
+      CompanyLogin__ClientSecret: ${OIDC_CLIENT_SECRET:-}
     # Each part gets only the rights it needs, so someone who breaks into one can do little with it.
     read_only: true
     security_opt: ["no-new-privileges:true"]

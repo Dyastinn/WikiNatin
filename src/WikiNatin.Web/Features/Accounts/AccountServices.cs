@@ -9,6 +9,7 @@ public static class AccountServices
         .AddScoped<CreateFirstAdminHandler>()
         .AddScoped<SetupFilter>()
         .AddScoped<SignInHandler>()
+        .AddScoped<SignInWithCompanyHandler>()
         .AddSingleton<ResetLinkQueue>()
         .AddSingleton<ResetLinkLimit>()
         .AddScoped<ResetLinks>()
@@ -17,5 +18,6 @@ public static class AccountServices
         .AddHostedService<ResetLinkWorker>()
         .AddScoped<PasswordFilter>()
         .AddScoped<ChangeProfileHandler>()
-        .AddScoped<ChangePasswordHandler>();
+        .AddScoped<ChangePasswordHandler>()
+        .AddScoped<HasPasswordHandler>();
 }

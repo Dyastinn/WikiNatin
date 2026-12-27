@@ -175,8 +175,9 @@ They have other names than in `.env` of the Docker install. Some messages of the
 | `Files:ScannerAddress` | `CLAMAV_ADDRESS` |
 | `Mail:Host`, `Mail:Port`, `Mail:User`, `Mail:Password` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` |
 | `Mail:From`, `Mail:Security` | `MAIL_FROM`, `SMTP_SECURITY` |
+| `CompanyLogin:Name`, `CompanyLogin:Authority`, `CompanyLogin:ClientId`, `CompanyLogin:ClientSecret` | `OIDC_NAME`, `OIDC_AUTHORITY`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` |
 
-What to fill in for [email](install.md#7-email) is the same, but without `'` around a password. To test it, run `.\wikinatin test-email you@example.com` there.
+What to fill in for [email](install.md#7-email) is the same, but without `'` around a password. To test it, run `.\wikinatin test-email you@example.com` there. Signing in with a company account is in [company-login.md](company-login.md).
 
 ## 7. Backups
 

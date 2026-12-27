@@ -18,6 +18,15 @@
   <data name="Accounts.ChangePassword" xml:space="preserve">
     <value>Change password</value>
   </data>
+  <data name="Accounts.CompanyFailed" xml:space="preserve">
+    <value>Signing in with your company account didn’t work. Try again. If it keeps happening, tell an Admin.</value>
+  </data>
+  <data name="Accounts.CompanyNoEmail" xml:space="preserve">
+    <value>Your company account has no email that this wiki can trust. Ask an Admin for help.</value>
+  </data>
+  <data name="Accounts.CompanyUnknown" xml:space="preserve">
+    <value>{0} can’t open this wiki. Ask an Admin to add you with this email.</value>
+  </data>
   <data name="Accounts.CurrentPassword" xml:space="preserve">
     <value>Current password</value>
   </data>
@@ -50,6 +59,12 @@
   </data>
   <data name="Accounts.NewPassword" xml:space="preserve">
     <value>New password</value>
+  </data>
+  <data name="Accounts.NoPassword" xml:space="preserve">
+    <value>You sign in with your company account, so you have no password here.</value>
+  </data>
+  <data name="Accounts.OrPassword" xml:space="preserve">
+    <value>Or with a password of this wiki:</value>
   </data>
   <data name="Accounts.Password" xml:space="preserve">
     <value>Password</value>
@@ -133,6 +148,9 @@ If this wasn’t you, you can ignore this email. Your password stays the same.</
   </data>
   <data name="Accounts.SignInRefused" xml:space="preserve">
     <value>Wrong email or password. After 5 wrong tries, wait 15 minutes.</value>
+  </data>
+  <data name="Accounts.SignInWith" xml:space="preserve">
+    <value>Sign in with {0}</value>
   </data>
   <data name="Accounts.SignOut" xml:space="preserve">
     <value>Sign out</value>

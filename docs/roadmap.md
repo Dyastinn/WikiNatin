@@ -30,7 +30,7 @@ What is still to do. What changed is in the [changelog](../CHANGELOG.md).
 In no order. A new idea goes here first.
 
 - Tests in a real browser (Playwright) for what only a browser does: typing in the editor, pasting and dragging
-- Sign in with a company account (OIDC)
+- Give roles by the groups at the company login (D23)
 - The screens in Tagalog
 - What changed between two versions of a page
 - Emails about replies, and watching a page

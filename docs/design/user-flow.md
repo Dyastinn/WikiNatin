@@ -102,10 +102,11 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Page | Address |
 | --- | --- |
 | Sign in | `/signin`, with `?returnUrl=` for the page to go back to |
+| Sign in with a company account. The company sends people back to the second one | `/signin/company`, `/signin-oidc` |
 | Sign out | `/signout` (only receives forms) |
 | Forgot password: asks for the email. The link in it leads to a form for a new password | `/forgot-password`, `/reset-password?user=&code=` |
 | Every page needs signing in, except these and setup | |
-| Users, in Settings, for who manages users | `/users`, `/users/new`, `/users/edit/{id}`, `/users/disable/{id}`, `/users/reset-password/{id}` |
+| Users, in Settings, for who manages users | `/users`, `/users/new`, `/users/edit/{id}`, `/users/disable/{id}`, `/users/reset-password/{id}`, `/users/disconnect/{id}` |
 | Account settings: own name, picture, light or dark, and password | `/account`. With a temporary password, every other page leads here |
 | Roles, in Settings, for who manages users | `/roles`, `/roles/new`, `/roles/{id}`, `/roles/edit/{id}`, `/roles/delete/{id}` |
 | Files, in Settings, for Admin | `/settings/files` |

@@ -23,6 +23,8 @@ public enum AuditAction
     UserDisabled,
     UserEnabled,
     PasswordReset,
+    CompanyLoginConnected,
+    CompanyLoginDisconnected,
     UserRolesChanged,
     RoleCreated,
     RoleChanged,

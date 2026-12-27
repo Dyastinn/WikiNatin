@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using WikiNatin.Data;
 using WikiNatin.Web.Infrastructure;
 
@@ -12,6 +13,7 @@ public class SendResetLinkHandler(
     ResetLinks links,
     ResetLinkLimit limit,
     MailSender mail,
+    IOptions<CompanyLoginSettings> companyLogin,
     IStringLocalizer text,
     ILogger<SendResetLinkHandler> logger)
 {
@@ -22,6 +24,13 @@ public class SendResetLinkHandler(
         {
             logger.LogInformation(
                 "No link for a new password was sent: {Reason}.", user is null ? "unknown email" : $"user {user.Id} is disabled");
+            return;
+        }
+
+        // They sign in with the company account. A password would still work after they leave the company.
+        if (user.PasswordHash is null && companyLogin.Value.IsOn)
+        {
+            logger.LogInformation("No link for a new password was sent: user {UserId} has only a company account.", user.Id);
             return;
         }
 

@@ -107,8 +107,9 @@ They have other names than in `.env` of the Docker install. Some messages of the
 | `Files__ScannerAddress` | `CLAMAV_ADDRESS` |
 | `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` |
 | `Mail__From`, `Mail__Security` | `MAIL_FROM`, `SMTP_SECURITY` |
+| `CompanyLogin__Name`, `CompanyLogin__Authority`, `CompanyLogin__ClientId`, `CompanyLogin__ClientSecret` | `OIDC_NAME`, `OIDC_AUTHORITY`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` |
 
-What to fill in for [email](install.md#7-email) is the same. To test it: `sudo wikinatin test-email you@example.com`.
+What to fill in for [email](install.md#7-email) is the same. To test it: `sudo wikinatin test-email you@example.com`. Signing in with a company account is in [company-login.md](company-login.md).
 
 ## 8. Backups
 

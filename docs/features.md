@@ -71,11 +71,16 @@ The rules behind the screens, for whoever changes one. What a rule is for is oft
 - A password has 12 to 128 characters, and no rules about symbols. Very common ones are refused.
 - After 5 wrong tries an account is locked for 15 minutes. One address can try 20 wrong passwords in 5 minutes.
 - The link for a forgotten password works once, for an hour. Opening it changes nothing, because mail programs open links too. Every email gets the same answer, so nobody can find out who has an account.
+- With the company login ([company-login.md](company-login.md), D23), the email decides who someone is only the first time. After that it is the id of the company account, because an email can go to a new colleague. A user who has one is never connected to a second one by itself.
+- An email only counts when the service vouches for it. Private Google accounts and Microsoft guests don't count, because there someone else decides which email they have.
+- Signing in with a company account deletes the password, or it would still work after someone leaves. Admin keeps theirs, but not a temporary one. Someone without a password gets no link for a forgotten one while the company login is on.
+- That sign-in lasts 12 hours, also for someone who is busy all day, because the company doesn't tell the wiki when someone leaves.
 - Light or dark is in a cookie and not in the account, because it is about a screen.
 
 ## Users and Roles
 
-- There is no public sign-up. A new user gets a temporary password, and has to choose their own first.
+- There is no public sign-up. A new user gets a temporary password, and has to choose their own first, unless they sign in with a company account.
+- "Disconnect company account" is for someone who got a new one. It signs them out, and the email decides again.
 - The user and their roles are read again on every request, so a change counts right away.
 - A user is never deleted, only disabled, because pages say who wrote them. The last Admin can't be disabled.
 - Whoever makes a space gets manage on it, through the role that lets them create spaces. With several, it is the one with the fewest people.
