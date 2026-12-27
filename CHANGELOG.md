@@ -12,7 +12,7 @@ The first version, on the way to 1.0:
 - A record for Admin of what people search for and don't find, without names, kept for a year.
 - "Forgot password?" on the sign-in page, which emails a link. It needs a mail server or a service such as SendGrid.
 - Installs with the same few commands on Linux, Windows and a Mac, without settings to fill in first. Nothing is built: it downloads a ready-made image, for Intel and ARM.
-- A backup every day by itself, and one command to restore it.
+- A backup every day by itself, which you can turn off, and one command to restore it.
 - Optional virus scan of uploads with ClamAV.
 - Export of a page, section or space, as PDF, HTML or Markdown.
 - Comments on pages, with replies.

@@ -42,6 +42,10 @@ back_up() (
 daily() {
     # What a stopped backup left behind.
     find "$folder" -maxdepth 1 -type d -name '.unfinished-*' -mmin +1440 -exec rm -rf {} +
+    if [ "${DAILY_BACKUP:-on}" = off ]; then
+        echo "Daily backups are off (DAILY_BACKUP in .env). Nothing is saved by itself."
+        exec sleep infinity # Stopping would only make Docker start it again.
+    fi
     while true; do
         if [ -z "$(backups -mmin -1440)" ]; then
             # In a process of its own, because "set -e" does nothing inside an "if".

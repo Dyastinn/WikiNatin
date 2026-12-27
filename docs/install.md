@@ -233,7 +233,9 @@ To make one now:
 docker compose run --rm backup now
 ```
 
-- To keep them in another folder or for another number of days, set `BACKUP_FOLDER` or `KEEP_DAYS` in `.env`.
+- To keep them on another disk, make a folder **on that disk**, and put it in `.env`, such as `BACKUP_FOLDER=/mnt/backup/wikinatin`. Then run `docker compose up -d --wait`, and make a backup to see that it arrives there. Use a folder on the disk and not the disk itself (`/mnt/backup`): when the disk isn't connected, the folder is missing, and you get an error instead of a backup in the wrong place. Connect the disk and run `docker compose up -d --wait` again.
+- To keep them for another number of days, set `KEEP_DAYS` in `.env`.
+- To turn daily backups off, set `DAILY_BACKUP=off` in `.env` and run `docker compose up -d --wait`. Do this only when something else makes backups. The command above still makes one, such as before an upgrade. Backups that are there stay, until you make a new one.
 - When a backup fails, `docker compose ps` says that `backup` is unhealthy, and `docker compose logs backup` says why. Look at it now and then.
 - A backup holds every page and the hashed passwords, so keep it as safe as the wiki. It doesn't hold `.env`.
 

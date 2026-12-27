@@ -63,13 +63,14 @@ services:
       retries: 10
     restart: unless-stopped
 
-  # Makes a backup each day, and restores one (docs/install.md).
+  # Makes a backup each day, unless DAILY_BACKUP=off is in .env, and restores one (docs/install.md).
   backup:
     image: postgres:18-trixie # The same as db.
     init: true
     stop_signal: SIGTERM # The image asks for another one, which the script only notices after its wait.
     environment:
       KEEP_DAYS: ${KEEP_DAYS:-14}
+      DAILY_BACKUP: ${DAILY_BACKUP:-on}
     entrypoint: ["bash", "/backup.sh"]
     command: ["daily"]
     security_opt: ["no-new-privileges:true"]
@@ -78,7 +79,13 @@ services:
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
     volumes:
       - ./docker/backup.sh:/backup.sh:ro,z
-      - ${BACKUP_FOLDER:-./backups}:/backups:z
+      - type: bind
+        source: ${BACKUP_FOLDER:-./backups}
+        target: /backups
+        bind:
+          # Docker would make a missing folder itself. With the backup disk not connected, that is on the wrong disk.
+          create_host_path: false
+          selinux: z
       - ${FILES_FOLDER:-files}:/data/files:z
       - password:/password:ro
     depends_on:

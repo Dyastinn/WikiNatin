@@ -210,9 +210,24 @@ printf "SMTP_HOST=127.0.0.1\nSMTP_PORT=2525\nSMTP_USER=wiki\nSMTP_PASSWORD='a\$b
 (cd "$work/two" && docker compose exec -T app dotnet WikiNatin.Web.dll test-email ana@example.com) > "$work/log" 2>&1 && fail "test-email says it worked"
 grep -q "Could not send it" "$work/log" || { cat "$work/log"; fail "test-email does not say what is wrong"; }
 
+step "Turn the daily backups off"
+rm -f "$work"/two/backups/wikinatin-*.tar
+echo "DAILY_BACKUP=off" >> "$work/two/.env"
+start two "it does not start without daily backups"
+sleep 5 # With them on, one is there by now.
+(cd "$work/two" && docker compose logs backup) 2>&1 | shows "Daily backups are off" || fail "it does not say that they are off"
+if compgen -G "$work/two/backups/wikinatin-*.tar" > /dev/null; then fail "it made a backup while they are off"; fi
+backup two now || { cat "$work/log"; fail "making one yourself, with the daily ones off"; }
+compgen -G "$work/two/backups/wikinatin-*.tar" > /dev/null || fail "the one you make yourself is missing"
+
 step "Refuse a wrong certificate setting"
 sed -i 's/^HTTPS_CERTIFICATE=.*/HTTPS_CERTIFICATE=wrong/' "$work/two/.env"
 if (cd "$work/two" && docker compose up -d --wait) > "$work/log" 2>&1; then fail "it starts with a wrong certificate setting"; fi
+
+step "Refuse a backup folder that is missing, such as on a disk that isn't connected"
+if (cd "$work/one" && BACKUP_FOLDER="$work/missing" docker compose run --rm -T --no-deps backup now) > "$work/log" 2>&1; then fail "it backs up to a folder that is missing"; fi
+grep -q "path does not exist" "$work/log" || { cat "$work/log"; fail "it does not say that the folder is missing"; }
+[ ! -e "$work/missing" ] || fail "it made the missing folder"
 
 step "Report a failed backup"
 (cd "$work/one" && docker compose stop db) > /dev/null 2>&1
