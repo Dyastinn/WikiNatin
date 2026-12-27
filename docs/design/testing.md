@@ -7,12 +7,13 @@ Every feature with logic ships with its tests in the same step. The goal is to c
 | Kind | Project | Use it for | Tools |
 | --- | --- | --- | --- |
 | Unit | WikiNatin.Tests | Logic with no database or web server: slugs, sanitizing, plain text, splitting a search | xUnit |
+| Architecture | WikiNatin.Tests, `Architecture/` | The [rules of the code](architecture.md#rules-that-a-test-checks) | xUnit, and ArchUnitNET to read which class uses which |
 | Database | WikiNatin.IntegrationTests | Migrations, SQL, tree queries, permissions, search | xUnit + Testcontainers |
 | Page | WikiNatin.IntegrationTests | A real request through the app: status code, HTML, headers, redirects, saved data | `WebApplicationFactory`, plus Testcontainers once a page needs data |
 | Install | `tests/install-test.sh` | Installing, HTTPS, the virus scan, upgrading from the newest release, backing up and restoring, with real containers. Takes about four minutes and has its own job in CI. To upgrade from another version, put its tag or commit after it | bash, Docker Compose |
 | Install without Docker | `tests/install-without-docker-test.sh` | The commands of the guide itself, on a clean Ubuntu 24.04, or 26.04 with that after it. Takes about two minutes. 26.04 needs a computer with cgroup v2, as CI has | bash, systemd in a container |
 | Install on Windows | `tests/install-on-windows-test.ps1` | The commands of the guide itself, on Windows Server. Only in CI, because it changes the computer it runs on | PowerShell |
-| Manual | "Done when" in the features file | What needs a real browser: typing in Tiptap, paste and drop, keyboard use, looks | A person |
+| Manual | A browser | What needs a real browser: typing in Tiptap, paste and drop, keyboard use, looks | A person |
 
 Pick the cheapest kind that can catch the bug. Never use EF Core's in-memory provider or SQLite in place of Postgres: they behave differently, so a passing test proves little.
 
@@ -20,7 +21,7 @@ Pick the cheapest kind that can catch the bug. Never use EF Core's in-memory pro
 
 - The normal case works.
 - Bad input is refused and nothing is saved: empty, too long, not found, already deleted.
-- From M5, permissions: a user without access and a user one level short, on every path in [permissions.md](permissions.md).
+- Permissions: a user without access and a user one level short, on every path in [permissions.md](permissions.md).
 - Text a user typed is shown as text, never run as HTML.
 - A fixed bug gets a test that failed before the fix.
 
@@ -56,7 +57,7 @@ What failed in the last run goes first, then what didn't run for the longest tim
 
 Starting the app takes longer than most tests. So a test with the usual settings gets an app that an earlier test is done with, with a new database and no files (`Setup/PostgresFixture.cs`). For the tests that means:
 
-- Anything the app keeps in its memory goes on to the next test. The app shouldn't keep data there anyway.
+- Anything the app keeps in its memory goes on to the next test. Nothing important should be there anyway.
 - A test about how the app starts asks for a new one: `StartAppAsync(isNew: true)`. Tests about setup or with other settings get a new one by themselves.
 - `app.Errors` starts empty, so it doesn't have the errors from starting a reused app.
 
@@ -77,7 +78,7 @@ To add tests:
 1. Put the file in the folder of its feature. For a new feature, make a folder with the same name as in `Features`.
 2. Give it that folder's namespace, such as `namespace WikiNatin.IntegrationTests.Roles;`. The filter works by namespace, and `dotnet format` and CI fail when it doesn't match the folder.
 
-The unit tests in `WikiNatin.Tests` have no folders: all of them run in about a second, with `dotnet test tests/WikiNatin.Tests`.
+The unit tests in `WikiNatin.Tests` have only the folder `Architecture`. All of them run in a few seconds, with `dotnet test tests/WikiNatin.Tests`.
 
 ## Rules
 

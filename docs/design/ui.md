@@ -7,10 +7,15 @@ No Node, npm, Tailwind, daisyUI or Bootstrap.
 - Third-party scripts (Tiptap, htmx) are downloaded once as ready-to-use files and committed under `wwwroot/lib/`, with their version written down.
 - Tiptap is many small packages, so a script packs the official ones into one file with esbuild, a standalone program. It needs no Node or npm, checks every download against its official checksum, and is run only to update Tiptap. The result is committed, so building WikiNatin never runs it. Tested Dec 22, 2026 with Tiptap 3.35.3: it works under our Content Security Policy with `injectCSS: false`.
 - pdfmake makes the PDF export in the browser (`js/export-pdf.js`). To update it, replace the file and its version under `wwwroot/lib/pdfmake/`, and look at a PDF with every kind of block.
-- CSS is split into three files:
+- Our CSS has a file for each subject. `_Layout.cshtml` loads them in this order, because with equal rules the last one counts:
   - `tokens.css`: colors, spacing, fonts, radii and shadows as CSS variables. Each color has a light and a dark value, so nothing else needs to know which one is on. Never write a color anywhere else, and add new pairs of text and background to `ThemeTests`.
   - `base.css`: element defaults.
-  - `components.css`: buttons, fields, cards, the top bar.
+  - `layout.css`: the frame of every screen, with the menu, the sidebar and its tree.
+  - `icons.css`: which file each icon is.
+  - `components.css`: what is on the pages, such as lists, tables, cards, tags and buttons.
+  - `forms.css`: fields, checkboxes and choices.
+  - `prose.css`: the text of a wiki page, while reading and writing.
+  - `editor.css`: writing a page, and the tools of the editor.
 - Each component is a Razor partial or Tag Helper and appears on `/styleguide` (Development only, D11).
 - Modals and dropdowns use the browser's `<dialog>` and `<details>`, plus htmx; no UI JavaScript library.
 

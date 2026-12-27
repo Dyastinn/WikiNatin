@@ -10,7 +10,7 @@ Every feature is checked against the OWASP Top 10 (2025) before it is done. This
 | A04 Cryptographic failures | Passwords hashed by ASP.NET Core Identity, never our own code; HTTPS built in with Caddy (D18); no secrets in Git | Done |
 | A05 Injection | LINQ or SQL parameters, never SQL built from text; Razor encodes output; page HTML goes through an allowlist | Done, checked again for each feature |
 | A06 Insecure design | Permissions, limits and bad input are planned per feature; long lists are paged | Ongoing |
-| A07 Authentication failures | Lockout after failed attempts; at most 20 wrong tries in 5 minutes from one address (`AddressLimit`), also for the forms of a forgotten password; disabling a user ends their session; sign-in keys survive updates | Done. A forgotten password follows the OWASP rules for it ([F-116](../features/m10-everyday-use.md)). Many guesses at the same moment can get a few extra tries before the lock |
+| A07 Authentication failures | Lockout after failed attempts; at most 20 wrong tries in 5 minutes from one address (`AddressLimit`), also for the forms of a forgotten password; disabling a user ends their session; sign-in keys survive updates | Done. A forgotten password follows the OWASP rules for it ([features.md](../features.md#accounts)). Many guesses at the same moment can get a few extra tries before the lock |
 | A08 Software or data integrity failures | Antiforgery token on every form; every page save is a new revision; downloaded files are checked against their official checksum | Ongoing |
 | A09 Security logging and alerting failures | Log sign-ins, failures, permission changes and deletes, without passwords or page text; Admin also has an audit log in the app that nobody can change there | Done. See [Errors and logs](#errors-and-logs). Alerting is up to who runs the server |
 | A10 Mishandling of exceptional conditions | Errors never show technical details; a failed check refuses access; changes save completely or not at all | Ongoing |
@@ -48,7 +48,7 @@ Search engines and AI crawlers can't read the wiki, because every page, image an
 
 ## Checklist for each feature
 
-- [ ] Every address and form checks who may use it, on the server (from M5).
+- [ ] Every address and form checks who may use it, on the server.
 - [ ] Bad, empty, very long and unexpected input is refused, with a test.
 - [ ] Text from people is shown as text. Any use of `Html.Raw` is sanitized first and has a test.
 - [ ] SQL uses parameters.

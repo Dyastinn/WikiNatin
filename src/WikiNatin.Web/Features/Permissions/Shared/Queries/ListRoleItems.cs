@@ -9,7 +9,8 @@ public record RoleItem(long Id, string Name, string SpaceName, NodeKind Kind, Ac
 
 public class ListRoleItemsHandler(WikiDbContext db)
 {
-    // The sections and pages the role was added to. Leaves out what is deleted.
+    // The sections and pages the role was added to. Leaves out what is deleted. Checks nothing, and names private items
+    // too: the page of a role only shows it to an Admin.
     public Task<PagedList<RoleItem>> HandleAsync(ListRoleItemsQuery query, CancellationToken cancellationToken) =>
         db.Grants
             .Where(grant => grant.RoleId == query.RoleId)

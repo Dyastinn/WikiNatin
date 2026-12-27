@@ -58,7 +58,12 @@ To test one feature, use the name of its folder in `tests/WikiNatin.IntegrationT
 dotnet test tests/WikiNatin.IntegrationTests --filter .Roles.
 ```
 
-More about testing is in [docs/design/testing.md](docs/design/testing.md). The plan and design are in [docs/PLAN.md](docs/PLAN.md).
+The [developer guide](docs/developer-guide.md) shows where to find things, how the code works, and how to make your first change. More:
+
+- [What each feature does, and why](docs/features.md)
+- [Architecture](docs/design/architecture.md) and [decisions](docs/decisions.md)
+- [Tests](docs/design/testing.md), [permissions](docs/design/permissions.md), [security](docs/design/security.md), [screens](docs/design/ui.md) and [tables](docs/design/schema.md)
+- [What is next](docs/roadmap.md)
 
 ## License
 

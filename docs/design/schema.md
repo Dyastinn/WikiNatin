@@ -1,6 +1,6 @@
 # Database schema
 
-The tables that exist today. Update this file in the same step as a migration. Planned tables are in [architecture.md, Data model](architecture.md#data-model).
+The tables that exist today. Update this file in the same step as a migration. Why some of them are the way they are is in [architecture.md](architecture.md#data-model).
 
 ```mermaid
 erDiagram
