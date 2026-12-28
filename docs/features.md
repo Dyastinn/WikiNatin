@@ -18,6 +18,7 @@ The rules behind the screens, for whoever changes one. What a rule is for is oft
 - A **draft** is saved every few seconds, only for the person who writes. There is one for each page, and one for a new page in each place.
 - The editor names its styles like Word: Normal and Heading 1 to 3. There is no alignment, so pages stay alike. Text pasted from elsewhere loses its own colors and fonts.
 - A page stores the name of a color, not the color, so it is readable in light and dark.
+- **Previous and Next** under the text follow the order of the sidebar, but only in the same section, because the next section is about something else. Pages someone can't view are skipped.
 - A page with two or more headings lists them. The address of a heading changes with its words.
 
 ## Files

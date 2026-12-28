@@ -1,0 +1,17 @@
+@using WikiNatin.Web.Features.Pages
+@using WikiNatin.Web.Features.Shared
+@model PageNeighbors
+
+@if (Model.Previous is not null || Model.Next is not null)
+{
+    <nav class="neighbors" aria-label="@Text["Pages.Neighbors"]">
+        @if (Model.Previous is { } previous)
+        {
+            <a class="neighbor" rel="prev" asp-page="/Pages/View/View" asp-route-id="@previous.Id" asp-route-slug="@Slug.From(previous.Title, "page")"><wiki-icon name="ChevronLeft" /><span><small>@Text["Pages.Previous"]</small>@previous.Title</span></a>
+        }
+        @if (Model.Next is { } next)
+        {
+            <a class="neighbor neighbor-next" rel="next" asp-page="/Pages/View/View" asp-route-id="@next.Id" asp-route-slug="@Slug.From(next.Title, "page")"><span><small>@Text["Pages.Next"]</small>@next.Title</span><wiki-icon name="ChevronRight" /></a>
+        }
+    </nav>
+}

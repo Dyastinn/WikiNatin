@@ -7,6 +7,7 @@ public static class PageServices
         .AddScoped<ReadContentHandler>()
         .AddScoped<GetPageHandler>()
         .AddScoped<GetPageTextHandler>()
+        .AddScoped<GetNeighborsHandler>()
         .AddScoped<CreatePageHandler>()
         .AddScoped<EditPageHandler>()
         .AddScoped<DeletePageHandler>()

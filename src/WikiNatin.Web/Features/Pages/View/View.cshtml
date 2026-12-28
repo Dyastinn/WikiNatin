@@ -32,6 +32,7 @@
     }
     @* Safe: PageContentReader cleaned this HTML before it was saved. *@
     <div class="prose">@Html.Raw(Model.Contents.Html)</div>
+    <partial name="Pages/View/_Neighbors" model="Model.Neighbors" />
     @if (Model.Files.Count > 0)
     {
         @* On screens without room for the panel at the right. *@

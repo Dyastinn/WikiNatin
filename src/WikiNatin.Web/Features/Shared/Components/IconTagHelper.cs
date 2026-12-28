@@ -11,6 +11,7 @@ public enum IconName
     Bold,
     Check,
     ChevronDown,
+    ChevronLeft,
     ChevronRight,
     CircleCheck,
     CircleQuestionMark,
