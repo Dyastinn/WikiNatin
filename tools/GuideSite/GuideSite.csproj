@@ -4,7 +4,7 @@
     <RootNamespace>WikiNatin.GuideSite</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="AngleSharp" Version="1.5.2" />
+    <PackageReference Include="AngleSharp" Version="1.11.4" />
     <PackageReference Include="Markdig" Version="1.8.0" />
   </ItemGroup>
 </Project>
