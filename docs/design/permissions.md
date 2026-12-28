@@ -76,6 +76,7 @@ If a user can view Section A but not its space, the names of A's ancestors are s
 Showing content (needs view):
 
 - Space, section and page views
+- Previous and Next under a page
 - The home page lists (also pinned, drafts, favorites, recently viewed and recently updated), sidebar tree, breadcrumbs and any other listing
 - Keyword search results and their snippets
 - Image and attachment downloads (served through the app, never as static files)

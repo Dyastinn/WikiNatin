@@ -4,6 +4,7 @@
 @using WikiNatin.Web.Features.Sections
 @using WikiNatin.Data
 @using WikiNatin.Web.Features.Navigation
+@using WikiNatin.Web.Features.Pages
 @using WikiNatin.Web.Features.Permissions
 @using WikiNatin.Web.Features.Roles
 @using WikiNatin.Web.Features.Search
@@ -75,6 +76,10 @@
 <partial name="Shortcuts/Shared/Partials/_FavoriteButton" model="new FavoriteButton(1, true)" />
 <partial name="Shortcuts/Shared/Partials/_PinButton" model="new PinButton(1, false)" />
 <partial name="Shortcuts/Shared/Partials/_PinButton" model="new PinButton(1, true)" />
+<hr>
+
+<h2>@Text["Pages.Neighbors"]</h2>
+<partial name="Pages/View/_Neighbors" model="new PageNeighbors(new(1, sample), new(2, Model.SampleName))" />
 <hr>
 
 <h2>@Text["Pages.Drafts"]</h2>

@@ -63,14 +63,23 @@
   <data name="Pages.LastEdited" xml:space="preserve">
     <value>Last edited by {0}</value>
   </data>
+  <data name="Pages.Neighbors" xml:space="preserve">
+    <value>Previous and next page</value>
+  </data>
   <data name="Pages.New" xml:space="preserve">
     <value>New page</value>
+  </data>
+  <data name="Pages.Next" xml:space="preserve">
+    <value>Next</value>
   </data>
   <data name="Pages.OldVersion" xml:space="preserve">
     <value>This is version {0}, saved</value>
   </data>
   <data name="Pages.OpenNewest" xml:space="preserve">
     <value>See their version</value>
+  </data>
+  <data name="Pages.Previous" xml:space="preserve">
+    <value>Previous</value>
   </data>
   <data name="Pages.Restore" xml:space="preserve">
     <value>Restore this version</value>

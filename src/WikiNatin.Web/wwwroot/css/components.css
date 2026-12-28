@@ -150,6 +150,50 @@ a.tag:hover {
     background: var(--color-bg-active);
 }
 
+/* The pages above and below a page in the sidebar, under its text */
+
+.neighbors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+}
+
+.neighbor {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: inherit;
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.neighbor:hover {
+    background: var(--color-bg-active);
+}
+
+/* At the right, also without a previous page */
+.neighbor-next {
+    grid-column: 2;
+    justify-content: end;
+    text-align: right;
+}
+
+.neighbor small {
+    display: block;
+    color: var(--color-muted);
+    font-weight: normal;
+}
+
+.neighbor .icon {
+    flex: none;
+    color: var(--color-muted);
+}
+
 /* The attachments of a page: under the actions, or under the text when there is no room for that */
 
 .page-files,

@@ -28,6 +28,10 @@
     --icon: url("../icons/chevron-down.svg");
 }
 
+.icon-chevron-left {
+    --icon: url("../icons/chevron-left.svg");
+}
+
 .icon-chevron-right {
     --icon: url("../icons/chevron-right.svg");
 }

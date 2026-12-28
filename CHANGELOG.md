@@ -2,6 +2,10 @@
 
 What changed for people who use or run WikiNatin. Newest first.
 
+## Unreleased
+
+- Previous and Next under a page, to read a section from top to bottom.
+
 ## 0.1.0
 
 The first version, on the way to 1.0:

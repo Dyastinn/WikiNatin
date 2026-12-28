@@ -18,7 +18,7 @@ public class ViewModel(
     CanEditSomewhereHandler canEditSomewhere, ListFilesHandler listFiles, IsFavoriteHandler isFavorite,
     IsPinnedHandler isPinned,
     RecordViewHandler recordView, ListCommentsHandler listComments, RecordOpenedHandler recordOpened,
-    ListPageTagsHandler listTags)
+    ListPageTagsHandler listTags, GetNeighborsHandler getNeighbors)
     : PageModel
 {
     // The page of the comments, as ?c=2.
@@ -35,6 +35,8 @@ public class ViewModel(
 
     // The text to show, and its headings.
     public PageContents Contents { get; private set; } = null!;
+
+    public PageNeighbors Neighbors { get; private set; } = null!;
 
     // What the signed-in user can do here.
     public PlaceDetails Place { get; private set; } = null!;
@@ -76,6 +78,7 @@ public class ViewModel(
         Details = details;
         Contents = PageContents.From(details.Html);
         Place = place;
+        Neighbors = await getNeighbors.HandleAsync(new GetNeighborsQuery(id, userId), cancellationToken);
         Files = await listFiles.HandleAsync(new ListFilesQuery(id, userId), cancellationToken);
         Tags = [.. (await listTags.HandleAsync(new ListPageTagsQuery([id], userId), cancellationToken))[id]];
         Comments = await listComments.HandleAsync(new ListCommentsQuery(id, userId, CommentsPageNumber), cancellationToken);
