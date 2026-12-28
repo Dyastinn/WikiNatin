@@ -174,8 +174,13 @@ foreach ($block in Get-Commands 7) { Invoke-Commands $block }
 $backup = (Get-ChildItem "$data\backups\wikinatin-*.tar").Name
 Assert (@($backup).Count -eq 1) 'there is not one backup'
 Start-ScheduledTask 'WikiNatin backup'
-foreach ($try in 1..60) { Start-Sleep 1; if ((Get-ScheduledTask 'WikiNatin backup').State -eq 'Ready') { break } }
-Assert ((Get-ScheduledTaskInfo 'WikiNatin backup').LastTaskResult -eq 0) 'the daily backup fails'
+# Windows can take a moment to begin. Until it is done, the result is one of these: "has not run yet" or "is running".
+foreach ($try in 1..60) {
+    Start-Sleep 1
+    $result = (Get-ScheduledTaskInfo 'WikiNatin backup').LastTaskResult
+    if ($result -notin 267011, 267009) { break }
+}
+Assert ($result -eq 0) "the daily backup fails with $result"
 Assert (@(Get-ChildItem "$data\backups\wikinatin-*.tar").Count -eq 2) 'the daily backup made nothing'
 Invoke-Sql "UPDATE users SET name = 'Someone else'"
 .\wikinatin restore $backup --replace
