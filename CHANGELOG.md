@@ -29,5 +29,3 @@ The first version, on the way to 1.0:
 - Search engines and AI crawlers can't read anything in the wiki, and are asked to stay away.
 - One computer can try 20 wrong passwords in 5 minutes, on all accounts together.
 - HTTPS is built in: two lines in `.env` turn it on.
-
-If you installed it before this list had HTTPS in it: port 8090 is now only open to the server itself. Turn on HTTPS so others can come in ([how](https://github.com/Dyastinn/WikiNatin/blob/main/docs/install.md#4-https)). If you already have your own proxy on the server, nothing changes.

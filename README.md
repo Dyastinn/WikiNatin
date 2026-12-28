@@ -67,6 +67,10 @@ The [developer guide](docs/developer-guide.md) shows where to find things, how t
 - [Tests](docs/design/testing.md), [permissions](docs/design/permissions.md), [security](docs/design/security.md), [screens](docs/design/ui.md) and [tables](docs/design/schema.md)
 - [What is next](docs/roadmap.md)
 
+## Help
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to report a bug or send a change. Found a security problem? Please report it [in private](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE)
