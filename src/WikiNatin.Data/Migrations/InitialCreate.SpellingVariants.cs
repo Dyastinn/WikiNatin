@@ -4,12 +4,35 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace WikiNatin.Data.Migrations
 {
-    /// <inheritdoc />
-    public partial class AddMoreSpellingVariants : Migration
+    // The words that mean the same in the search, to start with. An Admin can change them in Settings, Search.
+    public partial class InitialCreate
     {
         // A group on each line: Taglish short forms, abbreviations, and Tagalog words with their English ones.
-        private const string Groups =
+        private const string SpellingVariants =
             """
+            hindi di d
+            yung iyong ung
+            ako aq
+            kasi kse kc
+            lang lng
+            naman nmn
+            pwede puwede pde
+            wala wla
+            mayroon meron
+            dito d2
+            sino cno
+            saan san
+            siya sya
+            kailan kelan
+            kailangan kelangan
+            bakit bkt
+            salamat slmt
+            paki pki
+            please pls plz
+            password pwd pw
+            message msg
+            number nbr
+            document doc
             mga mnga
             kung kng
             paano pano pno
@@ -340,27 +363,25 @@ namespace WikiNatin.Data.Migrations
             easy madali
             difficult mahirap
             clean linisin
+            include inclusion isama
+            exclude exclusion
+            cancel cancellation kanselahin
+            approve approved aprubahan
+            submit submission ipasa
+            confirm confirmation kumpirmahin
+            duplicate double doble
+            deduct deduction bawas
+            transfer lipat ilipat
+            picklist pick-list pl
+            gatepass gate-pass
             """;
 
-        // Leaves a group out when one of its words is already in the list, because an Admin may have changed that.
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql(
+        private static void AddSpellingVariants(MigrationBuilder migrationBuilder) => migrationBuilder.Sql(
             $"""
             INSERT INTO spelling_variants (words)
-            SELECT added.words
-            FROM (
-                SELECT string_to_array(line, ' ') AS words, position
-                FROM regexp_split_to_table('{Groups}', '\s*\n') WITH ORDINALITY AS lines (line, position)
-            ) AS added
-            WHERE NOT EXISTS (SELECT FROM spelling_variants WHERE spelling_variants.words && added.words)
-            ORDER BY added.position;
-            """);
-
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.Sql(
-            $"""
-            DELETE FROM spelling_variants
-            WHERE array_to_string(words, ' ') IN (SELECT regexp_split_to_table('{Groups}', '\s*\n'));
+            SELECT string_to_array(line, ' ')
+            FROM regexp_split_to_table('{SpellingVariants}', '\s*\n') WITH ORDINALITY AS lines (line, position)
+            ORDER BY position;
             """);
     }
 }

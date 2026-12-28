@@ -1,8 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Pages;
@@ -70,29 +68,6 @@ public class VariantsTests(PostgresFixture postgres) : IClassFixture<PostgresFix
         Assert.True(groups.Length > 250);
         Assert.All(groups, group => Assert.InRange(group.Split(' ').Length, 2, 20));
         Assert.Empty(list.Split(' ', '\n').GroupBy(word => word).Where(same => same.Count() > 1).Select(same => same.Key));
-    }
-
-    [Fact]
-    public async Task Update_adds_groups_but_keeps_what_an_admin_changed()
-    {
-        await using var scope = app.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<WikiDbContext>();
-        var migrator = db.GetService<IMigrator>();
-        await migrator.MigrateAsync("AddSpellingVariants");
-        Assert.DoesNotContain("sira", await GetListAsync());
-
-        // Like an Admin did in the old version. The page of this version also needs newer tables.
-        await db.SpellingVariants.ExecuteDeleteAsync();
-        db.SpellingVariants.AddRange(
-            new SpellingVariant { Words = ["sira", "wasak"] }, new SpellingVariant { Words = ["hindi", "di"] });
-        await db.SaveChangesAsync();
-
-        await migrator.MigrateAsync();
-
-        var groups = (await GetListAsync()).Split('\n');
-        Assert.Equal(["sira wasak", "hindi di"], groups[..2]);
-        Assert.DoesNotContain("broken sira nasira defective", groups);
-        Assert.Contains("administrator admin", groups);
     }
 
     [Fact]

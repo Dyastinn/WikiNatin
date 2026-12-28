@@ -13,8 +13,8 @@ using WikiNatin.Data;
 namespace WikiNatin.Data.Migrations
 {
     [DbContext(typeof(WikiDbContext))]
-    [Migration("20261224041304_AddPinnedItems")]
-    partial class AddPinnedItems
+    [Migration("20261228022800_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -491,6 +491,15 @@ namespace WikiNatin.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("level");
 
+                    b.Property<long>("NodeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("node_id");
+
+                    b.ToTable((string)null);
+                });
+
+            modelBuilder.Entity("WikiNatin.Data.NodeInside", b =>
+                {
                     b.Property<long>("NodeId")
                         .HasColumnType("bigint")
                         .HasColumnName("node_id");

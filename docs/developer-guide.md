@@ -119,6 +119,8 @@ For a new feature, make a folder next to the others with its own `<Feature>Servi
 3. Read what it made. A new column on a table with data needs a value for the rows that exist.
 4. Update [design/schema.md](design/schema.md).
 
+The first migration, `InitialCreate`, has all tables. Our own SQL is next to it: `InitialCreate.Access.cs`, `InitialCreate.Search.cs` and `InitialCreate.SpellingVariants.cs`. To change a function, copy it into a new migration with `CREATE OR REPLACE FUNCTION`.
+
 The app runs new migrations by itself when it starts. Never change a migration that is already in a release.
 
 ## When a test about the architecture fails

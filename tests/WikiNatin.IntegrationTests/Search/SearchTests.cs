@@ -2,8 +2,6 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Pages;
@@ -448,26 +446,6 @@ public class SearchTests(PostgresFixture postgres) : IClassFixture<PostgresFixtu
         }));
 
         Assert.Equal(6, (await SearchAsync(admin, "salitaaa")).Count);
-    }
-
-    // Goes back to before search, and updates again.
-    [Fact]
-    public async Task Update_also_finds_the_pages_that_were_there()
-    {
-        var page = await AddAsync("Reset", "<p>red</p>");
-        await admin.SubmitFormAsync(
-            $"/pages/edit/{page}", ("Form.Title", "Reset"), ("Form.Html", "<p>green</p>"), ("RevisionNumber", "1"));
-
-        await ReadAsync(async db =>
-        {
-            await db.GetService<IMigrator>().MigrateAsync("AddUserPicture");
-            await db.Database.MigrateAsync();
-            return 0;
-        });
-
-        Assert.Equal(["Reset"], await SearchAsync(admin, "green"));
-        Assert.Empty(await SearchAsync(admin, "red"));
-        Assert.Equal(["Reset"], await SearchAsync(admin, "grean")); // Its words are in the list too.
     }
 
     private async Task<long> AddAsync(string title, string html, long? section = null, long? space = null)
