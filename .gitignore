@@ -6,6 +6,9 @@
 # Uploads while developing
 .data/
 
+# The guide site (tools/GuideSite)
+/site/
+
 # dotenv files
 .env
 

@@ -57,6 +57,7 @@ linux/, windows/        the service, settings, command and package for a server 
 backups/, certs/        empty in Git: the backups, and your own certificate
 .config/                dotnet tools, spelling
 tools/
+  GuideSite/            program that makes the guide site from docs/ and its own examples (its README.md)
   tiptap/               script that packs Tiptap into one file, run only to update it
 ```
 
