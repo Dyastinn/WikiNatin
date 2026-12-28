@@ -1,0 +1,52 @@
+@using WikiNatin.Web.Features.Permissions
+@model IReadOnlyList<RoleAccess>
+
+@* Every role that can open something: the level that counts on the right, and below the name where it comes from. *@
+<ul class="rows access-list">
+    @foreach (var role in Model)
+    {
+        <li>
+            <wiki-icon name="Shield" />
+            <div class="row-text">
+                <span class="row-title">@role.RoleName</span>
+                @if (role.Sources.Count == 0)
+                {
+                    <small>@Text["Permissions.Always"]</small>
+                }
+                @foreach (var source in role.Sources)
+                {
+                    <small>
+                        @if (source.IsHere)
+                        {
+                            @Text["Permissions.Here"]
+                        }
+                        else
+                        {
+                            var name = source.PlaceName ?? Text["Permissions.AllSpaces"].Value;
+                            var url = source.PlaceName is null
+                                ? Url.Page("/Roles/View/View", new { id = role.RoleId })
+                                : Url.Page("/Permissions/Access/Access", new { space = source.SpaceId, item = source.NodeId });
+                            @Text["Permissions.From"]
+                            @if (source.CanManage)
+                            {
+                                <a href="@url">@name</a>
+                            }
+                            else
+                            {
+                                @name
+                            }
+                        }
+                        @if (role.Sources.Count > 1)
+                        {
+                            <text>&nbsp;· @Text[$"Permissions.{source.Level}"]</text>
+                        }
+                    </small>
+                }
+            </div>
+            <div class="access-level">
+                <strong>@Text[$"Permissions.{role.Level}"]</strong>
+                <small>@Text["Roles.MemberCount", role.People]</small>
+            </div>
+        </li>
+    }
+</ul>

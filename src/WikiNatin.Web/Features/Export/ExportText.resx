@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Export.About" xml:space="preserve">
+    <value>Download “{0}” and everything in it.</value>
+  </data>
+  <data name="Export.Html" xml:space="preserve">
+    <value>Web pages (HTML)</value>
+  </data>
+  <data name="Export.Markdown" xml:space="preserve">
+    <value>Markdown</value>
+  </data>
+  <data name="Export.Title" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Export.TooBig" xml:space="preserve">
+    <value>This is too big to export at once: more than 5,000 sections and pages, or more than 1 GB of files. Export one section at a time.</value>
+  </data>
+  <data name="Export.Contents" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="Export.Pdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="Export.PdfFailed" xml:space="preserve">
+    <value>The PDF could not be made. Check your connection and try again, or export HTML instead.</value>
+  </data>
+  <data name="Export.PdfHint" xml:space="preserve">
+    <value>Attachments aren’t in the PDF, only links to them.</value>
+  </data>
+  <data name="Export.PdfTooBig" xml:space="preserve">
+    <value>This is too much for one PDF: more than 500 sections and pages, or more than 100 MB of images. Export one section at a time, or export HTML instead.</value>
+  </data>
+  <data name="Export.Tags" xml:space="preserve">
+    <value>Tags: {0}</value>
+  </data>
+</root>

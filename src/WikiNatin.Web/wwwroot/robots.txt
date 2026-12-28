@@ -1,0 +1,3 @@
+# Nothing here is for search engines or for training AI. Every page needs signing in anyway.
+User-agent: *
+Disallow: /

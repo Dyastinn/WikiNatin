@@ -1,0 +1,74 @@
+@page "/settings/searches"
+@using System.Globalization
+@model Search.RecordModel
+@{
+    ViewData["Title"] = Text["Search.Record"].Value;
+    var filters = new[]
+    {
+        (Name: (string?)null, Text: Text["App.All"]),
+        (Name: "nothing", Text: Text["Search.RecordNothing"]),
+        (Name: "notopened", Text: Text["Search.RecordNotOpened"]),
+        (Name: "opened", Text: Text["Search.RecordOpened"]),
+    };
+}
+
+<h1 class="page-title">@Text["Search.Record"]</h1>
+<p>@Text["Search.RecordAbout"]</p>
+<hr>
+
+<nav class="actions choices" aria-label="@Text["Search.RecordResult"]">
+    @foreach (var filter in filters)
+    {
+        <a wiki-button="Secondary" href="@Url.Page(null, new { show = filter.Name })" aria-current="@(filter.Name == Model.Show ? "true" : null)">@filter.Text</a>
+    }
+</nav>
+<partial name="Components/_ListSearch" model='new ListSearch(Text["Search.RecordFilter"], Model.Words, Model.Searches.Size, Model.Show)' />
+@if (Model.Searches.Total > 0)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">@Text["Search.RecordWords"]</th>
+                <th scope="col">@Text["Search.RecordCount"]</th>
+                <th scope="col">@Text["Search.RecordLast"]</th>
+                <th scope="col">@Text["Search.RecordResult"]</th>
+                <th scope="col"><span class="visually-hidden">@Text["App.Delete"]</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var search in Model.Searches.Items)
+            {
+                <tr>
+                    <td><span class="table-name">@search.Words</span></td>
+                    <td>@search.Times</td>
+                    <td><time datetime="@search.LastOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@search.LastOn.ToString("d MMMM yyyy", CultureInfo.CurrentCulture)</time></td>
+                    <td>
+                        @if (search.PageId is not null)
+                        {
+                            <a asp-page="/Pages/View/View" asp-route-id="@search.PageId" asp-route-slug="@Slug.From(search.PageTitle!, "page")">@search.PageTitle</a>
+                        }
+                        else if (search.Outcome == SearchOutcome.Nothing)
+                        {
+                            <span class="badge badge-off">@Text["Search.RecordNothing"]</span>
+                        }
+                        else
+                        {
+                            <span class="badge">@(search.Outcome == SearchOutcome.Opened ? Text["Search.RecordOpened"] : Text["Search.RecordNotOpened"])</span>
+                        }
+                    </td>
+                    <td>
+                        <form method="post" asp-page="/Search/Record/Record" asp-route-show="@Model.Show">
+                            <input type="hidden" name="Words" value="@search.Words">
+                            <button wiki-button="Link" aria-label="@Text["Search.RecordDeleteNamed", search.Words]">@Text["App.Delete"]</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+<partial name="Components/_TablePager" model="new TablePager(Model.Searches, Model.Words, Model.Show)" />
+
+@section Actions {
+    <a wiki-button="Action" asp-page="/Search/Record/Record" asp-page-handler="Export"><wiki-icon name="Download" />@Text["Search.RecordExport"]</a>
+}

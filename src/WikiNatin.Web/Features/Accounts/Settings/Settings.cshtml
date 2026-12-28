@@ -1,0 +1,57 @@
+@page "/account"
+@using WikiNatin.Web.Infrastructure
+@model SettingsModel
+@{
+    ViewData["Title"] = Text["Accounts.Settings"].Value;
+}
+
+<div class="page">
+    <h1 class="page-title">@Text["Accounts.Settings"]</h1>
+    @if (User.MustChangePassword())
+    {
+        <p class="page-note">@Text["Accounts.PasswordIsTemporary"]</p>
+        <hr>
+    }
+    else
+    {
+        <p class="page-note">@Text["Accounts.SignedInAs", User.Identity!.Name!]</p>
+        <hr>
+        <form method="post" asp-page-handler="Profile" enctype="multipart/form-data" class="form">
+            <wiki-field for="Profile.Name" label="@Text["Accounts.Name"]" autocomplete="name" />
+            <partial name="Files/Shared/Partials/_PictureField" model="Model.Picture" />
+            <div class="actions">
+                <button wiki-button="Primary">@Text["App.Save"]</button>
+            </div>
+        </form>
+
+        var theme = Theme.Read(Request);
+        <h2>@Text["Accounts.Theme"]</h2>
+        <form method="post" asp-page-handler="Theme" class="row-form">
+            <select name="theme" class="field-input" aria-label="@Text["Accounts.Theme"]">
+                <option value="">@Text["Accounts.ThemeDevice"]</option>
+                <option value="light" selected="@(theme == "light")">@Text["Accounts.ThemeLight"]</option>
+                <option value="dark" selected="@(theme == "dark")">@Text["Accounts.ThemeDark"]</option>
+            </select>
+            <button wiki-button="Secondary">@Text["App.Save"]</button>
+        </form>
+        <p class="page-note">@Text["Accounts.ThemeNote"]</p>
+    }
+
+    <h2>@Text["Accounts.ChangePassword"]</h2>
+    @if (Model.HasPassword)
+    {
+        <form method="post" asp-page-handler="Password" class="form">
+            <wiki-field for="Form.CurrentPassword" label="@Text["Accounts.CurrentPassword"]" autocomplete="current-password" />
+            <wiki-field for="Form.NewPassword" label="@Text["Accounts.NewPassword"]"
+                hint="@Text["Accounts.PasswordHint", IdentityServices.PasswordMinLength]" autocomplete="new-password" />
+            <wiki-field for="Form.RepeatPassword" label="@Text["Accounts.RepeatPassword"]" autocomplete="new-password" />
+            <div class="actions">
+                <button wiki-button="Primary">@Text["Accounts.ChangePassword"]</button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <p>@Text["Accounts.NoPassword"]</p>
+    }
+</div>

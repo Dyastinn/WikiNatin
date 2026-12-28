@@ -1,0 +1,158 @@
+# So the data is found again when this folder has another name.
+name: wikinatin
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      # Only this machine can connect, because it is without HTTPS. Others come in through "https" below.
+      - "${WIKINATIN_PORT:-127.0.0.1:8090}:8080"
+    environment:
+      ConnectionStrings__Database: Host=db;GSS Encryption Mode=Disable;Database=wikinatin;Username=wikinatin;Passfile=/password/pgpass
+      PublicAddress: ${PUBLIC_ADDRESS:-}
+      Logging__Console__FormatterName: ${LOG_FORMAT:-simple}
+      Files__MaxMegabytes: ${MAX_FILE_MEGABYTES:-100}
+      Files__ScannerAddress: ${CLAMAV_ADDRESS:-}
+      Mail__Host: ${SMTP_HOST:-}
+      Mail__Port: ${SMTP_PORT:-587}
+      Mail__User: ${SMTP_USER:-}
+      Mail__Password: ${SMTP_PASSWORD:-}
+      Mail__From: ${MAIL_FROM:-}
+      Mail__Security: ${SMTP_SECURITY:-tls}
+      CompanyLogin__Name: ${OIDC_NAME:-your company account}
+      CompanyLogin__Authority: ${OIDC_AUTHORITY:-}
+      CompanyLogin__ClientId: ${OIDC_CLIENT_ID:-}
+      CompanyLogin__ClientSecret: ${OIDC_CLIENT_SECRET:-}
+    # Each part gets only the rights it needs, so someone who breaks into one can do little with it.
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    volumes:
+      # The only place besides "files" where it can write. Uploads arrive here first.
+      - /tmp
+      # The volume "files", or your own folder. The z lets the app in on systems with SELinux.
+      - ${FILES_FOLDER:-files}:/data/files:z
+      - password:/password:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    # Keep the 18, because a newer one can't read the old data. Keep trixie too: another system can sort words
+    # differently, and that breaks the indexes.
+    image: postgres:18-trixie
+    ports:
+      # Only this machine can connect. Used by "dotnet run".
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    environment:
+      POSTGRES_USER: wikinatin
+      POSTGRES_DB: wikinatin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    entrypoint: ["bash", "/start-db.sh"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # To give its folder to the user "postgres", and then become that user.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./docker/start-db.sh:/start-db.sh:ro,z
+      - password:/password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wikinatin -d wikinatin"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Makes a backup each day with DAILY_BACKUP=on in .env, and restores one (docs/install.md).
+  backup:
+    image: postgres:18-trixie # The same as db.
+    init: true
+    stop_signal: SIGTERM # The image asks for another one, which the script only notices after its wait.
+    environment:
+      KEEP_DAYS: ${KEEP_DAYS:-14}
+      DAILY_BACKUP: ${DAILY_BACKUP:-off}
+    entrypoint: ["bash", "/backup.sh"]
+    command: ["daily"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # To read the uploads, and to put them back with the right owner.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    volumes:
+      - ./docker/backup.sh:/backup.sh:ro,z
+      - type: bind
+        source: ${BACKUP_FOLDER:-./backups}
+        target: /backups
+        bind:
+          # Docker would make a missing folder itself. With the backup disk not connected, that is on the wrong disk.
+          create_host_path: false
+          selinux: z
+      - ${FILES_FOLDER:-files}:/data/files:z
+      - password:/password:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # Unhealthy after a backup that failed, until one works.
+      test: ["CMD", "test", "!", "-e", "/tmp/failed"]
+      interval: 5s
+    restart: unless-stopped
+
+  # HTTPS in front of the app. Runs only with COMPOSE_PROFILES=https in .env.
+  https:
+    image: caddy:2
+    profiles: [https]
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:${HTTPS_PORT:-443}"
+    environment:
+      PUBLIC_ADDRESS: ${PUBLIC_ADDRESS:-}
+      HTTPS_CERTIFICATE: ${HTTPS_CERTIFICATE:-public}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # To use ports 80 and 443, and to read your own certificate.
+    cap_add: [DAC_OVERRIDE, NET_BIND_SERVICE]
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro,z
+      # Your own certificate, only read with HTTPS_CERTIFICATE=own.
+      - ./certs:/certs:ro,z
+      # The certificates Caddy gets or makes. Without them it would ask for new ones at every start.
+      - caddy-data:/data
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      # Caddy's own address, only inside the container. It answers once the settings are right.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Checks uploads for viruses. Runs only with "scan" in COMPOSE_PROFILES in .env. Other computers can't reach it.
+  scan:
+    image: clamav/clamav-debian:stable # The other one has no version for ARM, such as a Mac.
+    profiles: [scan]
+    environment:
+      # Otherwise it would refuse, or skip, files that an Admin allows.
+      CLAMD_CONF_StreamMaxLength: ${MAX_FILE_MEGABYTES:-100}M
+      CLAMD_CONF_MaxFileSize: ${MAX_FILE_MEGABYTES:-100}M
+      CLAMD_CONF_MaxScanSize: ${MAX_FILE_MEGABYTES:-100}M
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    # To give its folders to the user "clamav", and then become that user.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    volumes:
+      # The list of known viruses. It updates itself every day.
+      - clamav-data:/var/lib/clamav
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  files:
+  password:
+  caddy-data:
+  clamav-data:

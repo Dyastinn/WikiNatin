@@ -1,0 +1,22 @@
+@page "/settings/files"
+@model Files.LimitsModel
+@{
+    ViewData["Title"] = Text["Files.Title"].Value;
+}
+
+<div class="page">
+    <h1 class="page-title">@Text["Files.Title"]</h1>
+    <hr>
+    @if (!Model.CanSaveFiles)
+    {
+        <wiki-alert kind="Error">@Text["Files.FolderNotWritable", Model.Folder]</wiki-alert>
+    }
+    <form method="post" class="form">
+        <wiki-field for="Form.MaxMegabytes" label="@Text["Files.MaxMegabytes"]" hint="@Text["Files.MaxMegabytesHint", Model.HighestMegabytes]" autocomplete="off" />
+        <wiki-field for="Form.MaxFiles" label="@Text["Files.MaxFiles"]" autocomplete="off" />
+        <wiki-field for="Form.Types" label="@Text["Files.Types"]" hint="@Text["Files.TypesDanger"]" multiline="true" autocomplete="off" />
+        <div class="actions">
+            <button wiki-button="Primary">@Text["App.Save"]</button>
+        </div>
+    </form>
+</div>

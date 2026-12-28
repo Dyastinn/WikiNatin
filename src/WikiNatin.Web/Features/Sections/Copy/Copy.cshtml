@@ -1,0 +1,51 @@
+@page "/sections/copy/{id:long}"
+@using WikiNatin.Data
+@model CopyModel
+@{
+    ViewData["Title"] = Text["Sections.Copy"].Value;
+    var choice = Model.Choice;
+    var canCopyHere = choice.Level >= AccessLevel.Edit;
+    var url = Url.Page(null, new { id = Model.Item.Id, space = choice.SpaceInUrl, to = choice.SectionId, arrange = Model.IsArranging ? "true" : null });
+}
+
+<div class="page">
+    <h1>@Text["Sections.CopyItem", Model.Item.Title]</h1>
+    @if (Model.IsPlaceGone)
+    {
+        <wiki-alert kind="Error">@Text["Sections.PlaceGone"]</wiki-alert>
+    }
+
+    <partial name="Sections/Shared/Partials/_PlacePath" model="Model" />
+
+    @if (choice.Space is null)
+    {
+        <hr>
+        <input type="hidden" name="Form.Name" value="@Model.Form.Name">
+        <partial name="Sections/Shared/Partials/_PlaceList" model="Model" />
+        <div class="actions"><a wiki-button="Link" href="@Model.BackUrl">@Text["App.Cancel"]</a></div>
+    }
+    else
+    {
+        @if (Model.Source.IsPrivate)
+        {
+            <wiki-alert kind="Warning">@Text["Sections.CopyLimited"]</wiki-alert>
+        }
+        <form method="post" action="@url" asp-antiforgery="true" class="form">
+            <wiki-field for="Form.Name" label="@Text["Sections.Name"]" autocomplete="off" />
+            @if (Model.Source.Kind == NodeKind.Section)
+            {
+                <p class="page-note">@Text["Sections.CopyInside"]</p>
+            }
+            <div class="actions">
+                <button wiki-button="Primary" disabled="@(!canCopyHere)">@Text["Sections.CopyHere"]</button>
+                <a wiki-button="Link" href="@Model.BackUrl">@Text["App.Cancel"]</a>
+                @if (!canCopyHere)
+                {
+                    <span class="page-note">@Text["Sections.CantCopyHere"]</span>
+                }
+            </div>
+        </form>
+        <partial name="Sections/Shared/Partials/_PlaceList" model="Model" />
+    }
+</div>
+<script type="module" src="~/js/place-name.js" asp-append-version="true"></script>

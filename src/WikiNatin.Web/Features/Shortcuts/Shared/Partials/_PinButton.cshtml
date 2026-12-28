@@ -1,0 +1,7 @@
+@using WikiNatin.Web.Features.Shortcuts
+@model PinButton
+
+<form method="post" asp-page="/Shortcuts/Pin/Pin" asp-route-id="@Model.Id">
+    <input type="hidden" name="IsPinned" value="@(Model.IsPinned ? "false" : "true")">
+    <button wiki-button="Action"><wiki-icon name="@(Model.IsPinned ? IconName.PinOff : IconName.Pin)" />@Text[Model.IsPinned ? "Shortcuts.Unpin" : "Shortcuts.Pin"]</button>
+</form>

@@ -1,0 +1,30 @@
+@page "/users/new"
+@using WikiNatin.Web.Features.Roles
+@model Users.NewModel
+@{
+    ViewData["Title"] = Text["Users.New"].Value;
+}
+
+<div class="page">
+    @if (Model.Created is not null)
+    {
+        <h1>@Text["Users.Created"]</h1>
+        <partial name="Users/Shared/Partials/_TemporaryPassword" model="new NewPassword(Model.Form.Name!, Model.Form.Email!, Model.Created.TemporaryPassword)" />
+        return;
+    }
+
+    <h1>@Text["Users.New"]</h1>
+    <form method="post" class="form">
+        <wiki-field for="Form.Name" label="@Text["Users.Name"]" autocomplete="off" />
+        <wiki-field for="Form.Email" label="@Text["Users.Email"]" autocomplete="off" />
+        @if (Model.HasWindowsLogin)
+        {
+            <wiki-field for="Form.WindowsAccount" label="@Text["Users.WindowsAccount"]" hint="@Text["Users.WindowsAccountHint"]" autocomplete="off" />
+        }
+        <partial name="Roles/Shared/Partials/_RoleChecks" model="new RoleChecks(Model.Roles, Model.RoleIds)" />
+        <div class="actions">
+            <button wiki-button="Primary">@Text["Users.Create"]</button>
+            <a wiki-button="Link" asp-page="/Users/List/List">@Text["App.Cancel"]</a>
+        </div>
+    </form>
+</div>

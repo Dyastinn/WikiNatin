@@ -1,0 +1,26 @@
+@using WikiNatin.Data
+@using WikiNatin.Web.Features.Navigation
+@model IReadOnlyList<ListedItem>
+
+@* Sections and pages from different places, each with the names of what it is in. Those are no links, because the person
+   may not be able to open them. *@
+<ul class="rows">
+    @foreach (var item in Model)
+    {
+        var isPage = item.Kind == NodeKind.Page;
+        <li>
+            <a class="row-link"
+                href="@Url.Page(isPage ? "/Pages/View/View" : "/Sections/View/View", new { id = item.Id, slug = Slug.From(item.Title, isPage ? "page" : "section") })">
+                <wiki-icon name="@(isPage ? IconName.FileText : IconName.Folder)" />
+                <span class="row-text">
+                    <span class="row-title">@item.Title@if (item.IsPrivate) {<partial name="Components/_PrivateIcon" />}</span>
+                    <small>@string.Join(" › ", item.Above)</small>
+                    @if (item.LastEdit is not null)
+                    {
+                        <small><wiki-avatar person="item.LastEdit.By" />@if (item.LastEdit.By is not null) {<text>@item.LastEdit.By.Name · </text>}<wiki-time value="item.LastEdit.At" relative="true" /></small>
+                    }
+                </span>
+            </a>
+        </li>
+    }
+</ul>

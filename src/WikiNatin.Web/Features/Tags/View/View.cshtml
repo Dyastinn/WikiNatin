@@ -1,0 +1,34 @@
+@page "/tags/{id:long}/{slug?}"
+@model Tags.ViewModel
+@{
+    ViewData["Title"] = Model.Details.Name;
+}
+
+<div class="page">
+    <p class="path page-note">@Text["Tags.One"]</p>
+    <h1 class="page-title">@Model.Details.Name</h1>
+    <p class="page-note">@(Model.Pages.Total == 1 ? Text["Tags.OnePage"] : Text["Tags.Pages", Model.Pages.Total])</p>
+    @foreach (var space in Model.Pages.Items.GroupBy(page => (page.SpaceId, page.SpaceName)))
+    {
+        <h2>@space.Key.SpaceName</h2>
+        <ul class="rows">
+            @foreach (var item in space)
+            {
+                var above = Model.Above[item.Id].ToList();
+                <li>
+                    <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@item.Id" asp-route-slug="@Slug.From(item.Title, "page")">
+                        <wiki-icon name="FileText" />
+                        <span class="row-text">
+                            <span class="row-title">@item.Title@if (item.IsPrivate) {<partial name="Components/_PrivateIcon" />}</span>
+                            @if (above.Count > 0)
+                            {
+                                <small>@string.Join(" › ", above)</small>
+                            }
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+    <partial name="Components/_Pager" model="new Pager(Model.Pages.Page, Model.Pages.Page < Model.Pages.PageCount)" />
+</div>

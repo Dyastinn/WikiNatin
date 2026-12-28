@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Editor.AddColumn" xml:space="preserve">
+    <value>Add column to the right</value>
+  </data>
+  <data name="Editor.AddColumnLeft" xml:space="preserve">
+    <value>Add column to the left</value>
+  </data>
+  <data name="Editor.AddRow" xml:space="preserve">
+    <value>Add row below</value>
+  </data>
+  <data name="Editor.AddRowAbove" xml:space="preserve">
+    <value>Add row above</value>
+  </data>
+  <data name="Editor.Bold" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="Editor.BulletList" xml:space="preserve">
+    <value>Bullet list</value>
+  </data>
+  <data name="Editor.Callout" xml:space="preserve">
+    <value>Callout</value>
+  </data>
+  <data name="Editor.CalloutDanger" xml:space="preserve">
+    <value>Danger</value>
+  </data>
+  <data name="Editor.CalloutInfo" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Editor.CalloutRemove" xml:space="preserve">
+    <value>Remove callout</value>
+  </data>
+  <data name="Editor.CalloutTip" xml:space="preserve">
+    <value>Tip</value>
+  </data>
+  <data name="Editor.CalloutWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Editor.CodeBlock" xml:space="preserve">
+    <value>Code block</value>
+  </data>
+  <data name="Editor.Color.blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Editor.Color.gray" xml:space="preserve">
+    <value>Gray</value>
+  </data>
+  <data name="Editor.Color.green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="Editor.Color.orange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="Editor.Color.pink" xml:space="preserve">
+    <value>Pink</value>
+  </data>
+  <data name="Editor.Color.purple" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="Editor.Color.red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Editor.Color.yellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="Editor.Contents" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="Editor.ContentsEmpty" xml:space="preserve">
+    <value>No headings yet</value>
+  </data>
+  <data name="Editor.DeleteColumn" xml:space="preserve">
+    <value>Delete column</value>
+  </data>
+  <data name="Editor.DeleteRow" xml:space="preserve">
+    <value>Delete row</value>
+  </data>
+  <data name="Editor.DeleteTable" xml:space="preserve">
+    <value>Delete table</value>
+  </data>
+  <data name="Editor.Failed" xml:space="preserve">
+    <value>The editor couldn't load.</value>
+  </data>
+  <data name="Editor.FullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="Editor.Heading1" xml:space="preserve">
+    <value>Heading 1</value>
+  </data>
+  <data name="Editor.Heading2" xml:space="preserve">
+    <value>Heading 2</value>
+  </data>
+  <data name="Editor.Heading3" xml:space="preserve">
+    <value>Heading 3</value>
+  </data>
+  <data name="Editor.Help" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="Editor.HelpAnywhere" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Editor.HelpTable" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Editor.HelpTyping" xml:space="preserve">
+    <value>Line start</value>
+  </data>
+  <data name="Editor.Highlight" xml:space="preserve">
+    <value>Highlight</value>
+  </data>
+  <data name="Editor.HighlightRemove" xml:space="preserve">
+    <value>No highlight</value>
+  </data>
+  <data name="Editor.InlineCode" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Editor.InsertTable" xml:space="preserve">
+    <value>Insert table</value>
+  </data>
+  <data name="Editor.Italic" xml:space="preserve">
+    <value>Italic</value>
+  </data>
+  <data name="Editor.Label" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="Editor.LineBreak" xml:space="preserve">
+    <value>Line break</value>
+  </data>
+  <data name="Editor.Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Editor.LinkAddress" xml:space="preserve">
+    <value>Link address</value>
+  </data>
+  <data name="Editor.LinkRemove" xml:space="preserve">
+    <value>Remove link</value>
+  </data>
+  <data name="Editor.LinkSave" xml:space="preserve">
+    <value>Save link</value>
+  </data>
+  <data name="Editor.NextCell" xml:space="preserve">
+    <value>Next cell</value>
+  </data>
+  <data name="Editor.Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Editor.NumberedList" xml:space="preserve">
+    <value>Numbered list</value>
+  </data>
+  <data name="Editor.Picture" xml:space="preserve">
+    <value>Picture</value>
+  </data>
+  <data name="Editor.PictureDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Editor.PictureDescriptionHint" xml:space="preserve">
+    <value>For people who can’t see it, and for search.</value>
+  </data>
+  <data name="Editor.PictureFailed" xml:space="preserve">
+    <value>The picture couldn’t be uploaded. It may be too big, or the connection is gone.</value>
+  </data>
+  <data name="Editor.PictureFull" xml:space="preserve">
+    <value>Full width</value>
+  </data>
+  <data name="Editor.PictureLarge" xml:space="preserve">
+    <value>Large (75%)</value>
+  </data>
+  <data name="Editor.PictureMedium" xml:space="preserve">
+    <value>Medium (50%)</value>
+  </data>
+  <data name="Editor.PictureOnly" xml:space="preserve">
+    <value>Only pictures can go in the text. For other files, use Attach file.</value>
+  </data>
+  <data name="Editor.PictureOwnSize" xml:space="preserve">
+    <value>Its own size</value>
+  </data>
+  <data name="Editor.PicturePaste" xml:space="preserve">
+    <value>Paste a picture</value>
+  </data>
+  <data name="Editor.PictureRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Editor.PictureSize" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Editor.PictureSmall" xml:space="preserve">
+    <value>Small (25%)</value>
+  </data>
+  <data name="Editor.PictureUploading" xml:space="preserve">
+    <value>Uploading picture…</value>
+  </data>
+  <data name="Editor.Placeholder" xml:space="preserve">
+    <value>Start writing…</value>
+  </data>
+  <data name="Editor.Quote" xml:space="preserve">
+    <value>Quote</value>
+  </data>
+  <data name="Editor.Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="Editor.SavePage" xml:space="preserve">
+    <value>Save the page</value>
+  </data>
+  <data name="Editor.Strikethrough" xml:space="preserve">
+    <value>Strikethrough</value>
+  </data>
+  <data name="Editor.Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Editor.TextColor" xml:space="preserve">
+    <value>Text color</value>
+  </data>
+  <data name="Editor.TextColorRemove" xml:space="preserve">
+    <value>Default color</value>
+  </data>
+  <data name="Editor.TextStyle" xml:space="preserve">
+    <value>Text style</value>
+  </data>
+  <data name="Editor.Tools" xml:space="preserve">
+    <value>Formatting</value>
+  </data>
+  <data name="Editor.Underline" xml:space="preserve">
+    <value>Underline</value>
+  </data>
+  <data name="Editor.Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+</root>

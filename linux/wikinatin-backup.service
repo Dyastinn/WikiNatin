@@ -1,0 +1,8 @@
+# Makes one backup. wikinatin-backup.timer starts it every day.
+[Unit]
+Description=Backup of WikiNatin
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/wikinatin/linux/wikinatin backup

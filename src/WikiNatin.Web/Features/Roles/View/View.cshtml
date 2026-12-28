@@ -1,0 +1,150 @@
+@page "/roles/{id:long}"
+@using WikiNatin.Data
+@using WikiNatin.Web.Features.Permissions
+@using WikiNatin.Web.Infrastructure
+@model Roles.ViewModel
+@{
+    ViewData["Title"] = Model.Details.Name;
+    var addUrl = Url.Page(null, "AddMember");
+    var removeUrl = Url.Page(null, "RemoveMember");
+    var removeItemUrl = Url.Page(null, "RemoveItem");
+    var spacePage = "s";
+    var itemPage = "i";
+}
+
+<div class="page">
+    <p class="path"><a asp-page="/Roles/List/List">@Text["Roles.Title"]</a></p>
+    <h1 class="page-title">@Model.Details.Name</h1>
+    @if (Model.Details.IsAdmin)
+    {
+        <p class="page-note">@Text["Roles.AdminNote"]</p>
+    }
+    else if (Model.Details.Description is not null)
+    {
+        <p class="page-note">@Model.Details.Description</p>
+    }
+    <hr>
+
+    @if (Model.ShowsAccess)
+    {
+        var rows = Model.Spaces.Items
+            .Select((space, index) => new LevelRow($"Spaces[{index}]", space.Id, IconName.Library, space.Name, null, space.Level))
+            .Prepend(new LevelRow("AllSpaces", null, IconName.Shield, Text["Permissions.AllSpaces"], null, Model.Details.AllSpacesLevel))
+            .ToList();
+        var table = new LevelTable(Text["Roles.Access"], rows);
+        <form method="post" action="@Url.Page(null, null, new { handler = "Access", s = Model.Spaces.Page })" asp-antiforgery="true" class="form">
+            <partial name="Permissions/Shared/Partials/_LevelTable" model="table" />
+            <partial name="Permissions/Shared/Partials/_LevelHelp" />
+            <p class="page-note">@Text["Roles.HigherCounts"]</p>
+            <fieldset class="checks">
+                <legend>@Text["Roles.CanAlso"]</legend>
+                <div>
+                    <label class="check"><input type="checkbox" name="CanCreateSpaces" value="true" checked="@Model.Details.CanCreateSpaces">@Text["Roles.CreateSpaces"]</label>
+                </div>
+                <div>
+                    <label class="check"><input type="checkbox" name="CanManageUsers" value="true" checked="@Model.Details.CanManageUsers" aria-describedby="manage-users-note">@Text["Roles.ManageUsers"]</label>
+                    <p class="check-note" id="manage-users-note">@Text["Roles.ManageUsersNote"]</p>
+                </div>
+            </fieldset>
+            <div class="actions"><button wiki-button="Primary">@Text["App.Save"]</button></div>
+        </form>
+        <partial name="Components/_Pager" model="new Pager(Model.Spaces.Page, Model.Spaces.HasMore, null, spacePage)" />
+
+        <h2>@Text["Roles.Items"]</h2>
+        <p class="page-note">@Text["Roles.ItemsNote"]</p>
+        @if (Model.Items.Items.Count == 0)
+        {
+            <p class="empty">@Text["Roles.NoItems"]</p>
+        }
+        <ul class="rows">
+            @foreach (var item in Model.Items.Items)
+            {
+                <li>
+                    <form method="post" action="@removeItemUrl" asp-antiforgery="true" class="row-form">
+                        <input type="hidden" name="itemId" value="@item.Id">
+                        <span class="row-form-name">
+                            <wiki-icon name="@(item.Kind == NodeKind.Section ? IconName.Folder : IconName.FileText)" />
+                            <span class="row-text"><a asp-page="/Permissions/Access/Access" asp-route-item="@item.Id">@item.Name</a><small>@item.SpaceName · @Text[$"Roles.Can{item.Level}"]</small></span>
+                        </span>
+                        <button wiki-button="Link" aria-label="@Text["Roles.RemoveItemName", item.Name]">@Text["Roles.RemoveMember"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
+        <partial name="Components/_Pager" model="new Pager(Model.Items.Page, Model.Items.HasMore, null, itemPage)" />
+    }
+
+    <h2 id="people">@Text["Roles.Members"]</h2>
+    @if (Model.IsLastAdmin)
+    {
+        <wiki-alert kind="Error">@Text["Roles.LastAdmin"]</wiki-alert>
+    }
+    @if (Model.Members.Items.Count == 0)
+    {
+        <p class="empty">@Text["Roles.NoMembers"]</p>
+    }
+    <ul class="rows">
+        @foreach (var member in Model.Members.Items)
+        {
+            <li>
+                @if (member.IsProtected && !User.IsAdmin())
+                {
+                    <div class="row-form">
+                        <span class="row-form-name"><wiki-avatar person="new(member.Id, member.Name, member.PictureId)" /><span class="row-text">@member.Name<small>@member.Email</small></span></span>
+                        <small>@Text["Roles.OnlyAdmin"]</small>
+                    </div>
+                }
+                else
+                {
+                    <form method="post" action="@removeUrl" asp-antiforgery="true" class="row-form">
+                        <input type="hidden" name="userId" value="@member.Id">
+                        <span class="row-form-name">
+                            <wiki-avatar person="new(member.Id, member.Name, member.PictureId)" />
+                            <span class="row-text"><a asp-page="/Users/Edit/Edit" asp-route-id="@member.Id">@member.Name</a><small>@member.Email</small></span>
+                        </span>
+                        <button wiki-button="Link" aria-label="@Text["Roles.RemoveMemberName", member.Name]">@Text["Roles.RemoveMember"]</button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+    <partial name="Components/_Pager" model="new Pager(Model.Members.Page, Model.Members.HasMore)" />
+
+    <h2 id="add">@Text["Roles.AddMember"]</h2>
+    <form method="get" action="#add" role="search" class="list-search">
+        <input type="search" name="add" value="@Model.AddWords" maxlength="@LikePatterns.MaxLength" class="field-input"
+            placeholder="@Text["Users.Search"]" aria-label="@Text["Users.Search"]">
+        <button wiki-button="Secondary"><wiki-icon name="Search" />@Text["App.Search"]</button>
+    </form>
+    @if (Model.OtherUsers is { Items.Count: 0 })
+    {
+        <p class="empty">@Text["Roles.NobodyFound"]</p>
+    }
+    else if (Model.OtherUsers is not null)
+    {
+        <ul class="rows">
+            @foreach (var user in Model.OtherUsers.Items)
+            {
+                <li>
+                    <form method="post" action="@addUrl" asp-antiforgery="true" class="row-form">
+                        <input type="hidden" name="userId" value="@user.Id">
+                        <span class="row-form-name"><wiki-avatar person="new(user.Id, user.Name, user.PictureId)" /><span class="row-text">@user.Name<small>@user.Email</small></span></span>
+                        <button wiki-button="Secondary" aria-label="@Text["Roles.AddMemberName", user.Name]"><wiki-icon name="Plus" />@Text["Roles.Add"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
+        @if (Model.OtherUsers.HasMore)
+        {
+            <p class="page-note">@Text["Roles.MoreFound"]</p>
+        }
+    }
+</div>
+
+@section Actions {
+    @if (!Model.Details.IsAdmin)
+    {
+        <a wiki-button="Action" asp-page="/Roles/Edit/Edit" asp-route-id="@Model.Details.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
+        <a wiki-button="Action" asp-page="/Roles/Delete/Delete" asp-route-id="@Model.Details.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+    }
+}

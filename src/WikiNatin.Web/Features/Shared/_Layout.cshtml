@@ -1,0 +1,105 @@
+@using WikiNatin.Web.Features.Accounts
+@using WikiNatin.Web.Features.Navigation
+@using WikiNatin.Web.Features.Search
+@using WikiNatin.Web.Infrastructure
+@{
+    var page = ViewContext.RouteData.Values["page"] as string ?? "";
+    var isInSettings = page.StartsWith("/Users/") || page.StartsWith("/Roles/") || page.StartsWith("/Files/Limits/")
+        || page.StartsWith("/Search/Variants/") || page.StartsWith("/Search/Record/") || page.StartsWith("/Templates/")
+        || page.StartsWith("/Audit/") || page.StartsWith("/RecycleBin/") || page.StartsWith("/About/");
+    var isInSpaces = page.StartsWith("/Spaces/") || page.StartsWith("/Sections/") || page.StartsWith("/Pages/")
+        || (page.StartsWith("/Files/") && !isInSettings) || page.StartsWith("/Permissions/")
+        || page.StartsWith("/Comments/") || page.StartsWith("/Export/");
+    var hasTree = IsSectionDefined("Sidebar");
+    var hasSidebar = hasTree || isInSettings;
+    var hasActions = IsSectionDefined("Actions");
+    var searchBox = new SearchBox(
+        ViewData[SearchPlace.Key] as SearchPlace, page == "/Search/Results/Results" ? Context.Request.Query["q"].ToString() : null);
+    var sidebarName = isInSettings ? Text["App.Settings"] : Text["Navigation.Sidebar"];
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="@(Theme.Read(Context.Request) ?? "device")">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] - @Text["App.Name"]</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    @* In this order: with equal rules, the last one counts. *@
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/icons.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/forms.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/prose.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/editor.css" asp-append-version="true">
+    <script type="module" src="~/js/local-time.js" asp-append-version="true"></script>
+    <script type="module" src="~/js/message.js" asp-append-version="true"></script>
+    @if (User.Identity!.IsAuthenticated)
+    {
+        <script type="module" src="~/js/menu.js" asp-append-version="true"></script>
+    }
+    @if (hasTree)
+    {
+        @* Without these settings, htmx uses inline styles and eval, which our security policy blocks. *@
+        <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
+        <script src="~/lib/htmx/htmx.min.js" asp-append-version="true" defer></script>
+        <script type="module" src="~/js/sidebar.js" asp-append-version="true"></script>
+    }
+</head>
+<body class="shell">
+    <header class="topbar">
+        @if (hasSidebar)
+        {
+            <button type="button" wiki-button="Secondary" popovertarget="sidebar"><wiki-icon name="PanelLeft" /><span class="visually-hidden">@sidebarName</span></button>
+        }
+        <a class="brand" href="/">@Text["App.Name"]</a>
+        @if (hasActions)
+        {
+            <button type="button" wiki-button="Secondary" popovertarget="actions" aria-label="@Text["App.Actions"]"><wiki-icon name="EllipsisVertical" /><span>@Text["App.Actions"]</span></button>
+        }
+        @if (User.Identity!.IsAuthenticated)
+        {
+            <nav class="nav" aria-label="@Text["App.Menu"]">
+                <a wiki-nav-item="@(page == "/Index")" asp-page="/Index"><wiki-icon name="House" />@Text["Home.Title"]</a>
+                <a wiki-nav-item="@isInSpaces" asp-page="/Spaces/List/List"><wiki-icon name="Library" />@Text["Spaces.Title"]</a>
+                @if (User.CanManageUsers())
+                {
+                    <a wiki-nav-item="@isInSettings" asp-page="/Users/List/List"><wiki-icon name="Settings" />@Text["App.Settings"]</a>
+                }
+            </nav>
+            <partial name="Search/Shared/Partials/_SearchBox" model="searchBox" />
+            <partial name="Accounts/Shared/Partials/_AccountMenu" />
+        }
+    </header>
+    @if (hasSidebar)
+    {
+        @* On small screens it is closed until the button in the top bar opens it. *@
+        <nav class="sidebar" id="sidebar" popover aria-label="@sidebarName">
+            @if (isInSettings)
+            {
+                <partial name="_SettingsMenu" />
+            }
+            @await RenderSectionAsync("Sidebar", required: false)
+        </nav>
+    }
+    <main class="content">
+        @RenderBody()
+    </main>
+    @if (hasActions)
+    {
+        @* What you can do on this page. On small screens it is closed until the button in the top bar opens it. *@
+        <aside class="page-actions" id="actions" popover aria-labelledby="actions-title">
+            <h2 id="actions-title">@Text["App.Actions"]</h2>
+            @await RenderSectionAsync("Actions")
+        </aside>
+    }
+    <div id="message">
+        @if (Context.TakeMessage() is var (message, value) && !Text[message].ResourceNotFound)
+        {
+            <partial name="Components/_Message" model="@Text[message].Value.Replace("{0}", value)" />
+        }
+    </div>
+    <partial name="Components/_BackToTop" />
+</body>
+</html>

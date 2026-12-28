@@ -1,0 +1,47 @@
+@using WikiNatin.Web.Features.Comments
+@model CommentList
+
+<section id="comments" class="page-comments">
+    <h2>@Text["Comments.Title"]</h2>
+    <form method="post" class="form comment-form" asp-page="/Comments/Add/Add" asp-route-id="@Model.PageId">
+        <wiki-field for="Form.Text" label="@Text["Comments.Yours"]" multiline="true" rows="2" />
+        <div class="actions">
+            <button wiki-button="Secondary">@Text["Comments.Add"]</button>
+        </div>
+    </form>
+    <ul class="comments">
+        @foreach (var thread in Model.Threads.Items)
+        {
+            <li id="comment-@thread.Id">
+                @if (thread.Comment is null)
+                {
+                    <p class="page-note">@Text["Comments.WasDeleted"]</p>
+                }
+                else
+                {
+                    <partial name="Comments/Shared/Partials/_CommentItem" model="Model.GetItem(thread.Comment)" />
+                }
+                @if (thread.Replies.Count > 0)
+                {
+                    <ul class="replies">
+                        @foreach (var reply in thread.Replies)
+                        {
+                            <li id="comment-@reply.Id"><partial name="Comments/Shared/Partials/_CommentItem" model="Model.GetItem(reply)" /></li>
+                        }
+                    </ul>
+                }
+                @if (thread.Replies.Count < AddCommentHandler.MaxReplies)
+                {
+                    <details class="reply">
+                        <summary wiki-button="Link">@Text["Comments.Reply"]</summary>
+                        <form method="post" asp-page="/Comments/Add/Add" asp-route-id="@Model.PageId" asp-route-reply="@thread.Id" asp-route-c="@Model.Threads.Page">
+                            <textarea name="Form.Text" rows="2" class="field-input" aria-label="@Text["Comments.YourReply"]"></textarea>
+                            <button wiki-button="Secondary">@Text["Comments.AddReply"]</button>
+                        </form>
+                    </details>
+                }
+            </li>
+        }
+    </ul>
+    <partial name="Components/_Pager" model='new Pager(Model.Threads.Page, Model.Threads.HasMore, null, "c")' />
+</section>

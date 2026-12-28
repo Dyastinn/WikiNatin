@@ -1,0 +1,32 @@
+@using WikiNatin.Web.Features.Sections
+@model ChoosePlaceModel
+@{
+    var choice = Model.Choice;
+    var isSpaces = choice.Space is null;
+    var arrange = Model.IsArranging ? "true" : null;
+    var pagerExtra = isSpaces ? "&spaces=true"
+        : choice.SectionId is not null ? $"&to={choice.SectionId}"
+        : choice.SpaceInUrl is not null ? $"&space={choice.SpaceInUrl}" : null;
+    if (Model.IsArranging)
+    {
+        pagerExtra += "&arrange=true";
+    }
+}
+
+@* The spaces, or the sections in the open place. Each one opens it. *@
+<div data-places>
+    @if (choice.Places.Items.Count == 0)
+    {
+        <p class="empty">@Text["Sections.NoPlaces"]</p>
+    }
+    <ul class="rows">
+        @foreach (var place in choice.Places.Items)
+        {
+            var url = isSpaces
+                ? Url.Page(null, new { id = choice.Item.Id, space = place.Id == choice.Item.SpaceId ? (long?)null : place.Id, arrange })
+                : Url.Page(null, new { id = choice.Item.Id, to = place.Id, arrange });
+            <li><a href="@url"><wiki-icon name="@(isSpaces ? IconName.Library : IconName.Folder)" />@place.Title</a></li>
+        }
+    </ul>
+    <partial name="Components/_Pager" model="new Pager(choice.Places.Page, choice.Places.HasMore, pagerExtra)" />
+</div>

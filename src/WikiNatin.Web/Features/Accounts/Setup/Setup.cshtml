@@ -1,0 +1,22 @@
+@page "/setup"
+@using WikiNatin.Web.Infrastructure
+@model SetupModel
+@{
+    ViewData["Title"] = Text["Accounts.SetupTitle"].Value;
+}
+
+<div class="page">
+    <h1>@Text["Accounts.SetupTitle"]</h1>
+    <p class="page-note">@Text["Accounts.SetupNote"]</p>
+
+    <form method="post" class="form">
+        <wiki-field for="Form.Name" label="@Text["Accounts.Name"]" autocomplete="name" />
+        <wiki-field for="Form.Email" label="@Text["Accounts.Email"]" autocomplete="username" />
+        <wiki-field for="Form.Password" label="@Text["Accounts.Password"]"
+            hint="@Text["Accounts.PasswordHint", IdentityServices.PasswordMinLength]" autocomplete="new-password" />
+        <wiki-field for="Form.RepeatPassword" label="@Text["Accounts.RepeatPassword"]" autocomplete="new-password" />
+        <div class="actions">
+            <button wiki-button="Primary">@Text["Accounts.SetupCreate"]</button>
+        </div>
+    </form>
+</div>

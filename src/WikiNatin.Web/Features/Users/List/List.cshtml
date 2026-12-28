@@ -1,0 +1,57 @@
+@page "/users"
+@using WikiNatin.Web.Infrastructure
+@model ListModel
+@{
+    ViewData["Title"] = Text["Users.Title"].Value;
+}
+
+<h1 class="page-title">@Text["Users.Title"]</h1>
+<hr>
+
+<partial name="Components/_ListSearch" model='new ListSearch(Text["Users.Search"], Model.Words, Model.Users.Size)' />
+@if (Model.Users.Total > 0)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">@Text["Users.Name"]</th>
+                <th scope="col">@Text["Users.Email"]</th>
+                <th scope="col">@Text["Users.Status"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Users.Items)
+            {
+                <tr>
+                    <td>
+                        <wiki-avatar person="new(user.Id, user.Name, user.PictureId)" />
+                        @if (user.IsProtected && !User.IsAdmin())
+                        {
+                            <span class="table-name">@user.Name<small>@Text["Roles.OnlyAdmin"]</small></span>
+                        }
+                        else
+                        {
+                            <a class="table-name" asp-page="/Users/Edit/Edit" asp-route-id="@user.Id">@user.Name</a>
+                        }
+                    </td>
+                    <td>@user.Email</td>
+                    <td>
+                        @if (user.IsAdmin)
+                        {
+                            <span class="badge">@Text["Users.Admin"]</span>
+                        }
+                        @if (user.IsDisabled)
+                        {
+                            <span class="badge badge-off">@Text["Users.Disabled"]</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+<partial name="Components/_TablePager" model="new TablePager(Model.Users, Model.Words)" />
+
+@section Actions {
+    <a wiki-button="Action" asp-page="/Users/Create/New"><wiki-icon name="Plus" />@Text["Users.New"]</a>
+}

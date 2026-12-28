@@ -1,0 +1,14 @@
+**/bin
+**/obj
+# Only what says which commit this is, not the whole history.
+.git/*
+!.git/HEAD
+!.git/packed-refs
+!.git/refs
+.env
+certs
+.data
+tools
+docs
+tests
+backups

@@ -1,0 +1,26 @@
+@page "/sections/new/{spaceId:long}"
+@using WikiNatin.Web.Features.Navigation
+@model NewModel
+@{
+    ViewData["Title"] = Text["Sections.New"].Value;
+}
+
+<div class="page">
+    <partial name="Navigation/Shared/Partials/_PathTrail" model="new PathTrail(Model.Place.SpaceId, Model.Place.SpaceName, Model.Place.CanViewSpace, Model.Path)" />
+    <h1>@Text["Sections.New"]</h1>
+
+    <form method="post" class="form">
+        <wiki-field for="Form.Name" label="@Text["Sections.Name"]" />
+        <div class="actions">
+            <button wiki-button="Primary">@Text["Sections.Create"]</button>
+            @if (Model.SectionId is null)
+            {
+                <a wiki-button="Link" asp-page="/Spaces/View/View" asp-route-id="@Model.Place.SpaceId">@Text["App.Cancel"]</a>
+            }
+            else
+            {
+                <a wiki-button="Link" asp-page="/Sections/View/View" asp-route-id="@Model.SectionId">@Text["App.Cancel"]</a>
+            }
+        </div>
+    </form>
+</div>

@@ -1,0 +1,3 @@
+# In Git only so that the folder is there. Its files are not.
+*
+!.gitignore

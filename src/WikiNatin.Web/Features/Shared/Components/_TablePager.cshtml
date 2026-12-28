@@ -1,0 +1,63 @@
+@model TablePager
+@{
+    var list = Model.List;
+}
+
+@if (list.Total == 0)
+{
+    <p class="empty">@Text["App.NothingFound"]</p>
+    return;
+}
+
+<div class="table-pager">
+    <p>@Text["App.Range", list.First, list.Last, list.Total]</p>
+    @if (list.Total > TableSize.Default)
+    {
+        <form method="get" class="table-size">
+            @if (!string.IsNullOrWhiteSpace(Model.Words))
+            {
+                <input type="hidden" name="q" value="@Model.Words">
+            }
+            @if (Model.Show is not null)
+            {
+                <input type="hidden" name="show" value="@Model.Show">
+            }
+            <label>
+                @Text["App.Show"]
+                <select name="size" class="field-input" data-submit-on-change>
+                    @foreach (var size in TableSize.Choices)
+                    {
+                        <option value="@TableSize.ToValue(size)" selected="@(size == list.Size)">@(size == TableSize.All ? Text["App.All"].Value : size)</option>
+                    }
+                </select>
+            </label>
+            <noscript><button wiki-button="Secondary">@Text["App.Show"]</button></noscript>
+        </form>
+        <script type="module" src="~/js/submit-on-change.js" asp-append-version="true"></script>
+    }
+    @if (list.PageCount > 1)
+    {
+        <nav aria-label="@Text["App.Pages"]">
+            @if (list.Page > 1)
+            {
+                <a wiki-button="Link" href="@Model.GetLink(list.Page - 1)">@Text["App.PreviousPage"]</a>
+            }
+            @foreach (var number in Model.GetPages())
+            {
+                if (number is null)
+                {
+                    <span class="page-gap" aria-hidden="true">…</span>
+                }
+                else
+                {
+                    <a class="page-number" href="@Model.GetLink(number.Value)" aria-label="@Text["App.PageNumber", number]"
+                        aria-current="@(number == list.Page ? "page" : null)">@number</a>
+                }
+            }
+            @if (list.Page < list.PageCount)
+            {
+                <a wiki-button="Link" href="@Model.GetLink(list.Page + 1)">@Text["App.NextPage"]</a>
+            }
+        </nav>
+    }
+</div>

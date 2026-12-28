@@ -1,0 +1,21 @@
+@using WikiNatin.Web.Features.Pages
+@model IReadOnlyList<DraftSummary>
+
+@* Each opens the form with the draft in it. *@
+<ul class="rows">
+    @foreach (var draft in Model)
+    {
+        var place = draft.Place;
+        <li>
+            <a class="row-link"
+                href="@(place.PageId is null ? Url.Page("/Pages/Create/New", new { spaceId = place.SpaceId, section = place.SectionId }) : Url.Page("/Pages/Edit/Edit", new { id = place.PageId }))">
+                <wiki-icon name="Pencil" />
+                <span class="row-text">
+                    <span class="row-title">@(draft.Title.Length == 0 ? Text["Pages.DraftNoTitle"].Value : draft.Title)</span>
+                    <small>@string.Join(" › ", draft.Above)</small>
+                    <small><wiki-time value="draft.UpdatedAt" relative="true" /></small>
+                </span>
+            </a>
+        </li>
+    }
+</ul>

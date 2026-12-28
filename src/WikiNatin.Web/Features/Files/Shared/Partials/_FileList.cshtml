@@ -1,0 +1,14 @@
+@using WikiNatin.Web.Features.Files
+@model IReadOnlyList<FileSummary>
+
+<h2>@Text["Files.Attachments"]</h2>
+<ul class="file-list">
+    @foreach (var file in Model)
+    {
+        <li>
+            <wiki-icon name="Paperclip" />
+            <a asp-page="/Files/Download/Download" asp-route-id="@file.Id">@file.Name</a>
+            <small>@FileSize.Format(file.Size)</small>
+        </li>
+    }
+</ul>

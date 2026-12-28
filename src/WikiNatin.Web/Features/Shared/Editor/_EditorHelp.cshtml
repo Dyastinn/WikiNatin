@@ -1,0 +1,74 @@
+@{
+    (string Title, (string Label, string[] Keys)[] Items)[] groups =
+    [
+        (Text["Editor.HelpAnywhere"].Value,
+        [
+            (Text["Editor.Bold"].Value, ["Ctrl", "B"]),
+            (Text["Editor.Italic"].Value, ["Ctrl", "I"]),
+            (Text["Editor.Underline"].Value, ["Ctrl", "U"]),
+            (Text["Editor.Strikethrough"].Value, ["Ctrl", "Shift", "S"]),
+            (Text["Editor.InlineCode"].Value, ["Ctrl", "E"]),
+            (Text["Editor.Highlight"].Value, ["Ctrl", "Shift", "H"]),
+            (Text["Editor.Normal"].Value, ["Ctrl", "Alt", "0"]),
+            (Text["Editor.Heading1"].Value, ["Ctrl", "Alt", "1"]),
+            (Text["Editor.Heading2"].Value, ["Ctrl", "Alt", "2"]),
+            (Text["Editor.Heading3"].Value, ["Ctrl", "Alt", "3"]),
+            (Text["Editor.BulletList"].Value, ["Ctrl", "Shift", "8"]),
+            (Text["Editor.NumberedList"].Value, ["Ctrl", "Shift", "7"]),
+            (Text["Editor.Quote"].Value, ["Ctrl", "Shift", "B"]),
+            (Text["Editor.CodeBlock"].Value, ["Ctrl", "Alt", "C"]),
+            (Text["Editor.PicturePaste"].Value, ["Ctrl", "V"]),
+            (Text["Editor.LineBreak"].Value, ["Shift", "Enter"]),
+            (Text["Editor.Undo"].Value, ["Ctrl", "Z"]),
+            (Text["Editor.Redo"].Value, ["Ctrl", "Shift", "Z"]),
+            (Text["Editor.SavePage"].Value, ["Ctrl", "S"]),
+        ]),
+        (Text["Editor.HelpTable"].Value,
+        [
+            (Text["Editor.InsertTable"].Value, ["Alt", "Shift", "Enter"]),
+            (Text["Editor.NextCell"].Value, ["Tab"]),
+            (Text["Editor.AddRow"].Value, ["Alt", "Shift", "↓"]),
+            (Text["Editor.AddRowAbove"].Value, ["Alt", "Shift", "↑"]),
+            (Text["Editor.AddColumn"].Value, ["Alt", "Shift", "→"]),
+            (Text["Editor.AddColumnLeft"].Value, ["Alt", "Shift", "←"]),
+            (Text["Editor.DeleteRow"].Value, ["Alt", "Shift", "Backspace"]),
+            (Text["Editor.DeleteColumn"].Value, ["Alt", "Shift", "Delete"]),
+        ]),
+        (Text["Editor.HelpTyping"].Value,
+        [
+            (Text["Editor.Heading1"].Value, ["#", "Space"]),
+            (Text["Editor.Heading2"].Value, ["##", "Space"]),
+            (Text["Editor.Heading3"].Value, ["###", "Space"]),
+            (Text["Editor.BulletList"].Value, ["-", "Space"]),
+            (Text["Editor.NumberedList"].Value, ["1.", "Space"]),
+            (Text["Editor.Quote"].Value, [">", "Space"]),
+            (Text["Editor.CodeBlock"].Value, ["```", "Space"]),
+        ]),
+    ];
+}
+
+@* editor.js opens it, and shows Command instead of Ctrl on a Mac. *@
+<dialog class="dialog dialog-wide" data-help-dialog aria-labelledby="help-title">
+    <div class="heading">
+        <h2 id="help-title">@Text["Editor.Help"]</h2>
+        <button type="button" wiki-button="Secondary" data-help-close>@Text["App.Close"]</button>
+    </div>
+    @foreach (var group in groups)
+    {
+        <h3>@group.Title</h3>
+        <dl class="shortcuts">
+            @foreach (var item in group.Items)
+            {
+                <div>
+                    <dt>@item.Label</dt>
+                    <dd>
+                        @foreach (var key in item.Keys)
+                        {
+                            <kbd>@key</kbd>
+                        }
+                    </dd>
+                </div>
+            }
+        </dl>
+    }
+</dialog>

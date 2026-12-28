@@ -1,0 +1,34 @@
+@using WikiNatin.Web.Features.Tags
+@model TagChoices
+@{
+    async Task ShowTag(string? name)
+    {
+        var label = Text["Tags.Remove", name ?? "{0}"].Value;
+        <li class="tag">
+            <span>@name</span>
+            <input type="hidden" form="page-form" name="TagNames" value="@name">
+            <button type="button" data-remove-tag title="@label" aria-label="@label"><wiki-icon name="X" /></button>
+        </li>
+    }
+}
+
+@* Beside the form of a page, and part of it (tags.js). *@
+<section class="tag-choices" data-tags data-suggestions="@Url.Page("/Tags/Suggest/Suggest")" data-most="@ReadTagNamesHandler.MaxOnPage">
+    <h2><label for="tag-input">@Text["Tags.Title"]</label></h2>
+    <ul class="tags" data-tag-list>
+        @foreach (var name in Model.Names)
+        {
+            await ShowTag(name);
+        }
+    </ul>
+    <div class="tag-box">
+        <input id="tag-input" class="field-input" maxlength="@ReadTagNamesHandler.MaxLength" placeholder="@Text["Tags.Add"]" data-full="@Text["Tags.Full", ReadTagNamesHandler.MaxOnPage]"
+               autocomplete="off" enterkeyhint="done" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tag-options">
+        <ul id="tag-options" role="listbox" aria-label="@Text["Tags.Title"]" hidden></ul>
+    </div>
+    <template>
+        @{
+            await ShowTag(null);
+        }
+    </template>
+</section>

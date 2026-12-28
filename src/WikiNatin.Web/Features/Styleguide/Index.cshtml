@@ -1,0 +1,207 @@
+@page
+@using WikiNatin.Web.Features.Comments
+@using WikiNatin.Web.Features.Files
+@using WikiNatin.Web.Features.Sections
+@using WikiNatin.Data
+@using WikiNatin.Web.Features.Navigation
+@using WikiNatin.Web.Features.Permissions
+@using WikiNatin.Web.Features.Roles
+@using WikiNatin.Web.Features.Search
+@using WikiNatin.Web.Features.Shortcuts
+@using WikiNatin.Web.Features.Tags
+@using WikiNatin.Web.Features.Templates
+@model IndexModel
+@{
+    ViewData["Title"] = Text["Styleguide.Title"].Value;
+    var sample = Text["Styleguide.Sample"].Value;
+    var levels = new LevelTable(sample,
+    [
+        new LevelRow("Sample", null, IconName.Shield, sample, sample, AccessLevel.View),
+        new LevelRow("Samples[0]", 1, IconName.Library, sample, null, AccessLevel.None),
+    ]);
+}
+
+<h1>@Text["Styleguide.Title"]</h1>
+
+<h2>@Text["Styleguide.Nav"]</h2>
+<nav class="nav">
+    <a wiki-nav-item="true" href="#"><wiki-icon name="Library" />@Text["Styleguide.Sample"]</a>
+    <a wiki-nav-item="false" href="#"><wiki-icon name="Library" />@Text["Styleguide.Sample"]</a>
+</nav>
+<hr>
+
+<h2>@Text["Styleguide.Tree"]</h2>
+<partial name="Navigation/Shared/Partials/_Tree" model='new Sidebar(Text["Styleguide.Sample"].Value, AccessLevel.View, Model.Tree, 2, Model.Headings)' />
+<hr>
+
+<h2>@Text["Styleguide.Icon"]</h2>
+<div class="actions">
+    @foreach (var icon in Enum.GetValues<IconName>())
+    {
+        <wiki-icon name="@icon" />
+    }
+</div>
+<hr>
+
+<h2>@Text["Permissions.WhoCanOpen"]</h2>
+<partial name="Permissions/Access/_AccessList" model="Model.Access" />
+<hr>
+
+@{
+    FileSummary[] files = [new(1, sample, 1_500_000, Model.SampleName, DateTimeOffset.UnixEpoch)];
+}
+<partial name="Tags/Shared/Partials/_TagList" model="new TagSummary[] { new(1, sample), new(2, Model.SampleName) }" />
+<partial name="Tags/Shared/Partials/_TagChoices" model="new TagChoices([sample, Model.SampleName])" />
+<partial name="Files/Shared/Partials/_FileList" model="files" />
+<partial name="Files/Shared/Partials/_FileChoices" model="new FileChoices(files, [1], [new(2, sample)])" />
+<hr>
+
+<h2>@Text["Sections.Move"]</h2>
+<partial name="Sections/Move/_MoveChanges"
+    model="new MoveChanges([new(1, sample, 3, AccessLevel.None, AccessLevel.View), new(2, sample, 1, AccessLevel.Edit, AccessLevel.View)])"
+    />
+<hr>
+
+<h2>@Text["Sections.Delete"]</h2>
+<partial name="Sections/Delete/_InsideList" model="Model.Inside" />
+<hr>
+
+<h2>@Text["Sections.Shared"]</h2>
+<partial name="Navigation/Shared/Partials/_ItemList" model="Model.Listed" />
+<hr>
+
+<h2>@Text["Shortcuts.Favorites"]</h2>
+<partial name="Shortcuts/Shared/Partials/_FavoriteButton" model="new FavoriteButton(1, false)" />
+<partial name="Shortcuts/Shared/Partials/_FavoriteButton" model="new FavoriteButton(1, true)" />
+<partial name="Shortcuts/Shared/Partials/_PinButton" model="new PinButton(1, false)" />
+<partial name="Shortcuts/Shared/Partials/_PinButton" model="new PinButton(1, true)" />
+<hr>
+
+<h2>@Text["Pages.Drafts"]</h2>
+<partial name="Pages/Shared/Partials/_DraftList" model="Model.Drafts" />
+<hr>
+
+@{
+    var comment = new CommentSummary(1, sample, new(1, Model.SampleName), DateTimeOffset.UnixEpoch);
+}
+<partial name="Comments/Shared/Partials/_CommentList" model="new CommentList(1, new([new(1, comment, [comment]), new(2, null, [comment])], 1, false), 1, true)" />
+<hr>
+
+<h2>@Text["Templates.Title"]</h2>
+<partial name="Templates/Shared/Partials/_TemplateChoice" model="Model.Templates" />
+<hr>
+
+<h2>@Text["Styleguide.List"]</h2>
+<ul class="rows">
+    <li><a href="#"><wiki-icon name="FileText" />@Text["Styleguide.Sample"]</a></li>
+    <li>
+        <a class="row-link" href="#">
+            <wiki-icon name="FileText" />
+            <span class="row-text">
+                <span class="row-title">@Text["Styleguide.Sample"]</span>
+                <small class="row-preview row-snippet"><wiki-highlight parts="Model.Highlight" /></small>
+            </span>
+            <small><wiki-time value="DateTimeOffset.UnixEpoch" relative="true" /></small>
+        </a>
+    </li>
+</ul>
+<form class="row-form">
+    <span class="row-form-name"><wiki-icon name="Shield" />@Text["Styleguide.Sample"]</span>
+    <partial name="Permissions/Shared/Partials/_LevelSelect" model="AccessLevel.Edit" />
+    <button type="button" wiki-button="Secondary">@Text["App.Save"]</button>
+</form>
+<partial name="Permissions/Shared/Partials/_LevelTable" model="levels" />
+<partial name="Permissions/Shared/Partials/_LevelHelp" />
+<ul class="hints">
+    <li>@Text["Styleguide.Sample"]</li>
+</ul>
+<partial name="Permissions/Shared/Partials/_PrivateBadge" model="true" />
+<ul class="cards">
+    @for (var color = 1; color <= 8; color++)
+    {
+        <li class="card">
+            <div class="card-cover cover-@color"><wiki-icon name="Library" /></div>
+            <div class="card-text">
+                <a href="#">@Text["Styleguide.Sample"]</a>
+                <p>@Text["Styleguide.Sample"]</p>
+                <small><wiki-icon name="Pencil" /><wiki-time value="DateTimeOffset.UnixEpoch" relative="true" /></small>
+            </div>
+        </li>
+    }
+</ul>
+<p class="empty">@Text["Styleguide.Sample"]</p>
+<dl class="facts">
+    <dt>@Text["Styleguide.Sample"]</dt>
+    <dd><code>@Text["Styleguide.Sample"]</code></dd>
+</dl>
+<p>
+    @for (var id = 1; id <= 8; id++)
+    {
+        <wiki-avatar person="new(id, Model.SampleName)" />
+    }
+</p>
+<p><span class="badge">@Text["Styleguide.Sample"]</span> <span class="badge badge-off">@Text["Styleguide.Sample"]</span> <wiki-time value="DateTimeOffset.UnixEpoch" /></p>
+<hr>
+
+<h2>@Text["Styleguide.Button"]</h2>
+<div class="actions">
+    @foreach (var kind in Enum.GetValues<ButtonKind>())
+    {
+        <button type="button" wiki-button="@kind">@Text["Styleguide.Sample"]</button>
+    }
+</div>
+
+<h2>@Text["Styleguide.Field"]</h2>
+<div class="form">
+    <partial name="Search/Shared/Partials/_SearchBox" model="new SearchBox(new SearchPlace(1, Model.SampleName))" />
+    <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" />
+    <wiki-field for="RequiredSample" label="@Text["Styleguide.Sample"]" />
+    <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" hint="@Text["Styleguide.Sample"]" />
+    <wiki-field for="Sample" label="@Text["Styleguide.Sample"]" multiline="true" />
+    <partial name="Files/Shared/Partials/_PictureField" model="Model.Picture" />
+    <partial name="Roles/Shared/Partials/_RoleChecks" model="new RoleChecks([new(1, Model.SampleName, false), new(2, Model.SampleName, false)], [1])" />
+    <wiki-check for="IsChecked" label="@Text["Styleguide.Sample"]" />
+</div>
+
+<h2>@Text["Styleguide.Editor"]</h2>
+<partial name="Editor/_Editor" for="Sample" />
+<div class="prose">
+    @foreach (var kind in new[] { "info", "tip", "warning", "danger" })
+    {
+        <aside data-kind="@kind"><p>@Text["Styleguide.Sample"]</p></aside>
+    }
+    @foreach (var color in TextColors.Names)
+    {
+        <p><span data-color="@color">@Text["Styleguide.Sample"]</span> <mark data-color="@color">@Text["Styleguide.Sample"]</mark></p>
+    }
+</div>
+
+<h2>@Text["Styleguide.Loading"]</h2>
+<partial name="Components/_Loading" />
+
+<h2>@Text["Styleguide.Message"]</h2>
+<partial name="Components/_Message" model='Text["Styleguide.Sample"].Value' />
+
+<h2>@Text["Styleguide.Table"]</h2>
+<partial name="Components/_ListSearch" model="new ListSearch(Model.SampleName, Model.SampleName, Model.Numbers.Size)" />
+<table class="table">
+    <thead><tr><th scope="col">@Text["Roles.Name"]</th><th scope="col">@Text["Roles.Members"]</th></tr></thead>
+    <tbody>
+        <tr>
+            <td><wiki-icon name="Shield" /><a class="table-name" href="#">@Model.SampleName</a></td>
+            <td data-label="@Text["Roles.Members"]">4</td>
+        </tr>
+    </tbody>
+</table>
+<partial name="Components/_TablePager" model="new TablePager(Model.Numbers, null)" />
+
+<h2>@Text["Styleguide.Pager"]</h2>
+<partial name="Components/_Pager" model="new Pager(2, true)" />
+
+<h2>@Text["Styleguide.Panel"]</h2>
+<wiki-panel>@Text["Styleguide.Sample"]</wiki-panel>
+
+<h2>@Text["Styleguide.Alert"]</h2>
+<wiki-alert kind="Success">@Text["Styleguide.Sample"]</wiki-alert>
+<wiki-alert kind="Error">@Text["Styleguide.Sample"]</wiki-alert>
+<wiki-alert kind="Warning">@Text["Styleguide.Sample"]</wiki-alert>

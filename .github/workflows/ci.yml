@@ -1,0 +1,98 @@
+name: CI
+
+# A branch runs the tests of what it changes and the smoke tests. Main runs everything, also every night, because features
+# use each other's code (docs/design/testing.md).
+on:
+  push:
+    branches: ["**"] # A tag has its own (release.yml).
+  pull_request:
+  schedule:
+    - cron: "0 18 * * *" # 2:00 in Manila.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Next to the tests, because it takes almost a minute.
+  format:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet format --verify-no-changes
+
+  # A pull request from a branch here was already tested by its push. One from a fork runs everything.
+  test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    env:
+      TESTS: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && 'branch' || 'full' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Also main, to see what the branch changes.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # The results of earlier runs, so what failed last goes first (tests/test.runsettings).
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tests/TestResults
+          key: test-results-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            test-results-${{ github.ref_name }}-
+            test-results-main-
+      - run: tests/run.sh "$TESTS"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always() # Also after a failure, because that is what the next run needs.
+        with:
+          path: tests/TestResults
+          key: test-results-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+  # Installs, upgrades, backs up and restores with real containers.
+  install:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Also the tags, to upgrade from the newest release.
+      - run: tests/install-test.sh
+
+  # Installs on a clean Ubuntu without Docker, with the commands of the guide.
+  install-without-docker:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["24.04", "26.04"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: tests/install-without-docker-test.sh ${{ matrix.ubuntu }}
+
+  # Installs on Windows Server without Docker, with the commands of the guide.
+  install-on-windows:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        kind: ["", "-iis"] # As a service, and in IIS.
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # The Postgres of this image, with the password it comes with.
+      - run: Get-Service postgresql-x64-* | Set-Service -StartupType Automatic -PassThru | Start-Service
+      - run: tests/install-on-windows-test.ps1 ${{ matrix.kind }}
+        shell: powershell
+        env:
+          PGPASSWORD: root

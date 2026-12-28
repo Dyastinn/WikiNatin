@@ -1,0 +1,35 @@
+@using WikiNatin.Data
+@using WikiNatin.Web.Features.Sections
+@model MoveChanges
+
+@* Who can do more or less after the move. *@
+@if (Model.Roles.Count > 0)
+{
+    <wiki-alert kind="Warning">@Text["Sections.MoveChanges"]</wiki-alert>
+    <ul class="rows access-list">
+        @foreach (var role in Model.Roles)
+        {
+            <li>
+                <wiki-icon name="Shield" />
+                <div class="row-text">
+                    <span class="row-title">@role.RoleName</span>
+                    <small>@Text["Roles.MemberCount", role.People]</small>
+                </div>
+                <div class="access-level">
+                    <strong>@Describe(role)</strong>
+                    <small>@LevelName(role.Before) → @LevelName(role.After)</small>
+                </div>
+            </li>
+        }
+    </ul>
+}
+
+@functions {
+    private string Describe(AccessChange role) => Text[
+        role.Before == AccessLevel.None ? "Sections.Gains"
+        : role.After == AccessLevel.None ? "Sections.Loses"
+        : role.After > role.Before ? "Sections.CanDoMore" : "Sections.CanDoLess"].Value;
+
+    private string LevelName(AccessLevel level) =>
+        Text[level == AccessLevel.None ? "Permissions.NoAccess" : $"Permissions.{level}"].Value;
+}

@@ -1,0 +1,18 @@
+# The HTTPS in front of WikiNatin. The settings come from .env, so nothing here needs changing (docs/install.md).
+
+# HTTPS_CERTIFICATE picks one of these three. For "public", Caddy gets a certificate by itself.
+(public) {
+}
+
+(internal) {
+	tls internal
+}
+
+(own) {
+	tls /certs/cert.pem /certs/key.pem
+}
+
+{$PUBLIC_ADDRESS} {
+	import {$HTTPS_CERTIFICATE}
+	reverse_proxy app:8080
+}

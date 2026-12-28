@@ -1,0 +1,14 @@
+@using WikiNatin.Web.Infrastructure
+@{
+    var me = new Person(User.GetUserId(), User.GetDisplayName()!, User.GetPictureId());
+}
+
+<details class="menu account-menu">
+    <summary class="nav-item" title="@me.Name"><wiki-avatar person="me" /><span class="account-name">@me.Name</span><wiki-icon name="ChevronDown" /></summary>
+    <div class="menu-items">
+        <a class="menu-item" asp-page="/Accounts/Settings/Settings"><wiki-icon name="Settings" />@Text["Accounts.Settings"]</a>
+        <form method="post" asp-page="/Accounts/SignOut/SignOut">
+            <button class="menu-item"><wiki-icon name="LogOut" />@Text["Accounts.SignOut"]</button>
+        </form>
+    </div>
+</details>

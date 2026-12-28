@@ -1,0 +1,56 @@
+@page "/signin"
+@model SignInModel
+@{
+    ViewData["Title"] = Text["Accounts.SignIn"].Value;
+    var hasOtherWay = Model.CompanyLogin.IsOn || Model.HasWindowsLogin;
+}
+
+@if (!Model.IsDatabaseReady)
+{
+    @* No form, because the keys that protect it are in the database. *@
+    <wiki-alert kind="Error">@Text["Home.DatabaseNotReady"]</wiki-alert>
+    return;
+}
+
+<div class="page">
+    <h1>@Text["Accounts.SignIn"]</h1>
+    @if (Model.IsRefused)
+    {
+        <wiki-alert kind="Error">@Text["Accounts.SignInRefused"]</wiki-alert>
+    }
+    @if (Model.HasTooManyTries)
+    {
+        <wiki-alert kind="Error">@Text["Accounts.TooManyTries", AddressLimit.Minutes]</wiki-alert>
+    }
+
+    @if (Model.CompanyLogin.IsOn)
+    {
+        @* A link and not a form, because our pages may not send a form to another site (SecurityHeaders.cs). *@
+        <div class="actions">
+            <a wiki-button="Primary" asp-page="/Accounts/Company/Company" asp-route-returnUrl="@Model.ReturnUrl">
+                @Text["Accounts.SignInWith", Model.CompanyLogin.Name]</a>
+        </div>
+    }
+    @if (Model.HasWindowsLogin)
+    {
+        <div class="actions">
+            <a wiki-button="Primary" asp-page="/Accounts/Windows/Windows" asp-route-returnUrl="@Model.ReturnUrl">
+                @Text["Accounts.SignInWithWindows"]</a>
+        </div>
+    }
+    @if (hasOtherWay)
+    {
+        <p class="page-note">@Text["Accounts.OrPassword"]</p>
+    }
+
+    <form method="post" class="form">
+        <input type="hidden" asp-for="ReturnUrl">
+        <wiki-field for="Form.Email" label="@Text["Accounts.Email"]" autocomplete="username" />
+        <wiki-field for="Form.Password" label="@Text["Accounts.Password"]" autocomplete="current-password" />
+        <wiki-check for="Form.IsRemembered" label="@Text["Accounts.Remember"]" />
+        <div class="actions">
+            <button wiki-button="@(hasOtherWay ? ButtonKind.Secondary : ButtonKind.Primary)">@Text["Accounts.SignIn"]</button>
+            <a asp-page="/Accounts/ForgotPassword/ForgotPassword">@Text["Accounts.ForgotPassword"]</a>
+        </div>
+    </form>
+</div>

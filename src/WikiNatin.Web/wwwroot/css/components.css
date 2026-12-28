@@ -1,0 +1,1065 @@
+/* A heading with its buttons on the right */
+
+.heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.heading .actions {
+    margin: 0;
+}
+
+/* The big title of a page or space, and the gray line under it */
+
+.page-title {
+    min-width: 0;
+    font-size: var(--text-page);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+.page-note {
+    margin-top: var(--space-1);
+    color: var(--color-muted);
+}
+
+.empty {
+    margin-top: var(--space-4);
+    padding: var(--space-6);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius);
+    color: var(--color-muted);
+    text-align: center;
+}
+
+/* The files of a page, under its text */
+
+/* Tags: on a page as links, and beside its form with a box to add more */
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: var(--space-2) 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tags:empty {
+    display: none;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 1px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg-active);
+    color: var(--color-text);
+    font-size: var(--text-label);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+a.tag:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+/* In front of words, in a title or a search result. */
+:is(h1, small) > .icon-tag {
+    display: inline-block;
+    margin-right: 0.15em;
+    color: var(--color-muted);
+    vertical-align: -0.13em;
+}
+
+.tag-choices {
+    margin-top: var(--space-6);
+    padding: 0 var(--space-2);
+}
+
+.template-choice {
+    margin-top: var(--space-6);
+}
+
+.template-choice [aria-current] {
+    background: var(--color-info-bg);
+}
+
+.tag-choices h2 {
+    padding: 0;
+}
+
+.tag-choices .tag {
+    padding-right: 2px;
+}
+
+.tag button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.tag button:hover {
+    color: var(--color-text);
+}
+
+.tag .icon {
+    width: 0.9em;
+    height: 0.9em;
+}
+
+.tag-box {
+    margin-bottom: var(--space-4);
+}
+
+/* Pushes down what is under it. The panel scrolls, so it would cut off a list on top. */
+.tag-box [role="listbox"] {
+    margin: var(--space-1) 0 0;
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-raised);
+    list-style: none;
+}
+
+.tag-box [role="option"] {
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.tag-box [role="option"]:hover,
+.tag-box [aria-selected="true"] {
+    background: var(--color-bg-active);
+}
+
+/* The attachments of a page: under the actions, or under the text when there is no room for that */
+
+.page-files,
+.page-comments {
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+
+.page-files {
+    display: none;
+}
+
+.panel-files,
+.file-choices {
+    margin-top: var(--space-6);
+}
+
+.file-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.file-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-2);
+    padding: 5px var(--space-2);
+    overflow-wrap: anywhere;
+}
+
+.file-list .icon {
+    margin-top: 0.18em;
+    color: var(--color-muted);
+}
+
+.file-list small {
+    grid-column: 2;
+    color: var(--color-muted);
+}
+
+/* While editing, each file ends with a button to take it off. */
+.file-choices .file-list li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* One line for each. The full name is in the title. */
+.file-choices .file-list a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-remove {
+    position: relative;
+    display: grid;
+    place-items: center;
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+
+.file-remove:hover {
+    background: var(--color-bg-active);
+}
+
+.file-remove .icon {
+    margin: 0;
+}
+
+.file-remove:hover .icon {
+    color: var(--color-text);
+}
+
+/* Invisible, but still there for the keyboard and screen readers. */
+.file-remove input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.file-remove:has(:focus-visible) {
+    outline: 2px solid var(--color-accent);
+}
+
+.file-remove:has(:checked) .icon-x,
+.file-remove:not(:has(:checked)) .icon-undo-2 {
+    display: none;
+}
+
+.file-list li:has(:checked) :is(a, small) {
+    color: var(--color-muted);
+    text-decoration: line-through;
+}
+
+.file-note {
+    margin: var(--space-2);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+/* Clickable rows */
+
+.rows {
+    margin: var(--space-2) calc(-1 * var(--space-2)) 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rows li > a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 10px var(--space-2);
+    border-radius: var(--radius);
+    color: inherit;
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+}
+
+.rows li > a:hover {
+    background: var(--color-bg-active);
+}
+
+.rows .icon {
+    color: var(--color-muted);
+}
+
+/* A second, quieter line in a row */
+.rows small {
+    display: block;
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    font-weight: normal;
+}
+
+/* A row that says more: a title with the start of the text under it, and a note at the end */
+
+.row-link small {
+    flex: none;
+}
+
+.row-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* A word that a search found */
+mark {
+    border-radius: 3px;
+    background: var(--color-mark);
+    color: var(--color-text);
+}
+
+.rows .row-preview {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+}
+
+/* The text around the found words. Enough lines to see them. */
+.rows .row-snippet {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+/* Rows that people can put in order: a grip in front, and a menu at the end */
+
+/* A row with something to choose and buttons. Wraps when it is narrow. */
+.row-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+}
+
+/* On its own under a list, it lines up with the text above. */
+:not(li) > form.row-form {
+    padding: var(--space-2) 0;
+}
+
+.form + form.row-form {
+    margin-top: var(--space-4);
+}
+
+/* Who has access: the role and where it comes from, and its level on the right */
+.access-list > li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: 10px var(--space-2);
+}
+
+.access-list .icon {
+    margin-top: 0.2em;
+}
+
+.access-list small a {
+    display: inline;
+    padding: 0;
+    color: var(--color-accent);
+}
+
+.access-level {
+    flex: none;
+    text-align: right;
+}
+
+/* Comments under a page */
+.form.comment-form .actions {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.comments {
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.comments li {
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.comments .page-note {
+    margin: 0;
+}
+
+/* One level, so it also fits on a phone. */
+.replies {
+    margin: var(--space-2) 0 0;
+    padding: 0 0 0 var(--space-4);
+    border-left: 2px solid var(--color-border);
+    list-style: none;
+}
+
+.comments .replies li:first-child {
+    border-top: 0;
+}
+
+.reply {
+    margin-top: var(--space-1);
+}
+
+.reply summary {
+    width: fit-content;
+    padding-inline: 0;
+    list-style: none;
+}
+
+.reply summary::-webkit-details-marker {
+    display: none;
+}
+
+.reply form {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: end;
+    margin-top: var(--space-1);
+}
+
+/* As typed, also the empty lines */
+.comment-text {
+    margin: var(--space-1) 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Links to pick one of, such as what the audit log shows */
+.choices {
+    align-items: center;
+    margin: 0 0 var(--space-4);
+}
+
+.choices [aria-current] {
+    border-color: var(--color-accent);
+}
+
+/* Two lists on the home page, next to each other when there is room */
+.home-top {
+    margin-bottom: var(--space-6);
+}
+
+/* Next to each other, so they don't push the rest down. */
+.home-top .rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+/* A very long title says enough in two lines. */
+.home-top .row-title,
+.home-lists .row-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+/* On a phone the lists are under each other, so half of these is enough. */
+@media (max-width: 600px) {
+    .home-recent li:nth-child(n + 5) {
+        display: none;
+    }
+}
+
+/* Up to three columns, filled from the top, so short lists go under each other instead of leaving a gap. */
+.home-lists {
+    columns: 3 20rem;
+    column-gap: var(--space-6);
+}
+
+.home-lists > section {
+    padding-bottom: var(--space-6);
+    break-inside: avoid;
+}
+
+.home-lists h2 {
+    margin-top: 0;
+}
+
+/* The lock behind the name of something limited */
+.private-icon {
+    margin-left: 0.4em;
+    font-size: 0.85em;
+    color: var(--color-muted);
+}
+
+/* It stands in text, where an icon has no size of its own */
+.private-icon .icon {
+    display: inline-block;
+    vertical-align: -0.15em;
+}
+
+.tree-link .private-icon {
+    margin-left: 0;
+}
+
+.panel + h2,
+.cards + h2,
+.cards + .actions + h2,
+.rows + h2,
+.row-form + h2,
+.page-note + h2,
+.empty + h2 {
+    margin-top: var(--space-6);
+}
+
+.row-form-name {
+    display: flex;
+    flex: 1 1 10em;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    font-weight: var(--weight-medium);
+    overflow-wrap: anywhere;
+}
+
+.row-form select.field-input {
+    width: auto;
+    max-width: 100%;
+}
+
+.row-form a {
+    color: inherit;
+}
+
+.rows-ordered li {
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius);
+}
+
+.rows-ordered li:hover {
+    background: var(--color-bg-active);
+}
+
+.rows-ordered .row-link {
+    flex: 1;
+    min-width: 0;
+}
+
+.row-grip,
+.row-more {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2em;
+    height: 2.4em;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.row-more:hover {
+    background: var(--color-border);
+}
+
+/* Without touch-action, a finger would scroll the page instead of dragging. */
+.row-grip {
+    cursor: grab;
+    touch-action: none;
+}
+
+.rows-ordered li.is-dragged {
+    position: relative;
+    z-index: 1;
+    background: var(--color-info-bg);
+    box-shadow: var(--shadow-raised);
+    cursor: grabbing;
+    user-select: none;
+}
+
+.is-dragged .row-grip {
+    cursor: grabbing;
+}
+
+/* Someone's picture, or their initial on their color */
+.avatar {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.7em;
+    height: 1.7em;
+    margin-right: 6px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--cover);
+    color: var(--color-on-cover);
+    font-size: 0.86em;
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    vertical-align: middle;
+    object-fit: cover;
+}
+
+/* These have their own space between things. */
+.account-menu .avatar,
+.row-form-name .avatar,
+.table td > .avatar {
+    margin-right: 0;
+}
+
+.badge {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--color-info-bg);
+    color: var(--color-accent);
+    font-size: 0.86em;
+}
+
+.badge .icon {
+    display: inline-block;
+    vertical-align: -0.15em;
+}
+
+.badge-off {
+    background: var(--color-bg-active);
+    color: var(--color-text);
+}
+
+/* A table to look things up in, with a search box above it and page numbers below it */
+
+.list-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+}
+
+.list-search .field-input {
+    flex: 1 1 140px;
+    max-width: clamp(320px, 30vw, 640px);
+}
+
+/* What was found, at the end of a page. Leaves room for the button that goes back to the top. */
+.list-search ~ .rows:last-child,
+.list-search ~ .page-note:last-child {
+    margin-bottom: 64px;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 10px var(--space-2);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.table th {
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+    overflow-wrap: normal;
+}
+
+.table td:not(:first-child) {
+    color: var(--color-muted);
+}
+
+.table td:first-child {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* A button doesn't make its row taller, so everything in the row lines up. */
+.table td .button {
+    margin-block: -8px;
+}
+
+.table td > .icon {
+    flex: none;
+    color: var(--color-muted);
+}
+
+/* Room for a name, so a short one isn't cut in two. */
+.table th.table-person {
+    min-width: 7em;
+}
+
+.table-name {
+    color: inherit;
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+}
+
+.table-name small {
+    display: block;
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    font-weight: normal;
+}
+
+.table tr {
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* The whole row can be pressed. */
+.table tbody tr {
+    position: relative;
+}
+
+.table a.table-name::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.table tbody tr:has(a.table-name):hover {
+    background: var(--color-bg-active);
+}
+
+.table-pager,
+.table-pager nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.table-pager {
+    justify-content: space-between;
+    margin: var(--space-4) 0 64px; /* Room for the button that goes back to the top. */
+    color: var(--color-muted);
+}
+
+.table-pager p {
+    margin: 0;
+}
+
+.table-size {
+    margin: 0 auto 0 var(--space-4);
+}
+
+.table-size .field-input {
+    width: auto;
+    margin-left: var(--space-1);
+}
+
+.page-number,
+.page-gap {
+    min-width: 2.2em;
+    padding: 6px 4px;
+    border-radius: var(--radius);
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+}
+
+.page-number:hover {
+    background: var(--color-bg-active);
+}
+
+.page-number[aria-current] {
+    background: var(--color-info-bg);
+    color: var(--color-accent);
+    font-weight: var(--weight-medium);
+}
+
+/* On a phone, each row is a block, with the name on top. The numbers make room for Previous and Next. */
+@media (max-width: 600px) {
+    .table thead {
+        display: none;
+    }
+
+    .table tr {
+        display: block;
+        padding: 10px 0;
+    }
+
+    .table td {
+        display: block;
+        padding: 0 0 0 calc(1.15em + var(--space-2));
+    }
+
+    .table td:first-child {
+        padding: 0;
+    }
+
+    /* A picture is wider than an icon. */
+    .table tr:has(.avatar) td:not(:first-child) {
+        padding-left: calc(1.46em + var(--space-2));
+    }
+
+    .table td .button {
+        margin-block: 6px 0;
+    }
+
+    /* The word lines up with the text above it. */
+    .table td .button-link {
+        margin-left: -13px;
+    }
+
+    .table td[data-label]::before {
+        content: attr(data-label) ": ";
+    }
+
+    .page-number,
+    .page-gap {
+        display: none;
+    }
+}
+
+/* Names and values */
+
+.facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-4) 0;
+    overflow-wrap: anywhere;
+}
+
+.facts dt {
+    color: var(--color-muted);
+}
+
+.facts dd {
+    margin: 0;
+}
+
+.facts code {
+    font-size: 1.15em;
+    user-select: all;
+}
+
+/* Cards: as many next to each other as fit */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(max(260px, 15vw), 100%), 1fr));
+    gap: var(--space-4);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-soft);
+}
+
+.card-cover {
+    display: flex;
+    align-items: end;
+    aspect-ratio: 2 / 1;
+    padding: 12px var(--space-4);
+    background: var(--cover);
+    color: var(--color-on-cover);
+    font-size: 1.7em;
+}
+
+/* A picture instead of the color, cut to the same shape. The color shows until it is loaded. */
+.card-picture {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    background: var(--cover);
+    object-fit: cover;
+}
+
+.cover-1 {
+    --cover: var(--color-cover-1);
+}
+
+.cover-2 {
+    --cover: var(--color-cover-2);
+}
+
+.cover-3 {
+    --cover: var(--color-cover-3);
+}
+
+.cover-4 {
+    --cover: var(--color-cover-4);
+}
+
+.cover-5 {
+    --cover: var(--color-cover-5);
+}
+
+.cover-6 {
+    --cover: var(--color-cover-6);
+}
+
+.cover-7 {
+    --cover: var(--color-cover-7);
+}
+
+.cover-8 {
+    --cover: var(--color-cover-8);
+}
+
+.card-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4);
+}
+
+/* Always at the bottom, so it lines up in a row of cards. */
+.card small .avatar {
+    margin-right: 0;
+}
+
+.card small {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: auto;
+    padding-top: var(--space-2);
+    color: var(--color-muted);
+    font-size: var(--text-label);
+}
+
+.card:hover {
+    border-color: var(--color-accent);
+}
+
+.card a {
+    color: inherit;
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+}
+
+/* The whole card opens the link. */
+.card a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.card p {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-muted);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.panel {
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+}
+
+.alert {
+    margin: var(--space-4) 0;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid currentColor;
+    border-radius: var(--radius);
+}
+
+.alert-success {
+    color: var(--color-success-text);
+    background: var(--color-success-bg);
+}
+
+.alert-error {
+    color: var(--color-error-text);
+    background: var(--color-error-bg);
+}
+
+.alert-warning {
+    color: var(--color-warning-text);
+    background: var(--color-warning-bg);
+}
+
+/* Buttons */
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: none;
+    font: inherit;
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button-primary,
+.button-danger {
+    color: var(--color-bg);
+    box-shadow: var(--shadow-soft);
+}
+
+.button-primary {
+    background: var(--color-accent);
+}
+
+.button-danger {
+    background: var(--color-error-text);
+}
+
+.button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.button-secondary {
+    border-color: var(--color-border-strong);
+    background: var(--color-bg);
+    color: var(--color-text);
+    box-shadow: var(--shadow-soft);
+}
+
+.button-secondary:hover {
+    background: var(--color-bg-soft);
+}
+
+/* One under the other, in the panel with actions */
+.button-action {
+    justify-content: flex-start;
+    gap: var(--space-2);
+    width: 100%;
+    padding-inline: var(--space-2);
+    border-color: transparent;
+    background: none;
+    color: var(--color-accent);
+    text-align: left;
+}
+
+.button-action:hover {
+    background: var(--color-bg-active);
+}
+
+.button-link {
+    color: var(--color-accent);
+}

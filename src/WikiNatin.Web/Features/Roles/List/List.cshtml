@@ -1,0 +1,49 @@
+@page "/roles"
+@using WikiNatin.Web.Infrastructure
+@model ListModel
+@{
+    ViewData["Title"] = Text["Roles.Title"].Value;
+}
+
+<h1 class="page-title">@Text["Roles.Title"]</h1>
+<p class="page-note">@Text["Roles.Intro"]</p>
+<hr>
+
+<partial name="Components/_ListSearch" model='new ListSearch(Text["Roles.Search"], Model.Words, Model.Roles.Size)' />
+@if (Model.Roles.Total > 0)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">@Text["Roles.Name"]</th>
+                <th scope="col">@Text["Roles.Description"]</th>
+                <th scope="col">@Text["Roles.Members"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var role in Model.Roles.Items)
+            {
+                <tr>
+                    <td>
+                        <wiki-icon name="Shield" />
+                        @if (role.CanBeChangedBy(User))
+                        {
+                            <a class="table-name" asp-page="/Roles/View/View" asp-route-id="@role.Id">@role.Name</a>
+                        }
+                        else
+                        {
+                            <span class="table-name">@role.Name<small>@Text["Roles.OnlyAdmin"]</small></span>
+                        }
+                    </td>
+                    <td>@(role.IsAdmin ? Text["Roles.AdminNote"].Value : role.Description)</td>
+                    <td data-label="@Text["Roles.Members"]">@role.MemberCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+<partial name="Components/_TablePager" model="new TablePager(Model.Roles, Model.Words)" />
+
+@section Actions {
+    <a wiki-button="Action" asp-page="/Roles/Create/New"><wiki-icon name="Plus" />@Text["Roles.New"]</a>
+}

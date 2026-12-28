@@ -1,0 +1,30 @@
+@using WikiNatin.Data
+@using WikiNatin.Web.Features.Sections
+@model IReadOnlyList<InsideItem>
+
+@* Fixed, so tree-drop.js leaves them where they are. *@
+<ul>
+    @foreach (var item in Model)
+    {
+        <li>
+            @if (item.Kind == NodeKind.Page)
+            {
+                <a class="tree-link" asp-page="/Pages/View/View" asp-route-id="@item.Id"
+                    asp-route-slug="@Slug.From(item.Title, "page")" data-fixed="true"><wiki-icon name="FileText" />@item.Title@if (item.IsPrivate) {<partial name="Components/_PrivateIcon" />}</a>
+            }
+            else if (item.CanView)
+            {
+                <a class="tree-link" asp-page="/Sections/View/View" asp-route-id="@item.Id"
+                    asp-route-slug="@Slug.From(item.Title, "section")" data-fixed="true"><wiki-icon name="Folder" />@item.Title@if (item.IsPrivate) {<partial name="Components/_PrivateIcon" />}</a>
+            }
+            else
+            {
+                <span class="tree-link" data-fixed="true"><wiki-icon name="Folder" />@item.Title</span>
+            }
+            @if (item.Inside.Count > 0)
+            {
+                <partial name="Sections/Delete/_InsideLevel" model="item.Inside" />
+            }
+        </li>
+    }
+</ul>

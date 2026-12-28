@@ -1,0 +1,76 @@
+@page "/search"
+@model Search.ResultsModel
+@{
+    ViewData["Title"] = Text["Search.Title"].Value;
+    ViewData[Search.SearchPlace.Key] = Model.Place;
+    var space = Model.Place?.SpaceName;
+}
+
+<div class="page">
+    @if (Model.Results is null)
+    {
+        <h1 class="page-title">@Text["Search.Title"]</h1>
+        <p class="empty">@Text["Search.TypeWords"]</p>
+        <p class="page-note">@Text["Search.Kept"]</p>
+        return;
+    }
+
+    <h1 class="page-title">@Text["Search.ResultsFor", Model.Words!.Trim()]</h1>
+    @if (Model.Results.Items.Count == 0)
+    {
+        <p class="empty">@(space is null ? Text["Search.Nothing"] : Text["Search.NothingIn", space])</p>
+        @if (space is not null)
+        {
+            <p><a asp-page="/Search/Results/Results" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a></p>
+        }
+        <p class="page-note">@Text["Search.Kept"]</p>
+        return;
+    }
+
+    @if (!Model.HasAllWords)
+    {
+        <p class="page-note">
+            @(space is null ? Text["Search.Closest"] : Text["Search.ClosestIn", space])
+            @if (space is not null)
+            {
+                <text>· <a asp-page="/Search/Results/Results" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a></text>
+            }
+        </p>
+    }
+    else if (space is null)
+    {
+        <p class="page-note">@(Model.Results.Total == 1 ? Text["Search.OnePage"] : Text["Search.Pages", Model.Results.Total])</p>
+    }
+    else
+    {
+        <p class="page-note">
+            @(Model.Results.Total == 1 ? Text["Search.OnePageIn", space] : Text["Search.PagesIn", Model.Results.Total, space])
+            · <a asp-page="/Search/Results/Results" asp-route-q="@Model.Words">@Text["Search.Everywhere"]</a>
+        </p>
+    }
+    <ul class="rows">
+        @foreach (var item in Model.Results.Items)
+        {
+            <li>
+                <a class="row-link" asp-page="/Pages/View/View" asp-route-id="@item.Id"
+                    asp-route-slug="@Slug.From(item.Title, "page")" asp-route-search="@Model.SearchId">
+                    <wiki-icon name="FileText" />
+                    <span class="row-text">
+                        <span class="row-title"><wiki-highlight parts="item.TitleParts" />@if (item.IsPrivate) {<partial name="Components/_PrivateIcon" />}</span>
+                        <small>@string.Join(" › ", item.Above)</small>
+                        @if (item.TagParts.Count > 0)
+                        {
+                            <small><wiki-icon name="Tag" /> <wiki-highlight parts="item.TagParts" /></small>
+                        }
+                        <small class="row-preview row-snippet"><wiki-highlight parts="item.Snippet" /></small>
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+    @{
+        var search = $"&q={Uri.EscapeDataString(Model.Words!)}{(space is null ? "" : $"&space={Model.SpaceId}")}&search={Model.SearchId}";
+    }
+    <partial name="Components/_Pager" model="new Pager(Model.Results.Page, Model.Results.Page < Model.Results.PageCount, search)" />
+    <p class="page-note">@Text["Search.Kept"]</p>
+</div>

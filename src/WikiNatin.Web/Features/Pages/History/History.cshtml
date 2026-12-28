@@ -1,0 +1,33 @@
+@page "/pages/history/{id:long}"
+@model HistoryModel
+@{
+    ViewData["Title"] = Text["Pages.History"].Value;
+}
+
+<div class="page">
+    <p class="path"><a asp-page="/Pages/View/View" asp-route-id="@Model.Current.Id">@Model.Current.Title</a></p>
+    <h1 class="page-title">@Text["Pages.History"]</h1>
+    <hr>
+
+    <ul class="rows">
+        @foreach (var revision in Model.Revisions.Items)
+        {
+            <li>
+                <a asp-page="/Pages/History/Revision" asp-route-id="@Model.Current.Id" asp-route-number="@revision.Number">
+                    <wiki-icon name="History" />
+                    <span>
+                        @Text["Pages.Version", revision.Number]
+                        @if (revision.Number == Model.Current.RevisionNumber)
+                        {
+                            <span class="badge">@Text["Pages.CurrentVersion"]</span>
+                        }
+                        <small>@revision.Title</small>
+                        <small><wiki-avatar person="revision.Author" />@Text["Pages.SavedBy", revision.Author?.Name ?? Text["Pages.UnknownAuthor"].Value] · <wiki-time value="revision.CreatedAt" /></small>
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+
+    <partial name="Components/_Pager" model="new Pager(Model.Revisions.Page, Model.Revisions.HasMore)" />
+</div>

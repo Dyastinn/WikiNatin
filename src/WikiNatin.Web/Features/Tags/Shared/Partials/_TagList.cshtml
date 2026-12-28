@@ -1,0 +1,10 @@
+@using WikiNatin.Web.Features.Shared
+@using WikiNatin.Web.Features.Tags
+@model IEnumerable<TagSummary>
+
+<ul class="tags" aria-label="@Text["Tags.Title"]">
+    @foreach (var tag in Model)
+    {
+        <li><a class="tag" asp-page="/Tags/View/View" asp-route-id="@tag.Id" asp-route-slug="@Slug.From(tag.Name, "tag")">@tag.Name</a></li>
+    }
+</ul>

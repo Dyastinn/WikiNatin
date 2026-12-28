@@ -1,0 +1,38 @@
+@page "/spaces/{id:long}/{slug?}"
+@using WikiNatin.Web.Features.Navigation
+@using WikiNatin.Web.Features.Search
+@using WikiNatin.Web.Features.Sections
+@model Spaces.ViewModel
+@{
+    ViewData["Title"] = Model.Space.Name;
+    ViewData[SearchPlace.Key] = new SearchPlace(Model.Space.Id, Model.Space.Name);
+    var list = new ChildrenList(Model.Space.Id, null, Model.Children, Model.IsArranging, Model.Place.CanEdit);
+}
+
+<h1 class="page-title">@Model.Space.Name</h1>
+@if (Model.Space.Description is not null)
+{
+    <p class="page-note">@Model.Space.Description</p>
+}
+
+<hr>
+
+<partial name="Sections/Shared/Partials/_ChildrenList" model="list" />
+
+@section Actions {
+    @if (Model.Place.CanEdit)
+    {
+        <a wiki-button="Action" asp-page="/Spaces/Edit/Edit" asp-route-id="@Model.Space.Id"><wiki-icon name="Pencil" />@Text["App.Edit"]</a>
+    }
+    <partial name="Sections/Shared/Partials/_ListActions" model="list" />
+    <a wiki-button="Action" asp-page="/Export/Download/Download" asp-route-space="@Model.Space.Id"><wiki-icon name="Download" />@Text["Export.Title"]</a>
+    <partial name="Permissions/Shared/Partials/_AccessButton" model="Model.Place" />
+    @if (Model.Place.CanManage)
+    {
+        <a wiki-button="Action" asp-page="/Spaces/Delete/Delete" asp-route-id="@Model.Space.Id"><wiki-icon name="Trash2" />@Text["App.Delete"]</a>
+    }
+}
+
+@section Sidebar {
+    <partial name="Navigation/Shared/Partials/_Tree" model="new Sidebar(Model.Space.Name, Model.Place.Level, Model.Tree, null)" />
+}

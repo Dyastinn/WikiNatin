@@ -1,0 +1,71 @@
+@using WikiNatin.Data
+@using WikiNatin.Web.Features.Navigation
+@model TreeBranch
+@{
+    var level = Model.Level;
+}
+<ul>
+    @foreach (var item in level.Items)
+    {
+        var current = item.Id == Model.CurrentId ? "page" : null;
+        var isFixed = item.Level == AccessLevel.Manage ? "false" : "true"; // Can't be dragged, and nothing dropped on it (tree-drop.js).
+        <li data-node="@item.Id">
+            @if (item.Kind == NodeKind.Page)
+            {
+                <a class="tree-link" asp-page="/Pages/View/View" asp-route-id="@item.Id"
+                    asp-route-slug="@Slug.From(item.Title, "page")" aria-current="@current" data-fixed="@isFixed"><wiki-icon name="FileText" />@item.Title@if (item.IsPrivate) {<partial name="Components/_PrivateIcon" />}</a>
+                @if (current is not null && Model.Headings?.Count > 1)
+                {
+                    <partial name="Navigation/Shared/Partials/_Headings" model="Model.Headings" />
+                }
+            }
+            else
+            {
+                if (item.CanView)
+                {
+                    <a class="tree-link" asp-page="/Sections/View/View" asp-route-id="@item.Id"
+                        asp-route-slug="@Slug.From(item.Title, "section")" aria-current="@current" data-fixed="@isFixed"><wiki-icon name="Folder" />@item.Title@if (item.IsPrivate) {<partial name="Components/_PrivateIcon" />}</a>
+                }
+                else
+                {
+                    <span class="tree-link" data-fixed="true"><wiki-icon name="Folder" />@item.Title</span>
+                }
+
+                <details data-section="@item.Id" open="@(item.Inside is not null)">
+                    <summary><wiki-icon name="ChevronRight" /><span class="visually-hidden">@Text["Navigation.Inside", item.Title]</span></summary>
+                    @if (item.Inside is null)
+                    {
+                        @* The answer replaces this list, so it loads once, and tries again if loading failed. *@
+                        <ul hx-get="@Url.Page("/Sections/Tree/Tree", new { id = item.Id })" hx-trigger="toggle from:closest details" hx-swap="outerHTML"></ul>
+                    }
+                    else
+                    {
+                        <partial name="Navigation/Shared/Partials/_TreeLevel" model="new TreeBranch(item.Inside, Model.CurrentId, item.CanView, Model.Headings)" />
+                    }
+                </details>
+            }
+        </li>
+    }
+    @if (level.Items.Count == 0)
+    {
+        <li class="tree-empty">@Text["Navigation.Empty"]</li>
+    }
+    @if (level.HasMore)
+    {
+        <li>
+            @if (!Model.CanOpen)
+            {
+                @* What is shared from here is also on the home page, all of it. *@
+                <a class="tree-link" asp-page="/Index">@Text["Navigation.More"]</a>
+            }
+            else if (level.SectionId is null)
+            {
+                <a class="tree-link" asp-page="/Spaces/View/View" asp-route-id="@level.SpaceId" asp-route-p="2">@Text["Navigation.More"]</a>
+            }
+            else
+            {
+                <a class="tree-link" asp-page="/Sections/View/View" asp-route-id="@level.SectionId" asp-route-p="2">@Text["Navigation.More"]</a>
+            }
+        </li>
+    }
+</ul>

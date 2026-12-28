@@ -1,0 +1,21 @@
+@using WikiNatin.Web.Infrastructure
+@{
+    var page = ViewContext.RouteData.Values["page"] as string ?? "";
+    string? Current(string folder) => page.StartsWith(folder) ? "true" : null;
+}
+
+@* The sidebar of every page in Settings. Who can manage users sees users and roles, an Admin sees all. *@
+<div class="tree settings-menu">
+    <a class="tree-link" asp-page="/Users/List/List" aria-current="@Current("/Users/")"><wiki-icon name="Users" />@Text["Users.Title"]</a>
+    <a class="tree-link" asp-page="/Roles/List/List" aria-current="@Current("/Roles/")"><wiki-icon name="Shield" />@Text["Roles.Title"]</a>
+    @if (User.IsAdmin())
+    {
+        <a class="tree-link" asp-page="/Files/Limits/Limits" aria-current="@Current("/Files/")"><wiki-icon name="Paperclip" />@Text["Files.Title"]</a>
+        <a class="tree-link" asp-page="/Templates/List/List" aria-current="@Current("/Templates/")"><wiki-icon name="LayoutTemplate" />@Text["Templates.Title"]</a>
+        <a class="tree-link" asp-page="/Search/Variants/Variants" aria-current="@Current("/Search/Variants/")"><wiki-icon name="Search" />@Text["Search.Title"]</a>
+        <a class="tree-link" asp-page="/Search/Record/Record" aria-current="@Current("/Search/Record/")"><wiki-icon name="History" />@Text["Search.Record"]</a>
+        <a class="tree-link" asp-page="/Audit/Entries/Entries" aria-current="@Current("/Audit/")"><wiki-icon name="ScrollText" />@Text["Audit.Title"]</a>
+        <a class="tree-link" asp-page="/RecycleBin/List/List" aria-current="@Current("/RecycleBin/")"><wiki-icon name="ArchiveRestore" />@Text["RecycleBin.Title"]</a>
+    }
+    <a class="tree-link" asp-page="/About/View/View" aria-current="@Current("/About/")"><wiki-icon name="Info" />@Text["About.Title"]</a>
+</div>

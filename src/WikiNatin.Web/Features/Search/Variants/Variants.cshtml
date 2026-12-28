@@ -1,0 +1,28 @@
+@page "/settings/search"
+@model Search.VariantsModel
+@{
+    ViewData["Title"] = Text["Search.Title"].Value;
+}
+
+<div class="page">
+    <h1 class="page-title">@Text["Search.Title"]</h1>
+    <hr>
+    @if (Model.HasConflict)
+    {
+        <wiki-alert kind="Error">
+            @Text["Search.VariantsConflict"]
+            <a asp-page="/Search/Variants/Variants" target="_blank">@Text["Search.VariantsOpenNewest"]</a>
+        </wiki-alert>
+    }
+    <form method="post" class="form">
+        <input type="hidden" asp-for="Version">
+        <wiki-field for="Form.Groups" label="@Text["Search.Variants"]" hint="@Text["Search.VariantsHint"]" multiline="true" rows="16" autocomplete="off" />
+        <ul class="hints">
+            <li>@Text["Search.VariantsExample"]</li>
+            <li>@Text["Search.VariantsNotNeeded"]</li>
+        </ul>
+        <div class="actions">
+            <button wiki-button="Primary">@Text["App.Save"]</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Search.Box" xml:space="preserve">
+    <value>Search pages</value>
+  </data>
+  <data name="Search.BoxIn" xml:space="preserve">
+    <value>Search in {0}</value>
+  </data>
+  <data name="Search.Closest" xml:space="preserve">
+    <value>No page has all these words. These come closest:</value>
+  </data>
+  <data name="Search.ClosestIn" xml:space="preserve">
+    <value>No page in {0} has all these words. These come closest:</value>
+  </data>
+  <data name="Search.Everywhere" xml:space="preserve">
+    <value>Search all spaces</value>
+  </data>
+  <data name="Search.Nothing" xml:space="preserve">
+    <value>No page has these words.</value>
+  </data>
+  <data name="Search.NothingIn" xml:space="preserve">
+    <value>No page in {0} has these words.</value>
+  </data>
+  <data name="Search.OnePage" xml:space="preserve">
+    <value>1 page</value>
+  </data>
+  <data name="Search.OnePageIn" xml:space="preserve">
+    <value>1 page in {0}</value>
+  </data>
+  <data name="Search.OneWord" xml:space="preserve">
+    <value>Write two or more words on each line. Only one: “{0}”.</value>
+  </data>
+  <data name="Search.Pages" xml:space="preserve">
+    <value>{0} pages</value>
+  </data>
+  <data name="Search.PagesIn" xml:space="preserve">
+    <value>{0} pages in {1}</value>
+  </data>
+  <data name="Search.ResultsFor" xml:space="preserve">
+    <value>Results for “{0}”</value>
+  </data>
+  <data name="Search.Title" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Search.TooManyGroups" xml:space="preserve">
+    <value>Use up to {0} lines.</value>
+  </data>
+  <data name="Search.TooManyWords" xml:space="preserve">
+    <value>Use up to {1} words on a line. Too long: “{0}”.</value>
+  </data>
+  <data name="Search.TypeWords" xml:space="preserve">
+    <value>Type one or more words in the search box.</value>
+  </data>
+  <data name="Search.Variants" xml:space="preserve">
+    <value>Words that mean the same</value>
+  </data>
+  <data name="Search.VariantsConflict" xml:space="preserve">
+    <value>Someone else changed this list while you were editing. Your list is below, but it isn't saved yet. Saving now replaces theirs.</value>
+  </data>
+  <data name="Search.VariantsExample" xml:space="preserve">
+    <value>Example: with the line “hindi di d”, a search for any of these words finds pages with the others too.</value>
+  </data>
+  <data name="Search.VariantsHint" xml:space="preserve">
+    <value>One group on each line, with a space between the words.</value>
+  </data>
+  <data name="Search.VariantsNotNeeded" xml:space="preserve">
+    <value>Small typing mistakes, such as “pano” for “paano”, are found without this list.</value>
+  </data>
+  <data name="Search.VariantsOpenNewest" xml:space="preserve">
+    <value>See their list</value>
+  </data>
+  <data name="Search.VariantsSaved" xml:space="preserve">
+    <value>Settings saved</value>
+  </data>
+  <data name="Search.VariantsTooLong" xml:space="preserve">
+    <value>This list is too long.</value>
+  </data>
+  <data name="Search.WordNotValid" xml:space="preserve">
+    <value>“{0}” can’t be used. Use words with only letters and numbers, or a hyphen between letters.</value>
+  </data>
+  <data name="Search.Kept" xml:space="preserve">
+    <value>Searches are kept for a year, without your name, to see which pages are missing.</value>
+  </data>
+  <data name="Search.Record" xml:space="preserve">
+    <value>Search log</value>
+  </data>
+  <data name="Search.RecordAbout" xml:space="preserve">
+    <value>What people searched for in the last year, without their names.</value>
+  </data>
+  <data name="Search.RecordDeleted" xml:space="preserve">
+    <value>The search was deleted.</value>
+  </data>
+  <data name="Search.RecordDeleteNamed" xml:space="preserve">
+    <value>Delete {0}</value>
+  </data>
+  <data name="Search.RecordNothing" xml:space="preserve">
+    <value>Found nothing</value>
+  </data>
+  <data name="Search.RecordNotOpened" xml:space="preserve">
+    <value>Nothing opened</value>
+  </data>
+  <data name="Search.RecordOpened" xml:space="preserve">
+    <value>Page opened</value>
+  </data>
+  <data name="Search.RecordCount" xml:space="preserve">
+    <value>Times</value>
+  </data>
+  <data name="Search.RecordExport" xml:space="preserve">
+    <value>Export to CSV</value>
+  </data>
+  <data name="Search.RecordFilter" xml:space="preserve">
+    <value>Search words</value>
+  </data>
+  <data name="Search.RecordLast" xml:space="preserve">
+    <value>Last searched</value>
+  </data>
+  <data name="Search.RecordPage" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="Search.RecordResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Search.RecordWords" xml:space="preserve">
+    <value>Words</value>
+  </data>
+</root>

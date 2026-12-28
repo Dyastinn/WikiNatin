@@ -1,0 +1,73 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = Text["Home.Title"].Value;
+}
+
+<h1 class="page-title">@Text["App.Name"]</h1>
+<p>@Text["App.Tagline"]</p>
+
+@if (!Model.IsReady)
+{
+    <wiki-alert kind="Error">@Text["Home.DatabaseNotReady"]</wiki-alert>
+    return;
+}
+
+<hr>
+
+@if (Model.IsEmpty)
+{
+    <p class="empty">@Text["Home.Empty"]</p>
+    <div class="actions">
+        <a wiki-button="Primary" asp-page="/Spaces/List/List"><wiki-icon name="Library" />@Text["Home.OpenSpaces"]</a>
+    </div>
+}
+else
+{
+    @if (Model.Favorites.Items.Count > 0)
+    {
+        <section class="home-top">
+            <h2>@Text["Shortcuts.Favorites"]</h2>
+            <partial name="Navigation/Shared/Partials/_ItemList" model="Model.Favorites.Items" />
+            <partial name="Components/_Pager" model='new Pager(Model.Favorites.Page, Model.Favorites.HasMore, null, "f")' />
+        </section>
+    }
+    @if (Model.Pinned.Count > 0)
+    {
+        <section class="home-top">
+            <h2>@Text["Shortcuts.Pinned"]</h2>
+            <partial name="Navigation/Shared/Partials/_ItemList" model="Model.Pinned" />
+        </section>
+    }
+    <div class="home-lists">
+        @if (Model.Drafts.Items.Count > 0)
+        {
+            <section>
+                <h2>@Text["Pages.Drafts"]</h2>
+                <partial name="Pages/Shared/Partials/_DraftList" model="Model.Drafts.Items" />
+                <partial name="Components/_Pager" model='new Pager(Model.Drafts.Page, Model.Drafts.HasMore, null, "d")' />
+            </section>
+        }
+        @if (Model.Recent.Count > 0)
+        {
+            <section class="home-recent">
+                <h2>@Text["Shortcuts.Recent"]</h2>
+                <partial name="Navigation/Shared/Partials/_ItemList" model="Model.Recent" />
+            </section>
+        }
+        @if (Model.Updated.Count > 0)
+        {
+            <section class="home-recent">
+                <h2>@Text["Pages.Updated"]</h2>
+                <partial name="Navigation/Shared/Partials/_ItemList" model="Model.Updated" />
+            </section>
+        }
+    </div>
+}
+
+@if (Model.Shared.Items.Count > 0)
+{
+    <h2>@Text["Sections.Shared"]</h2>
+    <partial name="Navigation/Shared/Partials/_ItemList" model="Model.Shared.Items" />
+    <partial name="Components/_Pager" model='new Pager(Model.Shared.Page, Model.Shared.HasMore, null, "s")' />
+}

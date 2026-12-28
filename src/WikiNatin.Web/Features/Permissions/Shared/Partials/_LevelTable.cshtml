@@ -1,0 +1,38 @@
+@using WikiNatin.Data
+@using WikiNatin.Web.Features.Permissions
+@model LevelTable
+@{
+    var levels = Enum.GetValues<AccessLevel>();
+}
+
+<table class="levels">
+    <thead>
+        <tr>
+            <th scope="col">@Model.Heading</th>
+            @foreach (var level in levels)
+            {
+                <th scope="col">@Text[$"Permissions.{level}"]</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model.Rows)
+        {
+            var field = row.Id is null ? row.Field : $"{row.Field}.Level";
+            <tr>
+                <th scope="row">
+                    @if (row.Id is not null)
+                    {
+                        <input type="hidden" name="@(row.Field).Id" value="@row.Id">
+                        <input type="hidden" name="@(row.Field).Before" value="@row.Level">
+                    }
+                    <span class="level-name"><wiki-icon name="@row.Icon" /><span class="row-text">@row.Name<small>@row.Note</small></span></span>
+                </th>
+                @foreach (var level in levels)
+                {
+                    <td><label class="level"><input type="radio" name="@field" value="@level" checked="@(level == row.Level)" aria-label="@row.Name: @Text[$"Permissions.{level}"]"></label></td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>

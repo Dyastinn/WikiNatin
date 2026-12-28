@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="RecycleBin.DeletedAt" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="RecycleBin.Days" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="RecycleBin.DeleteForGood" xml:space="preserve">
+    <value>Delete for good</value>
+  </data>
+  <data name="RecycleBin.ExpiresAt" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="RecycleBin.Expires" xml:space="preserve">
+    <value>Keeping deleted items for {0} days deletes {1} of them for good now. This can’t be undone.</value>
+  </data>
+  <data name="RecycleBin.Inside" xml:space="preserve">
+    <value>with {0} inside</value>
+  </data>
+  <data name="RecycleBin.Keep" xml:space="preserve">
+    <value>Keep deleted items for</value>
+  </data>
+  <data name="RecycleBin.KeepDays" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="RecycleBin.KeepHint" xml:space="preserve">
+    <value>After that, they are deleted for good.</value>
+  </data>
+  <data name="RecycleBin.KeepSaved" xml:space="preserve">
+    <value>Recycle bin time saved</value>
+  </data>
+  <data name="RecycleBin.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="RecycleBin.OneExpires" xml:space="preserve">
+    <value>Keeping deleted items for {0} days deletes 1 of them for good now. This can’t be undone.</value>
+  </data>
+  <data name="RecycleBin.OneInside" xml:space="preserve">
+    <value>with 1 inside</value>
+  </data>
+  <data name="RecycleBin.Place" xml:space="preserve">
+    <value>Was in</value>
+  </data>
+  <data name="RecycleBin.PlaceIsDeleted" xml:space="preserve">
+    <value>What it was in was deleted too. Restore that first.</value>
+  </data>
+  <data name="RecycleBin.Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="RecycleBin.RestoreFirst" xml:space="preserve">
+    <value>Restore “{0}” first</value>
+  </data>
+  <data name="RecycleBin.RestoreName" xml:space="preserve">
+    <value>Restore {0}</value>
+  </data>
+  <data name="RecycleBin.Restored" xml:space="preserve">
+    <value>Restored, with the same access as before.</value>
+  </data>
+  <data name="RecycleBin.Search" xml:space="preserve">
+    <value>Search items</value>
+  </data>
+  <data name="RecycleBin.Title" xml:space="preserve">
+    <value>Recycle bin</value>
+  </data>
+</root>

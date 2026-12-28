@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Sections.AlreadyHere" xml:space="preserve">
+    <value>Already here</value>
+  </data>
+  <data name="Sections.Arrange" xml:space="preserve">
+    <value>Arrange</value>
+  </data>
+  <data name="Sections.CanDoLess" xml:space="preserve">
+    <value>Can do less</value>
+  </data>
+  <data name="Sections.CanDoMore" xml:space="preserve">
+    <value>Can do more</value>
+  </data>
+  <data name="Sections.CantCopyHere" xml:space="preserve">
+    <value>You need Edit here to copy something in.</value>
+  </data>
+  <data name="Sections.CantMoveHere" xml:space="preserve">
+    <value>You need Manage here to move something in.</value>
+  </data>
+  <data name="Sections.Contents" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="Sections.Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Sections.Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Sections.CopyHere" xml:space="preserve">
+    <value>Copy here</value>
+  </data>
+  <data name="Sections.CopyInside" xml:space="preserve">
+    <value>Limited sections and pages inside are not copied.</value>
+  </data>
+  <data name="Sections.CopyItem" xml:space="preserve">
+    <value>Copy “{0}”</value>
+  </data>
+  <data name="Sections.CopyLimited" xml:space="preserve">
+    <value>This is limited, but its copy won’t be. Everyone who can open the place you choose can open the copy.</value>
+  </data>
+  <data name="Sections.CopyTo" xml:space="preserve">
+    <value>Copy to…</value>
+  </data>
+  <data name="Sections.Create" xml:space="preserve">
+    <value>Create section</value>
+  </data>
+  <data name="Sections.Created" xml:space="preserve">
+    <value>Section created</value>
+  </data>
+  <data name="Sections.Delete" xml:space="preserve">
+    <value>Delete section</value>
+  </data>
+  <data name="Sections.DeleteCount" xml:space="preserve">
+    <value>Pages: {0} · Sections: {1}</value>
+  </data>
+  <data name="Sections.DeleteEmpty" xml:space="preserve">
+    <value>Nothing is inside.</value>
+  </data>
+  <data name="Sections.DeleteHidden" xml:space="preserve">
+    <value>{0} of them are limited, and you can’t see them.</value>
+  </data>
+  <data name="Sections.DeleteInside" xml:space="preserve">
+    <value>Everything inside is deleted too.</value>
+  </data>
+  <data name="Sections.DeleteMore" xml:space="preserve">
+    <value>And {0} more.</value>
+  </data>
+  <data name="Sections.DeleteQuestion" xml:space="preserve">
+    <value>Delete “{0}”?</value>
+  </data>
+  <data name="Sections.Deleted" xml:space="preserve">
+    <value>Section deleted</value>
+  </data>
+  <data name="Sections.Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Sections.Drag" xml:space="preserve">
+    <value>Drag to change the order</value>
+  </data>
+  <data name="Sections.DragItem" xml:space="preserve">
+    <value>Move {0} with the arrow keys</value>
+  </data>
+  <data name="Sections.Empty" xml:space="preserve">
+    <value>Nothing here yet. Add a page or a section.</value>
+  </data>
+  <data name="Sections.EmptyForYou" xml:space="preserve">
+    <value>Nothing here yet.</value>
+  </data>
+  <data name="Sections.Gains" xml:space="preserve">
+    <value>Gains access</value>
+  </data>
+  <data name="Sections.Items" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="Sections.Loses" xml:space="preserve">
+    <value>Loses access</value>
+  </data>
+  <data name="Sections.More" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Sections.MoreFor" xml:space="preserve">
+    <value>More for {0}</value>
+  </data>
+  <data name="Sections.Move" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="Sections.MoveChanges" xml:space="preserve">
+    <value>Moving it here changes who can open it, and what is in it:</value>
+  </data>
+  <data name="Sections.MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Sections.MoveHere" xml:space="preserve">
+    <value>Move here</value>
+  </data>
+  <data name="Sections.MoveHidden" xml:space="preserve">
+    <value>Limited items inside that you can’t see: {0}. They move too, and who can open them stays the same.</value>
+  </data>
+  <data name="Sections.MoveItem" xml:space="preserve">
+    <value>Move “{0}”</value>
+  </data>
+  <data name="Sections.MoveTo" xml:space="preserve">
+    <value>Move to…</value>
+  </data>
+  <data name="Sections.MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Sections.Moved" xml:space="preserve">
+    <value>Moved</value>
+  </data>
+  <data name="Sections.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Sections.NameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Sections.NameTooLong" xml:space="preserve">
+    <value>The name can have up to {1} characters.</value>
+  </data>
+  <data name="Sections.New" xml:space="preserve">
+    <value>New section</value>
+  </data>
+  <data name="Sections.NoPlaces" xml:space="preserve">
+    <value>No sections inside</value>
+  </data>
+  <data name="Sections.OneItem" xml:space="preserve">
+    <value>1 item</value>
+  </data>
+  <data name="Sections.PageBelow" xml:space="preserve">
+    <value>New page below</value>
+  </data>
+  <data name="Sections.PlaceGone" xml:space="preserve">
+    <value>That section was moved or deleted. Choose another one.</value>
+  </data>
+  <data name="Sections.Rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Sections.RenameTitle" xml:space="preserve">
+    <value>Rename section</value>
+  </data>
+  <data name="Sections.Renamed" xml:space="preserve">
+    <value>Section renamed</value>
+  </data>
+  <data name="Sections.Reordered" xml:space="preserve">
+    <value>Order saved</value>
+  </data>
+  <data name="Sections.SectionBelow" xml:space="preserve">
+    <value>New section below</value>
+  </data>
+  <data name="Sections.Shared" xml:space="preserve">
+    <value>Shared with you</value>
+  </data>
+</root>
