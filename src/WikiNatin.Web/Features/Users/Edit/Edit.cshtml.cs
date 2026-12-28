@@ -11,6 +11,7 @@ public class EditModel(
     GetUserHandler getUser,
     ListRoleChoicesHandler listRoleChoices,
     EditUserHandler editUser,
+    WindowsLoginSettings windowsLogin,
     IStringLocalizer text) : PageModel
 {
     [BindProperty]
@@ -24,6 +25,8 @@ public class EditModel(
     public bool RemovePicture { get; set; }
 
     public IReadOnlyList<RoleChoice> Roles { get; private set; } = [];
+
+    public bool HasWindowsLogin => windowsLogin.IsOn;
 
     public bool IsLastAdmin { get; private set; }
 
@@ -43,7 +46,7 @@ public class EditModel(
             return Forbid();
         }
 
-        Form = new UserForm { Name = Details.Name, Email = Details.Email };
+        Form = new UserForm { Name = Details.Name, Email = Details.Email, WindowsAccount = Details.WindowsAccount };
         RoleIds = [.. Details.RoleIds];
         return Page();
     }
@@ -65,7 +68,8 @@ public class EditModel(
             return Page();
         }
 
-        var command = new EditUserCommand(id, Form.Name!, Form.Email!, RoleIds, User.GetUserId(), RemovePicture);
+        var command = new EditUserCommand(
+            id, Form.Name!, Form.Email!, RoleIds, User.GetUserId(), RemovePicture, HasWindowsLogin ? Form.WindowsAccount ?? "" : null);
         switch (await editUser.HandleAsync(command, cancellationToken))
         {
             case EditUserResult.NotFound:
@@ -80,6 +84,14 @@ public class EditModel(
 
             case EditUserResult.EmailTaken:
                 ModelState.AddModelError("Form.Email", text["Users.EmailTaken"]);
+                return Page();
+
+            case EditUserResult.WindowsAccountUnknown:
+                ModelState.AddModelError("Form.WindowsAccount", text["Users.WindowsAccountUnknown"]);
+                return Page();
+
+            case EditUserResult.WindowsAccountTaken:
+                ModelState.AddModelError("Form.WindowsAccount", text["Users.WindowsAccountTaken"]);
                 return Page();
 
             default:

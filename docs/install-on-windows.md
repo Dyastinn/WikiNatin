@@ -40,7 +40,7 @@ Download and install **PostgreSQL 18** from [postgresql.org](https://www.postgre
 First turn on the parts of IIS that it needs. What is already there stays as it is:
 
 ```powershell
-Install-WindowsFeature Web-Server, Web-AppInit, Web-Mgmt-Console
+Install-WindowsFeature Web-Server, Web-AppInit, Web-Windows-Auth, Web-Mgmt-Console
 ```
 
 **After that**, install the **ASP.NET Core 10 Hosting Bundle**. It restarts IIS, so your other sites are away for a moment. When it was already there before IIS, install it again.
@@ -67,6 +67,13 @@ cd 'C:\Program Files\WikiNatin\windows'
 ```powershell
 .\wikinatin install iis
 ```
+
+It asks how people sign in:
+
+- **With an email and a password of the wiki.** This always works.
+- **With their Windows account,** from the Active Directory of your company. They type no password on a computer of the company. The server has to be in the domain. See [windows-login.md](windows-login.md) for what else it needs.
+
+Not sure? Choose the password. `.\wikinatin sign-in windows` and `.\wikinatin sign-in password` change it later.
 
 This makes a site and an application pool, both named WikiNatin. The pool never sleeps and never runs two copies, because the wiki also works when nobody has it open. Leave those settings as they are.
 
@@ -177,7 +184,7 @@ They have other names than in `.env` of the Docker install. Some messages of the
 | `Mail:From`, `Mail:Security` | `MAIL_FROM`, `SMTP_SECURITY` |
 | `CompanyLogin:Name`, `CompanyLogin:Authority`, `CompanyLogin:ClientId`, `CompanyLogin:ClientSecret` | `OIDC_NAME`, `OIDC_AUTHORITY`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` |
 
-What to fill in for [email](install.md#7-email) is the same, but without `'` around a password. To test it, run `.\wikinatin test-email you@example.com` there. Signing in with a company account is in [company-login.md](company-login.md).
+What to fill in for [email](install.md#7-email) is the same, but without `'` around a password. To test it, run `.\wikinatin test-email you@example.com` there. Signing in with a company account is in [company-login.md](company-login.md), and with a Windows account in [windows-login.md](windows-login.md).
 
 ## 7. Backups
 

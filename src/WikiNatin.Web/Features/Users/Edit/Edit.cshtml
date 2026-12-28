@@ -26,6 +26,10 @@
     <form method="post" class="form">
         <wiki-field for="Form.Name" label="@Text["Users.Name"]" autocomplete="off" />
         <wiki-field for="Form.Email" label="@Text["Users.Email"]" autocomplete="off" />
+        @if (Model.HasWindowsLogin)
+        {
+            <wiki-field for="Form.WindowsAccount" label="@Text["Users.WindowsAccount"]" hint="@Text["Users.WindowsAccountHint"]" autocomplete="off" />
+        }
         @if (Model.Details.PictureId is { } pictureId)
         {
             <partial name="Files/Shared/Partials/_PictureNow" model="new PictureNow(pictureId, nameof(Model.RemovePicture), IsPerson: true)" />

@@ -8,7 +8,11 @@ namespace WikiNatin.Web.Features.Accounts;
 
 [AllowAnonymous]
 public class SignInModel(
-    SignInHandler signIn, AddressLimit limit, DatabaseStatus database, IOptions<CompanyLoginSettings> companyLogin) : PageModel
+    SignInHandler signIn,
+    AddressLimit limit,
+    DatabaseStatus database,
+    IOptions<CompanyLoginSettings> companyLogin,
+    WindowsLoginSettings windowsLogin) : PageModel
 {
     [BindProperty]
     public SignInForm Form { get; set; } = new();
@@ -18,6 +22,8 @@ public class SignInModel(
     public string? ReturnUrl { get; set; }
 
     public CompanyLoginSettings CompanyLogin => companyLogin.Value;
+
+    public bool HasWindowsLogin => windowsLogin.IsOn;
 
     public bool IsRefused { get; private set; }
 
@@ -33,7 +39,9 @@ public class SignInModel(
         }
 
         IsDatabaseReady = await database.IsReadyAsync(cancellationToken);
-        return Page();
+        return IsDatabaseReady && HasWindowsLogin && WindowsLogin.IsRemembered(Request)
+            ? RedirectToPage("/Accounts/Windows/Windows", new { ReturnUrl })
+            : Page();
     }
 
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)

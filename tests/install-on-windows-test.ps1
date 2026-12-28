@@ -95,7 +95,16 @@ Step 'Install by the guide'
 # As if another user made the folder first, to keep rights to it.
 New-Item $data -ItemType Directory | Out-Null
 & icacls.exe $data /grant '*S-1-5-32-545:(OI)(CI)F' | Out-Null
-foreach ($block in Get-Commands 3) { Invoke-Commands $block }
+# It asks how people sign in. Nobody can type here, so this gives the answer with the command, and tries the question below.
+foreach ($block in Get-Commands 3) { Invoke-Commands ($block -replace '^(\.\\wikinatin install iis)$', '$1 password') }
+& {
+    Assert ((Get-Content '.\wikinatin.ps1' -Raw) -match '(?ms)^function Read-SignIn \{.*?^\}') 'the question is gone'
+    Invoke-Expression $Matches[0]
+    $typed = New-Object Collections.Queue
+    function Read-Host { $typed.Dequeue() }
+    foreach ($answer in 'x', '1', '', '2') { $typed.Enqueue($answer) }
+    Assert ((Read-SignIn) -eq 'password' -and (Read-SignIn) -eq 'windows') 'the question gives another answer'
+}
 Assert-OtherSite
 $env:PGPASSWORD = '' # From here on, it needs only its own settings.
 Wait-Wiki $wiki 'it does not start'
@@ -190,6 +199,51 @@ Step 'Upgrade by the guide'
 Invoke-Commands (Get-Commands 8)
 Wait-Wiki $wiki 'it does not start after the upgrade'
 Assert ((Open-Page $wiki) -match 'Ana') 'the upgrade signed the user out'
+
+Step 'Sign in with Windows'
+if ($iis) {
+    Assert ((& curl.exe -s -o NUL -w '%{http_code}' "$wiki/signin/windows") -eq '404') 'it is on without choosing it'
+    Invoke-Commands '.\wikinatin sign-in windows'
+    Wait-Wiki $wiki 'it does not start with Windows accounts'
+    Assert ((Open-Page "$wiki/health") -eq 'Healthy') 'the wiki now asks everyone for a Windows account'
+    # Two real accounts of this computer. In a company they come from the Active Directory.
+    foreach ($name in 'wikiben', 'wikieve') {
+        New-LocalUser $name -Password (ConvertTo-SecureString 'Correct-horse-9-battery' -AsPlainText -Force) | Out-Null
+    }
+    $asked = (& curl.exe -s -i "$wiki/signin/windows") -join "`n"
+    Assert ($asked -match '^HTTP/1.1 401' -and $asked -match '(?m)^WWW-Authenticate: Negotiate' -and $asked -match 'use a password') 'it does not ask who someone is'
+
+    # The wiki finds the real account by its name.
+    foreach ($try in @{ Account = 'nobody-at-all'; Works = $false }, @{ Account = 'WIKIBEN'; Works = $true }) {
+        $token = Get-Token "$wiki/users/new"
+        $page = (& curl.exe -sS -b $cookies -c $cookies "$wiki/users/new" --form-string "__RequestVerificationToken=$token" `
+            --form-string 'Form.Name=Ben' --form-string 'Form.Email=ben@example.com' --form-string "Form.WindowsAccount=$($try.Account)") -join "`n"
+        Assert (($page -match 'Temporary password') -eq $try.Works) "adding a user with the Windows account $($try.Account)"
+    }
+    Assert ((Invoke-Sql "SELECT provider_display_name || ' ' || (provider_key LIKE 'S-1-5-21-%') FROM user_logins") -eq "$env:COMPUTERNAME\wikiben true") 'the account is not kept by its id'
+
+    function Open-WithWindows([string] $name, [string] $address) {
+        $jar = Join-Path $env:TEMP "wikinatin-$name.txt"
+        (& curl.exe -sS -L --negotiate -u "${name}:Correct-horse-9-battery" -b $jar -c $jar "$wiki$address") -join "`n"
+        Assert-Worked "opening $address as $name"
+    }
+    Assert ((Open-WithWindows 'wikiben' '/account') -match 'type="password"') 'a Windows account counts as signed in without the wiki'
+    Assert ((Open-WithWindows 'wikiben' '/signin/windows?returnUrl=/account') -match 'ben@example\.com') 'signing in with Windows'
+    Assert ((Open-WithWindows 'wikieve' '/signin/windows') -match 'wikieve can') 'someone no Admin added is not refused'
+    Assert ((Open-WithWindows 'wikieve' '/account') -match 'type="password"') 'someone no Admin added comes in'
+
+    Invoke-Commands '.\wikinatin sign-in password'
+    Wait-Wiki $wiki 'it does not start with passwords again'
+    Assert ((& curl.exe -s -o NUL -w '%{http_code}' "$wiki/signin/windows") -eq '404') 'signing in with Windows is still on'
+    Invoke-Commands '.\wikinatin sign-in windows'
+    Wait-Wiki $wiki 'it does not start with Windows accounts again'
+    Assert (@((Get-Content "$data\wikinatin.ini") -match 'WindowsLogin=').Count -eq 1) 'the setting is there more than once'
+    Assert-OtherSite
+}
+else {
+    .\wikinatin sign-in windows
+    Assert ($LASTEXITCODE -ne 0) 'a service can sign in with Windows'
+}
 
 Step 'Reset a password'
 $answer = & 'C:\Program Files\WikiNatin\windows\wikinatin.cmd' reset-password ana@example.com

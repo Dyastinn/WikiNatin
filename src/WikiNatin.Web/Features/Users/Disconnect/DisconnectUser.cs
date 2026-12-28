@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WikiNatin.Data;
 using WikiNatin.Web.Features.Audit;
+using WikiNatin.Web.Infrastructure;
 
 namespace WikiNatin.Web.Features.Users;
 
@@ -38,7 +39,10 @@ public class DisconnectUserHandler(
             return DisconnectUserResult.Refused;
         }
 
-        if (await db.UserLogins.Where(login => login.UserId == user.Id).ExecuteDeleteAsync(cancellationToken) == 0)
+        // A Windows account is changed in the form of the user.
+        if (await db.UserLogins
+            .Where(login => login.UserId == user.Id && login.LoginProvider != WindowsLogin.Provider)
+            .ExecuteDeleteAsync(cancellationToken) == 0)
         {
             return DisconnectUserResult.NotFound;
         }

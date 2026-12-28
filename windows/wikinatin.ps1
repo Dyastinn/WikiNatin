@@ -13,7 +13,8 @@ $task = 'WikiNatin backup'
 $usage = @'
 Use, as administrator:
   .\wikinatin install        as a Windows service
-  .\wikinatin install iis    as a site in IIS
+  .\wikinatin install iis    as a site in IIS. It asks how people sign in; to skip that, add password or windows
+  .\wikinatin sign-in password|windows    change that later (in IIS)
   .\wikinatin start|stop|restart
   .\wikinatin backup
   .\wikinatin daily-backup on|off
@@ -155,12 +156,58 @@ function Install-Site {
         'Date,Time,ClientIP,ServerIP,ServerPort,Method,UriStem,HttpStatus,HttpSubStatus,Win32Status,TimeTaken,UserAgent'
 }
 
-function Install-Wiki([string] $kind) {
-    if ($kind -and $kind -ne 'iis') { throw $usage }
+# For the site of the wiki only. Someone without a Windows account can still open the sign-in page.
+function Set-WindowsAuthentication([bool] $isOn) {
+    $filter = 'system.webServer/security/authentication'
+    $where = @{ PSPath = 'MACHINE/WEBROOT/APPHOST'; Location = $site; Name = 'enabled' }
+    Set-WebConfigurationProperty @where -Filter "$filter/windowsAuthentication" -Value $isOn
+    Set-WebConfigurationProperty @where -Filter "$filter/anonymousAuthentication" -Value $true
+}
+
+function Assert-WindowsAuthentication {
+    if (-not (Test-Path "$env:SystemRoot\System32\inetsrv\authsspi.dll")) {
+        throw 'IIS can not ask for Windows accounts yet. Run this first: Install-WindowsFeature Web-Windows-Auth'
+    }
+}
+
+function Read-SignIn {
+    Write-Host 'How do people sign in?'
+    Write-Host '  1  With an email and a password of the wiki'
+    Write-Host '  2  With their Windows account (Active Directory). This server has to be in the domain of the company'
+    foreach ($try in 1..5) {
+        switch (Read-Host 'Type 1 or 2') { '1' { return 'password' } '2' { return 'windows' } }
+    }
+    throw 'Nothing was installed.'
+}
+
+# Later, for a wiki that is already there.
+function Set-SignIn([string] $value) {
+    if ($value -notin 'password', 'windows') { throw 'Use: .\wikinatin sign-in password|windows' }
+    if (-not (Test-Iis)) { throw 'Signing in with Windows only works when the wiki is installed in IIS.' }
+    $isOn = $value -eq 'windows'
+    if ($isOn) { Assert-WindowsAuthentication }
+    if ($isOn -and (Get-Setting 'CompanyLogin:Authority')) { throw "Remove the lines with CompanyLogin from $settings first." }
+
+    # The line of the setting, also when it is off (;) or missing.
+    $lines = @(Get-Content $settings -Encoding UTF8 | Where-Object { $_ -notmatch '^\s*;?\s*WindowsLogin\s*=' })
+    [IO.File]::WriteAllLines($settings, [string[]] ($lines + "WindowsLogin=$("$isOn".ToLower())"))
+    Set-WindowsAuthentication $isOn
+    Stop-Wiki
+    Start-Wiki
+    if ($isOn) { Write-Host 'People can sign in with Windows, once an Admin fills in their Windows account in Settings, Users.' }
+    else { Write-Host 'People sign in with a password. Who has none gets one from an Admin in Settings, Users: Reset password.' }
+}
+
+function Install-Wiki([string] $kind, [string] $signIn) {
+    if (($kind -and $kind -ne 'iis') -or ($signIn -and $signIn -notin 'password', 'windows')) { throw $usage }
     $usesIis = $kind -eq 'iis'
     if ((Get-Service $service -ErrorAction SilentlyContinue) -or (Test-Iis)) { throw 'WikiNatin is already installed. To upgrade, see docs/install-on-windows.md.' }
     if (-not ((& dotnet --list-runtimes) -match '^Microsoft\.AspNetCore\.App 10\.')) { throw 'The ASP.NET Core 10 Runtime is not installed. Install it first.' }
-    if ($usesIis) { Assert-Iis }
+    if ($usesIis) {
+        Assert-Iis
+        if (-not $signIn) { $signIn = Read-SignIn }
+        if ($signIn -eq 'windows') { Assert-WindowsAuthentication }
+    }
     $psql = Get-Postgres 'psql'
 
     $env:PGHOST = 'localhost'
@@ -188,6 +235,7 @@ function Install-Wiki([string] $kind) {
         $text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'wikinatin.ini'))
         $text = $text.Replace(';Password=', ";Password=$password").Replace('C:\ProgramData\WikiNatin', $data)
         if ($usesIis) { $text = $text.Replace('; BehindProxy=false', 'BehindProxy=false') }
+        if ($signIn -eq 'windows') { $text = $text.Replace('; WindowsLogin=true', 'WindowsLogin=true') }
         [IO.File]::WriteAllText($settings, $text)
 
         # Through the input, so the password is not in a command others can see.
@@ -196,7 +244,10 @@ function Install-Wiki([string] $kind) {
         "DROP ROLE IF EXISTS wikinatin; CREATE ROLE wikinatin LOGIN CREATEDB PASSWORD '$password';" | & $psql -X -q -w -v ON_ERROR_STOP=1 -d postgres
         if ($LASTEXITCODE -ne 0) { throw 'Postgres did not make the user. The line above says why.' }
         New-Database 'wikinatin'
-        if ($usesIis) { Install-Site }
+        if ($usesIis) {
+            Install-Site
+            Set-WindowsAuthentication ($signIn -eq 'windows')
+        }
     }
     catch {
         if ($usesIis) { if (Test-Path "IIS:\AppPools\$site") { Remove-WebAppPool $site } } else { & sc.exe delete $service | Out-Null }
@@ -317,7 +368,8 @@ try {
     if (-not $user.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw "Open PowerShell with ""Run as administrator"".`n$usage" }
 
     switch ($args[0]) {
-        'install' { Install-Wiki $args[1] }
+        'install' { Install-Wiki $args[1] $args[2] }
+        'sign-in' { Set-SignIn $args[1] }
         'start' { Start-Wiki }
         'stop' { Stop-Wiki }
         'restart' { Stop-Wiki; Start-Wiki }

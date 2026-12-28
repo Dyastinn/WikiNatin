@@ -257,7 +257,7 @@ ASP.NET Core Identity brings these tables. The last ones are empty.
 | `roles` | Name and description, the level in all spaces, and whether the role can create spaces and manage users. **Admin** is made at setup |
 | `user_roles` | Which user has which role |
 | `data_protection_keys` | The keys that protect the sign-in cookie and the forms, so an update of the app signs nobody out. A backup of the database contains them |
-| `user_logins` | The company account of a user (D23): the address of the service, and the id of the account there |
+| `user_logins` | The account at work of a user: the address of the company login (D23) or "Windows" (D24), and the id of the account there |
 | `user_claims`, `user_tokens`, `role_claims` | Nothing |
 
 EF Core also keeps its own table, `__EFMigrationsHistory`, listing the migrations already applied.

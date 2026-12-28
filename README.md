@@ -37,7 +37,7 @@ Follow [docs/install.md](docs/install.md). It covers HTTPS, which is built in, b
 
 Docker not allowed? It also installs without it, on [Ubuntu Server](docs/install-without-docker.md) and [Windows Server](docs/install-on-windows.md), there also in IIS.
 
-People can sign in with their [company account](docs/company-login.md), such as Microsoft or Google.
+People can sign in with their [company account](docs/company-login.md), such as Microsoft or Google, or in IIS with their [Windows account](docs/windows-login.md).
 
 ## Develop
 

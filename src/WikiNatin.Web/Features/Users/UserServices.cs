@@ -7,6 +7,7 @@ public static class UserServices
         .AddScoped<GetUserHandler>()
         .AddScoped<CreateUserHandler>()
         .AddScoped<EditUserHandler>()
+        .AddScoped<SetWindowsAccountHandler>()
         .AddScoped<DisableUserHandler>()
         .AddScoped<ResetPasswordHandler>()
         .AddScoped<DisconnectUserHandler>();

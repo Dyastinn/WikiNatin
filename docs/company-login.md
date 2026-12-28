@@ -2,13 +2,15 @@
 
 Optional. People sign in to the wiki with the account they already have at work, such as Microsoft 365 or Google Workspace. When someone leaves and their company account is closed, they can't sign in to the wiki any more either.
 
+Only Active Directory on your own servers, without Microsoft 365? See [windows-login.md](windows-login.md).
+
 It works with every service that knows OpenID Connect (OIDC). We tested it with Keycloak, not yet with a Microsoft or Google account, so [try it](#4-try-it) before you tell your team.
 
 ## 1. What you need
 
 - The wiki on its own address with HTTPS: `PUBLIC_ADDRESS`, or `PublicAddress` without Docker.
 - Someone who may add an app at the company login, often the IT department.
-- A server that can reach that service over the internet or your network. The certificate of your own service has to be one that the server trusts.
+- A server that can reach that service over the internet or your network. For Microsoft, that is `login.microsoftonline.com` and `graph.microsoft.com`. The certificate of your own service has to be one that the server trusts.
 
 ## 2. Add the wiki at the company login
 

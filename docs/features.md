@@ -75,11 +75,13 @@ The rules behind the screens, for whoever changes one. What a rule is for is oft
 - An email only counts when the service vouches for it. Private Google accounts and Microsoft guests don't count, because there someone else decides which email they have.
 - Signing in with a company account deletes the password, or it would still work after someone leaves. Admin keeps theirs, but not a temporary one. Someone without a password gets no link for a forgotten one while the company login is on.
 - That sign-in lasts 12 hours, also for someone who is busy all day, because the company doesn't tell the wiki when someone leaves.
+- With Windows accounts ([windows-login.md](windows-login.md), D24), the same rules hold, but an Admin fills in the account of each user instead of matching an email. What IIS says about someone only counts on `/signin/windows`. Everywhere else only our own cookie signs in, or everyone with an account at the company would come in.
+- After signing in with Windows once, the sign-in page goes there by itself. Signing out stops that, and so does an account that is refused, or nobody could reach the form with the password.
 - Light or dark is in a cookie and not in the account, because it is about a screen.
 
 ## Users and Roles
 
-- There is no public sign-up. A new user gets a temporary password, and has to choose their own first, unless they sign in with a company account.
+- There is no public sign-up. A new user gets a temporary password, and has to choose their own first, unless they sign in with a company account or Windows.
 - "Disconnect company account" is for someone who got a new one. It signs them out, and the email decides again.
 - The user and their roles are read again on every request, so a change counts right away.
 - A user is never deleted, only disabled, because pages say who wrote them. The last Admin can't be disabled.

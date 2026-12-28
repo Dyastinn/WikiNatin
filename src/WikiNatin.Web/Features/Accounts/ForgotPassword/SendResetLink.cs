@@ -14,6 +14,7 @@ public class SendResetLinkHandler(
     ResetLinkLimit limit,
     MailSender mail,
     IOptions<CompanyLoginSettings> companyLogin,
+    WindowsLoginSettings windowsLogin,
     IStringLocalizer text,
     ILogger<SendResetLinkHandler> logger)
 {
@@ -27,10 +28,10 @@ public class SendResetLinkHandler(
             return;
         }
 
-        // They sign in with the company account. A password would still work after they leave the company.
-        if (user.PasswordHash is null && companyLogin.Value.IsOn)
+        // They sign in with their account at work. A password would still work after they leave the company.
+        if (user.PasswordHash is null && (companyLogin.Value.IsOn || windowsLogin.IsOn))
         {
-            logger.LogInformation("No link for a new password was sent: user {UserId} has only a company account.", user.Id);
+            logger.LogInformation("No link for a new password was sent: user {UserId} has only an account at work.", user.Id);
             return;
         }
 

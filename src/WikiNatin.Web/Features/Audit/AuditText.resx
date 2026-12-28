@@ -201,6 +201,9 @@
   <data name="Audit.Who" xml:space="preserve">
     <value>Who</value>
   </data>
+  <data name="Audit.WindowsAccount" xml:space="preserve">
+    <value>Windows account</value>
+  </data>
   <data name="Audit.WordListChanged" xml:space="preserve">
     <value>Search words changed</value>
   </data>

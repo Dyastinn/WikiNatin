@@ -103,6 +103,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | --- | --- |
 | Sign in | `/signin`, with `?returnUrl=` for the page to go back to |
 | Sign in with a company account. The company sends people back to the second one | `/signin/company`, `/signin-oidc` |
+| Sign in with a Windows account, in IIS | `/signin/windows` |
 | Sign out | `/signout` (only receives forms) |
 | Forgot password: asks for the email. The link in it leads to a form for a new password | `/forgot-password`, `/reset-password?user=&code=` |
 | Every page needs signing in, except these and setup | |

@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using WikiNatin.Data;
@@ -12,14 +11,11 @@ public record SignInWithCompanyCommand(CompanyAccount Account);
 public class SignInWithCompanyHandler(
     WikiDbContext db,
     UserManager<User> users,
-    SignInManager<User> signInManager,
+    StartWorkSessionHandler startSession,
     IOptions<CompanyLoginSettings> settings,
     RecordAuditHandler recordAudit,
     ILogger<SignInWithCompanyHandler> logger)
 {
-    // After this, the company is asked again. It says no to someone who left.
-    private static readonly TimeSpan Time = TimeSpan.FromHours(12);
-
     // False when this account can't open the wiki: an Admin has to add the person first, with the same email.
     public async Task<bool> HandleAsync(SignInWithCompanyCommand command, CancellationToken cancellationToken)
     {
@@ -32,15 +28,8 @@ public class SignInWithCompanyHandler(
             return false;
         }
 
-        await RemovePasswordAsync(user, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-
-        await signInManager.SignInAsync(user, new AuthenticationProperties
-        {
-            IsPersistent = false,
-            ExpiresUtc = DateTimeOffset.UtcNow + Time,
-            AllowRefresh = false,
-        });
+        await startSession.HandleAsync(new StartWorkSessionCommand(user), cancellationToken);
         logger.LogInformation("User {UserId} signed in with the company account.", user.Id);
         return true;
     }
@@ -68,23 +57,5 @@ public class SignInWithCompanyHandler(
             new RecordAuditCommand(user.Id, AuditAction.CompanyLoginConnected, user.Name), cancellationToken);
         logger.LogInformation("User {UserId} was connected to a company account.", user.Id);
         return user;
-    }
-
-    // Otherwise someone who left could still come in with it. Admin keeps theirs, for when the company login doesn't work,
-    // but never a temporary one.
-    private async Task RemovePasswordAsync(User user, CancellationToken cancellationToken)
-    {
-        if (user.PasswordHash is null
-            || (!user.MustChangePassword && await db.IsAdminAsync(user.Id, cancellationToken)))
-        {
-            return;
-        }
-
-        user.MustChangePassword = false;
-        var result = await users.RemovePasswordAsync(user);
-        if (!result.Succeeded)
-        {
-            throw new InvalidOperationException(string.Join(", ", result.Errors.Select(error => error.Code)));
-        }
     }
 }

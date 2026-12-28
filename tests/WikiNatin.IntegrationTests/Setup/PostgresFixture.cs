@@ -30,13 +30,14 @@ public class PostgresFixture
     // how the app starts.
     public async Task<TestApp> StartAppAsync(
         bool isSetUp = true, string environment = "Development", string? publicAddress = null, string? scanner = null,
-        int? mailPort = null, bool isNew = false, bool isBehindProxy = true, FakeCompany? company = null)
+        int? mailPort = null, bool isNew = false, bool isBehindProxy = true, FakeCompany? company = null,
+        bool hasWindowsLogin = false)
     {
         await Template.Value;
 
         // Setup is remembered by the app, so a test about that needs a new one.
         var isUsual = !isNew && isSetUp && environment == "Development" && publicAddress is null && scanner is null
-            && mailPort is null && isBehindProxy && company is null;
+            && mailPort is null && isBehindProxy && company is null && !hasWindowsLogin;
         if (isUsual && Idle.TryTake(out var app))
         {
             app.StartUsing();
@@ -46,7 +47,7 @@ public class PostgresFixture
         {
             app = new TestApp(
                 await CreateDatabaseAsync($"test_{Guid.NewGuid():N}", TemplateName), environment, publicAddress, scanner, mailPort,
-                isUsual ? Idle : null, isBehindProxy, company);
+                isUsual ? Idle : null, isBehindProxy, company, hasWindowsLogin);
             await WaitUntilReadyAsync(app);
         }
 

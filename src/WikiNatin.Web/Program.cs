@@ -61,6 +61,7 @@ builder.Services.AddSingleton<IStringLocalizer, FeatureText>();
 builder.Services.AddWikiData();
 builder.Services.AddWikiIdentity();
 builder.Services.AddCompanyLogin(builder.Configuration);
+builder.Services.AddWindowsLogin(builder.Configuration);
 builder.Services.AddSingleton<IValidateOptions<MailSettings>, MailSettingsCheck>();
 builder.Services.AddOptions<MailSettings>().BindConfiguration("Mail").ValidateOnStart();
 builder.Services.AddSingleton<MailSender>();
@@ -104,6 +105,7 @@ app.UseStaticFiles(new StaticFileOptions
     // with an old script.
     OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache",
 });
+app.UseOnlyOwnSignIn();
 app.UseAuthentication();
 app.UseSignedOutLimit();
 app.UseAuthorization();

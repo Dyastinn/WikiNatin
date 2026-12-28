@@ -16,4 +16,9 @@ public class UserForm
     [StringLength(200, ErrorMessage = "Users.TooLong")]
     [NoNullCharacter(ErrorMessage = "App.TextNotAllowed")]
     public string? Email { get; set; }
+
+    // Such as "COMPANY\ana". Only in the form when people sign in with Windows.
+    [StringLength(200, ErrorMessage = "Users.TooLong")]
+    [NoNullCharacter(ErrorMessage = "App.TextNotAllowed")]
+    public string? WindowsAccount { get; set; }
 }

@@ -7,7 +7,10 @@ using WikiNatin.Web.Infrastructure;
 namespace WikiNatin.Web.Features.Users;
 
 public class NewModel(
-    CreateUserHandler createUser, ListRoleChoicesHandler listRoleChoices, IStringLocalizer text) : PageModel
+    CreateUserHandler createUser,
+    ListRoleChoicesHandler listRoleChoices,
+    WindowsLoginSettings windowsLogin,
+    IStringLocalizer text) : PageModel
 {
     [BindProperty]
     public UserForm Form { get; set; } = new();
@@ -16,6 +19,8 @@ public class NewModel(
     public List<long> RoleIds { get; set; } = [];
 
     public IReadOnlyList<RoleChoice> Roles { get; private set; } = [];
+
+    public bool HasWindowsLogin => windowsLogin.IsOn;
 
     // Set once the user exists. Then the page shows the password instead of the form.
     public CreatedUser? Created { get; private set; }
@@ -29,8 +34,9 @@ public class NewModel(
             return await ShowAsync(cancellationToken);
         }
 
+        var windowsAccount = HasWindowsLogin ? Form.WindowsAccount : null;
         var result = await createUser.HandleAsync(
-            new CreateUserCommand(Form.Name!, Form.Email!, RoleIds, User.GetUserId()), cancellationToken);
+            new CreateUserCommand(Form.Name!, Form.Email!, RoleIds, User.GetUserId(), windowsAccount), cancellationToken);
         if (result.IsRefused)
         {
             return Forbid();
@@ -38,7 +44,13 @@ public class NewModel(
 
         if (result.User is null)
         {
-            ModelState.AddModelError("Form.Email", text["Users.EmailTaken"]);
+            var (field, problem) = result.WindowsAccount switch
+            {
+                SetWindowsAccountResult.Unknown => ("Form.WindowsAccount", "Users.WindowsAccountUnknown"),
+                SetWindowsAccountResult.Taken => ("Form.WindowsAccount", "Users.WindowsAccountTaken"),
+                _ => ("Form.Email", "Users.EmailTaken"),
+            };
+            ModelState.AddModelError(field, text[problem]);
             return await ShowAsync(cancellationToken);
         }
 

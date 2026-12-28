@@ -27,7 +27,8 @@ public class TestApp(
     int? mailPort = null,
     ConcurrentBag<TestApp>? idle = null,
     bool isBehindProxy = true,
-    FakeCompany? company = null)
+    FakeCompany? company = null,
+    bool hasWindowsLogin = false)
     : WebApplicationFactory<Program>
 {
     private const string Unreachable = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none";
@@ -108,6 +109,12 @@ public class TestApp(
             builder.UseSetting("CompanyLogin:ClientSecret", FakeCompany.ClientSecret);
             builder.ConfigureTestServices(services =>
                 services.Configure<OpenIdConnectOptions>(CompanyLogin.Scheme, options => options.BackchannelHttpHandler = company));
+        }
+
+        if (hasWindowsLogin)
+        {
+            builder.UseSetting("WindowsLogin", "true");
+            builder.ConfigureTestServices(FakeWindows.Add);
         }
 
         builder.ConfigureTestServices(services => services.AddSingleton<IStartupFilter>(new VisitorFilter(this)));

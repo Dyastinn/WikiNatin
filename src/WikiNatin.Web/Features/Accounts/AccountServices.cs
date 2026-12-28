@@ -10,6 +10,8 @@ public static class AccountServices
         .AddScoped<SetupFilter>()
         .AddScoped<SignInHandler>()
         .AddScoped<SignInWithCompanyHandler>()
+        .AddScoped<SignInWithWindowsHandler>()
+        .AddScoped<StartWorkSessionHandler>()
         .AddSingleton<ResetLinkQueue>()
         .AddSingleton<ResetLinkLimit>()
         .AddScoped<ResetLinks>()

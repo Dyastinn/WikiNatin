@@ -69,6 +69,9 @@
   <data name="Users.NoPasswordNeeded" xml:space="preserve">
     <value>They can also sign in with {0}. Then they don’t need this password, and it stops working.</value>
   </data>
+  <data name="Users.NoPasswordNeededWindows" xml:space="preserve">
+    <value>With a Windows account filled in, they don’t need this password. It stops working when they sign in with Windows.</value>
+  </data>
   <data name="Users.PasswordReset" xml:space="preserve">
     <value>Password reset</value>
   </data>
@@ -104,5 +107,17 @@
   </data>
   <data name="Users.WasEnabled" xml:space="preserve">
     <value>User enabled</value>
+  </data>
+  <data name="Users.WindowsAccount" xml:space="preserve">
+    <value>Windows account</value>
+  </data>
+  <data name="Users.WindowsAccountHint" xml:space="preserve">
+    <value>Such as COMPANY\ana. They sign in with it instead of a password.</value>
+  </data>
+  <data name="Users.WindowsAccountTaken" xml:space="preserve">
+    <value>Another user has this Windows account.</value>
+  </data>
+  <data name="Users.WindowsAccountUnknown" xml:space="preserve">
+    <value>Windows doesn’t know this account.</value>
   </data>
 </root>

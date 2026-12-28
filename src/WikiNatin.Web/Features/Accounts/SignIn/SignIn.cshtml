@@ -2,6 +2,7 @@
 @model SignInModel
 @{
     ViewData["Title"] = Text["Accounts.SignIn"].Value;
+    var hasOtherWay = Model.CompanyLogin.IsOn || Model.HasWindowsLogin;
 }
 
 @if (!Model.IsDatabaseReady)
@@ -29,6 +30,16 @@
             <a wiki-button="Primary" asp-page="/Accounts/Company/Company" asp-route-returnUrl="@Model.ReturnUrl">
                 @Text["Accounts.SignInWith", Model.CompanyLogin.Name]</a>
         </div>
+    }
+    @if (Model.HasWindowsLogin)
+    {
+        <div class="actions">
+            <a wiki-button="Primary" asp-page="/Accounts/Windows/Windows" asp-route-returnUrl="@Model.ReturnUrl">
+                @Text["Accounts.SignInWithWindows"]</a>
+        </div>
+    }
+    @if (hasOtherWay)
+    {
         <p class="page-note">@Text["Accounts.OrPassword"]</p>
     }
 
@@ -38,7 +49,7 @@
         <wiki-field for="Form.Password" label="@Text["Accounts.Password"]" autocomplete="current-password" />
         <wiki-check for="Form.IsRemembered" label="@Text["Accounts.Remember"]" />
         <div class="actions">
-            <button wiki-button="@(Model.CompanyLogin.IsOn ? ButtonKind.Secondary : ButtonKind.Primary)">@Text["Accounts.SignIn"]</button>
+            <button wiki-button="@(hasOtherWay ? ButtonKind.Secondary : ButtonKind.Primary)">@Text["Accounts.SignIn"]</button>
             <a asp-page="/Accounts/ForgotPassword/ForgotPassword">@Text["Accounts.ForgotPassword"]</a>
         </div>
     </form>
