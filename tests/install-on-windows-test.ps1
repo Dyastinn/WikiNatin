@@ -173,6 +173,7 @@ Step 'Back up and restore'
 foreach ($block in Get-Commands 7) { Invoke-Commands $block }
 $backup = (Get-ChildItem "$data\backups\wikinatin-*.tar").Name
 Assert (@($backup).Count -eq 1) 'there is not one backup'
+Start-Sleep 2 # A backup is named after the second, and never replaces another one.
 Start-ScheduledTask 'WikiNatin backup'
 # Windows can take a moment to begin. Until it is done, the result is one of these: "has not run yet" or "is running".
 foreach ($try in 1..60) {
