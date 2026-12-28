@@ -7,4 +7,7 @@
     <Project Path="tests/WikiNatin.IntegrationTests/WikiNatin.IntegrationTests.csproj" />
     <Project Path="tests/WikiNatin.Tests/WikiNatin.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/GuideSite/GuideSite.csproj" />
+  </Folder>
 </Solution>

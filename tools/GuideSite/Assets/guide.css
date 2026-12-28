@@ -1,0 +1,14 @@
+/* The only style that isn't from WikiNatin itself: the note on every page. */
+
+.copy-note {
+    margin: calc(-1 * var(--space-2)) 0 var(--space-6);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-info-bg);
+}
+
+/* In the app, the attachments are beside the page, under the buttons. Those aren't here. */
+.page-files {
+    display: block;
+}

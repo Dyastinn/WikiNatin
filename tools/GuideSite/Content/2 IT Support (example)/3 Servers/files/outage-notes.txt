@@ -1,0 +1,13 @@
+Outage notes
+
+What is down:
+Who is on call:
+
+Time    What I did              What happened
+-----   ---------------------   ---------------------
+
+
+
+Works again at:
+Why it happened:
+What we change so it doesn't happen again:

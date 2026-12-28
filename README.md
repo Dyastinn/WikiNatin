@@ -14,6 +14,8 @@ An open-source wiki for a team's support docs, how-tos and runbooks, on your own
 
 ![Search results with the found words marked](docs/images/search.png)
 
+**[Look around, or follow the install guide](https://dyastinn.github.io/WikiNatin/)** in a saved copy of a real WikiNatin.
+
 It is in early development. Version 1.0 comes when it is installed for its first team.
 
 ## Try it
