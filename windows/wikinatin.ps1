@@ -361,6 +361,7 @@ function Update-Wiki([string] $file) {
         & robocopy.exe $new $app /MIR /R:10 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Host
         # Below 8 it worked.
         if ($LASTEXITCODE -ge 8) { throw 'Some files of the new version are not there yet, because the old ones are in use. Run the same command again.' }
+        $global:LASTEXITCODE = 0 # Otherwise this command would answer that it failed.
     }
     finally {
         Remove-Item $work -Recurse -Force
