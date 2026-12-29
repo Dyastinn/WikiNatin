@@ -1,6 +1,6 @@
 # The guide site
 
-Makes <https://dyastinn.github.io/WikiNatin>: what WikiNatin is for, two example spaces, and the install guides. It fills an empty WikiNatin through its own forms, and saves every page that a reader sees as a file. So the site always looks like the app. It isn't part of what people install.
+Makes <https://dyastinn.github.io/WikiNatin>: what WikiNatin is for, two example spaces, and the install guides. It fills an empty WikiNatin through its own forms, and saves every page that the user "Guest" sees as a file. So the site always looks like the app. A guest sees every button, but there is no server behind them, so they are gray. Only light or dark works, in Account settings. It isn't part of what people install.
 
 ## Change a text
 
@@ -32,6 +32,8 @@ It stops with an error when a link leads nowhere.
 | `Content.cs`, `InstallGuide.cs` | Read the texts |
 | `PageText.cs` | Turns Markdown into what the editor makes |
 | `WikiFiller.cs` | Makes the people, spaces and pages in the wiki |
-| `SiteWriter.cs` | Saves the pages, changes the links, removes what needs a server, and adds the note |
+| `SiteWriter.cs` | Saves the pages, changes the links and adds the note |
+| `GuestView.cs` | Turns off what needs a server |
+| `Assets/` | The style of the note and of what is off, and the script for light or dark |
 
 The pictures in `Content/1 About WikiNatin/images` are made by hand. Make new ones when the app looks different.

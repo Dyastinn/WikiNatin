@@ -7,16 +7,12 @@ using AngleSharp.Html.Parser;
 
 namespace WikiNatin.GuideSite;
 
-// Saves what WikiNatin shows a reader as files. It follows every link, starting at the home page, and stops with an error
+// Saves what WikiNatin shows the guest as files. It follows every link, starting at the home page, and stops with an error
 // when one leads to something that the site doesn't have.
 public partial class SiteWriter(Places places, string folder, string root)
 {
-    // What needs a server. The rest of the page stays as the app made it.
-    private const string NeedsServer =
-        "form, .account-menu, details.reply, .page-actions, [popovertarget=actions], script[src*=htmx], meta[name=htmx-config], script[src*='menu.js']";
-
-    private readonly Queue<string> waiting = new(["/", "/spaces"]);
-    private readonly Dictionary<string, string> addresses = new(places.Addresses) { ["/"] = "", ["/spaces"] = "spaces/" };
+    private readonly Queue<string> waiting = new(["/", "/spaces", "/account"]);
+    private readonly Dictionary<string, string> addresses = new(places.Addresses) { ["/"] = "", ["/spaces"] = "spaces/", ["/account"] = "account/" };
     private readonly HashSet<string> assets = [];
 
     // From the address on the site to the ids on that page, and every link with a "#".
@@ -26,7 +22,11 @@ public partial class SiteWriter(Places places, string folder, string root)
     public async Task<int> WriteAsync(string ownAssets)
     {
         Directory.CreateDirectory(folder);
-        File.Copy(Path.Combine(ownAssets, "guide.css"), Path.Combine(folder, "guide.css"), overwrite: true);
+        foreach (var name in new[] { "guide.css", "guide.js" })
+        {
+            File.Copy(Path.Combine(ownAssets, name), Path.Combine(folder, name), overwrite: true);
+        }
+
         File.WriteAllText(Path.Combine(folder, ".nojekyll"), ""); // GitHub Pages shows the files as they are.
 
         var seen = new HashSet<string>(waiting);
@@ -54,7 +54,7 @@ public partial class SiteWriter(Places places, string folder, string root)
 
     private async Task<IHtmlDocument> OpenAsync(string path, HttpStatusCode expected = HttpStatusCode.OK)
     {
-        using var response = await places.Reader.GetAsync(path);
+        using var response = await places.Guest.GetAsync(path);
         if (response.StatusCode != expected || response.RequestMessage!.RequestUri!.AbsolutePath == "/signin")
         {
             throw new InvalidOperationException($"{path} answered {(int)response.StatusCode}.");
@@ -66,15 +66,7 @@ public partial class SiteWriter(Places places, string folder, string root)
     // Returns the pages it links to.
     private List<string> Change(IHtmlDocument document, string place)
     {
-        foreach (var element in document.QuerySelectorAll(NeedsServer))
-        {
-            element.Remove();
-        }
-
-        if (document.QuerySelector(".page-comments") is { } comments && comments.QuerySelector("li") is null)
-        {
-            comments.Remove();
-        }
+        GuestView.TurnOff(document, HasPage);
 
         // Only the section with the open page stays open. The others open with a click.
         foreach (var section in document.QuerySelectorAll(".tree details").Where(section =>
@@ -109,7 +101,9 @@ public partial class SiteWriter(Places places, string folder, string root)
 
         if (!link.StartsWith('/'))
         {
-            return link; // Another site.
+            return Uri.IsWellFormedUriString(link, UriKind.Absolute)
+                ? link // Another site.
+                : throw new InvalidOperationException($"{place} has a link to {link}, which leads nowhere.");
         }
 
         var parts = link.Split('#');
@@ -144,10 +138,22 @@ public partial class SiteWriter(Places places, string folder, string root)
     }
 
     // "/pages/5/the-title" is in the list as "/pages/5".
+    private static string GetKey(string path) => "/" + string.Join('/', path.Split('/', StringSplitOptions.RemoveEmptyEntries).Take(2));
+
+    // False for what only works in the app, such as "/pages/5/history" or "/spaces/1/it-support?arrange=true".
+    private bool HasPage(string link)
+    {
+        var path = link.Split('#', '?')[0];
+        var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return !link.Contains('?')
+            && (parts is ["tags", _, _] || (addresses.TryGetValue(GetKey(path), out var target)
+                && (parts.Length < 3 || path.StartsWith("/files/", StringComparison.Ordinal) || target.EndsWith($"{parts[2]}/", StringComparison.Ordinal))));
+    }
+
     private string FindPage(string path, string link, List<string> next)
     {
         var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        var key = "/" + string.Join('/', parts.Take(2));
+        var key = GetKey(path);
         if (parts is ["tags", _, var name])
         {
             addresses.TryAdd(key, $"tags/{name}/");
@@ -178,12 +184,17 @@ public partial class SiteWriter(Places places, string folder, string root)
         style.SetAttribute("href", $"{root}/guide.css");
         document.Head!.Append(style);
 
+        // Not deferred, so a page never shows in the wrong colors first.
+        var script = document.CreateElement("script");
+        script.SetAttribute("src", $"{root}/guide.js");
+        document.Head.Append(script);
+
         var note = document.CreateElement("p");
         note.ClassName = "copy-note";
         note.InnerHtml =
             $"""
-            <strong>This is a saved copy of a real WikiNatin.</strong> You can read everything. Signing in, writing and searching only work in
-            <a href="{root}/install-wikinatin/">your own WikiNatin</a>.
+            <strong>You are a guest in a saved copy of a real WikiNatin.</strong> You can read everything, and choose light or dark in
+            <a href="{root}/account/">Account settings</a>. What is gray only works in <a href="{root}/install-wikinatin/">your own WikiNatin</a>.
             <a href="https://github.com/Dyastinn/WikiNatin">Code on GitHub</a>
             """;
         document.QuerySelector("main")!.Prepend(note);
@@ -204,7 +215,7 @@ public partial class SiteWriter(Places places, string folder, string root)
             var name = addresses.GetValueOrDefault(path, path[1..]);
             var file = Path.Combine(folder, name);
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            await File.WriteAllBytesAsync(file, await places.Reader.GetByteArrayAsync(path));
+            await File.WriteAllBytesAsync(file, await places.Guest.GetByteArrayAsync(path));
 
             // A style names its fonts and icons itself: url("../icons/check.svg").
             var style = path.EndsWith(".css", StringComparison.Ordinal) ? await File.ReadAllTextAsync(file) : "";

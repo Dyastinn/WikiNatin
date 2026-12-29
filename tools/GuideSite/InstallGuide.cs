@@ -27,7 +27,10 @@ public static partial class InstallGuide
         // "install.md#4-https" to the address of that page here.
         var addresses = new Dictionary<string, string>();
         var sections = Guides.Select(guide => ReadGuide(docs, guide.File, guide.Section, addresses)).ToList();
-        sections.Add(new GuideSection(SignInSection, [.. SignIn.Select(guide => ReadOnePage(docs, guide.File, guide.Title, addresses))]));
+        sections.Add(new GuideSection(SignInSection, [.. SignIn.Select(guide => ReadOnePage(docs, guide.File, guide.Title, addresses, SignInSection))]));
+
+        // Without a section, so it is easy to find next to them.
+        sections.Add(new GuideSection(null, [ReadOnePage(docs, "settings.md", "All settings", addresses, inSection: null)]));
 
         // Only now all addresses are known.
         return new GuideSpace(
@@ -57,10 +60,10 @@ public static partial class InstallGuide
         return new GuideSection(name, pages);
     }
 
-    private static GuidePage ReadOnePage(string docs, string file, string title, Dictionary<string, string> addresses)
+    private static GuidePage ReadOnePage(string docs, string file, string title, Dictionary<string, string> addresses, string? inSection)
     {
         var text = WithoutTitle(ReadText(docs, file));
-        var address = $"/guide/install-wikinatin/{Slugs.From(SignInSection)}/{Slugs.From(title)}";
+        var address = $"/guide/install-wikinatin/{(inSection is null ? "" : $"{Slugs.From(inSection)}/")}{Slugs.From(title)}";
         addresses[file] = address;
         AddHeadings(file, text, address, addresses);
         return new GuidePage(title, text) { Folder = file };
@@ -77,7 +80,7 @@ public static partial class InstallGuide
 
     // Folder is the file it comes from here, for a link such as "#4-https".
     private static string ChangeLinks(GuidePage page, Dictionary<string, string> addresses) =>
-        DocLink().Replace(page.Markdown, link =>
+        DocLink().Replace(page.Markdown.Replace("](../", "](https://github.com/Dyastinn/WikiNatin/blob/main/", StringComparison.Ordinal), link =>
         {
             var target = link.Groups[1].Value + link.Groups[2].Value;
             target = target.StartsWith('#') ? page.Folder + target : target;

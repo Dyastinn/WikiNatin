@@ -24,4 +24,4 @@ Two spaces here are examples. The company and its people are made up, but the pa
 Then see [what it can do](/guide/about-wikinatin/what-it-can-do), or go straight to [installing it](/guide/install-wikinatin).
 
 > [!NOTE]
-> This site is a saved copy. The pages, the sidebar and the design come from a real WikiNatin, but nothing runs behind them. So you can't sign in, write or search here.
+> This site is a saved copy. The pages, the sidebar and the design come from a real WikiNatin, but nothing runs behind them. You see the buttons that someone who writes has. Here they are gray, and work in your own WikiNatin. Light or dark does work, in [Account settings](/guide/account).

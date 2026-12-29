@@ -1,4 +1,4 @@
-/* The only style that isn't from WikiNatin itself: the note on every page. */
+/* The only styles that aren't from WikiNatin itself: the note on every page, and what a guest can't use. */
 
 .copy-note {
     margin: calc(-1 * var(--space-2)) 0 var(--space-6);
@@ -8,7 +8,8 @@
     background: var(--color-info-bg);
 }
 
-/* In the app, the attachments are beside the page, under the buttons. Those aren't here. */
-.page-files {
-    display: block;
+[aria-disabled="true"],
+:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }

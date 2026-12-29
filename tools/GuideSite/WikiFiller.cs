@@ -12,12 +12,12 @@ public static class People
     public const string Editor = "WikiNatin team";
     public static readonly string[] Others = ["Ana Reyes", "Ben Cruz"];
 
-    // Only reads. What this one sees is what the site shows, so the app itself leaves out the buttons to change things.
-    public const string Reader = "Reader";
+    // Who visits the site. May change every page, so the site shows those buttons too (GuestView turns them off).
+    public const string Guest = "Guest";
 }
 
 // Addresses are from "/pages/5" in the app to "it-support/printers/the-printer-does-not-print/" on the site.
-public record Places(HttpClient Reader, IReadOnlyDictionary<string, string> Addresses);
+public record Places(HttpClient Guest, IReadOnlyDictionary<string, string> Addresses);
 
 // Fills an empty WikiNatin through its own forms, like a person does in a browser.
 public class WikiFiller(Uri address)
@@ -39,9 +39,9 @@ public class WikiFiller(Uri address)
         }
 
         // The app shows these sections open, so the sidebar has everything on every page.
-        var reader = browsers[People.Reader];
-        reader.DefaultRequestHeaders.Add("Cookie", $"open-sections={string.Join('.', sectionIds)}");
-        return new Places(reader, addresses);
+        var guest = browsers[People.Guest];
+        guest.DefaultRequestHeaders.Add("Cookie", $"open-sections={string.Join('.', sectionIds)}");
+        return new Places(guest, addresses);
     }
 
     private async Task SetUpPeopleAsync()
@@ -50,13 +50,13 @@ public class WikiFiller(Uri address)
         await SubmitAsync(Admin, "/setup",
             ("Form.Name", People.Admin), ("Form.Email", GetEmail(People.Admin)), ("Form.Password", password), ("Form.RepeatPassword", password));
         var writers = await AddRoleAsync("Writers", "Edit");
-        var readers = await AddRoleAsync("Readers", "View");
+        var guests = await AddRoleAsync("Guests", "Manage");
         foreach (var name in People.Others)
         {
             await AddPersonAsync(name, writers);
         }
 
-        await AddPersonAsync(People.Reader, readers);
+        await AddPersonAsync(People.Guest, guests);
     }
 
     private async Task<string> AddRoleAsync(string name, string level)
