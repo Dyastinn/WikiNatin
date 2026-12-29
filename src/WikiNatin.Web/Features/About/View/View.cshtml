@@ -1,5 +1,6 @@
 @page "/settings/about"
 @using WikiNatin.Web.Infrastructure
+@inject NewVersion NewVersion
 @{
     ViewData["Title"] = Text["About.Title"].Value;
 }
@@ -10,6 +11,15 @@
     <dl class="facts">
         <dt>@Text["About.Version"]</dt>
         <dd>@Text["App.Name"] @AppVersion.Text</dd>
+        @if (User.IsAdmin() && NewVersion.Number is { } number)
+        {
+            <dt>@Text["App.NewVersion"]</dt>
+            <dd>
+                <span class="badge">@number</span>
+                <a href="https://github.com/Dyastinn/WikiNatin/releases/latest">@Text["About.WhatChanged"]</a> ·
+                <a href="https://dyastinn.github.io/WikiNatin/install-wikinatin/">@Text["About.HowToUpgrade"]</a>
+            </dd>
+        }
         <dt>@Text["About.Project"]</dt>
         <dd><a href="https://github.com/Dyastinn/WikiNatin">@Text["About.ProjectLink"]</a></dd>
     </dl>

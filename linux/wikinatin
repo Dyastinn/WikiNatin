@@ -5,6 +5,7 @@ set -euo pipefail
 usage() {
     cat >&2 <<'END'
 Use:
+  sudo wikinatin upgrade [file]    to the newest version, or to the one in a file you downloaded
   sudo wikinatin backup
   sudo wikinatin restore <file in the backups folder> [--replace]
   sudo wikinatin reset-password <email>
@@ -19,8 +20,36 @@ run() {
         --property=EnvironmentFile=/etc/wikinatin.env --property=WorkingDirectory=/opt/wikinatin "$@"
 }
 
+# The wiki keeps running until the new version is here and there is a backup.
+upgrade() {
+    local work
+    work=$(mktemp -d /opt/.wikinatin-upgrade-XXXXXX) # On the same disk as the app, so moving it there can't stop halfway.
+    # shellcheck disable=SC2064
+    trap "rm -rf '$work'" EXIT
+    if [ -n "${1:-}" ]; then
+        cp "$1" "$work/new.tar.gz"
+    else
+        curl -fL -o "$work/new.tar.gz" https://github.com/Dyastinn/WikiNatin/releases/latest/download/wikinatin-linux.tar.gz
+    fi
+    tar -C "$work" -xzf "$work/new.tar.gz"
+    [ -f "$work/wikinatin/WikiNatin.Web.dll" ] || { echo "That is not a wikinatin-linux.tar.gz. Nothing was changed." >&2; exit 1; }
+    run bash linux/backup.sh now
+
+    systemctl stop wikinatin
+    mv /opt/wikinatin "$work/old"
+    mv "$work/wikinatin" /opt/wikinatin
+    cp /opt/wikinatin/linux/*.service /opt/wikinatin/linux/*.timer /etc/systemd/system/
+    systemctl daemon-reload
+    systemctl start wikinatin
+    echo "Upgraded. Open the wiki to see that it works. If not: sudo journalctl -u wikinatin"
+}
+
 [ "$(id -u)" = 0 ] || { echo "Put sudo in front of it." >&2; usage; }
 case "${1:-}" in
+    upgrade)
+        upgrade "${2:-}"
+        exit # This file is a new one now, so don't read on in it.
+        ;;
     backup) run bash linux/backup.sh now ;;
     restore)
         if systemctl is-active --quiet wikinatin; then

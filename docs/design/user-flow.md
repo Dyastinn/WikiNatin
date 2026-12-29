@@ -115,7 +115,7 @@ A new page can't have a conflict, because nobody else has it open yet. After the
 | Search log, in Settings, for Admin: what people searched for | `/settings/searches`, with `?show=nothing`, `notopened` or `opened`, `&q=` and `&p=` |
 | Templates, in Settings, for Admin | `/settings/templates` |
 | Save a page as a template, for Admin | `/templates/new/{page id}` |
-| About, in Settings, for who manages users: the version | `/settings/about` |
+| About, in Settings, for who manages users: the version. An Admin also sees when a new one is out | `/settings/about` |
 | Recycle bin, in Settings, for Admin | `/settings/recycle-bin`, with `&q=` and `&p=` |
 | Audit log, in Settings, for Admin | `/settings/audit`, with `?show=access`, `deleted`, `people`, `settings` or `exports`, `&q=` and `&p=` |
 | Access, needs manage | `/access?space={id}`, or `/access?item={id}` for a section or page |

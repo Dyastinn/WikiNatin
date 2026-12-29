@@ -26,7 +26,8 @@ guide() {
         index($0, "## ") == 1 { inside = index($0, start) == 1 }
         inside && /^```bash$/ { code = 1; next }
         /^```$/ { code = 0 }
-        inside && code' "$repo/docs/install-without-docker.md" | sed 's|https://github.com/[^ ]*/|file:///package/|')
+        inside && code' "$repo/docs/install-without-docker.md" |
+        sed 's|https://github.com/[^ ]*/|file:///package/|; s|wikinatin upgrade$|wikinatin upgrade /package/wikinatin-linux.tar.gz|')
     [ -n "$commands" ] || fail "step $1 of the guide has no commands"
     on "$commands" < /dev/null > "$work/log" 2>&1 || { tail -n 40 "$work/log"; fail "step $1 of the guide"; }
 }
@@ -93,7 +94,14 @@ grep -q "does not exist: /mnt/missing" "$work/log" || { cat "$work/log"; fail "i
 on "sed -i '/^BACKUP_FOLDER=/d' /etc/wikinatin.env"
 
 step "Upgrade by the guide"
+if on 'wikinatin upgrade /etc/hosts' > "$work/log" 2>&1; then fail "it upgrades to a file that is something else"; fi
+wait_for_app "a wrong file stopped the wiki"
+on 'touch /opt/wikinatin/from-the-old-version'
+backups=$(on 'ls /var/lib/wikinatin/backups | wc -l')
 guide 9
+if on 'ls -d /opt/wikinatin/from-the-old-version /opt/.wikinatin-upgrade-*' 2> /dev/null; then fail "the upgrade leaves old files"; fi
+[ "$(on 'ls /var/lib/wikinatin/backups | wc -l')" -gt "$backups" ] || fail "the upgrade makes no backup"
+[ "$(on 'stat -c "%a %U" /opt/wikinatin')" = "755 root" ] || fail "the upgrade gives the app other rights"
 wait_for_app "it does not start after the upgrade"
 browser "$wiki/" | shows "Ana" || fail "the upgrade signed the user out"
 

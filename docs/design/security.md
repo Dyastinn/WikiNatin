@@ -44,7 +44,8 @@ Search engines and AI crawlers can't read the wiki, because every page, image an
 - A failure shows only an error number. The log has the same number, with the page, item and user. In Development, .NET shows the details instead.
 - The log goes to the console: `docker compose logs app`. Times are UTC. With `LOG_FORMAT=json` in `.env`, each event is one line of JSON, for programs that collect logs.
 - Log ids, never names, emails, passwords, page text or addresses. An address can hold anything someone types.
-- The version and commit are in Settings, About, only for who manages users, so others can't look up what is wrong with that version.
+- The version and commit are in Settings, About, only for who manages users, so others can't look up what is wrong with that version. That a newer one is out is only for Admins.
+- The app itself contacts GitHub once a day for the newest version number (D25), at a fixed address. Otherwise only what you set up: the mail server, the company login and the virus scanner.
 
 ## Checklist for each feature
 

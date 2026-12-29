@@ -10,7 +10,8 @@ Read only what the task needs, not the whole docs/ folder.
 - docs/features.md: the rules of each feature, and why. Read the part of the feature you change.
 - docs/design/architecture.md: the layout, the rules of the code and the tables.
 - docs/design/: permissions, security, search, ui, testing, schema (diagram) and user-flow (every address).
-- docs/decisions.md: only when a decision (D1-D24) is named or questioned.
+- docs/decisions.md: only when a decision (D1-D25) is named or questioned.
+- docs/settings.md: every setting, with its name in each kind of install.
 - docs/company-login.md: the guide for signing in with a company account (OIDC).
 - docs/windows-login.md: the same with a Windows account, in IIS.
 - docs/roadmap.md: what is still to do, the checklist for a release, and ideas.

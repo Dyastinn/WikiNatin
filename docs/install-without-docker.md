@@ -98,16 +98,7 @@ Open your address and sign in. From now on, signing in works only through that a
 
 All of them are in `/etc/wikinatin.env`, with what they do. After a change, run `sudo systemctl restart wikinatin`.
 
-They have other names than in `.env` of the Docker install. Some messages of the app use the Docker names:
-
-| Without Docker | With Docker |
-| --- | --- |
-| `PublicAddress` | `PUBLIC_ADDRESS` |
-| `Files__MaxMegabytes` | `MAX_FILE_MEGABYTES` |
-| `Files__ScannerAddress` | `CLAMAV_ADDRESS` |
-| `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` |
-| `Mail__From`, `Mail__Security` | `MAIL_FROM`, `SMTP_SECURITY` |
-| `CompanyLogin__Name`, `CompanyLogin__Authority`, `CompanyLogin__ClientId`, `CompanyLogin__ClientSecret` | `OIDC_NAME`, `OIDC_AUTHORITY`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` |
+[settings.md](settings.md) has all of them, also with their names in the Docker install. Some messages of the app use those.
 
 What to fill in for [email](install.md#7-email) is the same. To test it: `sudo wikinatin test-email you@example.com`. Signing in with a company account is in [company-login.md](company-login.md).
 
@@ -148,17 +139,14 @@ A backup made with Docker or on Windows works here, and the other way around, un
 Read [CHANGELOG.md](../CHANGELOG.md) first. Then:
 
 ```bash
-sudo wikinatin backup
-curl -fLO https://github.com/Dyastinn/WikiNatin/releases/latest/download/wikinatin-linux.tar.gz
-sudo systemctl stop wikinatin
-sudo rm -rf /opt/wikinatin
-sudo tar -C /opt -xzf wikinatin-linux.tar.gz
-sudo cp /opt/wikinatin/linux/wikinatin.service /opt/wikinatin/linux/wikinatin-backup.service /opt/wikinatin/linux/wikinatin-backup.timer /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl start wikinatin
+sudo wikinatin upgrade
 ```
 
-Pages, files, accounts and `/etc/wikinatin.env` stay, and the database is updated while it starts.
+It downloads the newest version, makes a backup, replaces the old version and starts the wiki again. People can't use it for less than a minute. Pages, files, accounts and `/etc/wikinatin.env` stay, and the database is updated while it starts.
+
+- **The server has no internet?** Download [wikinatin-linux.tar.gz](https://github.com/Dyastinn/WikiNatin/releases/latest) on another computer, copy it to the server, and run `sudo wikinatin upgrade wikinatin-linux.tar.gz`.
+- **It only shows a list of commands?** Version 0.1.0 doesn't have this one yet. Do [its own steps](https://github.com/Dyastinn/WikiNatin/blob/v0.1.0/docs/install-without-docker.md#9-upgrade) this one time.
+- **The new version doesn't work for you?** Do the same with the file of the [old version](https://github.com/Dyastinn/WikiNatin/releases). Then [restore](#restore) the backup from before the upgrade, with `--replace`.
 
 After Ubuntu updates .NET, run `sudo systemctl restart wikinatin`, unless Ubuntu did it itself. Until then it still runs the old one.
 

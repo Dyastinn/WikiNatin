@@ -30,7 +30,7 @@ function Get-Commands([int] $number) {
         if ($line.StartsWith('#')) { $isOther = $line -eq $(if ($iis) { '### As a service' } else { '### In IIS' }) }
         elseif ($inStep -and -not $isOther -and $line -eq '```powershell') { $block = @() }
         elseif ($line -eq '```' -and $null -ne $block) { , $block; $block = $null }
-        elseif ($null -ne $block) { $block += $line -replace 'https://github\.com/\S*/', "file:///$($packages.Replace('\', '/'))/" }
+        elseif ($null -ne $block) { $block += $line -replace 'https://github\.com/\S*/', "file:///$($packages.Replace('\', '/'))/" -replace 'wikinatin upgrade$', "wikinatin upgrade $packages\wikinatin-windows.zip" }
     }
 }
 function Invoke-Commands([string[]] $commands) {
@@ -202,7 +202,15 @@ Assert ($LASTEXITCODE -ne 0) 'it backs up to a folder that is missing'
 (Get-Content "$data\wikinatin.ini") -ne 'BackupFolder=C:\missing' | Set-Content "$data\wikinatin.ini"
 
 Step 'Upgrade by the guide'
+.\wikinatin upgrade $plan
+Assert ($LASTEXITCODE -ne 0) 'it upgrades to a file that is something else'
+Wait-Wiki $wiki 'a wrong file stopped the wiki'
+$old = 'C:\Program Files\WikiNatin\from-the-old-version.txt'
+Set-Content $old 'old'
+$before = @(Get-ChildItem "$data\backups\wikinatin-*.tar").Count
 Invoke-Commands (Get-Commands 8)
+Assert (-not (Test-Path $old) -and -not (Get-ChildItem $data -Filter '.upgrade-*')) 'the upgrade leaves old files'
+Assert (@(Get-ChildItem "$data\backups\wikinatin-*.tar").Count -gt $before) 'the upgrade makes no backup'
 Wait-Wiki $wiki 'it does not start after the upgrade'
 Assert ((Open-Page $wiki) -match 'Ana') 'the upgrade signed the user out'
 

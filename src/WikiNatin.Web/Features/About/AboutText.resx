@@ -12,6 +12,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="About.HowToUpgrade" xml:space="preserve">
+    <value>How to upgrade</value>
+  </data>
   <data name="About.Project" xml:space="preserve">
     <value>Project</value>
   </data>
@@ -23,5 +26,8 @@
   </data>
   <data name="About.Version" xml:space="preserve">
     <value>Version</value>
+  </data>
+  <data name="About.WhatChanged" xml:space="preserve">
+    <value>What changed</value>
   </data>
 </root>

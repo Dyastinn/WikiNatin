@@ -90,6 +90,7 @@ public class TestApp(
         builder.UseSetting("ConnectionStrings:Database", database ?? Unreachable);
         builder.UseSetting("PublicAddress", publicAddress);
         builder.UseSetting("BehindProxy", $"{isBehindProxy}");
+        builder.UseSetting("CheckForUpdates", "false"); // Tests don't need the internet.
         builder.UseSetting("Files:Folder", FilesFolder);
         builder.UseSetting("Files:MaxMegabytes", "2");
         builder.UseSetting("Files:ScannerAddress", scanner);

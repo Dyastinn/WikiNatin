@@ -94,6 +94,11 @@ The rules behind the screens, for whoever changes one. What a rule is for is oft
 - A change that would take away your own manage is refused. Whoever makes an item private keeps access through one of their roles.
 - **Who has access** shows where each level comes from. It uses its own query, so a test compares it with the access check, for every role on every item.
 
+## About
+
+- When a new version is out, an Admin sees a badge on About, in Settings. There it says which version, with links to what changed and how to upgrade (D25). The badge stays until the upgrade. Others don't see it, because they can't do anything about it.
+- Only numbers are taken from GitHub's answer, so nothing else from there can end up on a page. Without internet, nothing happens and nobody sees an error.
+
 ## Audit
 
 - An entry is saved together with the change, so neither happens without the other. Names are kept as they were.

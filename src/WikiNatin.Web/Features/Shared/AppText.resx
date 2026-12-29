@@ -48,6 +48,9 @@
   <data name="App.Name" xml:space="preserve">
     <value>WikiNatin</value>
   </data>
+  <data name="App.NewVersion" xml:space="preserve">
+    <value>New version</value>
+  </data>
   <data name="App.NextPage" xml:space="preserve">
     <value>Next</value>
   </data>

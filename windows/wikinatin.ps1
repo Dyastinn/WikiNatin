@@ -16,6 +16,7 @@ Use, as administrator:
   .\wikinatin install iis    as a site in IIS. It asks how people sign in; to skip that, add password or windows
   .\wikinatin sign-in password|windows    change that later (in IIS)
   .\wikinatin start|stop|restart
+  .\wikinatin upgrade [file]    to the newest version, or to the one in a file you downloaded
   .\wikinatin backup
   .\wikinatin daily-backup on|off
   .\wikinatin restore <file in the backups folder> [--replace]
@@ -201,7 +202,7 @@ function Set-SignIn([string] $value) {
 function Install-Wiki([string] $kind, [string] $signIn) {
     if (($kind -and $kind -ne 'iis') -or ($signIn -and $signIn -notin 'password', 'windows')) { throw $usage }
     $usesIis = $kind -eq 'iis'
-    if ((Get-Service $service -ErrorAction SilentlyContinue) -or (Test-Iis)) { throw 'WikiNatin is already installed. To upgrade, see docs/install-on-windows.md.' }
+    if ((Get-Service $service -ErrorAction SilentlyContinue) -or (Test-Iis)) { throw 'WikiNatin is already installed. To upgrade: .\wikinatin upgrade' }
     if (-not ((& dotnet --list-runtimes) -match '^Microsoft\.AspNetCore\.App 10\.')) { throw 'The ASP.NET Core 10 Runtime is not installed. Install it first.' }
     if ($usesIis) {
         Assert-Iis
@@ -341,6 +342,34 @@ function Restore-Wiki([string] $name, [bool] $replaces) {
     Write-Host "Restored $(Split-Path $backup -Leaf). Now start the wiki: .\wikinatin start"
 }
 
+# The wiki keeps running until the new version is here and there is a backup.
+function Update-Wiki([string] $file) {
+    $work = Join-Path $data ".upgrade-$([Guid]::NewGuid().ToString('N'))"
+    New-Item $work -ItemType Directory | Out-Null
+    try {
+        Protect-Item $work
+        $zip = Join-Path $work 'new.zip'
+        if ($file) { Copy-Item $file $zip }
+        else { Invoke-Program "$env:SystemRoot\System32\curl.exe" @('-fL', '-o', $zip, 'https://github.com/Dyastinn/WikiNatin/releases/latest/download/wikinatin-windows.zip') }
+        Expand-Archive $zip $work
+        $new = Join-Path $work 'WikiNatin'
+        if (-not (Test-Path (Join-Path $new 'WikiNatin.Web.exe'))) { throw 'That is not a wikinatin-windows.zip. Nothing was changed.' }
+        Backup-Wiki
+
+        Stop-Wiki
+        # Makes the folder the same as the new one. Replacing the folder itself fails, because this window is open in it.
+        & robocopy.exe $new $app /MIR /R:10 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Host
+        # Below 8 it worked.
+        if ($LASTEXITCODE -ge 8) { throw 'Some files of the new version are not there yet, because the old ones are in use. Run the same command again.' }
+    }
+    finally {
+        Remove-Item $work -Recurse -Force
+    }
+
+    Start-Wiki
+    Write-Host 'Upgraded. Open the wiki to see that it works. If not, the Event Viewer says why.'
+}
+
 function Set-DailyBackup([string] $value) {
     if ($value -eq 'on') {
         # As Windows itself, so it also runs when nobody is signed in. A server that was off at that time catches up.
@@ -373,6 +402,7 @@ try {
         'start' { Start-Wiki }
         'stop' { Stop-Wiki }
         'restart' { Stop-Wiki; Start-Wiki }
+        'upgrade' { Update-Wiki $args[1] }
         'backup' { Backup-Wiki }
         'daily-backup' { Set-DailyBackup $args[1] }
         'restore' { Restore-Wiki $args[1] ($args[2] -eq '--replace') }

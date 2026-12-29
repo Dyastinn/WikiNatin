@@ -82,6 +82,7 @@ builder.Services.AddComments();
 builder.Services.AddExport();
 builder.Services.AddAudit();
 builder.Services.AddRecycleBin();
+builder.Services.AddUpdateCheck(builder.Configuration);
 builder.Services.AddSingleton<MigrationState>();
 builder.Services.AddScoped<DatabaseStatus>();
 builder.Services.AddHostedService<MigrationWorker>();

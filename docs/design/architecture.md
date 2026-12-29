@@ -20,7 +20,7 @@ src/
       Navigation/       the sidebar, the path above a title, lists of items from different places
       Permissions/      grants, access checks
       Files/            uploads, images, downloads, limits
-      About/            the version
+      About/            the version, and the new one when there is one
       Audit/            who changed access, who deleted what
       RecycleBin/       deleted items, and bringing them back
       Export/           a zip of HTML or Markdown
@@ -38,6 +38,7 @@ src/
       Database/         migrations when the app starts, and whether it is ready
       Http/             security headers, public address, error pages
       Mail/             sends an email
+      Updates/          asks GitHub once a day if a new version is out
     wwwroot/            CSS, scripts, icons, lib/
   WikiNatin.Data/       DbContext
     Content/            spaces, sections, pages, revisions, drafts, files, search

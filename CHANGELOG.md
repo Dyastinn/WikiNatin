@@ -5,6 +5,8 @@ What changed for people who use or run WikiNatin. Newest first.
 ## Unreleased
 
 - Previous and Next under a page, to read a section from top to bottom.
+- One command to upgrade without Docker: `sudo wikinatin upgrade` on Ubuntu, `.\wikinatin upgrade` on Windows. It makes a backup first.
+- Admins see in Settings when a new version is out, with links to what changed and how to upgrade. For this, the wiki asks GitHub once a day. `CHECK_FOR_UPDATES=false` turns it off ([docs/settings.md](docs/settings.md#new-versions)).
 
 ## 0.1.0
 

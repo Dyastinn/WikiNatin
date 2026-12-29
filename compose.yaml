@@ -12,6 +12,7 @@ services:
     environment:
       ConnectionStrings__Database: Host=db;GSS Encryption Mode=Disable;Database=wikinatin;Username=wikinatin;Passfile=/password/pgpass
       PublicAddress: ${PUBLIC_ADDRESS:-}
+      CheckForUpdates: ${CHECK_FOR_UPDATES:-true}
       Logging__Console__FormatterName: ${LOG_FORMAT:-simple}
       Files__MaxMegabytes: ${MAX_FILE_MEGABYTES:-100}
       Files__ScannerAddress: ${CLAMAV_ADDRESS:-}

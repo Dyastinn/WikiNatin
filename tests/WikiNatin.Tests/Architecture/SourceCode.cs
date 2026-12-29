@@ -8,7 +8,9 @@ namespace WikiNatin.Tests.Architecture;
 // with it.
 public static partial class SourceCode
 {
-    public static string WebFolder { get; } = Path.Combine(FindRepository(), "src", "WikiNatin.Web");
+    public static string Repository { get; } = FindRepository();
+
+    public static string WebFolder { get; } = Path.Combine(Repository, "src", "WikiNatin.Web");
 
     // The text of every file, by its path from src/WikiNatin.Web, such as Features/Tags/View/View.cshtml. Without the lines
     // that are only a comment.

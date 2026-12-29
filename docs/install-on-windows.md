@@ -97,7 +97,7 @@ It asks for a name, email and password. That account becomes Admin. **Do this be
 
 ## 5. HTTPS
 
-Without HTTPS, others on the network can read passwords and pages. First add the address to `C:\ProgramData\WikiNatin\wikinatin.ini`, with your own name:
+Without HTTPS, others on the network can read passwords and pages. Open the settings from the same PowerShell, because only administrators can change them: `notepad C:\ProgramData\WikiNatin\wikinatin.ini`. Add the address, with your own name, and save:
 
 ```
 PublicAddress=https://wiki.example.com
@@ -119,6 +119,7 @@ Then give the site its name and certificate, with your own name and the thumbpri
 New-WebBinding WikiNatin -Protocol http -Port 80 -HostHeader wiki.example.com
 New-WebBinding WikiNatin -Protocol https -Port 443 -HostHeader wiki.example.com -SslFlags 1
 (Get-WebBinding WikiNatin -Protocol https).AddSslCertificate('THUMBPRINT', 'My')
+cd 'C:\Program Files\WikiNatin\windows'
 .\wikinatin restart
 ```
 
@@ -173,16 +174,7 @@ Open your address and sign in. From now on, signing in works only through that a
 
 All of them are in `C:\ProgramData\WikiNatin\wikinatin.ini`, with what they do. After a change, run `.\wikinatin restart` in `C:\Program Files\WikiNatin\windows`.
 
-They have other names than in `.env` of the Docker install. Some messages of the app use the Docker names:
-
-| On Windows | With Docker |
-| --- | --- |
-| `PublicAddress` | `PUBLIC_ADDRESS` |
-| `Files:MaxMegabytes` | `MAX_FILE_MEGABYTES` |
-| `Files:ScannerAddress` | `CLAMAV_ADDRESS` |
-| `Mail:Host`, `Mail:Port`, `Mail:User`, `Mail:Password` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` |
-| `Mail:From`, `Mail:Security` | `MAIL_FROM`, `SMTP_SECURITY` |
-| `CompanyLogin:Name`, `CompanyLogin:Authority`, `CompanyLogin:ClientId`, `CompanyLogin:ClientSecret` | `OIDC_NAME`, `OIDC_AUTHORITY`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` |
+[settings.md](settings.md) has all of them, also with their names in the Docker install. Some messages of the app use those.
 
 What to fill in for [email](install.md#7-email) is the same, but without `'` around a password. To test it, run `.\wikinatin test-email you@example.com` there. Signing in with a company account is in [company-login.md](company-login.md), and with a Windows account in [windows-login.md](windows-login.md).
 
@@ -207,7 +199,7 @@ To make one now, also with daily backups off:
 
 ### Restore
 
-On a new server, do steps 2 and 3, and put the backup in `C:\ProgramData\WikiNatin\backups`. Then:
+On a new server, do steps 2 and 3, and put the backup in `C:\ProgramData\WikiNatin\backups`. Then, in `C:\Program Files\WikiNatin\windows`:
 
 ```
 .\wikinatin stop
@@ -225,17 +217,14 @@ Read [CHANGELOG.md](../CHANGELOG.md) first. Then:
 
 ```powershell
 cd 'C:\Program Files\WikiNatin\windows'
-.\wikinatin backup
-.\wikinatin stop
-cd ~
-curl.exe -fLO https://github.com/Dyastinn/WikiNatin/releases/latest/download/wikinatin-windows.zip
-Remove-Item 'C:\Program Files\WikiNatin' -Recurse
-Expand-Archive wikinatin-windows.zip 'C:\Program Files' -Force
-cd 'C:\Program Files\WikiNatin\windows'
-.\wikinatin start
+.\wikinatin upgrade
 ```
 
-Pages, files, accounts and settings stay, and the database is updated while it starts.
+It downloads the newest version, makes a backup, replaces the old version and starts the wiki again. People can't use it for about a minute. Pages, files, accounts and settings stay, and the database is updated while it starts.
+
+- **The server has no internet?** Download [wikinatin-windows.zip](https://github.com/Dyastinn/WikiNatin/releases/latest) on another computer, copy it to the server, and run `.\wikinatin upgrade C:\Users\you\Downloads\wikinatin-windows.zip`.
+- **It only shows a list of commands?** Version 0.1.0 doesn't have this one yet. Do [its own steps](https://github.com/Dyastinn/WikiNatin/blob/v0.1.0/docs/install-on-windows.md#8-upgrade) this one time.
+- **The new version doesn't work for you?** Do the same with the file of the [old version](https://github.com/Dyastinn/WikiNatin/releases). Then [restore](#restore) the backup from before the upgrade, with `--replace`.
 
 Windows doesn't update the rest by itself. Now and then, install the newest .NET 10 (in IIS, the Hosting Bundle) and the newest version of the same Postgres, such as 18.2 over 18.1. Download Caddy again when you use it.
 
